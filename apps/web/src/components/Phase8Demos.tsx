@@ -1,11 +1,13 @@
 import * as React from "react";
 import {
+  RPG_PORTFOLIO_EDITIONS,
   TemplateAiWorkspace,
   TemplateOpsDashboard,
   TemplateOsDesktop,
   TemplateRpgPortfolio,
   type PixelSceneKind,
   type PixelWeatherKind,
+  type RpgPortfolioEdition,
 } from "nibble-ui";
 import { useI18n } from "../i18n";
 import type { DemoRenderResult } from "./ComponentDemo";
@@ -47,6 +49,7 @@ export function usePhase8Demo(name: string): DemoRenderResult {
   const [osWeather, setOsWeather] = React.useState<PixelWeatherKind>("sunny");
   const [osHour, setOsHour] = React.useState<number>(17.8);
   const [rpgSpeed, setRpgSpeed] = React.useState<number>(18);
+  const [rpgEdition, setRpgEdition] = React.useState<RpgPortfolioEdition>("sakura-forge");
 
   switch (name) {
     case "template-os-desktop":
@@ -99,26 +102,37 @@ export function usePhase8Demo(name: string): DemoRenderResult {
           <div className="w-full overflow-hidden">
             <TemplateRpgPortfolio
               key={`${lang}-${rpgSpeed}`}
+              edition={rpgEdition}
+              onEditionChange={setRpgEdition}
+              showEditionSwitcher
               locale={lang}
               dialogSpeed={rpgSpeed}
             />
           </div>
         ),
         controls: (
-          <label className="inline-flex items-center gap-2 font-medium text-[var(--nb-fg)]">
-            <span className="text-[var(--nb-muted)]">dialogSpeed: {rpgSpeed}ms</span>
-            <input
-              type="range"
-              min={0}
-              max={50}
-              step={2}
-              value={rpgSpeed}
-              onChange={(e) => setRpgSpeed(Number(e.target.value))}
-              className="w-24 cursor-pointer accent-[var(--nb-accent)]"
+          <>
+            <DemoSelect
+              label="edition (5 Realms)"
+              value={rpgEdition}
+              options={RPG_PORTFOLIO_EDITIONS}
+              onChange={(v) => setRpgEdition(v as RpgPortfolioEdition)}
             />
-          </label>
+            <label className="inline-flex items-center gap-2 font-medium text-[var(--nb-fg)]">
+              <span className="text-[var(--nb-muted)]">dialogSpeed: {rpgSpeed}ms</span>
+              <input
+                type="range"
+                min={0}
+                max={50}
+                step={2}
+                value={rpgSpeed}
+                onChange={(e) => setRpgSpeed(Number(e.target.value))}
+                className="w-24 cursor-pointer accent-[var(--nb-accent)]"
+              />
+            </label>
+          </>
         ),
-        code: `import { TemplateRpgPortfolio } from "nibble-ui";\n\nexport function App() {\n  return <TemplateRpgPortfolio locale="${lang}" dialogSpeed={${rpgSpeed}} />;\n}`,
+        code: `import { TemplateRpgPortfolio } from "nibble-ui";\n\nexport function App() {\n  return (\n    <TemplateRpgPortfolio\n      edition="${rpgEdition}"\n      showEditionSwitcher\n      locale="${lang}"\n      dialogSpeed={${rpgSpeed}}\n    />\n  );\n}`,
       };
 
     case "template-ai-workspace":

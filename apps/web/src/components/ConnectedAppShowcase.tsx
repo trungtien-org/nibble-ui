@@ -109,7 +109,7 @@ function makeInitialNotifs(isVi: boolean): NotificationItem[] {
     },
     {
       id: "init-2",
-      title: isVi ? "Registry đồng bộ 84 items" : "84 registry items synced",
+      title: isVi ? "Registry đồng bộ 87 items" : "87 registry items synced",
       message: "/r/registry.json · /llms.txt",
       timestamp: "3m",
       kind: "success",

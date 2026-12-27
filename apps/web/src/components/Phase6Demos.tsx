@@ -13,7 +13,39 @@ import {
   type PixelLivingWorld,
   type PixelPaintingScene,
   type PixelScenicVariant,
+  type PixelVfxEffect,
 } from "nibble-ui";
+
+const VFX_EFFECT_OPTIONS: readonly PixelVfxEffect[] = [
+  "fusion-core",
+  "fire",
+  "smoke",
+  "water-splash",
+  "frost-nova",
+  "lightning-strike",
+  "sparks",
+  "explosion",
+  "slash-arc",
+  "magic",
+  "black-hole",
+  "arcane-portal",
+  "healing-ring",
+  "coin-burst",
+  "confetti-pop",
+  "glitch-wipe",
+];
+
+const PAINTING_SCENE_OPTIONS: readonly PixelPaintingScene[] = [
+  "solar-cosmos",
+  "lunar-orbit",
+  "saturn-rings",
+  "world-tree-star",
+  "sky-island",
+  "eclipse-citadel",
+  "sunlit-ruins",
+  "hex-wave-orb",
+  "twin-horizon-sea",
+];
 import { useI18n } from "../i18n";
 import type { DemoRenderResult } from "./ComponentDemo";
 
@@ -63,15 +95,16 @@ export function usePhase6Demo(name: string): DemoRenderResult {
   const [footerNewsletter, setFooterNewsletter] = React.useState(true);
 
   // pixel-vfx-studio
+  const [vfxEffect, setVfxEffect] = React.useState<PixelVfxEffect>("fusion-core");
   const [vfxShowPipeline, setVfxShowPipeline] = React.useState(true);
 
   // pixel-isometric-weather
   const [isoCondition, setIsoCondition] = React.useState<IsometricCondition>("sunny");
-  const [isoBitDepth, setIsoBitDepth] = React.useState<PixelBitDepth>("32bit");
+  const [isoBitDepth, setIsoBitDepth] = React.useState<PixelBitDepth>("64bit");
 
   // pixel-painting
-  const [paintingScene, setPaintingScene] = React.useState<PixelPaintingScene>("solar-cosmos");
-  const [paintingBitDepth, setPaintingBitDepth] = React.useState<PixelBitDepth>("32bit");
+  const [paintingScene, setPaintingScene] = React.useState<PixelPaintingScene>("twin-horizon-sea");
+  const [paintingBitDepth, setPaintingBitDepth] = React.useState<PixelBitDepth>("64bit");
   const [paintingFramed, setPaintingFramed] = React.useState(true);
 
   switch (name) {
@@ -172,7 +205,8 @@ export function usePhase6Demo(name: string): DemoRenderResult {
         stage: (
           <div className="w-full">
             <PixelVfxStudio
-              defaultEffect="fusion-core"
+              key={`${vfxEffect}-${isVi ? "vi" : "en"}`}
+              defaultEffect={vfxEffect}
               defaultPalette="plasma"
               showPipeline={vfxShowPipeline}
               locale={isVi ? "vi" : "en"}
@@ -180,13 +214,24 @@ export function usePhase6Demo(name: string): DemoRenderResult {
           </div>
         ),
         controls: (
-          <Checkbox
-            label="showPipeline"
-            checked={vfxShowPipeline}
-            onCheckedChange={setVfxShowPipeline}
-          />
+          <>
+            <DemoSelect
+              label="effect (16)"
+              value={vfxEffect}
+              options={VFX_EFFECT_OPTIONS}
+              onChange={(v) => setVfxEffect(v as PixelVfxEffect)}
+            />
+            <Checkbox
+              label="showPipeline"
+              checked={vfxShowPipeline}
+              onCheckedChange={setVfxShowPipeline}
+            />
+            <span className="font-mono text-[10px] text-[var(--nb-muted)]">
+              {isVi ? "Hỗ trợ xuất PNG Strip/Grid & Aseprite JSON" : "Exports PNG Strip/Grid & Aseprite JSON"}
+            </span>
+          </>
         ),
-        code: `import { PixelVfxStudio } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <PixelVfxStudio\n      defaultEffect="fusion-core"\n      defaultPalette="plasma"\n      showPipeline={${vfxShowPipeline}}\n      locale="${isVi ? "vi" : "en"}"\n    />\n  );\n}`,
+        code: `import { PixelVfxStudio } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <PixelVfxStudio\n      defaultEffect="${vfxEffect}"\n      defaultPalette="plasma"\n      showPipeline={${vfxShowPipeline}}\n      locale="${isVi ? "vi" : "en"}"\n    />\n  );\n}`,
       };
 
     case "pixel-isometric-weather":
@@ -214,7 +259,7 @@ export function usePhase6Demo(name: string): DemoRenderResult {
             <DemoSelect
               label="bitDepth"
               value={isoBitDepth}
-              options={["8bit", "16bit", "32bit"]}
+              options={["8bit", "16bit", "32bit", "64bit"]}
               onChange={(v) => setIsoBitDepth(v as PixelBitDepth)}
             />
           </>
@@ -240,9 +285,9 @@ export function usePhase6Demo(name: string): DemoRenderResult {
         controls: (
           <>
             <DemoSelect
-              label="scene"
+              label="scene (9)"
               value={paintingScene}
-              options={["solar-cosmos", "lunar-orbit", "sunlit-ruins", "hex-wave-orb"]}
+              options={PAINTING_SCENE_OPTIONS}
               onChange={(v) => setPaintingScene(v as PixelPaintingScene)}
             />
             <DemoSelect

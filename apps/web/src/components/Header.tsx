@@ -1,12 +1,13 @@
 import * as React from "react";
 import {
+  CheckIcon,
+  ChevronDownIcon,
   CloseIcon,
   GithubIcon,
   GlobeIcon,
   Kbd,
   MenuIcon,
   MoonIcon,
-  NIBBLE_THEMES,
   SearchIcon,
   SunIcon,
   VolumeOffIcon,
@@ -14,7 +15,7 @@ import {
   useNibble,
 } from "nibble-ui";
 import { SIGNATURE_BLOCKS } from "../data/catalog";
-import { THEME_ERAS } from "../data/themes";
+import { THEME_ERAS, pickText } from "../data/themes";
 import { useI18n } from "../i18n";
 import { Link, useRouter } from "../lib/router";
 import { BrandMark } from "./BrandMark";
@@ -40,10 +41,35 @@ export function Header({ onOpenSearch }: HeaderProps) {
   const { locale, toggleLocale, t } = useI18n();
   const { pathname } = useRouter();
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [themeMenuOpen, setThemeMenuOpen] = React.useState(false);
+  const themeMenuRef = React.useRef<HTMLDivElement>(null);
+
+  const activeEra = THEME_ERAS.find((era) => era.id === theme) ?? THEME_ERAS[0]!;
 
   React.useEffect(() => {
     setMobileOpen(false);
+    setThemeMenuOpen(false);
   }, [pathname]);
+
+  React.useEffect(() => {
+    if (!themeMenuOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (themeMenuRef.current && !themeMenuRef.current.contains(event.target as Node)) {
+        setThemeMenuOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setThemeMenuOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [themeMenuOpen]);
 
   const isTemplateDetail = pathname.startsWith("/docs/components/template-");
   const isBlockDetail =
@@ -157,56 +183,105 @@ export function Header({ onOpenSearch }: HeaderProps) {
 
         {/* Right: Controls */}
         <div className="flex shrink-0 items-center gap-1.5">
-          {/* Desktop 5-theme live switcher */}
-          <div
-            role="group"
-            aria-label={t.nav.theme}
-            className="hidden items-center gap-0.5 border-2 border-[var(--nb-border)] bg-[var(--nb-surface-alt)] p-0.5 xl:flex"
-          >
-            {THEME_ERAS.map((era) => {
-              const active = era.id === theme;
-              return (
-                <button
-                  key={era.id}
-                  type="button"
-                  onClick={() => {
-                    setTheme(era.id);
-                    playSound("click");
-                  }}
-                  aria-pressed={active}
-                  className={`nb-font-display cursor-pointer whitespace-nowrap px-2 py-1 text-[10px] font-bold uppercase tracking-wide transition-colors ${
-                    active
-                      ? "bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
-                      : "text-[var(--nb-fg)] hover:bg-[var(--nb-surface)]"
-                  }`}
-                >
-                  {era.shortLabel}
-                </button>
-              );
-            })}
-          </div>
+          {/* Compact 5-theme pixel dropdown switcher */}
+          <div ref={themeMenuRef} className="relative hidden sm:block">
+            <button
+              type="button"
+              onClick={() => {
+                setThemeMenuOpen((open) => !open);
+                playSound("blip");
+              }}
+              aria-haspopup="menu"
+              aria-expanded={themeMenuOpen}
+              aria-label={`${t.nav.theme}: ${activeEra.shortLabel}`}
+              title={`${t.nav.theme}: ${pickText(activeEra.name, locale)}`}
+              className={`nb-surface nb-interactive nb-font-display inline-flex h-8 cursor-pointer items-center gap-1.5 px-2.5 text-[11px] font-bold uppercase whitespace-nowrap ${
+                themeMenuOpen ? "border-[var(--nb-accent)]!" : ""
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className="inline-block h-2.5 w-2.5 shrink-0 border border-[var(--nb-border)]"
+                style={{ backgroundColor: activeEra.swatches[mode][3] }}
+              />
+              <span>{activeEra.shortLabel}</span>
+              <ChevronDownIcon
+                size={12}
+                className={`shrink-0 transition-transform duration-150 ${
+                  themeMenuOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
 
-          {/* Compact theme selector for tablet/laptop widths */}
-          <label className="sr-only" htmlFor="nb-header-theme-select">
-            {t.nav.theme}
-          </label>
-          <select
-            id="nb-header-theme-select"
-            value={theme}
-            onChange={(event) => {
-              const next = event.target.value as (typeof NIBBLE_THEMES)[number];
-              setTheme(next);
-              playSound("click");
-            }}
-            className="nb-inset nb-font-display hidden h-8 max-w-[76px] cursor-pointer px-1.5 text-[11px] font-bold uppercase sm:block xl:hidden"
-            aria-label={t.nav.theme}
-          >
-            {THEME_ERAS.map((era) => (
-              <option key={era.id} value={era.id}>
-                {era.shortLabel}
-              </option>
-            ))}
-          </select>
+            {themeMenuOpen && (
+              <div
+                role="menu"
+                aria-label={t.nav.theme}
+                className="nb-frame absolute right-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-1rem)] overflow-hidden bg-[var(--nb-surface)]"
+              >
+                <div className="flex items-center justify-between border-b-2 border-[var(--nb-border)] bg-[var(--nb-surface-alt)] px-3 py-1.5">
+                  <span className="nb-font-display text-[10px] font-bold uppercase tracking-wider text-[var(--nb-muted)]">
+                    {t.nav.theme}
+                  </span>
+                  <span className="font-mono text-[10px] font-bold uppercase text-[var(--nb-muted)]">
+                    5 × {mode}
+                  </span>
+                </div>
+                <div className="flex flex-col p-1">
+                  {THEME_ERAS.map((era) => {
+                    const active = era.id === theme;
+                    const swatches = era.swatches[mode];
+                    return (
+                      <button
+                        key={era.id}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={active}
+                        onClick={() => {
+                          setTheme(era.id);
+                          setThemeMenuOpen(false);
+                          playSound("click");
+                        }}
+                        className={`flex w-full cursor-pointer items-center justify-between gap-2.5 border-2 px-2.5 py-2 text-left transition-colors ${
+                          active
+                            ? "border-[var(--nb-border)] bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
+                            : "border-transparent text-[var(--nb-fg)] hover:border-[var(--nb-border)] hover:bg-[var(--nb-surface-alt)]"
+                        }`}
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span
+                            aria-hidden="true"
+                            className="grid h-6 w-6 shrink-0 grid-cols-2 grid-rows-2 overflow-hidden border border-[var(--nb-border)]"
+                          >
+                            <span style={{ backgroundColor: swatches[0] }} />
+                            <span style={{ backgroundColor: swatches[1] }} />
+                            <span style={{ backgroundColor: swatches[2] }} />
+                            <span style={{ backgroundColor: swatches[3] }} />
+                          </span>
+                          <div className="min-w-0">
+                            <div className="nb-font-display flex items-center gap-1.5 text-[11px] font-bold uppercase leading-tight">
+                              <span>{era.shortLabel}</span>
+                              <span className="font-mono text-[9px] font-normal opacity-80">
+                                {era.eraTag}
+                              </span>
+                            </div>
+                            <div
+                              className={`truncate text-[10px] leading-snug ${
+                                active ? "opacity-90" : "text-[var(--nb-muted)]"
+                              }`}
+                            >
+                              {pickText(era.traits, locale)}
+                            </div>
+                          </div>
+                        </div>
+                        {active && <CheckIcon size={13} className="shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
 
           {/* Cmd+K Search button */}
           <button

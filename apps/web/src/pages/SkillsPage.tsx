@@ -1365,7 +1365,7 @@ export function SkillsPage() {
                   <code className="nb-inset whitespace-nowrap px-1.5 py-0.5 font-mono text-[11px] font-bold text-[var(--nb-fg)]">
                     npx -y @nibble-ui/cli mcp
                   </code>{" "}
-                  để tra cứu 84 component, 12 skill{" "}
+                  để tra cứu 87 component, 12 skill{" "}
                   <code className="nb-inset whitespace-nowrap px-1 py-0.5 font-mono text-[11px] font-bold text-[var(--nb-fg)]">
                     nbl-*
                   </code>
@@ -1378,7 +1378,7 @@ export function SkillsPage() {
                   <code className="nb-inset whitespace-nowrap px-1.5 py-0.5 font-mono text-[11px] font-bold text-[var(--nb-fg)]">
                     npx -y @nibble-ui/cli mcp
                   </code>{" "}
-                  over stdio to expose all 84 registry items, all 12{" "}
+                  over stdio to expose all 87 registry items, all 12{" "}
                   <code className="nb-inset whitespace-nowrap px-1 py-0.5 font-mono text-[11px] font-bold text-[var(--nb-fg)]">
                     nbl-*
                   </code>{" "}
