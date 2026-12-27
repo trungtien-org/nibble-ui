@@ -49,9 +49,41 @@ export const SKILL_FILES: readonly SkillFileSpec[] = [
   },
 ];
 
+export type SkillKind = "executable" | "playbook";
+
+export interface ModularSkillEntry {
+  name: string;
+  slug: string;
+  title: string;
+  titleVi: string;
+  summary: string;
+  summaryVi: string;
+  category: string;
+  kind: SkillKind;
+  featured: boolean;
+  updated: string;
+  path: string;
+  script: string | null;
+  scriptCommand: string | null;
+  installCommand: string;
+  tags: string[];
+}
+
+export interface SkillCatalog {
+  version: string;
+  updated: string;
+  repo: string;
+  total: number;
+  counts: { executable: number; playbook: number };
+  categories: Array<{ id: string; label: string; labelVi: string }>;
+  skills: ModularSkillEntry[];
+}
+
 export interface SkillCommandOptions {
   registry: string;
   cwd: string;
+  action?: string;
+  skillArgs?: string[];
   out?: string;
   target?: string;
   install: boolean;
@@ -91,6 +123,146 @@ export function findLocalSkillsDir(cwd: string = process.cwd()): string | null {
     }
   }
   return null;
+}
+
+export function findSkillsRootDir(cwd: string = process.cwd()): string | null {
+  const roots = [cwd, getModuleDir()];
+  const visited = new Set<string>();
+
+  for (const start of roots) {
+    let current = path.resolve(start);
+    for (let depth = 0; depth < 8; depth++) {
+      if (visited.has(current)) break;
+      visited.add(current);
+
+      const candidate = path.join(current, "skills");
+      if (fs.existsSync(path.join(candidate, "catalog.json"))) {
+        return candidate;
+      }
+
+      const parent = path.dirname(current);
+      if (parent === current) break;
+      current = parent;
+    }
+  }
+  return null;
+}
+
+export function normalizeSkillName(raw: string): string {
+  const clean = raw.trim().toLowerCase().replace(/^\/+|\/+$/g, "");
+  if (!clean) return "";
+  return clean.startsWith("nbl-") ? clean : `nbl-${clean}`;
+}
+
+export function loadSkillCatalog(cwd: string = process.cwd()): {
+  catalog: SkillCatalog;
+  skillsRoot: string | null;
+  repoRoot: string | null;
+  source: "local" | "empty";
+} {
+  const skillsRoot = findSkillsRootDir(cwd);
+  if (skillsRoot) {
+    const catalogPath = path.join(skillsRoot, "catalog.json");
+    const catalog = JSON.parse(fs.readFileSync(catalogPath, "utf8")) as SkillCatalog;
+    return {
+      catalog,
+      skillsRoot,
+      repoRoot: path.dirname(skillsRoot),
+      source: "local",
+    };
+  }
+  return {
+    catalog: {
+      version: "1.0.0",
+      updated: "2026-12-27",
+      repo: "trungtien-org/nibble-ui",
+      total: 0,
+      counts: { executable: 0, playbook: 0 },
+      categories: [],
+      skills: [],
+    },
+    skillsRoot: null,
+    repoRoot: null,
+    source: "empty",
+  };
+}
+
+export function filterModularSkills(
+  catalog: SkillCatalog,
+  filters: { kind?: string; category?: string; query?: string } = {},
+): ModularSkillEntry[] {
+  const kind = (filters.kind ?? "all").trim().toLowerCase();
+  const category = (filters.category ?? "").trim().toLowerCase();
+  const query = (filters.query ?? "").trim().toLowerCase();
+
+  return catalog.skills.filter((skill) => {
+    if (kind !== "all" && kind !== "" && skill.kind !== kind) return false;
+    if (category && category !== "all" && skill.category.toLowerCase() !== category) {
+      return false;
+    }
+    if (query) {
+      const hay = [
+        skill.name,
+        skill.slug,
+        skill.title,
+        skill.titleVi,
+        skill.summary,
+        skill.summaryVi,
+        skill.category,
+        skill.kind,
+        ...skill.tags,
+      ]
+        .join(" ")
+        .toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  });
+}
+
+export function loadModularSkill(
+  rawName: string,
+  options: { cwd?: string; includeScript?: boolean } = {},
+): {
+  entry: ModularSkillEntry;
+  content: string;
+  scriptPath: string | null;
+  scriptSource: string | null;
+  source: "local";
+} {
+  const { catalog, repoRoot } = loadSkillCatalog(options.cwd);
+  const normalized = normalizeSkillName(rawName);
+  const entry = catalog.skills.find(
+    (item) => item.name === normalized || item.slug === rawName.trim().toLowerCase(),
+  );
+  if (!entry || !repoRoot) {
+    const valid = catalog.skills.map((s) => s.slug).join(", ");
+    throw new Error(
+      `Skill "${rawName}" not found.${valid ? ` Available skills: ${valid}` : ""}`,
+    );
+  }
+
+  const skillFilePath = path.resolve(repoRoot, entry.path);
+  if (!fs.existsSync(skillFilePath)) {
+    throw new Error(`Skill file missing on disk: ${skillFilePath}`);
+  }
+  const content = fs.readFileSync(skillFilePath, "utf8");
+
+  let scriptSource: string | null = null;
+  if (options.includeScript && entry.script) {
+    const absScript = path.resolve(repoRoot, entry.script);
+    if (fs.existsSync(absScript)) {
+      scriptSource = fs.readFileSync(absScript, "utf8");
+    }
+  }
+
+  return {
+    entry,
+    content,
+    scriptPath: entry.script,
+    scriptSource,
+    source: "local",
+  };
 }
 
 export function findLocalRegistryDir(cwd: string = process.cwd()): string | null {
@@ -190,7 +362,7 @@ npx @nibble-ui/cli add nibble-styles nibble-provider pixel-icons
 
 - CLI: \`init\`, \`list\`, \`add\`, \`skill [--install|--target|--claude|--print|--list]\`, \`mcp\`.
 - MCP config: \`{ "command": "npx", "args": ["-y", "@nibble-ui/cli", "mcp"] }\`.
-- Tools: \`list_components\`, \`search_components\`, \`get_component\`, \`list_themes_and_tokens\`, \`get_pixel_art_guide\`, \`generate_pixel_vfx_spec\`.
+- Tools: \`list_components\`, \`search_components\`, \`get_component\`, \`list_themes_and_tokens\`, \`get_pixel_art_guide\`, \`generate_pixel_vfx_spec\`, \`list_skills\`, \`get_skill\`.
 - Resources: \`nibble://llms.txt\`, \`nibble://registry.json\`, \`nibble://skills/SKILL.md\`.
 `;
     default:
@@ -267,7 +439,135 @@ async function fetchTextIfAvailable(
   }
 }
 
+function printModularSkillsList(cwd: string): void {
+  const { catalog, skillsRoot } = loadSkillCatalog(cwd);
+  if (catalog.skills.length === 0) {
+    console.log("\nModular nbl-* skills: (catalog.json not found locally)");
+    return;
+  }
+  const sourceLabel = skillsRoot ?? "embedded";
+  console.log(
+    `\nNibble UI Modular Skills (${sourceLabel}) — ${catalog.total} skills (${catalog.counts.executable} executable, ${catalog.counts.playbook} playbook):`,
+  );
+  for (const skill of catalog.skills) {
+    const badge = skill.kind === "executable" ? "[executable]" : "[playbook]  ";
+    console.log(
+      `  - ${skill.name.padEnd(25)} ${badge} ${skill.title} (${skill.category})`,
+    );
+  }
+  console.log(
+    "\nInstall: nibble-ui skill add all | nibble-ui skill add <slug...> [--claude | --target <dir>]",
+  );
+}
+
+function handleSkillAdd(options: SkillCommandOptions): void {
+  const requested = (options.skillArgs ?? []).map((s) => s.trim()).filter(Boolean);
+  if (requested.length === 0) {
+    console.error(
+      "Usage: nibble-ui skill add <all|slug...> [--claude | --target <dir>] [--cwd <dir>] [-o]",
+    );
+    process.exitCode = 1;
+    return;
+  }
+
+  const { catalog, repoRoot } = loadSkillCatalog(options.cwd);
+  if (!repoRoot || catalog.skills.length === 0) {
+    throw new Error(
+      "Modular skills catalog (skills/catalog.json) not found in local workspace.",
+    );
+  }
+
+  let selected: ModularSkillEntry[];
+  if (requested.some((r) => r.toLowerCase() === "all")) {
+    selected = catalog.skills;
+  } else {
+    const unique = new Map<string, ModularSkillEntry>();
+    for (const raw of requested) {
+      const normalized = normalizeSkillName(raw);
+      const match = catalog.skills.find(
+        (s) => s.name === normalized || s.slug === raw.toLowerCase(),
+      );
+      if (!match) {
+        const valid = catalog.skills.map((s) => s.slug).join(", ");
+        throw new Error(`Unknown skill "${raw}". Valid slugs: ${valid}`);
+      }
+      unique.set(match.name, match);
+    }
+    selected = Array.from(unique.values());
+  }
+
+  const defaultBaseRel = options.claude ? ".claude/skills" : ".agents/skills";
+  const targetBaseDir = options.target
+    ? path.isAbsolute(options.target)
+      ? path.resolve(options.target)
+      : path.resolve(options.cwd, options.target)
+    : path.resolve(options.cwd, defaultBaseRel);
+
+  let filesWritten = 0;
+  let filesSkipped = 0;
+  let scriptsInstalled = 0;
+
+  for (const skill of selected) {
+    const srcSkillPath = path.resolve(repoRoot, skill.path);
+    const destSkillDir = path.join(targetBaseDir, skill.name);
+    const destSkillPath = path.join(destSkillDir, "SKILL.md");
+
+    if (fs.existsSync(destSkillPath) && !options.overwrite) {
+      console.log(
+        `[nibble-ui] Skipped existing ${destSkillPath} (use --overwrite / -o to replace)`,
+      );
+      filesSkipped += 1;
+    } else {
+      fs.mkdirSync(destSkillDir, { recursive: true });
+      fs.copyFileSync(srcSkillPath, destSkillPath);
+      filesWritten += 1;
+    }
+
+    if (skill.script) {
+      const srcScriptPath = path.resolve(repoRoot, skill.script);
+      if (fs.existsSync(srcScriptPath)) {
+        const scriptFileName = path.basename(srcScriptPath);
+        const destScriptDir = path.join(destSkillDir, "scripts");
+        const destScriptPath = path.join(destScriptDir, scriptFileName);
+        if (fs.existsSync(destScriptPath) && !options.overwrite) {
+          console.log(
+            `[nibble-ui] Skipped existing ${destScriptPath} (use --overwrite / -o to replace)`,
+          );
+          filesSkipped += 1;
+        } else {
+          fs.mkdirSync(destScriptDir, { recursive: true });
+          fs.copyFileSync(srcScriptPath, destScriptPath);
+          filesWritten += 1;
+          scriptsInstalled += 1;
+        }
+      }
+    }
+  }
+
+  console.log(
+    `[nibble-ui] Installed ${selected.length} modular skill(s) (${filesWritten} written, ${filesSkipped} skipped, ${scriptsInstalled} executable script(s)) at ${targetBaseDir}`,
+  );
+}
+
 export async function handleSkillCommand(options: SkillCommandOptions): Promise<void> {
+  const action = (options.action ?? "").trim().toLowerCase();
+
+  if (action === "add") {
+    handleSkillAdd(options);
+    return;
+  }
+
+  if (action === "list") {
+    printModularSkillsList(options.cwd);
+    return;
+  }
+
+  if (action && action !== "install") {
+    throw new Error(
+      `Unknown skill subcommand "${options.action}". Expected "add", "list", or flags (--install, --list, --print).`,
+    );
+  }
+
   if (options.list) {
     const skillsDir = findLocalSkillsDir(options.cwd);
     const sourceLabel = skillsDir ?? "embedded bundle";
@@ -281,6 +581,7 @@ export async function handleSkillCommand(options: SkillCommandOptions): Promise<
         `  - ${file.relPath.padEnd(42)} [${file.topic}] ${file.title} (${loaded.content.length} bytes)`,
       );
     }
+    printModularSkillsList(options.cwd);
     return;
   }
 

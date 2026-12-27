@@ -1,8 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
+  filterModularSkills,
   findLocalRegistryDir,
+  loadModularSkill,
   loadSkillByTopic,
+  loadSkillCatalog,
   loadSkillFile,
   type SkillTopic,
 } from "./skill";
@@ -387,6 +390,48 @@ const MCP_TOOLS = [
       additionalProperties: false,
     },
   },
+  {
+    name: "list_skills",
+    description: "List Nibble UI's 12 modular nbl-* agent skills (6 executable scripts + 6 playbooks), filtered by kind, category, or search query.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        kind: {
+          type: "string",
+          enum: ["all", "executable", "playbook"],
+          description: "Filter skills by execution kind (default: all).",
+        },
+        category: {
+          type: "string",
+          description: "Filter skills by category (pixel-art, ui-architecture, tooling-audit).",
+        },
+        query: {
+          type: "string",
+          description: "Optional case-insensitive keyword filter across title, summary, and tags.",
+        },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "get_skill",
+    description: "Read the full SKILL.md content and optional executable script source for one modular nbl-* skill.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        name: {
+          type: "string",
+          description: "Skill slug or full name (e.g., pixel-dither or nbl-pixel-dither).",
+        },
+        includeScript: {
+          type: "boolean",
+          description: "When true, include the bundled scripts/*.mjs source code for executable skills (default: false).",
+        },
+      },
+      required: ["name"],
+      additionalProperties: false,
+    },
+  },
 ] as const;
 
 const MCP_RESOURCES = [
@@ -726,6 +771,44 @@ export async function runMcpServer(options: McpServerOptions): Promise<void> {
 
       case "generate_pixel_vfx_spec":
         return textResult(generatePixelVfxSpec(args));
+
+      case "list_skills": {
+        const { catalog, source } = loadSkillCatalog(options.cwd);
+        const kind = typeof args.kind === "string" ? args.kind : "all";
+        const category = typeof args.category === "string" ? args.category : undefined;
+        const query = typeof args.query === "string" ? args.query : undefined;
+        const skills = filterModularSkills(catalog, { kind, category, query });
+        return textResult({
+          source,
+          total: skills.length,
+          catalogTotal: catalog.total,
+          counts: catalog.counts,
+          categories: catalog.categories,
+          skills,
+        });
+      }
+
+      case "get_skill": {
+        const rawName = String(args.name ?? "").trim();
+        if (!rawName) {
+          return {
+            content: [{ type: "text", text: "Parameter 'name' is required." }],
+            isError: true,
+          };
+        }
+        const includeScript = Boolean(args.includeScript);
+        const loaded = loadModularSkill(rawName, {
+          cwd: options.cwd,
+          includeScript,
+        });
+        return textResult({
+          source: loaded.source,
+          skill: loaded.entry,
+          markdown: loaded.content,
+          scriptPath: loaded.scriptPath,
+          ...(includeScript ? { scriptSource: loaded.scriptSource } : {}),
+        });
+      }
 
       default:
         return {

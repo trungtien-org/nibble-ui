@@ -1,6 +1,6 @@
 ---
 name: nibble-ui
-description: Multi-era pixel component library for React 19 and Tailwind CSS v4 (8bit, gameboy, rpg, win98, neo) in Light & Dark modes, with micro-pixel engine, pixel art guidelines, animation/VFX recipes, PixelCursor, 8-bit Web Audio SFX, CLI, and built-in MCP server.
+description: Multi-era pixel component library for React 19 and Tailwind CSS v4 (8bit, gameboy, rpg, win98, neo) in Light & Dark modes, with micro-pixel engine, 12 modular nbl-* agent skills, 6 executable scripts, PixelCursor, 8-bit Web Audio SFX, CLI, and built-in MCP server (8 tools).
 ---
 
 # Nibble UI — Open-Source AI Design & Engineering Skill
@@ -12,11 +12,11 @@ All showcase components support bilingual **English & Vietnamese (EN/VI)** copy 
 ## When to Apply This Skill
 
 - Building UI screens, dashboards, command palettes, or marketing pages with Nibble UI.
-- Creating or editing pixel-art sprites, tiles, icons, or Canvas 2D scenes (`8bit`, `16bit`, `32bit`).
+- Creating or editing pixel-art sprites, tiles, icons, or Canvas 2D scenes (`8bit`, `16bit`, `32bit`, `64bit`).
 - Authoring pixel animations, 24-hour lighting interpolations, ambient world effects, or procedural VFX.
 - Adding or debugging `@registry` components and blocks using `pixel-engine.ts`.
 - Configuring themes, micro-pixel densities, `PixelCursor`, CRT scanlines, or Web Audio SFX.
-- Connecting an AI coding agent to the built-in `nibble-ui mcp` stdio server.
+- Connecting an AI coding agent to the built-in `nibble-ui mcp` stdio server (8 tools, 3 resources).
 
 ## 30-Second Setup
 
@@ -69,13 +69,41 @@ npx @nibble-ui/cli add nibble-styles nibble-provider pixel-icons button pixel-wi
 }
 ```
 
-### 4. Shareable Skill Installation
+### 4. Shareable Skill Installation (All-in-One or Modular `nbl-*`)
 ```bash
+# Legacy universal pack (keeps full compatibility with skills CLI)
 npx skills add trungtien-org/nibble-ui
-# or install directly via CLI:
 npx @nibble-ui/cli skill --install
 npx @nibble-ui/cli skill --install --claude
+
+# Modular 12-skill catalog (6 executables + 6 playbooks)
+npx @nibble-ui/cli skill list
+npx @nibble-ui/cli skill add all
+npx @nibble-ui/cli skill add pixel-dither surface-5eras
+npx @nibble-ui/cli skill add registry-authoring --claude
 ```
+
+## 12 Modular Pixel Skills (`nbl-*`)
+
+Source manifest: [`../catalog.json`](../catalog.json)
+
+### Pixel Art & Motion (4)
+- **[`nbl-pixel-dither`](../nbl-pixel-dither/SKILL.md)** `[executable]` *(featured)* — Bayer 4×4 dithering & 24h lighting ramp generator (`scripts/generate-ramp.mjs`).
+- **[`nbl-bit-depth-art`](../nbl-bit-depth-art/SKILL.md)** `[playbook]` — 8/16/32/64-BIT pixel art, colored outlines, hue-shifted shading & anti-mixel rules.
+- **[`nbl-pixel-motion`](../nbl-pixel-motion/SKILL.md)** `[playbook]` — 60fps `requestAnimationFrame` loops, water reflections, ambient particles & reduced motion.
+- **[`nbl-vfx-composer`](../nbl-vfx-composer/SKILL.md)** `[executable]` — Deterministic Mulberry32 procedural VFX frame spec generator (`scripts/vfx-spec.mjs`).
+
+### UI & Architecture (5)
+- **[`nbl-surface-5eras`](../nbl-surface-5eras/SKILL.md)** `[executable]` — 5-era `--nb-*` token surface guide & hardcoded hex / rounded-corner auditor (`scripts/audit-tokens.mjs`).
+- **[`nbl-living-stamps`](../nbl-living-stamps/SKILL.md)** `[playbook]` — 36 modular 32/64px animated stamps with bottom-center anchor & night glow.
+- **[`nbl-responsive-pixel`](../nbl-responsive-pixel/SKILL.md)** `[executable]` — 360px–1440px viewport clamping, CRT `z-index` isolation & overflow scanner (`scripts/audit-responsive.mjs`).
+- **[`nbl-agent-ui-pixel`](../nbl-agent-ui-pixel/SKILL.md)** `[playbook]` — Scroll-stable `ChatComposer`, `ToolCallCard`, `ApprovalPrompt`, `ContextWindow`, `RetroTerminal`.
+- **[`nbl-chiptune-sfx`](../nbl-chiptune-sfx/SKILL.md)** `[playbook]` — Zero-asset 8-bit Web Audio SFX synthesizer (11 cues, muted by default).
+
+### Tooling & Audit (3)
+- **[`nbl-bilingual-pixel-type`](../nbl-bilingual-pixel-type/SKILL.md)** `[executable]` — Diacritic-safe EN/VI pixel typography & parity/line-height auditor (`scripts/audit-i18n.mjs`).
+- **[`nbl-registry-authoring`](../nbl-registry-authoring/SKILL.md)** `[executable]` — `@registry` JSDoc authoring standard & validator (`scripts/check-pragmas.mjs`).
+- **[`nbl-mcp-integration`](../nbl-mcp-integration/SKILL.md)** `[playbook]` — Built-in `nibble-ui mcp` setup across AI editors (8 tools, 3 resources).
 
 ## Core Architecture at a Glance
 
@@ -96,34 +124,22 @@ npx @nibble-ui/cli skill --install --claude
 | `classic` | `3px` | `2px` | `2px` | Arcade showcases, retro dialogs, games |
 | `chunky` | `4px` | `2px` | `3px` | Bold hero banners, playful displays |
 
-### 3 Bit-Depth Scene Presets (`PixelBitDepth`)
+### 4 Bit-Depth Scene Presets (`PixelBitDepth`)
 | Preset | Logical Resolution | Style Guidance |
 |---|---|---|
 | `8bit` | `160 × 90` | Compact silhouettes, limited palette (4–12 colors), bold contrast |
 | `16bit` | `320 × 180` | Layered parallax, Bayer 4×4 sky bands, colored shadow ramps |
 | `32bit` | `480 × 270` | HD-2D atmosphere, selective outlines, rich atmospheric perspective |
+| `64bit` | `640 × 360` | Crisp high-density retro canvas with soft rim highlights |
 
 ### Cursor Modes (`data-nibble-cursor`)
 - `native` (default): Respects the OS/browser default pointer.
-- `pixel`: Crisp 16×16 SVG cursors (`shape-rendering="crispEdges"`) with `#111` outlines and `#fff` cores legible on both Light & Dark themes — arrow, pointer hand, I-beam text, hourglass wait, crosshair, and not-allowed.
+- `pixel`: Crisp 16×16 SVG cursors (`shape-rendering="crispEdges"`) legible on both Light & Dark themes.
 
-## Pixel Art Golden Rules
+## Reference Library (All-in-One Bundle)
 
-1. **Never blurry.** Always use `shape-rendering="crispEdges"` on SVGs, `image-rendering: pixelated; image-rendering: crisp-edges;` (`.nb-pixelated`) on canvases/images, and `ctx.imageSmoothingEnabled = false` on Canvas 2D contexts.
-2. **Consistent pixel scale (no mixels).** Pick one logical unit per sprite or scene. Never mix 1px strokes with 4px blocks in the same visual layer.
-3. **Hue-shifted ramps.** Shift shadows toward cool hues (indigo/violet/teal) and highlights toward warm hues (cream/gold/peach) instead of blending pure black or pure white.
-4. **Colored & selective outlines.** Pure `#000` works for crisp UI icons and `8bit` sprites; switch to dark hue-shifted outlines (or lit top-edge sel-out) in `16bit` and `32bit` artwork.
-5. **Ordered Bayer 4×4 dithering.** Use `BAYER_4X4` and `drawDitherBand` for smooth retro sky gradients, fog, and shadows instead of noisy random dithering or CSS blurs.
-6. **Respect `prefers-reduced-motion`.** Always freeze looping sprite frames, flow packets, weather particles, and flicker animations when reduced motion is enabled.
-7. **Always use Nibble Pixel Icons.** Import from `nibble-ui` (`113` hand-crafted 16×16 icons). Do not mix in `lucide-react` or smooth vector icon sets.
-8. **Design for EN/VI diacritics.** Reserve generous `line-height` on display headings (`--nb-font-display`) so Vietnamese stacked tone marks (`ế`, `ộ`, `ử`, `ặ`) never clip.
-
-## Reference Library
-
-Read only the reference matching your current task:
-
-- [`references/pixel-art-8-16-32bit.md`](references/pixel-art-8-16-32bit.md) — Sprite proportions (16×16, 24×24, 32×32), scene resolutions (160×90, 320×180, 480×270), hue shifting, colored outlines, and anti-mixel rules.
-- [`references/pixel-animation-vfx.md`](references/pixel-animation-vfx.md) — 60fps `requestAnimationFrame` loops, 24-hour lighting ramps (`Dawn`, `Morning Haze`, `Midday`, `Dusk`, `Night`), ambient nature motion, procedural VFX pipeline (`Source → Distort → Colorize → Bloom → Outline → Posterize`), and sprite-sheet PNG export.
-- [`references/micro-pixel-engine.md`](references/micro-pixel-engine.md) — Complete guide to `pixel-engine.ts` (`parsePixelGrid`, `mergePixelLayers`, `pixelsToSvgPaths`, `drawDitherBand`, `BAYER_2X2`, `BAYER_4X4`, `BIT_DEPTH_RESOLUTIONS`), `PixelSprite` / `PixelDither` / `PixelFrame`, and authoring `@registry` components.
-- [`references/theming-and-components.md`](references/theming-and-components.md) — Full component & signature block catalog, CSS custom properties, primitive classes, `PixelCursor`, CRT overlay, and 8-bit Web Audio SFX.
-- [`references/mcp-and-cli.md`](references/mcp-and-cli.md) — Configuring `nibble-ui mcp` across AI editors, all 6 MCP tools & resources, and CLI commands (`init`, `add`, `list`, `skill`, `mcp`).
+- [`references/pixel-art-8-16-32bit.md`](references/pixel-art-8-16-32bit.md) — Sprite proportions, scene resolutions, hue shifting, colored outlines, and anti-mixel rules.
+- [`references/pixel-animation-vfx.md`](references/pixel-animation-vfx.md) — 60fps `requestAnimationFrame` loops, 24-hour lighting ramps, procedural VFX pipeline, and PNG export.
+- [`references/micro-pixel-engine.md`](references/micro-pixel-engine.md) — `pixel-engine.ts`, `PixelSprite` / `PixelDither` / `PixelFrame`, and authoring `@registry` components.
+- [`references/theming-and-components.md`](references/theming-and-components.md) — Full component & signature block catalog, CSS tokens, primitives, `PixelCursor`, CRT, and SFX.
+- [`references/mcp-and-cli.md`](references/mcp-and-cli.md) — Configuring `nibble-ui mcp` across AI editors, MCP tools & resources, and CLI commands.

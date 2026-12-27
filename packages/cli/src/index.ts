@@ -272,6 +272,8 @@ Usage:
   nibble-ui init [--cwd <dir>] [--registry <url|path>] [-y] [-o]
   nibble-ui add <name...> [--cwd <dir>] [--registry <url|path>] [--dry-run] [-y] [-o]
   nibble-ui list [--cwd <dir>] [--registry <url|path>]
+  nibble-ui skill add <all|slug...> [--target <dir> | --claude] [--cwd <dir>] [-o]
+  nibble-ui skill list [--cwd <dir>]
   nibble-ui skill [--install [--target <dir> | --claude] | --print | --list | --out <file>] [--format skill|llms] [--cwd <dir>] [--registry <url|path>] [-o]
   nibble-ui mcp [--registry <url|path>] [--cwd <dir>]
   nibble-ui --version | --help
@@ -280,8 +282,8 @@ Commands:
   init      Create or update shadcn-compatible components.json with @nibble-ui registry
   add       Install registry items and resolve registryDependencies recursively
   list      List available registry items grouped by base, ui, and block
-  skill     Print, list, or install the open-source AI skill pack (SKILL.md + references/*.md)
-  mcp       Run the built-in zero-dependency stdio MCP server (JSON-RPC 2.0)
+  skill     Install/list the 12 modular nbl-* skills (skill add all|<slug...>, skill list) or legacy pack
+  mcp       Run the built-in zero-dependency stdio MCP server (8 tools, 3 resources, JSON-RPC 2.0)
 
 Flags:
   -r, --registry <url|path>  Override registry URL or local directory
@@ -488,9 +490,12 @@ async function handleAdd(args: ParsedArgs): Promise<void> {
 
 async function handleSkill(args: ParsedArgs): Promise<void> {
   const registry = resolveRegistry(args);
+  const [action, ...skillArgs] = args.positionals;
   await handleSkillCommand({
     registry,
     cwd: args.cwd,
+    action,
+    skillArgs,
     out: args.out,
     target: args.target,
     install: args.install,
