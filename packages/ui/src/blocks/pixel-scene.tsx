@@ -2106,8 +2106,40 @@ function renderCastleScene(
 }
 
 /* -------------------------------------------------------------------------- */
-/* Scene 4: Cybercity (Rainy Neo-Tokyo Pixel Skyline — NO gibberish text!)    */
+/* Scene 4: Cybercity (64-BIT Neo-Tokyo Canal, Skybridges & Wet Reflections)  */
 /* -------------------------------------------------------------------------- */
+
+function drawNeonSignIcon(
+  buf: SceneBuffer,
+  cx: number,
+  cy: number,
+  r: number,
+  kind: number,
+  col: RGB,
+  core: RGB,
+): void {
+  if (kind === 0) {
+    // Sleek synth sun with scanline cuts
+    for (let dy = -Math.ceil(r); dy <= Math.ceil(r); dy++) {
+      if (dy > 1 && dy % 2 === 1) continue;
+      const hw = Math.sqrt(Math.max(0, r * r - dy * dy));
+      buf.rect(cx - hw, cy + dy, hw * 2, 1, dy < -r * 0.25 ? core : col);
+    }
+  } else if (kind === 1) {
+    // Minimalist lotus / diamond neon emblem
+    for (let dy = -Math.ceil(r); dy <= Math.ceil(r); dy++) {
+      const span = Math.round((1 - Math.abs(dy) / (r + 0.5)) * r * 0.9);
+      if (span >= 0) {
+        buf.rect(cx - span, cy + dy, span * 2 + 1, 1, Math.abs(dy) < r * 0.4 ? core : col);
+      }
+    }
+  } else {
+    // Glowing crescent moon emblem
+    buf.circle(cx, cy, r, col);
+    buf.circle(cx + r * 0.38, cy - r * 0.16, r * 0.82, [12, 16, 36]);
+    buf.rect(cx + r * 0.42, cy - r * 0.45, Math.max(1, r * 0.22), Math.max(1, r * 0.22), core);
+  }
+}
 
 function renderCybercityScene(
   buf: SceneBuffer,
@@ -2117,215 +2149,520 @@ function renderCybercityScene(
   lightningFlash: number,
 ): void {
   const s = buf.sx;
-  const streetY = Math.round(buf.h * 0.72);
-  const nightBias = clamp(Math.max(d.ambientStrength, 0.42), 0.42, 0.95);
+  const waterY = Math.round(buf.h * 0.72);
+  const px1 = Math.max(1, Math.round(s));
 
-  // Atmospheric indigo-plum sky
-  const citySky: readonly RGB[] = [
-    mixRgb(d.sky[0], [10, 14, 34], nightBias * 0.65),
-    mixRgb(d.sky[1], [22, 24, 58], nightBias * 0.62),
-    mixRgb(d.sky[2], [44, 32, 78], nightBias * 0.55),
-    mixRgb(d.sky[3], [84, 48, 96], nightBias * 0.5),
+  const isSunset = d.hour >= 15.8 && d.hour < 19.2;
+  const isDaylight = d.hour >= 6.8 && d.hour < 15.8 && weather !== "night" && weather !== "storm";
+
+  // 1) Rich cinematic atmospheric sky with generous horizon glow
+  const nightSky: readonly RGB[] = [
+    [6, 9, 24],
+    [16, 17, 50],
+    [46, 26, 80],
+    [118, 48, 108],
   ];
-  buf.skyGradient(streetY, citySky);
-  drawStarsAndMilkyWay(buf, Math.round(streetY * 0.58), Math.max(d.starAlpha, 0.35), timeSec, false);
-  drawCelestial(buf, d, Math.round(streetY * 0.85), timeSec, buf.w * 0.76);
+  const sunsetSky: readonly RGB[] = [
+    [32, 20, 68],
+    [118, 38, 94],
+    [224, 92, 74],
+    [255, 206, 114],
+  ];
+  const daySky: readonly RGB[] = [
+    [60, 108, 168],
+    [104, 152, 202],
+    [168, 188, 218],
+    [232, 208, 218],
+  ];
 
-  if (weather === "storm" && lightningFlash > 0.3) {
-    let lx = buf.w * 0.24;
-    let ly = buf.h * 0.04;
-    for (let i = 0; i < 7; i++) {
-      const nx = lx + (hash2(i, Math.floor(timeSec * 4), 55) - 0.5) * 24 * s;
-      const ny = ly + 16 * s;
-      buf.line(lx, ly, nx, ny, [224, 240, 255], Math.max(1, Math.round(1.6 * s)));
+  const citySky: readonly RGB[] = isSunset
+    ? sunsetSky.map((c, i) => mixRgb(c, d.sky[i], 0.22))
+    : isDaylight
+      ? daySky.map((c, i) => mixRgb(c, d.sky[i], 0.3))
+      : nightSky.map((c, i) => mixRgb(c, d.sky[i], 0.18));
+
+  buf.skyGradient(waterY, citySky);
+  const hazeCol: RGB = isSunset
+    ? [248, 146, 98]
+    : isDaylight
+      ? [192, 198, 220]
+      : [132, 54, 124];
+  const neonStrength = isDaylight ? 0.56 : isSunset ? 0.88 : 1.0;
+
+  // Stars & celestial body above the skyline gap
+  drawStarsAndMilkyWay(
+    buf,
+    Math.round(waterY * 0.5),
+    isDaylight ? 0 : isSunset ? 0.24 : Math.max(d.starAlpha, 0.54),
+    timeSec,
+    !isDaylight && !isSunset,
+  );
+  drawCelestial(buf, d, Math.round(waterY * 0.72), timeSec, buf.w * 0.72);
+
+  // Under-lit urban mist clouds drifting across upper sky
+  const cloudTop: RGB = isSunset ? [255, 206, 156] : isDaylight ? [246, 250, 255] : [36, 30, 68];
+  const cloudMid: RGB = isSunset ? [198, 86, 108] : isDaylight ? [194, 208, 232] : [76, 40, 96];
+  const cloudGlow: RGB = isSunset ? [255, 142, 92] : isDaylight ? [224, 214, 234] : [156, 64, 128];
+  const cloudSpecs = [
+    { bx: 68, y: 0.24, sx: 108, sy: 18, spd: 2.1 },
+    { bx: 248, y: 0.17, sx: 134, sy: 22, spd: 1.5 },
+    { bx: 404, y: 0.29, sx: 104, sy: 17, spd: 1.8 },
+  ];
+  for (const cs of cloudSpecs) {
+    const cx = (((cs.bx + timeSec * cs.spd) % (VW + 180)) - 90) * s;
+    drawVolumetricCloud(buf, cx, cs.y * waterY, cs.sx * s, cs.sy * s, cloudTop, cloudMid, cloudGlow, isDaylight ? 0.62 : 0.52);
+  }
+
+  // Storm lightning fork behind far towers
+  if (weather === "storm" && lightningFlash > 0.25) {
+    let lx = buf.w * 0.34;
+    let ly = buf.h * 0.02;
+    for (let i = 0; i < 8; i++) {
+      const nx = lx + (hash2(i, Math.floor(timeSec * 5), 55) - 0.5) * 28 * s;
+      const ny = ly + 17 * s;
+      buf.line(lx, ly, nx, ny, [224, 244, 255], Math.max(1, Math.round(1.6 * s)));
+      if (i === 3) buf.line(nx, ny, nx + 24 * s, ny + 26 * s, [186, 224, 255], 1);
       lx = nx;
       ly = ny;
     }
   }
 
-  // Far atmospheric silhouette skyline
-  const farCol = mixRgb(citySky[3], [22, 26, 52], 0.62);
-  for (let i = 0; i < 18; i++) {
-    const bx = Math.round(i * 28 * s);
-    const bw = Math.round((20 + hash2(i, 1, 701) * 18) * s);
-    const bh = Math.round((62 + hash2(i, 2, 701) * 92) * s);
-    buf.rect(bx, streetY - bh, bw, bh, farCol);
-    // Faint distant roof beacon
-    if (i % 4 === 0) {
-      const blink = Math.sin(timeSec * 3.5 + i) > 0;
-      buf.rect(bx + Math.floor(bw / 2), streetY - bh - Math.round(8 * s), 1, Math.round(8 * s), farCol);
-      if (blink) buf.circle(bx + Math.floor(bw / 2), streetY - bh - Math.round(8 * s), Math.max(1, s), [255, 92, 118]);
+  // 2) Layer 1 — Distant Monumental Neo-Tokyo Megastructures (varied silhouettes + breathing sky!)
+  const farTone = mixRgb(citySky[3], [22, 22, 52], isSunset ? 0.52 : 0.62);
+  const farEdge = mixRgb(citySky[3], isSunset ? [255, 198, 134] : [112, 168, 232], 0.42);
+  const farDefs = [
+    { x: 0, w: 38, h: 98, kind: 0 },
+    { x: 34, w: 56, h: 142, kind: 2 }, // tapered pyramid arcology
+    { x: 86, w: 42, h: 86, kind: 0 },
+    { x: 138, w: 62, h: 156, kind: 1 }, // stepped crown monolith
+    { x: 196, w: 44, h: 94, kind: 0 },
+    { x: 254, w: 56, h: 148, kind: 3 }, // twin needle spire
+    { x: 306, w: 48, h: 84, kind: 0 },
+    { x: 350, w: 64, h: 138, kind: 2 },
+    { x: 410, w: 36, h: 108, kind: 1 },
+    { x: 442, w: 42, h: 128, kind: 3 },
+  ];
+  for (let i = 0; i < farDefs.length; i++) {
+    const f = farDefs[i];
+    const bx = Math.round(f.x * s);
+    const bw = Math.round(f.w * s);
+    const bh = Math.round(f.h * s);
+    const by = waterY - bh;
+
+    if (f.kind === 2) {
+      for (let py = by; py < waterY; py++) {
+        const pt = (py - by) / Math.max(1, bh);
+        const inset = Math.round((1 - pt) * bw * 0.28);
+        buf.rect(bx + inset, py, Math.max(2, bw - inset * 2), 1, farTone);
+      }
+      buf.rect(bx + Math.round(bw * 0.28), by, Math.max(2, Math.round(bw * 0.44)), px1, farEdge);
+    } else if (f.kind === 1) {
+      const cw = Math.round(bw * 0.64);
+      const cx0 = bx + Math.round((bw - cw) * 0.5);
+      buf.rect(bx, by + Math.round(bh * 0.14), bw, bh - Math.round(bh * 0.14), farTone);
+      buf.rect(cx0, by, cw, Math.round(bh * 0.16), farTone);
+      buf.rect(cx0, by, px1, Math.round(bh * 0.16), farEdge);
+    } else {
+      buf.rect(bx, by, bw, bh, farTone);
+      buf.rect(bx, by, px1, bh, farEdge);
     }
-  }
 
-  // Soft neon haze dividing far & midground skyline
-  for (let y = streetY - Math.round(42 * s); y < streetY; y++) {
-    const t = (y - (streetY - 42 * s)) / Math.max(1, 42 * s);
-    buf.blendRect(0, y, buf.w, 1, [68, 42, 98], t * 0.22);
-  }
-
-  const neonPalette: readonly RGB[] = [
-    [66, 226, 245], // cyan
-    [255, 96, 162], // sakura neon
-    [255, 194, 88], // warm amber
-    [136, 152, 255], // periwinkle
-    [82, 240, 178], // mint
-  ];
-
-  // Midground detailed skyscrapers with layered warm/cool pixel windows & iconic pixel emblems
-  const midTowers = [
-    { x: 0, w: 54, h: 148, tone: [20, 24, 48] as RGB, sign: 0 },
-    { x: 56, w: 46, h: 122, tone: [24, 28, 56] as RGB, sign: 1 },
-    { x: 106, w: 62, h: 172, tone: [18, 22, 44] as RGB, sign: 2 },
-    { x: 172, w: 48, h: 110, tone: [26, 28, 58] as RGB, sign: 0 },
-    { x: 224, w: 66, h: 186, tone: [16, 20, 42] as RGB, sign: 1 },
-    { x: 294, w: 50, h: 132, tone: [24, 26, 54] as RGB, sign: 4 },
-    { x: 348, w: 58, h: 158, tone: [18, 22, 46] as RGB, sign: 3 },
-    { x: 410, w: 72, h: 136, tone: [22, 26, 52] as RGB, sign: 2 },
-  ];
-
-  for (let idx = 0; idx < midTowers.length; idx++) {
-    const t = midTowers[idx];
-    const bx = Math.round(t.x * s);
-    const bw = Math.round(t.w * s);
-    const bh = Math.round(t.h * s);
-    const by = streetY - bh;
-
-    buf.rect(bx, by, bw, bh, t.tone);
-    // Crisp architectural rim highlight along side edge
-    buf.rect(bx, by, Math.max(1, Math.round(1.5 * s)), bh, scaleRgb(t.tone, 1.48));
-    buf.rect(bx + bw - Math.max(1, Math.round(2 * s)), by, Math.max(1, Math.round(2 * s)), bh, scaleRgb(t.tone, 0.72));
-    // Rooftop water tank / AC unit silhouette
-    buf.rect(bx + Math.round(bw * 0.22), by - Math.round(7 * s), Math.round(bw * 0.28), Math.round(7 * s), scaleRgb(t.tone, 1.15));
-
-    // Cohesive warm/cool office window grid
-    const colStep = Math.max(5, Math.round(7 * s));
-    const rowStep = Math.max(6, Math.round(8 * s));
-    for (let wy = by + Math.round(10 * s); wy < streetY - Math.round(26 * s); wy += rowStep) {
-      for (let wx = bx + Math.round(5 * s); wx < bx + bw - Math.round(7 * s); wx += colStep) {
-        const seed = hash2(wx, wy, 900 + idx);
-        if (seed < 0.42) continue;
-        const winC: RGB =
-          seed > 0.86
-            ? [255, 224, 138]
-            : seed > 0.7
-              ? [255, 186, 126]
-              : seed > 0.56
-                ? [132, 224, 248]
-                : [198, 208, 255];
-        buf.rect(wx, wy, Math.max(2, Math.round(3.5 * s)), Math.max(2, Math.round(3.5 * s)), winC);
+    if (f.kind === 3 || i % 3 === 1) {
+      const antX = bx + Math.floor(bw * 0.5);
+      const antH = Math.round((16 + (i % 2) * 10) * s);
+      buf.rect(antX, by - antH, px1, antH, farTone);
+      if (Math.sin(timeSec * 3.0 + i * 1.9) > 0.0) {
+        buf.ditherHalo(antX, by - antH, Math.round(6 * s), Math.round(6 * s), [255, 76, 118], 0.55 * neonStrength);
+        buf.circle(antX, by - antH, Math.max(1, Math.round(1.1 * s)), [255, 116, 146]);
       }
     }
 
-    // Tasteful vertical neon strip & geometric pixel emblem (NO gibberish letters!)
-    const nCol = neonPalette[t.sign];
-    const stripX = bx + (idx % 2 === 0 ? Math.round(bw - 8 * s) : Math.round(5 * s));
-    const stripY = by + Math.round(bh * 0.26);
-    const stripH = Math.round(bh * 0.44);
-    buf.ditherHalo(stripX + 2 * s, stripY + stripH * 0.5, Math.round(13 * s), stripH * 0.6, nCol, 0.52);
-    buf.rect(stripX, stripY, Math.max(2, Math.round(3.5 * s)), stripH, nCol);
-    // Tiny internal pixel bars suggesting stylized kanji / LED blocks cleanly
-    for (let k = 0; k < 4; k++) {
-      buf.rect(stripX, stripY + Math.round(((k + 0.5) / 4) * stripH), Math.max(2, Math.round(3.5 * s)), 1, [20, 24, 48]);
+    // Subtle distant horizontal horizon strips
+    for (let wy = by + Math.round(14 * s); wy < waterY - Math.round(32 * s); wy += Math.max(5, Math.round(7 * s))) {
+      if (hash2(i, wy, 404) < 0.62) continue;
+      const bCol = hash2(i, wy, 505) > 0.6 ? mixRgb(farTone, [255, 204, 144], 0.36) : mixRgb(farTone, [112, 218, 255], 0.3);
+      buf.rect(bx + Math.round(5 * s), wy, Math.max(2, bw - Math.round(10 * s)), px1, bCol);
     }
   }
 
-  // Elevated monorail viaduct & sleek illuminated bullet train
-  const railY = Math.round(buf.h * 0.56);
-  buf.rect(0, railY, buf.w, Math.round(6 * s), [28, 32, 58]);
-  buf.rect(0, railY, buf.w, Math.max(1, Math.round(1.5 * s)), [94, 114, 158]);
-  // Support pillars descending cleanly behind shops
-  for (let px = Math.round(50 * s); px < buf.w; px += Math.round(108 * s)) {
-    buf.rect(px, railY + Math.round(6 * s), Math.round(8 * s), streetY - railY - Math.round(6 * s), [24, 28, 52]);
+  // Far atmospheric Bayer mist veil separating skyline planes
+  for (let y = waterY - Math.round(82 * s); y < waterY; y++) {
+    const t = clamp((y - (waterY - 82 * s)) / Math.max(1, 82 * s), 0, 1);
+    const alpha = t * t * (isSunset ? 0.38 : isDaylight ? 0.34 : 0.48);
+    for (let x = 0; x < buf.w; x++) {
+      if (alpha * 1.3 > bayerAt(x, y)) {
+        buf.blend(x, y, hazeCol, alpha * 0.55);
+      }
+    }
   }
-  const trainW = Math.round(98 * s);
-  const trainH = Math.round(11 * s);
-  const tx = Math.round((((timeSec * 68) % (VW + 180)) - 110) * s);
-  buf.ditherHalo(tx + trainW * 0.5, railY - trainH * 0.5, trainW * 0.62, trainH * 1.4, [112, 224, 255], 0.3);
-  buf.rect(tx, railY - trainH, trainW - Math.round(6 * s), trainH, [224, 232, 246]);
-  // Tapered aerodynamic bullet nose
-  for (let dy = 0; dy < trainH; dy++) {
-    const ext = Math.round((dy / trainH) * 8 * s);
-    buf.rect(tx + trainW - Math.round(6 * s), railY - trainH + dy, ext, 1, dy < trainH * 0.45 ? [44, 62, 102] : [224, 232, 246]);
-  }
-  buf.rect(tx, railY - Math.round(3 * s), trainW, Math.round(2 * s), [255, 96, 162]);
-  for (let wx = tx + Math.round(6 * s); wx < tx + trainW - Math.round(14 * s); wx += Math.round(10 * s)) {
-    buf.rect(wx, railY - Math.round(8 * s), Math.round(6 * s), Math.round(3.5 * s), [255, 226, 146]);
-  }
-  // Headlight glow beam
-  buf.ditherHalo(tx + trainW + Math.round(3 * s), railY - Math.round(4 * s), Math.round(18 * s), Math.round(7 * s), [255, 246, 198], 0.72);
 
-  // Cozy Neo-Tokyo shopfronts with dark interiors, wooden mullions, paper lanterns & warm leaks
-  const shops = [
-    { x: 18, w: 68, awning: [198, 66, 86] as RGB, glow: [255, 192, 98] as RGB, lantern: [255, 98, 86] as RGB },
-    { x: 118, w: 76, awning: [38, 128, 158] as RGB, glow: [108, 224, 248] as RGB, lantern: [112, 228, 250] as RGB },
-    { x: 266, w: 70, awning: [208, 118, 56] as RGB, glow: [255, 208, 112] as RGB, lantern: [255, 204, 102] as RGB },
-    { x: 378, w: 80, awning: [142, 74, 162] as RGB, glow: [255, 146, 206] as RGB, lantern: [255, 126, 196] as RGB },
+  // Distant elevated skybridges & glowing two-way hover traffic streams
+  const bridgeY = Math.round(waterY * 0.44);
+  buf.rect(Math.round(80 * s), bridgeY, Math.round(140 * s), Math.max(2, Math.round(2.5 * s)), [26, 26, 54]);
+  buf.rect(Math.round(290 * s), Math.round(waterY * 0.38), Math.round(120 * s), Math.max(2, Math.round(2.5 * s)), [26, 26, 54]);
+  const skyLanes = [
+    { y: 0.37, spd: 44, dir: 1, col: [255, 224, 148] as RGB, count: 6 },
+    { y: 0.43, spd: 32, dir: -1, col: [255, 86, 134] as RGB, count: 5 },
+    { y: 0.48, spd: 56, dir: 1, col: [108, 234, 255] as RGB, count: 5 },
   ];
-  for (const sh of shops) {
+  for (const lane of skyLanes) {
+    const ly = Math.round(waterY * lane.y);
+    for (let c = 0; c < lane.count; c++) {
+      const raw = (c * 96 + timeSec * lane.spd) % (VW + 80);
+      const cx = (lane.dir > 0 ? raw - 40 : VW + 40 - raw) * s;
+      const tailLen = Math.round(18 * s);
+      for (let k = 0; k < tailLen; k++) {
+        const f = 1 - k / tailLen;
+        buf.blend(cx - lane.dir * k, ly, lane.col, f * f * 0.85 * neonStrength);
+      }
+      buf.rect(cx, ly, Math.max(2, Math.round(2.2 * s)), Math.max(1, Math.round(1.5 * s)), [255, 252, 238]);
+    }
+  }
+
+  // 3) Layer 2 — Hero Midground Cyberpunk Towers (CLEAN architectural composition!)
+  const cyan: RGB = [62, 232, 255];
+  const magenta: RGB = [255, 84, 168];
+  const amber: RGB = [255, 198, 86];
+  const mint: RGB = [84, 244, 186];
+  const violet: RGB = [168, 126, 255];
+
+  interface TowerDef {
+    x: number;
+    w: number;
+    h: number;
+    tone: RGB;
+    rim: RGB;
+    accent: RGB;
+    style: "ziggurat" | "brace" | "pagoda" | "holo" | "step";
+    billboard?: { kind: number; color: RGB; shape: "square" | "billboard" };
+    verticalTube?: boolean;
+  }
+
+  // Intentional asymmetric heights & negative sky gaps so sunset/night skyline breathes!
+  const towers: readonly TowerDef[] = [
+    { x: -2, w: 50, h: 128, tone: [16, 20, 44], rim: [68, 134, 204], accent: cyan, style: "step", verticalTube: true },
+    { x: 50, w: 46, h: 96, tone: [24, 22, 50], rim: [168, 86, 156], accent: magenta, style: "brace" },
+    { x: 100, w: 60, h: 152, tone: [15, 19, 40], rim: [86, 174, 224], accent: cyan, style: "ziggurat", billboard: { kind: 0, color: amber, shape: "billboard" }, verticalTube: true },
+    { x: 164, w: 44, h: 88, tone: [28, 24, 48], rim: [192, 132, 98], accent: amber, style: "pagoda" },
+    // Open sky window between x=208 and x=240 reveals distant spire & sunset/moon glow!
+    { x: 240, w: 64, h: 162, tone: [14, 17, 38], rim: [154, 92, 218], accent: magenta, style: "holo", billboard: { kind: 2, color: violet, shape: "square" }, verticalTube: true },
+    { x: 308, w: 48, h: 106, tone: [18, 26, 52], rim: [72, 178, 176], accent: mint, style: "brace" },
+    { x: 360, w: 56, h: 138, tone: [18, 20, 46], rim: [186, 92, 168], accent: magenta, style: "step", billboard: { kind: 1, color: cyan, shape: "billboard" }, verticalTube: true },
+    { x: 420, w: 64, h: 118, tone: [20, 24, 50], rim: [192, 138, 96], accent: amber, style: "ziggurat" },
+  ];
+
+  for (let i = 0; i < towers.length; i++) {
+    const t = towers[i];
+    const bx = Math.round(t.x * s);
+    const bw = Math.round(t.w * s);
+    const bh = Math.round(t.h * s);
+    const by = waterY - bh;
+    const baseTone = mixRgb(t.tone, citySky[2], isDaylight ? 0.25 : 0.08);
+    const shadeTone = scaleRgb(baseTone, 0.72);
+    const rimTone = mixRgb(t.rim, d.sunTint, isSunset ? 0.34 : 0.08);
+
+    buf.rect(bx, by, bw, bh, baseTone);
+    const sideW = Math.max(2, Math.round(bw * 0.24));
+    buf.rect(bx + bw - sideW, by, sideW, bh, shadeTone);
+    buf.rect(bx, by, px1, bh, rimTone);
+    // Crisp crown edge glow
+    buf.ditherHalo(bx + bw * 0.5, by, bw * 0.58, Math.round(7 * s), t.accent, 0.28 * neonStrength);
+    buf.rect(bx, by, bw, Math.max(1, Math.round(1.8 * s)), t.accent);
+
+    if (t.style === "ziggurat") {
+      const cap1W = Math.round(bw * 0.68);
+      const cap1H = Math.round(11 * s);
+      buf.rect(bx + Math.round((bw - cap1W) * 0.5), by - cap1H, cap1W, cap1H, baseTone);
+      buf.rect(bx + Math.round((bw - cap1W) * 0.5), by - cap1H, cap1W, px1, t.accent);
+      const cap2W = Math.round(bw * 0.36);
+      const cap2H = Math.round(8 * s);
+      buf.rect(bx + Math.round((bw - cap2W) * 0.5), by - cap1H - cap2H, cap2W, cap2H, shadeTone);
+      const sx0 = bx + Math.floor(bw * 0.5);
+      buf.rect(sx0, by - cap1H - cap2H - Math.round(16 * s), px1, Math.round(16 * s), rimTone);
+      if (Math.sin(timeSec * 2.8 + i) > 0) {
+        buf.ditherHalo(sx0, by - cap1H - cap2H - Math.round(16 * s), Math.round(7 * s), Math.round(7 * s), [255, 84, 128], 0.65 * neonStrength);
+      }
+    } else if (t.style === "brace") {
+      const stepY = Math.max(10, Math.round(20 * s));
+      for (let yy = by + Math.round(6 * s); yy < waterY - Math.round(46 * s); yy += stepY) {
+        buf.blendLine(bx + px1, yy, bx + bw - sideW, yy + stepY, [92, 124, 178], 0.45);
+        buf.blendLine(bx + bw - sideW, yy, bx + px1, yy + stepY, [92, 124, 178], 0.45);
+      }
+    } else if (t.style === "pagoda") {
+      const rw = bw + Math.round(12 * s);
+      const rx0 = bx - Math.round(6 * s);
+      for (let dy = 0; dy < Math.round(10 * s); dy++) {
+        const pt = dy / Math.max(1, 10 * s);
+        const span = Math.round(bw * 0.4 + pt * (rw * 0.58 - bw * 0.4));
+        const cx0 = bx + Math.round(bw * 0.5);
+        buf.rect(cx0 - span, by - Math.round(10 * s) + dy, span * 2, 1, [34, 24, 48]);
+      }
+      buf.rect(rx0, by, rw, Math.max(1, Math.round(1.6 * s)), amber);
+      buf.rect(rx0 - px1, by - Math.round(2.5 * s), px1 * 2, Math.round(2.5 * s), magenta);
+      buf.rect(rx0 + rw - px1, by - Math.round(2.5 * s), px1 * 2, Math.round(2.5 * s), magenta);
+    } else if (t.style === "holo") {
+      const hcx = bx + bw * 0.5;
+      const hcy = by - Math.round(15 * s) + Math.sin(timeSec * 1.8) * 1.6 * s;
+      buf.ditherHalo(hcx, hcy, Math.round(28 * s), Math.round(11 * s), magenta, 0.52 * neonStrength);
+      for (let a = 0; a < 56; a++) {
+        const ang = (a / 56) * Math.PI * 2 + timeSec * 1.2;
+        const hx = hcx + Math.cos(ang) * 20 * s;
+        const hy = hcy + Math.sin(ang) * 5.2 * s;
+        buf.set(hx, hy, Math.sin(ang) > 0 ? cyan : magenta);
+        buf.set(hx, hy + 1, Math.sin(ang) > 0 ? cyan : magenta);
+      }
+      for (let yy = by - Math.round(13 * s); yy < by; yy++) {
+        const beamA = ((yy - (by - 13 * s)) / Math.max(1, 13 * s)) * 0.24;
+        buf.blendRect(hcx - Math.round(8 * s), yy, Math.round(16 * s), 1, cyan, beamA * neonStrength);
+      }
+    } else {
+      buf.rect(bx + Math.round(bw * 0.14), by - Math.round(6 * s), Math.round(bw * 0.28), Math.round(6 * s), shadeTone);
+      buf.rect(bx + Math.round(bw * 0.56), by - Math.round(9 * s), Math.round(bw * 0.22), Math.round(9 * s), baseTone);
+    }
+
+    // Cohesive horizontal ribbon windows (authentic modern skyline lighting!)
+    const wRowStep = Math.max(5, Math.round(7 * s));
+    const winH = Math.max(2, Math.round(2.4 * s));
+    for (let wy = by + Math.round(10 * s); wy < waterY - Math.round(44 * s); wy += wRowStep) {
+      const floorHash = hash2(i, Math.floor(wy / wRowStep), 311);
+      if (floorHash < 0.34) continue;
+      // Lit architectural ribbon strip
+      const warmFloor = floorHash > 0.7;
+      const winCol: RGB = warmFloor
+        ? mixRgb([255, 194, 122], [255, 232, 168], hash2(i, wy, 409))
+        : floorHash > 0.52
+          ? [118, 224, 255]
+          : [176, 174, 246];
+      const finalWin = isDaylight ? mixRgb(winCol, citySky[2], 0.48) : winCol;
+      const faceW = bw - sideW - Math.round(6 * s);
+      const segments = 2 + (Math.floor(floorHash * 10) % 2);
+      const segW = Math.floor(faceW / segments);
+      for (let sg = 0; sg < segments; sg++) {
+        if (hash2(i * 13 + sg, wy, 709) < 0.32) continue;
+        const wx = bx + Math.round(4 * s) + sg * segW + 1;
+        buf.rect(wx, wy, Math.max(3, segW - Math.round(4 * s)), winH, finalWin);
+      }
+    }
+
+    // Selective iconic rooftop/facade neon billboard (ONLY 3 across entire city — super clean!)
+    if (t.billboard) {
+      const bb = t.billboard;
+      const sCol = bb.color;
+      const coreCol = mixRgb(sCol, [255, 252, 240], 0.72);
+      const bW = Math.round((bb.shape === "billboard" ? 30 : 22) * s);
+      const bH = Math.round((bb.shape === "billboard" ? 18 : 22) * s);
+      const bX = bx + Math.round((bw - sideW - bW) * 0.5);
+      const bY = by + Math.round(bh * 0.2);
+      if (bY + bH < waterY - Math.round(52 * s)) {
+        buf.ditherHalo(bX + bW * 0.5, bY + bH * 0.5, bW * 1.15, bH * 1.15, sCol, 0.55 * neonStrength);
+        buf.rect(bX, bY, bW, bH, [12, 16, 36]);
+        buf.rect(bX, bY, bW, px1, sCol);
+        buf.rect(bX, bY + bH - px1, bW, px1, sCol);
+        buf.rect(bX, bY, px1, bH, sCol);
+        buf.rect(bX + bW - px1, bY, px1, bH, sCol);
+        drawNeonSignIcon(buf, bX + bW * 0.5, bY + bH * 0.5, Math.min(bW, bH) * 0.36, bb.kind, sCol, coreCol);
+      }
+    }
+
+    // Slim glowing vertical neon accent tube on hero towers
+    if (t.verticalTube) {
+      const stripX = bx + Math.round(bw - sideW - 3 * s);
+      const stripTop = by + Math.round(bh * 0.14);
+      const stripH = Math.round(bh * 0.42);
+      buf.ditherHalo(stripX, stripTop + stripH * 0.5, Math.round(11 * s), stripH * 0.56, t.accent, 0.44 * neonStrength);
+      buf.rect(stripX, stripTop, Math.max(1, Math.round(2 * s)), stripH, t.accent);
+      buf.rect(stripX, stripTop + 1, px1, stripH - 2, mixRgb(t.accent, [255, 255, 255], 0.45));
+    }
+  }
+
+  // 4) Unobstructed Elevated Monorail Viaduct & Bullet Train (clearly visible above stalls!)
+  const railY = Math.round(buf.h * 0.52);
+  const railH = Math.round(6 * s);
+  buf.rect(0, railY, buf.w, railH, [24, 28, 52]);
+  buf.rect(0, railY, buf.w, px1, [112, 142, 196]);
+  buf.blendRect(0, railY + railH - px1, buf.w, px1, cyan, 0.62 * neonStrength);
+  for (let px = Math.round(52 * s); px < buf.w; px += Math.round(116 * s)) {
+    const pw = Math.round(8 * s);
+    buf.rect(px, railY + railH, pw, waterY - railY - railH, [20, 24, 46]);
+    buf.rect(px, railY + railH, px1, waterY - railY - railH, [72, 92, 138]);
+  }
+  const trainW = Math.round(116 * s);
+  const trainH = Math.round(11 * s);
+  const tx = Math.round((((timeSec * 62) % (VW + 200)) - 120) * s);
+  buf.ditherHalo(tx + trainW * 0.5, railY - trainH * 0.5, trainW * 0.66, trainH * 1.5, cyan, 0.36 * neonStrength);
+  buf.blendRect(tx - Math.round(32 * s), railY - Math.round(4 * s), Math.round(32 * s), Math.round(2 * s), magenta, 0.62 * neonStrength);
+  buf.rect(tx, railY - trainH, trainW - Math.round(9 * s), trainH, [228, 236, 250]);
+  buf.rect(tx, railY - trainH, trainW - Math.round(9 * s), Math.max(1, Math.round(2 * s)), [255, 255, 255]);
+  for (let dy = 0; dy < trainH; dy++) {
+    const ext = Math.round((dy / trainH) * 10 * s);
+    buf.rect(tx + trainW - Math.round(9 * s), railY - trainH + dy, ext, 1, dy < trainH * 0.46 ? [36, 54, 96] : [228, 236, 250]);
+  }
+  buf.rect(tx, railY - Math.round(3 * s), trainW, Math.max(1, Math.round(2 * s)), magenta);
+  for (let wx = tx + Math.round(7 * s); wx < tx + trainW - Math.round(16 * s); wx += Math.round(10 * s)) {
+    buf.rect(wx, railY - Math.round(8 * s), Math.round(6 * s), Math.round(3.5 * s), [255, 232, 152]);
+  }
+  buf.ditherHalo(tx + trainW + Math.round(5 * s), railY - Math.round(4 * s), Math.round(24 * s), Math.round(8 * s), [255, 248, 206], 0.78 * neonStrength);
+
+  // 5) Foreground Canal Quay Wall, Staggered Izakaya Stalls & Lantern Glow
+  const quayY = waterY - Math.round(9 * s);
+  buf.rect(0, quayY, buf.w, Math.round(9 * s), [22, 26, 46]);
+  buf.rect(0, quayY, buf.w, px1, [88, 108, 152]);
+  for (let qx = 0; qx < buf.w; qx += Math.max(8, Math.round(18 * s))) {
+    buf.rect(qx, quayY + px1, px1, Math.round(8 * s), [12, 14, 28]);
+  }
+  const railTop = quayY - Math.round(6 * s);
+  buf.rect(0, railTop, buf.w, px1, [68, 86, 126]);
+  for (let rx = Math.round(6 * s); rx < buf.w; rx += Math.round(16 * s)) {
+    buf.rect(rx, railTop, px1, Math.round(6 * s), [48, 62, 96]);
+  }
+
+  // Draped catenary utility cables
+  const drawCable = (x0: number, y0: number, x1: number, y1: number, sag: number) => {
+    const steps = 24;
+    for (let k = 0; k < steps; k++) {
+      const t0 = k / steps;
+      const t1 = (k + 1) / steps;
+      buf.blendLine(
+        lerp(x0, x1, t0) * s,
+        (lerp(y0, y1, t0) + Math.sin(t0 * Math.PI) * sag) * s,
+        lerp(x0, x1, t1) * s,
+        (lerp(y0, y1, t1) + Math.sin(t1 * Math.PI) * sag) * s,
+        [14, 18, 34],
+        0.78,
+      );
+    }
+  };
+  drawCable(0, 154, 108, 158, 6);
+  drawCable(108, 158, 250, 153, 8);
+  drawCable(250, 153, 366, 158, 7);
+  drawCable(366, 158, 480, 152, 6);
+
+  // Staggered cozy Neo-Tokyo stalls with crisp glowing vertical neon edges & warm interiors
+  const stalls = [
+    { x: 18, w: 68, h: 27, roof: [176, 48, 74] as RGB, glow: [255, 196, 104] as RGB, lantern: [255, 92, 74] as RGB, noren: [188, 52, 68] as RGB, steam: true },
+    { x: 126, w: 62, h: 24, roof: [34, 118, 152] as RGB, glow: [98, 226, 255] as RGB, lantern: [98, 232, 255] as RGB, noren: [36, 98, 136] as RGB, steam: false },
+    { x: 272, w: 74, h: 29, roof: [198, 104, 44] as RGB, glow: [255, 208, 112] as RGB, lantern: [255, 178, 82] as RGB, noren: [172, 76, 38] as RGB, steam: true },
+    { x: 388, w: 68, h: 25, roof: [132, 62, 162] as RGB, glow: [255, 138, 212] as RGB, lantern: [255, 116, 196] as RGB, noren: [116, 48, 138] as RGB, steam: false },
+  ];
+
+  for (let si = 0; si < stalls.length; si++) {
+    const sh = stalls[si];
     const sx = Math.round(sh.x * s);
     const sw = Math.round(sh.w * s);
-    const sy = streetY - Math.round(28 * s);
-    const shH = Math.round(28 * s);
-    buf.ditherHalo(sx + sw * 0.5, sy + Math.round(16 * s), sw * 0.65, Math.round(22 * s), sh.glow, 0.36);
-    buf.rect(sx, sy, sw, shH, [18, 22, 42]);
-    // Striped shop awning
-    for (let ax = 0; ax < sw; ax += Math.max(4, Math.round(6 * s))) {
-      buf.rect(sx + ax, sy, Math.round(3 * s), Math.round(6 * s), sh.awning);
-      buf.rect(sx + ax + Math.round(3 * s), sy, Math.round(3 * s), Math.round(6 * s), [240, 236, 230]);
-    }
-    // Recessed cozy storefront glass with warm interior depth & counter silhouette
+    const shH = Math.round(sh.h * s);
+    const sy = quayY - shH;
+
+    buf.ditherHalo(sx + sw * 0.5, sy + Math.round(shH * 0.65), sw * 0.72, Math.round(22 * s), sh.glow, 0.36 * neonStrength);
+    buf.rect(sx, sy, sw, shH, [16, 18, 36]);
+
+    // Pitched curved stall eave
+    const roofH = Math.round(6 * s);
+    buf.rect(sx - Math.round(3 * s), sy + Math.round(2 * s), sw + Math.round(6 * s), roofH - Math.round(2 * s), sh.roof);
+    buf.rect(sx - Math.round(5 * s), sy, sw + Math.round(10 * s), Math.max(2, Math.round(2.2 * s)), scaleRgb(sh.roof, 1.32));
+    buf.rect(sx - Math.round(6 * s), sy - px1, Math.round(3 * s), px1 * 2, sh.glow);
+    buf.rect(sx + sw + Math.round(3 * s), sy - px1, Math.round(3 * s), px1 * 2, sh.glow);
+
+    // Warm interior room glow + counter silhouettes + noren curtain
     const gx = sx + Math.round(5 * s);
-    const gy = sy + Math.round(9 * s);
+    const gy = sy + roofH + px1;
     const gw = sw - Math.round(10 * s);
-    const gh = Math.round(16 * s);
-    const intBg = mixRgb([26, 24, 44], sh.glow, 0.56);
-    const intTop = mixRgb([36, 30, 56], sh.glow, 0.85);
-    buf.rect(gx, gy, gw, gh, intBg);
-    buf.rect(gx, gy, gw, Math.round(gh * 0.45), intTop);
-    // Warm counter bar + silhouette stools inside shop
-    buf.rect(gx, gy + Math.round(gh * 0.68), gw, Math.round(gh * 0.32), [30, 24, 42]);
-    for (let st = gx + Math.round(6 * s); st < gx + gw - Math.round(6 * s); st += Math.round(11 * s)) {
-      buf.rect(st, gy + Math.round(gh * 0.5), Math.round(4 * s), Math.round(gh * 0.45), [22, 18, 34]);
+    const gh = shH - roofH - Math.round(3 * s);
+    buf.rect(gx, gy, gw, gh, mixRgb([28, 22, 42], sh.glow, 0.56));
+    buf.rect(gx, gy, gw, Math.round(gh * 0.48), mixRgb([36, 28, 52], sh.glow, 0.9));
+    buf.rect(gx, gy + Math.round(gh * 0.66), gw, Math.round(gh * 0.34), [26, 20, 38]);
+    for (let st = gx + Math.round(7 * s); st < gx + gw - Math.round(8 * s); st += Math.round(12 * s)) {
+      buf.circle(st + 2 * s, gy + Math.round(gh * 0.52), Math.max(1.5, 2.1 * s), [22, 18, 34]);
+      buf.rect(st, gy + Math.round(gh * 0.58), Math.round(4 * s), Math.round(gh * 0.4), [22, 18, 34]);
     }
-    // Wooden window mullions
-    buf.rect(gx + Math.round(gw * 0.33), gy, Math.max(1, Math.round(1.5 * s)), gh, [28, 22, 38]);
-    buf.rect(gx + Math.round(gw * 0.66), gy, Math.max(1, Math.round(1.5 * s)), gh, [28, 22, 38]);
-    buf.rect(gx, gy + Math.round(gh * 0.44), gw, 1, [28, 22, 38]);
-    // Hanging glowing paper chochin lanterns under awning eaves
-    for (const lx of [sx + Math.round(8 * s), sx + sw - Math.round(12 * s)]) {
-      buf.rect(lx, sy + Math.round(6 * s), Math.round(5 * s), Math.round(7 * s), sh.lantern);
-      buf.rect(lx + 1, sy + Math.round(7 * s), Math.round(3 * s), Math.round(5 * s), mixRgb(sh.lantern, [255, 250, 232], 0.55));
+    const panels = 4;
+    const pw = Math.floor(gw / panels);
+    for (let p = 0; p < panels; p++) {
+      buf.rect(gx + p * pw + 1, gy, Math.max(2, pw - 2), Math.round(gh * 0.3), sh.noren);
+      buf.rect(gx + p * pw + 1, gy + Math.round(gh * 0.25), Math.max(2, pw - 2), 1, mixRgb(sh.noren, [255, 244, 224], 0.48));
+    }
+    // Swaying paper chochin lanterns
+    const sway = Math.round(Math.sin(timeSec * 2.1 + si * 1.4) * 1.1 * s);
+    for (const lx of [sx + Math.round(6 * s), sx + sw - Math.round(11 * s)]) {
+      buf.rect(lx + sway, sy + roofH, Math.round(5 * s), Math.round(6.5 * s), sh.lantern);
+      buf.rect(lx + sway + 1, sy + roofH + 1, Math.max(1, Math.round(3 * s)), Math.max(2, Math.round(4.5 * s)), mixRgb(sh.lantern, [255, 250, 234], 0.62));
+    }
+
+    if (sh.steam) {
+      for (let st = 0; st < 4; st++) {
+        const life = (timeSec * 0.55 + st * 0.25 + si * 0.13) % 1;
+        const stx = sx + sw * 0.48 + Math.sin(life * Math.PI * 2 + st) * 3.5 * s;
+        const sty = sy - Math.round(2 * s) - life * 16 * s;
+        buf.ditherEllipse(stx, sty, (2.2 + life * 2.8) * s, (1.5 + life * 1.8) * s, [242, 228, 240], (1 - life) * 0.36);
+      }
     }
   }
 
-  // Street curb & warm streetlamp cones
-  buf.rect(0, streetY - Math.round(2 * s), buf.w, Math.round(3 * s), [52, 58, 86]);
-  for (const lx of [98, 230, 358]) {
+  // Glowing vending machine tucked in open promenade gap
+  const vmx = Math.round(218 * s);
+  const vmy = quayY - Math.round(17 * s);
+  buf.ditherHalo(vmx + 5 * s, vmy + 8 * s, Math.round(14 * s), Math.round(14 * s), cyan, 0.48 * neonStrength);
+  buf.rect(vmx, vmy, Math.round(10 * s), Math.round(17 * s), [36, 48, 84]);
+  buf.rect(vmx + 1, vmy + Math.round(2 * s), Math.round(8 * s), Math.round(8 * s), [196, 246, 255]);
+  buf.rect(vmx + 1, vmy + Math.round(12 * s), Math.round(8 * s), Math.round(3 * s), magenta);
+
+  // Warm quay streetlamps with soft rain-halo cones
+  for (const lx of [104, 248, 366]) {
     const px = Math.round(lx * s);
-    buf.rect(px, streetY - Math.round(34 * s), Math.max(2, Math.round(2.5 * s)), Math.round(34 * s), [38, 42, 68]);
-    buf.ditherHalo(px + s, streetY - Math.round(32 * s), Math.round(18 * s), Math.round(22 * s), [255, 214, 118], 0.65);
-    buf.rect(px - Math.round(2 * s), streetY - Math.round(35 * s), Math.round(6 * s), Math.round(3 * s), [255, 244, 198]);
+    buf.rect(px, quayY - Math.round(35 * s), Math.max(2, Math.round(2.4 * s)), Math.round(35 * s), [34, 40, 66]);
+    buf.rect(px - Math.round(2 * s), quayY - Math.round(36 * s), Math.round(6 * s), Math.round(2.2 * s), [52, 62, 92]);
+    buf.ditherHalo(px + s, quayY - Math.round(33 * s), Math.round(22 * s), Math.round(24 * s), [255, 214, 122], 0.56 * neonStrength);
+    buf.rect(px - Math.round(2 * s), quayY - Math.round(34 * s), Math.round(6 * s), Math.round(2.2 * s), [255, 248, 214]);
   }
 
-  // Wet mirror asphalt reflecting ALL colorful neon signs, shopfronts & streetlights!
-  const roadBase: RGB = [16, 20, 40];
-  for (let y = streetY; y < buf.h; y++) {
-    const t = (y - streetY) / Math.max(1, buf.h - streetY);
-    const mirrorY = clamp(streetY - 1 - Math.round((y - streetY) * 1.15), 0, streetY - 1);
-    const ripple = Math.round(Math.sin(y * 0.6 + timeSec * 4.2) * (1.2 + t * 2.5) * s);
+  // 6) Silky Mirror-Like Wet Canal Water (horizontally smeared vertical neon ribbons — zero noisy confetti!)
+  const waterBase: RGB = isSunset ? [26, 18, 42] : isDaylight ? [34, 52, 82] : [9, 13, 28];
+  for (let y = waterY; y < buf.h; y++) {
+    const t = (y - waterY) / Math.max(1, buf.h - waterY);
+    const mirrorY = clamp(waterY - 1 - Math.round((y - waterY) * 1.4), 0, waterY - 1);
+    const wave = Math.sin(y * 0.48 - timeSec * 3.2) * (1.2 + t * 3.6) * s;
+    const bandTick = Math.sin(y * 0.9 - timeSec * 2.4) > 0.35;
     for (let x = 0; x < buf.w; x++) {
-      const src = buf.get(clamp(x + ripple, 0, buf.w - 1), mirrorY);
-      const puddle = Math.sin(x * 0.04) * Math.cos(y * 0.09) > -0.25 ? 0.56 : 0.28;
-      buf.set(x, y, ditherPick(mixRgb(roadBase, src, puddle * (1 - t * 0.28)), roadBase, t * 0.22, x, y));
+      // Soft 3-tap horizontal blur smears reflected lights into silky Blade-Runner neon streaks!
+      const sx0 = clamp(Math.round(x + wave), 0, buf.w - 1);
+      const sxL = clamp(sx0 - 2, 0, buf.w - 1);
+      const sxR = clamp(sx0 + 2, 0, buf.w - 1);
+      const c0 = buf.get(sx0, mirrorY);
+      const cL = buf.get(sxL, mirrorY);
+      const cR = buf.get(sxR, mirrorY);
+      const avg: RGB = [
+        Math.round((c0[0] * 2 + cL[0] + cR[0]) * 0.25),
+        Math.round((c0[1] * 2 + cL[1] + cR[1]) * 0.25),
+        Math.round((c0[2] * 2 + cL[2] + cR[2]) * 0.25),
+      ];
+      const reflMix = clamp(0.72 - t * 0.28 + (bandTick ? 0.14 : -0.06), 0.18, 0.88);
+      let col = ditherPick(mixRgb(waterBase, avg, reflMix), waterBase, t * 0.38, x, y);
+      if (y <= waterY + 1) {
+        col = mixRgb(col, [128, 192, 232], 0.42);
+      } else if (bandTick && rgbLuminance(avg) > 0.48 && (x + Math.round(wave)) % 3 === 0) {
+        col = mixRgb(col, [255, 246, 234], 0.24 * (1 - t * 0.6));
+      }
+      buf.set(x, y, col);
     }
   }
-  // Subtle dashed crosswalk lane line
-  for (let x = Math.round(12 * s); x < buf.w; x += Math.round(36 * s)) {
-    buf.blendRect(x, streetY + Math.round(34 * s), Math.round(18 * s), Math.max(2, Math.round(2.5 * s)), [164, 178, 210], 0.34);
+
+  // Animated raindrop ripple rings on wet canal surface
+  if (weather === "rain" || weather === "storm") {
+    for (let r = 0; r < 10; r++) {
+      const life = (timeSec * 1.3 + r * 0.37) % 1;
+      const rx = hash2(r, Math.floor(timeSec * 0.6 + r * 0.37), 818) * buf.w;
+      const ry = waterY + (0.14 + hash2(r, 9, 919) * 0.76) * (buf.h - waterY);
+      const radX = (2 + life * 9) * s;
+      const radY = (0.8 + life * 2.6) * s;
+      const a = (1 - life) * 0.55;
+      const rCol: RGB = r % 3 === 0 ? cyan : r % 3 === 1 ? magenta : [230, 242, 255];
+      for (let ang = 0; ang < 16; ang++) {
+        const th = (ang / 16) * Math.PI * 2;
+        buf.blend(rx + Math.cos(th) * radX, ry + Math.sin(th) * radY, rCol, a);
+      }
+    }
   }
 
-  drawWeatherParticles(buf, weather, timeSec, streetY);
+  drawWeatherParticles(buf, weather, timeSec, waterY);
 }
 
 /* -------------------------------------------------------------------------- */

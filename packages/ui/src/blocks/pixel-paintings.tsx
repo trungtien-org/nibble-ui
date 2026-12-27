@@ -3,7 +3,7 @@
  * name="pixel-painting"
  * type="block"
  * title="Pixel Painting"
- * description="Museum-framed 32-bit animated pixel art paintings (solar cosmos, sunlit ruins, hex wave orb) rendered with Bayer dithering."
+ * description="Museum-framed animated pixel art paintings (solar cosmos, sunlit ruins, hex wave orb, lunar phase) rendered with Bayer 4x4 dithering and 3D lighting."
  * dependencies="clsx,tailwind-merge"
  * registryDependencies="nibble-styles,nibble-provider"
  */
@@ -18,7 +18,11 @@ import { usePixelSound } from "../provider/NibbleProvider";
 /* Public Types                                                               */
 /* -------------------------------------------------------------------------- */
 
-export type PixelPaintingScene = "solar-cosmos" | "sunlit-ruins" | "hex-wave-orb";
+export type PixelPaintingScene =
+  | "solar-cosmos"
+  | "sunlit-ruins"
+  | "hex-wave-orb"
+  | "lunar-orbit";
 
 export interface PixelPaintingProps
   extends Omit<React.HTMLAttributes<HTMLElement>, "onChange"> {
@@ -44,6 +48,7 @@ const SCENE_ORDER: readonly PixelPaintingScene[] = [
   "solar-cosmos",
   "sunlit-ruins",
   "hex-wave-orb",
+  "lunar-orbit",
 ];
 
 const BIT_DEPTH_ORDER: readonly PixelBitDepth[] = ["8bit", "16bit", "32bit", "64bit"];
@@ -86,6 +91,13 @@ const SCENE_META: Record<PixelPaintingScene, SceneMeta> = {
     subtitleEn: "Rotating geodesic lattice · Rim-lit dither study",
     subtitleVi: "Mạng lục giác xoay · Hiệu ứng viền sáng dither",
     plateNo: "NO. 03",
+  },
+  "lunar-orbit": {
+    titleEn: "Lunar Phase",
+    titleVi: "Mặt Trăng Chuyển Pha",
+    subtitleEn: "Rotating 3D sphere · Phase shadow & earthshine",
+    subtitleVi: "Mặt cầu 3D xoay đều · Đổ bóng pha & ánh Trái Đất",
+    plateNo: "NO. 04",
   },
 };
 
@@ -658,6 +670,272 @@ function renderHexWaveOrb(w: number, h: number, timeSec: number, data: Uint8Clam
 }
 
 /* -------------------------------------------------------------------------- */
+/* Painting 4: Lunar Orbit (True 3D Spherical Phase Lighting + Rotation)      */
+/* -------------------------------------------------------------------------- */
+
+const LUNAR_SPACE_RAMP: readonly RGB[] = [
+  [4, 6, 16],
+  [9, 12, 28],
+  [16, 20, 44],
+  [26, 28, 62],
+  [42, 38, 78],
+];
+
+const LUNAR_LIT_RAMP: readonly RGB[] = [
+  [54, 62, 86],
+  [92, 102, 126],
+  [138, 146, 164],
+  [184, 188, 198],
+  [222, 224, 226],
+  [248, 246, 234],
+];
+
+const LUNAR_EARTHSHINE_RAMP: readonly RGB[] = [
+  [8, 12, 28],
+  [15, 22, 46],
+  [24, 34, 66],
+  [36, 48, 86],
+];
+
+interface LunarCrater {
+  x: number;
+  y: number;
+  z: number;
+  r: number;
+  depth: number;
+  rays: boolean;
+}
+
+const LUNAR_CRATERS: readonly LunarCrater[] = (() => {
+  const list: LunarCrater[] = [];
+  for (let i = 0; i < 42; i++) {
+    const u = hash2(i, 1, 701) * 1.88 - 0.94;
+    const phi = hash2(i, 2, 709) * Math.PI * 2;
+    const s = Math.sqrt(Math.max(0, 1 - u * u));
+    const isHero = i < 4;
+    const r = isHero ? 0.12 + hash2(i, 3, 719) * 0.05 : 0.045 + hash2(i, 3, 719) * 0.065;
+    const depth = isHero ? 0.42 : 0.18 + hash2(i, 4, 727) * 0.22;
+    list.push({
+      x: s * Math.cos(phi),
+      y: u,
+      z: s * Math.sin(phi),
+      r,
+      depth,
+      rays: i < 2,
+    });
+  }
+  return list;
+})();
+
+function sampleLunarHeight(ux: number, uy: number, uz: number): {
+  albedo: number;
+  craterH: number;
+} {
+  // Seamless 3D triplanar fbm (zero longitude wrap seam as moon rotates!)
+  const nXY = fbm(ux * 2.0 + 1.1, uy * 2.0 - 0.6, 17);
+  const nYZ = fbm(uy * 2.0 + 3.8, uz * 2.0 + 2.1, 41);
+  const nZX = fbm(uz * 2.0 - 2.6, ux * 2.0 + 3.4, 67);
+  const macro = (nXY + nYZ + nZX) / 3;
+
+  const dXY = fbm(ux * 7.2 - 0.5, uy * 7.2 + 1.8, 103);
+  const dZX = fbm(uz * 7.2 + 2.2, ux * 7.2 - 3.1, 131);
+  const micro = (dXY + dZX) * 0.5;
+
+  // Dramatic dark basaltic lunar maria (iconic recognizable Moon silhouette!)
+  const mareMask = clamp01((0.54 - macro) * 4.2);
+  let albedo = 0.78 - mareMask * 0.54 + (micro - 0.5) * 0.24;
+  let craterH = (micro - 0.5) * 0.22;
+
+  // Organically eroded 3D craters & subtle bright ejecta rims
+  const rimJitter = (micro - 0.5) * 0.14;
+  for (let i = 0; i < LUNAR_CRATERS.length; i++) {
+    const c = LUNAR_CRATERS[i];
+    const dot = ux * c.x + uy * c.y + uz * c.z;
+    if (dot < 0.8) continue;
+    const dx = ux - c.x;
+    const dy = uy - c.y;
+    const dz = uz - c.z;
+    const dist = Math.hypot(dx, dy, dz);
+    const nr = dist / c.r + rimJitter;
+    if (nr < 1.35) {
+      if (nr < 0.8) {
+        const bowl = Math.cos((nr / 0.8) * Math.PI * 0.5);
+        craterH -= bowl * c.depth;
+        albedo -= bowl * 0.14 * c.depth;
+      } else if (nr < 1.18) {
+        const rimT = Math.sin(((nr - 0.8) / 0.38) * Math.PI);
+        craterH += rimT * c.depth * 0.42;
+        albedo += rimT * 0.12;
+      }
+      if (c.rays && nr > 0.95 && nr < 1.35) {
+        const rayPat = Math.abs(Math.sin((dx - dy) * 32 + dz * 22));
+        if (rayPat > 0.84) albedo += (1 - (nr - 0.95) / 0.4) * 0.14;
+      }
+    }
+  }
+
+  return {
+    albedo: clamp01(albedo),
+    craterH,
+  };
+}
+
+function renderLunarOrbit(w: number, h: number, timeSec: number, data: Uint8ClampedArray): void {
+  const cx = w * 0.5;
+  const cy = h * 0.49;
+  const moonR = Math.min(w, h) * 0.365;
+
+  // Moon rotates steadily around its tilted polar axis
+  const spinAngle = timeSec * 0.22;
+  const cosSpin = Math.cos(spinAngle);
+  const sinSpin = Math.sin(spinAngle);
+  const tilt = 0.14;
+  const cosTilt = Math.cos(tilt);
+  const sinTilt = Math.sin(tilt);
+
+  // Orbiting directional sunlight produces smooth phases: Full -> Gibbous -> Half -> Crescent -> New
+  const lightAngle = -0.3 + timeSec * 0.45;
+  const rawLx = Math.sin(lightAngle);
+  const rawLy = -0.14;
+  const rawLz = Math.cos(lightAngle);
+  const lLen = Math.hypot(rawLx, rawLy, rawLz);
+  const lx = rawLx / lLen;
+  const ly = rawLy / lLen;
+  const lz = rawLz / lLen;
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const dx = x - cx;
+      const dy = y - cy;
+      const dist = Math.hypot(dx, dy);
+      const nr = dist / moonR;
+      const p = (y * w + x) * 4;
+      let rgb: RGB;
+
+      if (nr <= 1.0) {
+        const nx = dx / moonR;
+        const ny = dy / moonR;
+        const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+
+        // Tilt & spin sphere normal into lunar body coordinates
+        const ty = ny * cosTilt - nz * sinTilt;
+        const tz = ny * sinTilt + nz * cosTilt;
+        const ux = nx * cosSpin + tz * sinSpin;
+        const uz = -nx * sinSpin + tz * cosSpin;
+        const uy = ty;
+
+        // Sample height + finite-difference gradient for sculpted crater shadows along the terminator!
+        const surf = sampleLunarHeight(ux, uy, uz);
+        const eps = 0.025;
+        const hX = sampleLunarHeight(ux + eps, uy, uz).craterH;
+        const hY = sampleLunarHeight(ux, uy + eps, uz).craterH;
+        const gradX = (hX - surf.craterH) / eps;
+        const gradY = (hY - surf.craterH) / eps;
+
+        // Rotate tangent perturbation back toward view space
+        const pnx = nx - (gradX * cosSpin) * 0.24;
+        const pny = ny - (gradY * cosTilt) * 0.24;
+        const pnz = nz;
+        const pLen = Math.hypot(pnx, pny, pnz) || 1;
+        const ndotlPerturbed = (pnx * lx + pny * ly + pnz * lz) / pLen;
+        const geomNdotL = nx * lx + ny * ly + nz * lz;
+
+        if (geomNdotL > 0.01) {
+          // Illuminated side: Lommel-Seeliger-style regolith lighting + crisp crater relief
+          const diff = clamp01(ndotlPerturbed * 1.15);
+          const wrap = Math.pow(clamp01(geomNdotL), 0.56);
+          const termContrast = clamp01(geomNdotL / 0.16);
+          const relief = surf.albedo * (0.34 + 0.66 * (diff * 0.68 + wrap * 0.32));
+          const litVal = clamp01(relief * (0.48 + 0.52 * termContrast) + wrap * 0.12);
+          rgb = samplePaletteDither(LUNAR_LIT_RAMP, litVal, x, y);
+
+          // Soft terminator transition into cool indigo earthshine
+          if (geomNdotL < 0.14) {
+            const esVal = clamp01(0.18 + surf.albedo * 0.68 + (1 - nz) * 0.12);
+            const esCol = samplePaletteDither(LUNAR_EARTHSHINE_RAMP, esVal, x, y);
+            const blend = clamp01(1 - geomNdotL / 0.14);
+            rgb = blend > bayerAt(x, y) ? esCol : rgb;
+          }
+        } else {
+          // Shadowed side: cool blue-indigo Earthshine clearly revealing rotating maria & craters!
+          const rimES = Math.pow(1 - nz, 2.0) * 0.22;
+          const esVal = clamp01(0.12 + surf.albedo * 0.72 + surf.craterH * 0.28 + rimES);
+          rgb = samplePaletteDither(LUNAR_EARTHSHINE_RAMP, esVal, x, y);
+        }
+      } else {
+        // Deep starry space with faint tilted Milky Way ribbon
+        const neb = fbm(x / (w * 0.26) - 0.8, y / (h * 0.26) + 1.4, 83);
+        const milky = Math.exp(-Math.pow((y / h - 0.48 + (x / w - 0.5) * 0.55) * 3.4, 2));
+        const bgVal = clamp01(neb * 0.45 + milky * 0.42 - 0.14);
+        rgb = samplePaletteDither(LUNAR_SPACE_RAMP, bgVal, x, y);
+
+        // Soft Bayer-dithered optical halo strongest on the currently sunlit limb
+        const dirDot = (dx * lx + dy * ly) / Math.max(1, dist);
+        const litBoost = clamp01(0.24 + (dirDot * 0.5 + 0.5) * 0.76 * clamp01(0.55 + lz * 0.65));
+        const halo = Math.exp(-(nr - 1.0) * 3.8) * 0.72 * litBoost;
+        if (halo > 0.05 && halo > bayerAt(x, y)) {
+          rgb = mixRgb(rgb, [196, 214, 248], clamp01(halo * 0.78));
+        }
+      }
+
+      data[p] = rgb[0];
+      data[p + 1] = rgb[1];
+      data[p + 2] = rgb[2];
+      data[p + 3] = 255;
+    }
+  }
+
+  // Deterministic twinkling stars & diamond sparkles
+  const starCount = Math.round((w * h) / 620);
+  for (let i = 0; i < starCount; i++) {
+    const sx = Math.floor(hash2(i, 5, 401) * w);
+    const sy = Math.floor(hash2(i, 11, 419) * h);
+    if (Math.hypot(sx - cx, sy - cy) < moonR * 1.04) continue;
+    const tw = Math.sin(timeSec * (1.1 + (i % 5) * 0.35) + i * 2.7);
+    const p = (sy * w + sx) * 4;
+    const sc: RGB =
+      tw > 0.45
+        ? i % 4 === 0
+          ? [255, 242, 210]
+          : [224, 238, 255]
+        : [128, 146, 202];
+    data[p] = sc[0];
+    data[p + 1] = sc[1];
+    data[p + 2] = sc[2];
+    if (i % 14 === 0 && tw > 0.4 && sx > 0 && sx < w - 1 && sy > 0 && sy < h - 1) {
+      const dim: RGB = [138, 168, 224];
+      for (const off of [-1, 1, -w, w]) {
+        const op = p + off * 4;
+        data[op] = dim[0];
+        data[op + 1] = dim[1];
+        data[op + 2] = dim[2];
+      }
+    }
+  }
+
+  // Occasional shooting star arc across upper sky
+  const cycle = timeSec % 8.4;
+  if (cycle < 1.1) {
+    const prog = cycle / 1.1;
+    const hx = w * (0.14 + prog * 0.42);
+    const hy = h * (0.1 + prog * 0.16);
+    const tail = Math.round(w * 0.08);
+    for (let k = 0; k < tail; k++) {
+      const ix = Math.round(hx - k);
+      const iy = Math.round(hy - k * 0.36);
+      if (ix < 0 || ix >= w || iy < 0 || iy >= h) continue;
+      if (Math.hypot(ix - cx, iy - cy) < moonR * 1.05) continue;
+      const f = 1 - k / tail;
+      const p = (iy * w + ix) * 4;
+      const col = mixRgb([data[p], data[p + 1], data[p + 2]], [244, 248, 255], f * 0.85);
+      data[p] = col[0];
+      data[p + 1] = col[1];
+      data[p + 2] = col[2];
+    }
+  }
+}
+
+/* -------------------------------------------------------------------------- */
 /* Tiny Inline Icons                                                          */
 /* -------------------------------------------------------------------------- */
 
@@ -731,8 +1009,10 @@ export function PixelPainting({
         renderSolarCosmos(dims.w, dims.h, timeSec, img.data);
       } else if (scene === "sunlit-ruins") {
         renderSunlitRuins(dims.w, dims.h, timeSec, img.data);
-      } else {
+      } else if (scene === "hex-wave-orb") {
         renderHexWaveOrb(dims.w, dims.h, timeSec, img.data);
+      } else {
+        renderLunarOrbit(dims.w, dims.h, timeSec, img.data);
       }
       ctx.putImageData(img, 0, 0);
     };

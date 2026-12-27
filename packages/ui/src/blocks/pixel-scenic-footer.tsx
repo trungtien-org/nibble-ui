@@ -3,7 +3,7 @@
  * name="pixel-scenic-footer"
  * type="block"
  * title="Pixel Scenic Footer"
- * description="Reusable animated 8-bit/16-bit/32-bit pixel-art scenic footer and canvas block with Bayer 4x4 dithering and 60fps Canvas 2D motion across three curated presets (meadow-sky, sakura-pagoda, night-cottage), working newsletter form, bilingual EN/VI labels, and SSR/jsdom-safe fallback."
+ * description="Reusable animated 8-bit/16-bit/32-bit/64-bit pixel-art scenic footer and canvas block with Bayer 4x4 dithering and 60fps Canvas 2D motion across three curated presets (meadow-sky, sakura-pagoda, night-cottage grand ancient Chinese temple), working newsletter form, bilingual EN/VI labels, and SSR/jsdom-safe fallback."
  * dependencies="clsx,tailwind-merge"
  * registryDependencies="nibble-styles,nibble-provider,pixel-icons"
  */
@@ -1349,33 +1349,52 @@ function drawSakuraFrame(
 }
 
 /* -------------------------------------------------------------------------- */
-/* Scene 3: Night Cottage (Dithered Starry Sky, Glowing Cabin, Fireflies)     */
+/* Scene 3: Night Temple (Grand Ancient Chinese Temple, Lanterns & Lotus Pond)*/
 /* -------------------------------------------------------------------------- */
 
 const NIGHT_SKY_STOPS: readonly RGB[] = [
-  hexToRgb("#080c20"),
-  hexToRgb("#11193b"),
-  hexToRgb("#1c2b59"),
-  hexToRgb("#2b3f74"),
-  hexToRgb("#3c5286"),
+  hexToRgb("#060a1c"),
+  hexToRgb("#0d1534"),
+  hexToRgb("#172450"),
+  hexToRgb("#25376a"),
+  hexToRgb("#35487b"),
 ];
-const NIGHT_MTN_FAR = hexToRgb("#121a38");
-const NIGHT_MTN_NEAR = hexToRgb("#172442");
-const NIGHT_HILL_BACK = hexToRgb("#14282b");
-const NIGHT_HILL_FRONT = hexToRgb("#1c3633");
-const NIGHT_GRASS_TIP = hexToRgb("#2a4a3f");
+const NIGHT_MTN_FAR = hexToRgb("#101936");
+const NIGHT_MTN_NEAR = hexToRgb("#14223f");
+const NIGHT_HILL_BACK = hexToRgb("#122629");
 const NIGHT_MOON = hexToRgb("#fef6d8");
-const NIGHT_MOON_HALO = hexToRgb("#6e7fa8");
-const NIGHT_ROOF_DARK = hexToRgb("#1e2130");
-const NIGHT_ROOF_LIGHT = hexToRgb("#31364f");
-const NIGHT_WALL_SHADE = hexToRgb("#2a2630");
-const NIGHT_WALL_LIT = hexToRgb("#4f3e34");
-const NIGHT_TIMBER = hexToRgb("#1c171b");
-const NIGHT_WINDOW = hexToRgb("#fde68a");
-const NIGHT_WINDOW_WARM = hexToRgb("#f59e0b");
-const NIGHT_PINE_DARK = hexToRgb("#0e1c20");
-const NIGHT_PINE_LIGHT = hexToRgb("#1c3334");
-const NIGHT_PATH = hexToRgb("#3b3a36");
+const NIGHT_MOON_CRATER = hexToRgb("#d6cfa8");
+const NIGHT_MOON_HALO = hexToRgb("#6e84b8");
+
+// Ancient Chinese temple palette (glazed jade-slate roof, crimson lacquer pillars, warm gold sanctuary)
+const TEMPLE_TILE_DEEP = hexToRgb("#0f1f27");
+const TEMPLE_TILE_DARK = hexToRgb("#183039");
+const TEMPLE_TILE_MID = hexToRgb("#264952");
+const TEMPLE_TILE_LIGHT = hexToRgb("#3e6e76");
+const TEMPLE_GOLD_DARK = hexToRgb("#b27c24");
+const TEMPLE_GOLD_MID = hexToRgb("#dfa93a");
+const TEMPLE_GOLD_BRIGHT = hexToRgb("#fde080");
+const TEMPLE_CRIMSON_DARK = hexToRgb("#5d161b");
+const TEMPLE_CRIMSON_MID = hexToRgb("#8f2428");
+const TEMPLE_CRIMSON_LIGHT = hexToRgb("#bd3a36");
+const TEMPLE_WOOD_DARK = hexToRgb("#221518");
+const TEMPLE_WALL_SHADE = hexToRgb("#3b2824");
+const TEMPLE_STONE_DARK = hexToRgb("#2b3240");
+const TEMPLE_STONE_MID = hexToRgb("#455066");
+const TEMPLE_STONE_LIGHT = hexToRgb("#687692");
+const TEMPLE_GLOW_AMBER = hexToRgb("#f59e0b");
+const TEMPLE_GLOW_WARM = hexToRgb("#fde68a");
+const TEMPLE_GLOW_CORE = hexToRgb("#fff6cc");
+const TEMPLE_LANTERN_BRIGHT = hexToRgb("#ff6644");
+const TEMPLE_PINE_DARK = hexToRgb("#0b1a1e");
+const TEMPLE_PINE_MID = hexToRgb("#152c2d");
+const TEMPLE_PINE_LIGHT = hexToRgb("#254643");
+const TEMPLE_TRUNK = hexToRgb("#281d1d");
+const TEMPLE_WATER_DEEP = hexToRgb("#0a1426");
+const TEMPLE_WATER_MID = hexToRgb("#14263f");
+const TEMPLE_LOTUS_PAD = hexToRgb("#1a3d34");
+const TEMPLE_LOTUS_PINK = hexToRgb("#e892a8");
+const TEMPLE_LOTUS_CREAM = hexToRgb("#f7d8dc");
 
 interface NightStar {
   x: number;
@@ -1385,42 +1404,179 @@ interface NightStar {
   big: boolean;
 }
 
+interface NightLantern {
+  x: number;
+  y: number;
+  size: number;
+  phase: number;
+}
+
 interface NightLayers {
   base: HTMLCanvasElement | null;
+  pondReflectSource: HTMLCanvasElement | null;
   stars: NightStar[];
+  lanterns: NightLantern[];
+}
+
+function drawSweepingRoof(
+  buf: PixelBuffer,
+  cx: number,
+  topY: number,
+  bottomY: number,
+  topHalfW: number,
+  bottomHalfW: number,
+  upturn: number,
+  tileCols: number,
+): void {
+  const height = bottomY - topY;
+  const cols = Math.max(8, Math.round(bottomHalfW * 2));
+
+  // Build crisp sweeping roof tile silhouette with concave profile & upturned corner eaves
+  for (let i = -Math.ceil(bottomHalfW); i <= Math.ceil(bottomHalfW); i++) {
+    const absNorm = Math.abs(i) / Math.max(1, bottomHalfW);
+    const vx = cx + i;
+
+    // Dramatic upturned Chinese eave curve near outer tips (đầu đao cong vút)
+    const tipCurl = Math.pow(clamp((absNorm - 0.56) / 0.44, 0, 1), 2.15) * upturn;
+    const eaveY = bottomY - tipCurl;
+
+    // Concave sagging roofline slope from ridge crest down to sweeping eave
+    const slopeNorm = clamp((Math.abs(i) - topHalfW) / Math.max(1, bottomHalfW - topHalfW), 0, 1);
+    const ridgeY = Math.abs(i) <= topHalfW ? topY : topY + Math.pow(slopeNorm, 0.72) * (height - tipCurl * 0.55);
+
+    const y0 = Math.round(ridgeY * buf.sy);
+    const y1 = Math.round((eaveY + 2.2) * buf.sy);
+    const isRib = Math.abs(Math.round((i / Math.max(1, bottomHalfW)) * tileCols * 0.5)) % 2 === 0;
+    const x = buf.toX(vx);
+
+    for (let y = y0; y <= y1; y++) {
+      const vt = (y - y0) / Math.max(1, y1 - y0);
+      let col: RGB;
+      if (vt < 0.14) {
+        col = absNorm > 0.78 ? TEMPLE_GOLD_MID : TEMPLE_TILE_LIGHT;
+      } else if (vt > 0.86) {
+        col = isRib ? TEMPLE_GOLD_DARK : TEMPLE_TILE_DEEP;
+      } else if (isRib) {
+        col = vt < 0.5 ? TEMPLE_TILE_LIGHT : TEMPLE_TILE_MID;
+      } else {
+        col = vt < 0.45 ? TEMPLE_TILE_MID : TEMPLE_TILE_DARK;
+      }
+      if (cols > 0) buf.set(x, y, col);
+    }
+
+    // Golden glazed fascia trim along underside edge of sweeping eave
+    buf.set(x, buf.toY(eaveY + 1.4), absNorm > 0.82 ? TEMPLE_GOLD_BRIGHT : TEMPLE_GOLD_MID);
+    buf.set(x, buf.toY(eaveY + 2.4), TEMPLE_TILE_DEEP);
+  }
+
+  // Ornate dragon-horn upturned wingtips (xiên cong sắc nét)
+  for (const dir of [-1, 1]) {
+    const tipX = cx + dir * bottomHalfW;
+    const tipY = bottomY - upturn;
+    buf.lineV(tipX - dir * 5, tipY + 3, tipX + dir * 4, tipY - 3, TEMPLE_GOLD_MID, 1.5);
+    buf.lineV(tipX, tipY, tipX + dir * 6, tipY - 6, TEMPLE_GOLD_BRIGHT, 1.2);
+    buf.rect(tipX + dir * 4.5, tipY - 7.5, 2, 2, TEMPLE_GOLD_BRIGHT);
+  }
+
+  // Thick imperial golden-glazed top ridge beam
+  buf.rect(cx - topHalfW - 2, topY - 2, topHalfW * 2 + 4, 3.2, TEMPLE_TILE_DEEP);
+  buf.rect(cx - topHalfW - 1, topY - 1.5, topHalfW * 2 + 2, 1.8, TEMPLE_GOLD_MID);
+  buf.rect(cx - topHalfW, topY - 1.5, topHalfW * 2, 0.9, TEMPLE_GOLD_BRIGHT);
+}
+
+function drawAncientPine(
+  buf: PixelBuffer,
+  baseX: number,
+  baseY: number,
+  height: number,
+  leanDir: number,
+  seed: number,
+): void {
+  // Gnarled twisting trunk
+  const pts: (readonly [number, number, number])[] = [
+    [baseX, baseY + 2, 3.6],
+    [baseX + leanDir * 6, baseY - height * 0.28, 2.8],
+    [baseX + leanDir * 14, baseY - height * 0.56, 2.1],
+    [baseX + leanDir * 7, baseY - height * 0.82, 1.5],
+    [baseX + leanDir * 12, baseY - height, 0.9],
+  ];
+  buf.taperedSplineV(pts, { dark: TEMPLE_WOOD_DARK, mid: TEMPLE_TRUNK, light: hexToRgb("#463230") }, seed, 20);
+
+  // Horizontal sculptural pine-needle pads (classical Chinese ink style)
+  const pads: readonly (readonly [number, number, number, number])[] = [
+    [baseX - leanDir * 9, baseY - height * 0.44, 13, 5.5],
+    [baseX + leanDir * 22, baseY - height * 0.54, 15, 6],
+    [baseX - leanDir * 2, baseY - height * 0.72, 16, 6.2],
+    [baseX + leanDir * 18, baseY - height * 0.82, 13, 5],
+    [baseX + leanDir * 10, baseY - height - 2, 14, 5.5],
+  ];
+  for (let i = 0; i < pads.length; i++) {
+    const [px, py, rx, ry] = pads[i];
+    buf.lineV(baseX + leanDir * (i % 2 === 0 ? 8 : 12), py + 3, px, py + 1, TEMPLE_TRUNK, 1.2);
+    buf.discV(px, py + 1.5, rx, ry, TEMPLE_PINE_DARK, 0.95);
+    buf.discV(px, py, rx * 0.9, ry * 0.78, TEMPLE_PINE_MID, 0.92);
+    buf.discV(px - leanDir * 2, py - 1.6, rx * 0.65, ry * 0.48, TEMPLE_PINE_LIGHT, 0.72);
+  }
+}
+
+function drawLatticeWindow(buf: PixelBuffer, wx: number, wy: number, ww: number, wh: number): void {
+  buf.rect(wx - 1.2, wy - 1.2, ww + 2.4, wh + 2.4, TEMPLE_WOOD_DARK);
+  buf.rect(wx, wy, ww, wh, TEMPLE_GLOW_AMBER);
+  buf.rect(wx + 1, wy + 1, ww - 2, wh - 2, TEMPLE_GLOW_WARM);
+  buf.rect(wx + 2.2, wy + 2.2, ww - 4.4, wh * 0.42, TEMPLE_GLOW_CORE);
+  // Crisp Chinese fretwork lattice bars
+  buf.lineV(wx + ww * 0.5, wy, wx + ww * 0.5, wy + wh, TEMPLE_WOOD_DARK, 0.9);
+  buf.lineV(wx, wy + wh * 0.5, wx + ww, wy + wh * 0.5, TEMPLE_WOOD_DARK, 0.9);
+  buf.lineV(wx + 1, wy + 1, wx + ww - 1, wy + wh - 1, TEMPLE_WOOD_DARK, 0.65);
+  buf.lineV(wx + ww - 1, wy + 1, wx + 1, wy + wh - 1, TEMPLE_WOOD_DARK, 0.65);
 }
 
 function buildNightLayers(w: number, h: number): NightLayers {
   const buf = new PixelBuffer(w, h);
+  const waterY = 228;
 
-  // 1) Deep Bayer-dithered indigo sky
+  // 1) Deep Bayer-dithered indigo night sky
   for (let y = 0; y < h; y++) {
-    const t = clamp((y / h) * 1.18, 0, 1);
+    const t = clamp((y / waterY) * 1.12, 0, 1);
     for (let x = 0; x < w; x++) {
-      const base = ditherPick(t, x, y, NIGHT_SKY_STOPS);
-      buf.set(x, y, base);
+      buf.set(x, y, ditherPick(t, x, y, NIGHT_SKY_STOPS));
     }
   }
 
-  // 2) Crescent moon + dithered soft silver halo (placed cleanly in clear sky between brand & nav)
+  // Faint diagonal Milky Way dust stream behind moon and temple roof
+  for (let y = 0; y < Math.round(waterY * buf.sy); y++) {
+    const vy = (y / h) * VIRTUAL_H;
+    const centerVx = 95 + vy * 0.85 + Math.sin(vy * 0.04) * 14;
+    for (let x = 0; x < w; x++) {
+      const vx = (x / w) * VIRTUAL_W;
+      const dist = Math.abs(vx - centerVx) / 48;
+      if (dist < 1) {
+        const prob = (1 - dist * dist) * 0.16;
+        if (prob > bayerAt(x, y)) {
+          buf.set(x, y, hash2(x >> 1, y >> 1, 911) > 0.55 ? hexToRgb("#4f5d96") : hexToRgb("#37447a"), 110);
+        }
+      }
+    }
+  }
+
+  // 2) Crescent moon with subtle crater texture & silver Bayer halo (open dark sky between brand & temple!)
   const mx = 228;
-  const my = 68;
-  for (let y = Math.floor((my - 44) * buf.sy); y <= Math.ceil((my + 44) * buf.sy); y++) {
-    for (let x = Math.floor((mx - 44) * buf.sx); x <= Math.ceil((mx + 44) * buf.sx); x++) {
+  const my = 96;
+  for (let y = Math.floor((my - 36) * buf.sy); y <= Math.ceil((my + 36) * buf.sy); y++) {
+    for (let x = Math.floor((mx - 36) * buf.sx); x <= Math.ceil((mx + 36) * buf.sx); x++) {
       const vx = (x / w) * VIRTUAL_W;
       const vy = (y / h) * VIRTUAL_H;
       const d = Math.hypot(vx - mx, vy - my);
-      if (d > 13.5 && d < 42) {
-        const density = Math.pow(1 - (d - 13.5) / 28.5, 2.3) * 0.55;
+      if (d > 11.5 && d < 35) {
+        const density = Math.pow(1 - (d - 11.5) / 23.5, 2.3) * 0.52;
         buf.ditherSet(x, y, NIGHT_MOON_HALO, density);
       }
     }
   }
-  // Draw true crescent by skipping pixels inside the shadow cutout so dithered sky shows seamlessly!
-  const moonR = 13;
-  const shadowCx = mx + 6.2;
-  const shadowCy = my - 3.0;
-  const shadowR = 11.2;
+  const moonR = 11.5;
+  const shadowCx = mx + 5.2;
+  const shadowCy = my - 2.3;
+  const shadowR = 10.0;
   for (let y = Math.floor((my - moonR - 1) * buf.sy); y <= Math.ceil((my + moonR + 1) * buf.sy); y++) {
     const vy = (y / h) * VIRTUAL_H;
     for (let x = Math.floor((mx - moonR - 1) * buf.sx); x <= Math.ceil((mx + moonR + 1) * buf.sx); x++) {
@@ -1428,143 +1584,240 @@ function buildNightLayers(w: number, h: number): NightLayers {
       const inOuter = Math.hypot(vx - mx, vy - my) <= moonR;
       const inInner = Math.hypot(vx - shadowCx, vy - shadowCy) <= shadowR;
       if (inOuter && !inInner) {
-        buf.set(x, y, NIGHT_MOON);
+        const isCrater =
+          Math.hypot(vx - (mx - 5), vy - (my + 1.8)) < 1.9 ||
+          Math.hypot(vx - (mx - 2.5), vy - (my - 4.2)) < 1.5;
+        buf.set(x, y, isCrater ? NIGHT_MOON_CRATER : NIGHT_MOON);
       }
     }
   }
 
-  // 3) Layered mountain silhouettes
+  // 3) Layered misty distant mountains framing the grand temple
   for (let x = 0; x < w; x++) {
     const vx = (x / w) * VIRTUAL_W;
-    const farY = 188 - Math.sin(vx * 0.017) * 18 - Math.cos(vx * 0.043 + 1.2) * 8;
-    const nearY = 204 - Math.sin(vx * 0.023 + 2.4) * 14 - Math.cos(vx * 0.051) * 6;
-    for (let y = Math.round(farY * buf.sy); y < h; y++) {
+    const farY = 186 - Math.sin(vx * 0.015 + 0.6) * 24 - Math.cos(vx * 0.036) * 10;
+    const nearY = 206 - Math.sin(vx * 0.02 + 2.2) * 16 - Math.cos(vx * 0.044 + 0.4) * 6;
+    for (let y = Math.round(farY * buf.sy); y < Math.round(waterY * buf.sy); y++) {
       buf.set(x, y, NIGHT_MTN_FAR);
     }
-    for (let y = Math.round(nearY * buf.sy); y < h; y++) {
+    for (let y = Math.round(nearY * buf.sy); y < Math.round(waterY * buf.sy); y++) {
       buf.set(x, y, NIGHT_MTN_NEAR);
     }
   }
-
-  // 4) Rolling night meadow hills
+  // Low misty valley bank along right shore
   for (let x = 0; x < w; x++) {
     const vx = (x / w) * VIRTUAL_W;
-    const backY = 222 - Math.sin(vx * 0.014 + 0.5) * 9;
-    const frontY = 236 - Math.cos(vx * 0.019 - 0.6) * 7;
-    for (let y = Math.round(backY * buf.sy); y < h; y++) {
+    const shoreY = vx > 215 ? 218 - Math.sin((vx - 215) * 0.024) * 7 : 226 - Math.sin(vx * 0.02) * 2.5;
+    for (let y = Math.round(shoreY * buf.sy); y < Math.round(waterY * buf.sy); y++) {
       buf.set(x, y, NIGHT_HILL_BACK);
     }
-    const fy = Math.round(frontY * buf.sy);
-    for (let y = fy; y < h; y++) {
-      const n = hash2(x, y, 811);
-      buf.set(x, y, n > 0.92 ? NIGHT_GRASS_TIP : NIGHT_HILL_FRONT);
-    }
-    buf.set(x, fy, NIGHT_GRASS_TIP);
   }
 
-  // Curving stepping-stone path leading from cottage door
-  for (let i = 0; i < 11; i++) {
-    const t = i / 10;
-    const px = 368 - t * 34 + Math.sin(t * Math.PI) * 10;
-    const py = 239 + t * 29;
-    buf.discV(px, py, 3.8 + t * 2.2, 1.5 + t * 0.6, NIGHT_PATH);
-  }
+  // 4) Ancient Chinese black pine trees framing courtyard flanks
+  drawAncientPine(buf, 232, 224, 62, 1, 701);
+  drawAncientPine(buf, 466, 225, 68, -1, 733);
 
-  // Bayer-dithered warm golden light pool cast on the meadow in front of the cottage
-  for (let vy = 228; vy <= 264; vy++) {
-    for (let vx = 328; vx <= 416; vx++) {
-      const dx = (vx - 368) / 42;
-      const dy = (vy - 242) / 18;
+  // --------------------------------------------------------------------------
+  // 5) GRAND ANCIENT CHINESE TEMPLE (Cổ Tự Trùng Diêm — 2×–2.5× larger scale!)
+  // --------------------------------------------------------------------------
+  const tcx = 356;
+
+  // Soft Bayer-dithered warm golden glow radiating gently into the night sky behind the temple
+  for (let vy = 112; vy <= 228; vy++) {
+    for (let vx = tcx - 102; vx <= tcx + 102; vx++) {
+      const dx = (vx - tcx) / 102;
+      const dy = (vy - 178) / 62;
       const d2 = dx * dx + dy * dy;
       if (d2 < 1) {
-        const glow = Math.pow(1 - d2, 1.7) * 0.58;
-        const x = buf.toX(vx);
-        const y = buf.toY(vy);
-        if (glow > bayerAt(x, y)) {
-          buf.set(x, y, NIGHT_WINDOW_WARM, 140);
+        const prob = Math.pow(1 - d2, 1.8) * 0.32;
+        const px = buf.toX(vx);
+        const py = buf.toY(vy);
+        if (prob > bayerAt(px, py)) {
+          buf.set(px, py, TEMPLE_GLOW_AMBER, 85);
         }
       }
     }
   }
 
-  // 5) Dark spruce trees framing the cottage
-  const drawPine = (vx: number, baseY: number, height: number, width: number) => {
-    buf.rect(vx - 1.4, baseY - 6, 2.8, 7, NIGHT_TIMBER);
-    const tiers = 4;
-    for (let t = 0; t < tiers; t++) {
-      const topY = baseY - height + t * (height * 0.2);
-      const tierH = height * 0.34;
-      const tierW = width * (0.45 + t * 0.22);
-      for (let dy = 0; dy <= tierH; dy++) {
-        const hw = (dy / tierH) * tierW;
-        buf.lineV(vx - hw, topY + dy, vx + hw, topY + dy, NIGHT_PINE_DARK, 1.0);
-        buf.lineV(vx, topY + dy, vx + hw * 0.65, topY + dy, NIGHT_PINE_LIGHT, 0.8);
-      }
-    }
-  };
-  drawPine(288, 238, 42, 13);
-  drawPine(306, 240, 32, 10);
-  drawPine(432, 239, 46, 15);
-  drawPine(454, 242, 36, 12);
-  drawPine(38, 238, 28, 9);
-
-  // 6) Cozy wooden cottage
-  const cx = 338;
-  const cy = 205;
-  const cw = 64;
-  const ch = 34;
-  // Stone chimney
-  buf.rect(cx + 46, cy - 19, 8, 20, hexToRgb("#3a3c4a"));
-  buf.rect(cx + 45, cy - 20, 10, 3, hexToRgb("#4f5266"));
-  // Walls (warm lit right side, cool moonlit left)
-  buf.rect(cx + 4, cy, cw - 8, ch, NIGHT_WALL_SHADE);
-  buf.rect(cx + 28, cy, 32, ch, NIGHT_WALL_LIT);
-  // Timber beams
-  buf.rect(cx + 4, cy, 3, ch, NIGHT_TIMBER);
-  buf.rect(cx + cw - 7, cy, 3, ch, NIGHT_TIMBER);
-  buf.rect(cx + 4, cy + 16, cw - 8, 2.2, NIGHT_TIMBER);
-  // Pitched gabled roof
-  for (let dy = 0; dy <= 16; dy++) {
-    const t = dy / 16;
-    const hw = 10 + t * (cw * 0.5 + 4);
-    const y = cy - 15 + dy;
-    buf.lineV(cx + cw * 0.5 - hw, y, cx + cw * 0.5 + hw, y, dy % 3 === 0 ? NIGHT_ROOF_LIGHT : NIGHT_ROOF_DARK, 1.0);
+  // A. Carved Granite Stone Foundation Terrace & Imperial Staircase (y: 204..228)
+  buf.rect(tcx - 84, 212, 168, 16, TEMPLE_STONE_DARK);
+  buf.rect(tcx - 86, 210, 172, 3, TEMPLE_STONE_LIGHT);
+  buf.rect(tcx - 74, 203, 148, 8, TEMPLE_STONE_MID);
+  buf.rect(tcx - 76, 201.5, 152, 2.2, TEMPLE_STONE_LIGHT);
+  // Ashlar masonry blocks
+  for (let bx = tcx - 72; bx <= tcx + 70; bx += 14) {
+    buf.lineV(bx, 203, bx, 210, TEMPLE_STONE_DARK, 0.8);
+    buf.lineV(bx + 7, 213, bx + 7, 226, TEMPLE_WOOD_DARK, 0.8);
   }
-  buf.lineV(cx - 4, cy + 1, cx + cw + 4, cy + 1, NIGHT_TIMBER, 1.6);
-  // Arched wooden door + porch awning
-  buf.rect(cx + 26, cy + 18, 12, 16, NIGHT_TIMBER);
-  buf.rect(cx + 28, cy + 20, 8, 14, hexToRgb("#543929"));
-  buf.rect(cx + 34, cy + 26, 1.5, 1.5, NIGHT_WINDOW);
-  // Glowing multi-pane windows
-  const drawWindow = (wx: number, wy: number) => {
-    buf.rect(wx - 1, wy - 1, 13, 12, NIGHT_TIMBER);
-    buf.rect(wx, wy, 11, 10, NIGHT_WINDOW_WARM);
-    buf.rect(wx + 1, wy + 1, 9, 8, NIGHT_WINDOW);
-    buf.lineV(wx + 5.5, wy, wx + 5.5, wy + 10, NIGHT_TIMBER, 1.0);
-    buf.lineV(wx, wy + 5, wx + 11, wy + 5, NIGHT_TIMBER, 1.0);
-  };
-  drawWindow(cx + 11, cy + 11);
-  drawWindow(cx + 42, cy + 11);
-  // Hanging porch lantern
-  buf.lineV(cx + 23, cy + 18, cx + 23, cy + 21, NIGHT_TIMBER, 0.8);
-  buf.rect(cx + 22, cy + 21, 2.5, 3, NIGHT_WINDOW);
+  // Stone balustrade posts & carved railings flanking terrace
+  for (const bx of [tcx - 74, tcx - 52, tcx - 28, tcx + 28, tcx + 52, tcx + 74]) {
+    buf.rect(bx - 1.6, 195, 3.2, 8, TEMPLE_STONE_MID);
+    buf.rect(bx - 2, 193.5, 4, 2, TEMPLE_STONE_LIGHT);
+  }
+  buf.rect(tcx - 74, 197.5, 46, 1.5, TEMPLE_STONE_LIGHT);
+  buf.rect(tcx + 28, 197.5, 46, 1.5, TEMPLE_STONE_LIGHT);
 
-  // Deterministic twinkling stars
+  // Central grand stone staircase descending right to the lotus pond bank
+  for (let step = 0; step < 6; step++) {
+    const sy = 204 + step * 3.8;
+    const sw = 32 + step * 2.4;
+    buf.rect(tcx - sw * 0.5, sy, sw, 2.4, step % 2 === 0 ? TEMPLE_STONE_LIGHT : TEMPLE_STONE_MID);
+    buf.rect(tcx - sw * 0.5, sy + 2.2, sw, 1.6, TEMPLE_STONE_DARK);
+  }
+  // Sloped dragon stone balustrade walls flanking staircase
+  buf.lineV(tcx - 16, 202, tcx - 22, 226, TEMPLE_STONE_LIGHT, 2.2);
+  buf.lineV(tcx + 16, 202, tcx + 22, 226, TEMPLE_STONE_LIGHT, 2.2);
+
+  // Twin glowing stone lanterns (Thạch Đăng) beside bottom terrace steps
+  for (const lx of [tcx - 32, tcx + 32]) {
+    buf.rect(lx - 2.5, 220, 5, 7, TEMPLE_STONE_MID);
+    buf.rect(lx - 3, 214, 6, 6, TEMPLE_STONE_DARK);
+    buf.rect(lx - 1.6, 215.2, 3.2, 3.6, TEMPLE_GLOW_WARM);
+    buf.rect(lx - 4, 212, 8, 2.5, TEMPLE_STONE_LIGHT);
+    buf.rect(lx - 1.2, 210, 2.4, 2, TEMPLE_STONE_LIGHT);
+    buf.discV(lx, 217, 9, 7, TEMPLE_GLOW_AMBER, 0.22);
+  }
+
+  // Bronze incense burner (Lư hương đồng) perched on terrace left wing
+  const incX = tcx - 56;
+  buf.rect(incX - 4, 198, 8, 4.5, TEMPLE_STONE_DARK);
+  buf.rect(incX - 3, 199, 6, 2.5, hexToRgb("#5d4b37"));
+  buf.rect(incX - 4.5, 197, 9, 1.5, TEMPLE_GOLD_DARK);
+  buf.rect(incX - 1.5, 196.2, 3, 1, TEMPLE_LANTERN_BRIGHT);
+
+  // B. Lower Main Sanctuary Hall (Đại Điện — width 134px, height 48px!)
+  const h1X = tcx - 67;
+  const h1Y = 154;
+  const h1W = 134;
+  const h1H = 48;
+  buf.rect(h1X, h1Y, h1W, h1H, TEMPLE_WALL_SHADE);
+  // Deep shadow cast beneath lower wide eaves
+  buf.rect(h1X, h1Y, h1W, 7, TEMPLE_WOOD_DARK);
+  // Ornate painted Dou-gong eaves bracket frieze (đấu củng jade / gold / crimson)
+  for (let dx = h1X + 4; dx < h1X + h1W - 4; dx += 8) {
+    buf.rect(dx, h1Y + 2, 5, 3, TEMPLE_TILE_LIGHT);
+    buf.rect(dx + 1, h1Y + 4.8, 3, 2, TEMPLE_GOLD_MID);
+  }
+  // Crimson-lacquered grand columns across front facade
+  const pillars1 = [h1X + 2, h1X + 28, h1X + 48, h1X + 82, h1X + 102, h1X + h1W - 7];
+  for (const px of pillars1) {
+    buf.rect(px, h1Y + 6, 5.2, h1H - 6, TEMPLE_CRIMSON_DARK);
+    buf.rect(px + 0.8, h1Y + 6, 3.4, h1H - 6, TEMPLE_CRIMSON_MID);
+    buf.rect(px + 1.2, h1Y + 6, 1.2, h1H - 6, TEMPLE_CRIMSON_LIGHT);
+    // Stone column plinth
+    buf.rect(px - 0.8, h1Y + h1H - 3.5, 6.8, 3.5, TEMPLE_STONE_LIGHT);
+  }
+  // 4 Glowing rice-paper Chinese lattice windows flanking sanctuary
+  drawLatticeWindow(buf, h1X + 10, h1Y + 18, 15, 22);
+  drawLatticeWindow(buf, h1X + 35, h1Y + 18, 11, 22);
+  drawLatticeWindow(buf, h1X + 89, h1Y + 18, 11, 22);
+  drawLatticeWindow(buf, h1X + 109, h1Y + 18, 15, 22);
+  // Luminous open Grand Sanctuary Portal in center
+  buf.rect(tcx - 16, h1Y + 15, 32, h1H - 15, TEMPLE_WOOD_DARK);
+  buf.rect(tcx - 13, h1Y + 18, 26, h1H - 18, TEMPLE_GLOW_AMBER);
+  buf.rect(tcx - 11, h1Y + 20, 22, h1H - 20, TEMPLE_GLOW_WARM);
+  buf.rect(tcx - 7, h1Y + 24, 14, 12, TEMPLE_GLOW_CORE);
+  // Sanctuary golden statue / altar silhouette inside glowing doorway
+  buf.rect(tcx - 5, h1Y + 38, 10, 10, TEMPLE_CRIMSON_DARK);
+  buf.discV(tcx, h1Y + 31, 3.5, 4.5, hexToRgb("#7c4e18"));
+  buf.discV(tcx, h1Y + 25.5, 2.1, 2.2, hexToRgb("#7c4e18"));
+  // Imperial gold-framed vertical plaque (hoành phi) centered above portal
+  buf.rect(tcx - 15, h1Y + 7.5, 30, 7, TEMPLE_GOLD_MID);
+  buf.rect(tcx - 13.5, h1Y + 8.8, 27, 4.4, TEMPLE_CRIMSON_DARK);
+  // Decorative pixel calligraphy strokes inside plaque (clean minimal dashes)
+  for (let sIdx = 0; sIdx < 3; sIdx++) {
+    const sx = tcx - 8 + sIdx * 7;
+    buf.rect(sx, h1Y + 10, 3, 2, TEMPLE_GOLD_BRIGHT);
+  }
+
+  // C. Lower Sweeping Double-Eave Glazed Roof (mái tầng 1 cong vút)
+  drawSweepingRoof(buf, tcx, 136, 155, 48, 92, 11, 28);
+
+  // D. Upper Pavilion Hall (Lầu 2 — ornate balcony + glowing circular moon window)
+  const h2X = tcx - 42;
+  const h2Y = 114;
+  const h2W = 84;
+  const h2H = 26;
+  buf.rect(h2X, h2Y, h2W, h2H, TEMPLE_WALL_SHADE);
+  buf.rect(h2X, h2Y, h2W, 5, TEMPLE_WOOD_DARK);
+  for (let dx = h2X + 4; dx < h2X + h2W - 4; dx += 7) {
+    buf.rect(dx, h2Y + 1.5, 4, 2.5, TEMPLE_TILE_LIGHT);
+    buf.rect(dx + 1, h2Y + 3.8, 2.2, 1.5, TEMPLE_GOLD_MID);
+  }
+  for (const px of [h2X + 2, h2X + 22, h2X + 58, h2X + h2W - 6]) {
+    buf.rect(px, h2Y + 4, 4, h2H - 4, TEMPLE_CRIMSON_MID);
+    buf.rect(px + 0.8, h2Y + 4, 1.2, h2H - 4, TEMPLE_CRIMSON_LIGHT);
+  }
+  drawLatticeWindow(buf, h2X + 8, h2Y + 7, 12, 14);
+  drawLatticeWindow(buf, h2X + h2W - 20, h2Y + 7, 12, 14);
+  // Iconic glowing circular moon-window in upper hall center
+  buf.discV(tcx, h2Y + 13.5, 7.6, 7.6, TEMPLE_GOLD_MID);
+  buf.discV(tcx, h2Y + 13.5, 6.2, 6.2, TEMPLE_GLOW_AMBER);
+  buf.discV(tcx, h2Y + 13.5, 4.8, 4.8, TEMPLE_GLOW_CORE);
+  buf.lineV(tcx, h2Y + 7.5, tcx, h2Y + 19.5, TEMPLE_WOOD_DARK, 0.9);
+  buf.lineV(tcx - 6, h2Y + 13.5, tcx + 6, h2Y + 13.5, TEMPLE_WOOD_DARK, 0.9);
+  // Upper vermilion-and-gold balcony railing
+  buf.rect(h2X - 4, h2Y + h2H - 6.5, h2W + 8, 1.8, TEMPLE_GOLD_MID);
+  buf.rect(h2X - 4, h2Y + h2H - 2, h2W + 8, 2.2, TEMPLE_CRIMSON_DARK);
+  for (let rx = h2X - 2; rx <= h2X + h2W + 2; rx += 6) {
+    buf.rect(rx, h2Y + h2H - 5.5, 1.4, 4, TEMPLE_CRIMSON_LIGHT);
+  }
+
+  // E. Grand Main Upturned Hip-and-Gable Roof (mái chính uy nghiêm, clear below top nav!)
+  drawSweepingRoof(buf, tcx, 95, 117, 23, 66, 12, 22);
+
+  // Twin golden dragon-tail ridge finials (chiwen / si vẫn) & central lotus-pearl spire!
+  for (const dir of [-1, 1]) {
+    const fx = tcx + dir * 23;
+    buf.rect(fx - 2, 89, 4, 6, TEMPLE_GOLD_DARK);
+    buf.rect(fx - 1.5, 88, 3, 5, TEMPLE_GOLD_MID);
+    buf.rect(fx + dir * 1.5, 86, 2.2, 3.2, TEMPLE_GOLD_BRIGHT);
+  }
+  // Central golden pagoda lotus pearl finial (bảo đỉnh)
+  buf.rect(tcx - 3.5, 91, 7, 3, TEMPLE_GOLD_DARK);
+  buf.rect(tcx - 2, 87, 4, 4.5, TEMPLE_GOLD_MID);
+  buf.discV(tcx, 85, 2.2, 2.2, TEMPLE_GOLD_BRIGHT);
+  buf.lineV(tcx, 80, tcx, 83.5, TEMPLE_GOLD_BRIGHT, 1.0);
+  buf.discV(tcx, 80, 1.1, 1.1, TEMPLE_GLOW_CORE);
+
+  // Capture clean temple canvas for real-time animated lotus pond reflections!
+  const reflectSrc = buf.toCanvas();
+
+  // Base static lotus pond fill (overpainted dynamically with ripple reflection each frame)
+  for (let y = Math.round(waterY * buf.sy); y < h; y++) {
+    const depth = (y / h - waterY / VIRTUAL_H) / (1 - waterY / VIRTUAL_H);
+    for (let x = 0; x < w; x++) {
+      buf.set(x, y, depth > 0.55 ? TEMPLE_WATER_DEEP : TEMPLE_WATER_MID);
+    }
+  }
+
+  // 6 swaying red palace lanterns hung along both eaves
+  const lanterns: NightLantern[] = [
+    { x: tcx - 72, y: 158, size: 5.5, phase: 0.2 },
+    { x: tcx - 42, y: 162, size: 5.8, phase: 1.4 },
+    { x: tcx + 42, y: 162, size: 5.8, phase: 2.6 },
+    { x: tcx + 72, y: 158, size: 5.5, phase: 3.8 },
+    { x: tcx - 48, y: 117, size: 4.5, phase: 0.9 },
+    { x: tcx + 48, y: 117, size: 4.5, phase: 2.1 },
+  ];
+
+  // Deterministic twinkling stars (avoiding moon halo and temple roof silhouette)
   const stars: NightStar[] = [];
-  for (let i = 0; i < 66; i++) {
+  for (let i = 0; i < 78; i++) {
     const sx = 8 + hash2(i, 1, 1409) * (VIRTUAL_W - 16);
-    const sy = 8 + hash2(i, 2, 1423) * 165;
-    if (Math.hypot(sx - mx, sy - my) < 28) continue;
+    const sy = 6 + hash2(i, 2, 1423) * 165;
+    if (Math.hypot(sx - mx, sy - my) < 29) continue;
+    if (sx > 270 && sx < 442 && sy > 76) continue;
     stars.push({
       x: sx,
       y: sy,
       phase: hash2(i, 3, 1427) * Math.PI * 2,
-      speed: 1.5 + hash2(i, 4, 1429) * 3.0,
-      big: i % 9 === 0,
+      speed: 1.4 + hash2(i, 4, 1429) * 3.1,
+      big: i % 8 === 0,
     });
   }
 
-  return { base: buf.toCanvas(), stars };
+  return { base: buf.toCanvas(), pondReflectSource: reflectSrc, stars, lanterns };
 }
 
 function drawNightFrame(
@@ -1577,22 +1830,23 @@ function drawNightFrame(
   const sx = w / VIRTUAL_W;
   const sy = h / VIRTUAL_H;
   const p = Math.max(1, Math.round(sx));
+  const waterY = Math.round(228 * sy);
 
   if (layers.base) {
     ctx.drawImage(layers.base, 0, 0);
   }
 
-  // Twinkling stars
+  // Twinkling stars & diamond sparkles
   for (let i = 0; i < layers.stars.length; i++) {
     const s = layers.stars[i];
     const pulse = (Math.sin(timeSec * s.speed + s.phase) + 1) * 0.5;
-    if (pulse < 0.25) continue;
+    if (pulse < 0.24) continue;
     const ix = Math.round(s.x * sx);
     const iy = Math.round(s.y * sy);
     ctx.fillStyle = pulse > 0.78 ? "#fef9c3" : "#cbd5f5";
     ctx.fillRect(ix, iy, p, p);
     if (s.big && pulse > 0.65) {
-      ctx.fillStyle = "rgba(254, 249, 195, 0.7)";
+      ctx.fillStyle = "rgba(254, 249, 195, 0.72)";
       ctx.fillRect(ix - p, iy, p, p);
       ctx.fillRect(ix + p, iy, p, p);
       ctx.fillRect(ix, iy - p, p, p);
@@ -1600,47 +1854,154 @@ function drawNightFrame(
     }
   }
 
-  // Periodic graceful shooting star streaking across upper sky
-  const meteorCycle = timeSec % 7.5;
+  // Periodic graceful shooting star across left-upper sky
+  const meteorCycle = timeSec % 7.8;
   if (meteorCycle < 1.15) {
     const progress = meteorCycle / 1.15;
-    const headX = 115 + progress * 145;
-    const headY = 22 + progress * 58;
-    for (let t = 0; t < 16; t++) {
-      const fade = (1 - t / 16) * (1 - Math.abs(progress - 0.45) * 1.4);
+    const headX = 76 + progress * 140;
+    const headY = 18 + progress * 48;
+    for (let t = 0; t < 18; t++) {
+      const fade = (1 - t / 18) * (1 - Math.abs(progress - 0.45) * 1.4);
       if (fade <= 0.05) continue;
       ctx.fillStyle = `rgba(254, 243, 199, ${clamp(fade, 0, 1).toFixed(2)})`;
-      ctx.fillRect(Math.round((headX - t * 2.6) * sx), Math.round((headY - t * 1.05) * sy), p, p);
+      ctx.fillRect(Math.round((headX - t * 2.5) * sx), Math.round((headY - t * 0.9) * sy), p, p);
     }
   }
 
-  // Rising chimney smoke puffs
-  for (let i = 0; i < 6; i++) {
-    const t = (timeSec * 0.22 + i * 0.17) % 1;
-    const smX = 388 + Math.sin(t * Math.PI * 2 + i) * 6 + t * 16;
-    const smY = 183 - t * 44;
-    const r = (2 + t * 4.5) * sx;
-    const alpha = clamp((1 - t) * 0.55, 0, 0.55);
-    ctx.fillStyle = `rgba(203, 213, 235, ${alpha.toFixed(2)})`;
-    ctx.fillRect(Math.round(smX * sx - r * 0.5), Math.round(smY * sy - r * 0.4), Math.max(p, Math.round(r)), Math.max(p, Math.round(r * 0.8)));
+  // Mirror-rippling tranquil lotus pond reflecting temple, moon & red lanterns!
+  if (layers.pondReflectSource) {
+    const sliceH = Math.max(1, Math.round(sy));
+    for (let y = waterY; y < h; y += sliceH) {
+      const depth = (y - waterY) / Math.max(1, h - waterY);
+      const srcY = clamp(waterY - 1 - Math.floor((y - waterY) * 2.1), 0, waterY - 1);
+      const shift = Math.round(Math.sin(depth * 26 - timeSec * 2.4) * (1.2 + depth * 3.0) * sx);
+      ctx.save();
+      ctx.globalAlpha = clamp(0.46 - depth * 0.24, 0.14, 0.46);
+      ctx.drawImage(layers.pondReflectSource, 0, srcY, w, sliceH, shift, y, w, sliceH);
+      ctx.restore();
+    }
+  }
+  // Subtle midnight sapphire-jade water tint & bright moonlit shoreline meniscus
+  ctx.fillStyle = "rgba(8, 16, 36, 0.28)";
+  ctx.fillRect(0, waterY, w, h - waterY);
+  ctx.fillStyle = "rgba(134, 178, 224, 0.26)";
+  ctx.fillRect(0, waterY, w, Math.max(1, Math.round(sy)));
+
+  // Soft golden shimmer reflection trails beneath moon & temple portal
+  const tcx = 356;
+  for (let row = 0; row < 10; row++) {
+    const ry = waterY + Math.round((3 + row * 4) * sy);
+    if (ry >= h) break;
+    const wave = Math.sin(timeSec * 2.3 + row * 0.9) * 3.5;
+    const mW = (16 - row * 1.0) * sx;
+    ctx.fillStyle = `rgba(254, 240, 172, ${(0.28 - row * 0.022).toFixed(3)})`;
+    ctx.fillRect(Math.round((228 + wave) * sx - mW * 0.5), ry, Math.max(p, Math.round(mW)), Math.max(1, Math.round(sy)));
+
+    const tW = (28 - row * 1.6) * sx;
+    ctx.fillStyle = `rgba(255, 198, 92, ${(0.24 - row * 0.018).toFixed(3)})`;
+    ctx.fillRect(Math.round((tcx - wave * 0.8) * sx - tW * 0.5), ry, Math.max(p, Math.round(tW)), Math.max(1, Math.round(sy)));
   }
 
-  // Soft flickering warm window aura
+  // Animated swaying glowing red palace lanterns + warm crimson-amber Bayer-style halos
+  for (let i = 0; i < layers.lanterns.length; i++) {
+    const l = layers.lanterns[i];
+    const sway = Math.sin(timeSec * 1.7 + l.phase) * 2.1;
+    const lx = l.x + sway;
+    const ly = l.y;
+    const rx = l.size * 0.6;
+    const ry = l.size * 0.78;
+    const pulse = 0.86 + Math.sin(timeSec * 3.4 + l.phase) * 0.14;
+
+    // Hanging cord
+    ctx.fillStyle = "#221518";
+    ctx.fillRect(Math.round(l.x * sx), Math.round((ly - ry - 4) * sy), p, Math.round(4.5 * sy));
+
+    // Soft circular radial lantern glow on temple facade & eaves (no hard square edges!)
+    const gRadOuter = l.size * 2.1 * sx;
+    const gRadInner = l.size * 1.2 * sx;
+    ctx.fillStyle = `rgba(255, 108, 54, ${(0.1 * pulse).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(lx * sx, ly * sy, gRadOuter, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = `rgba(255, 192, 96, ${(0.16 * pulse).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(lx * sx, ly * sy, gRadInner, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Lantern silk body + bright core + brass caps
+    ctx.fillStyle = "#d92b2b";
+    ctx.fillRect(Math.round((lx - rx) * sx), Math.round((ly - ry) * sy), Math.round(rx * 2 * sx), Math.round(ry * 2 * sy));
+    ctx.fillStyle = "#ff8548";
+    ctx.fillRect(Math.round((lx - rx * 0.62) * sx), Math.round((ly - ry * 0.68) * sy), Math.round(rx * 1.24 * sx), Math.round(ry * 1.36 * sy));
+    ctx.fillStyle = "#fde68a";
+    ctx.fillRect(Math.round((lx - rx * 0.3) * sx), Math.round((ly - ry * 0.45) * sy), Math.max(p, Math.round(rx * 0.6 * sx)), Math.round(ry * 0.9 * sy));
+    // Golden top/bottom caps
+    ctx.fillStyle = "#dfa93a";
+    ctx.fillRect(Math.round((lx - rx * 0.55) * sx), Math.round((ly - ry - 1) * sy), Math.round(rx * 1.1 * sx), Math.max(p, Math.round(1.4 * sy)));
+    ctx.fillRect(Math.round((lx - rx * 0.55) * sx), Math.round((ly + ry - 0.5) * sy), Math.round(rx * 1.1 * sx), Math.max(p, Math.round(1.4 * sy)));
+    // Fluttering red silk tassel
+    const tasselSway = Math.sin(timeSec * 2.4 + l.phase) * 1.5;
+    ctx.fillStyle = "#d92b2b";
+    ctx.fillRect(Math.round((lx + tasselSway) * sx), Math.round((ly + ry + 1) * sy), p, Math.round(4.5 * sy));
+
+    // Mirror red lantern reflection shivering gently in the lotus pond below!
+    const reflY = waterY + Math.round((l.y - 110) * 0.38 * sy);
+    if (reflY < h - p) {
+      const rw = Math.max(p * 2, Math.round(rx * 2.2 * sx));
+      ctx.fillStyle = `rgba(235, 76, 56, ${(0.42 * pulse).toFixed(2)})`;
+      ctx.fillRect(Math.round((lx + Math.sin(timeSec * 2.8 + i) * 2.2) * sx - rw * 0.5), reflY, rw, Math.max(p, Math.round(2.4 * sy)));
+    }
+  }
+
+  // Foreground lotus pads & soft pink blossoms floating near pond corners
+  const lotusSpots = [
+    { x: 256, y: 244, rx: 8.5, bloom: true },
+    { x: 274, y: 250, rx: 7.2, bloom: false },
+    { x: 294, y: 242, rx: 6.5, bloom: false },
+    { x: 422, y: 248, rx: 8.2, bloom: true },
+    { x: 444, y: 242, rx: 7.4, bloom: false },
+    { x: 460, y: 253, rx: 6.8, bloom: true },
+    { x: 196, y: 256, rx: 6.2, bloom: false },
+  ];
+  for (let i = 0; i < lotusSpots.length; i++) {
+    const ls = lotusSpots[i];
+    const bob = Math.sin(timeSec * 1.1 + i * 1.6) * 0.8;
+    const bx = Math.round(ls.x * sx);
+    const by = Math.round((ls.y + bob) * sy);
+    ctx.fillStyle = `rgb(${TEMPLE_LOTUS_PAD[0]},${TEMPLE_LOTUS_PAD[1]},${TEMPLE_LOTUS_PAD[2]})`;
+    ctx.fillRect(bx - Math.round(ls.rx * sx), by, Math.round(ls.rx * 2 * sx), Math.max(p, Math.round(2.8 * sy)));
+    if (ls.bloom) {
+      ctx.fillStyle = `rgb(${TEMPLE_LOTUS_PINK[0]},${TEMPLE_LOTUS_PINK[1]},${TEMPLE_LOTUS_PINK[2]})`;
+      ctx.fillRect(bx - Math.round(2.4 * sx), by - Math.round(2.4 * sy), Math.round(4.8 * sx), Math.round(2.8 * sy));
+      ctx.fillStyle = `rgb(${TEMPLE_LOTUS_CREAM[0]},${TEMPLE_LOTUS_CREAM[1]},${TEMPLE_LOTUS_CREAM[2]})`;
+      ctx.fillRect(bx - p, by - Math.round(3.6 * sy), Math.round(2 * sx), Math.round(2 * sy));
+    }
+  }
+
+  // Rising slender curling incense smoke from the terrace bronze burner
+  for (let i = 0; i < 8; i++) {
+    const t = (timeSec * 0.28 + i * 0.125) % 1;
+    const smX = 300 + Math.sin(t * Math.PI * 3 + i) * (2.5 + t * 4) + t * 8;
+    const smY = 194 - t * 38;
+    const r = (1.5 + t * 3.0) * sx;
+    const alpha = clamp((1 - t) * 0.44, 0, 0.44);
+    ctx.fillStyle = `rgba(226, 232, 248, ${alpha.toFixed(2)})`;
+    ctx.fillRect(Math.round(smX * sx - r * 0.5), Math.round(smY * sy - r * 0.4), Math.max(p, Math.round(r)), Math.max(p, Math.round(r * 0.75)));
+  }
+
+  // Soft flickering warm golden sanctuary glow over portal
   const flicker = 0.08 + Math.sin(timeSec * 5.2) * 0.03;
   ctx.fillStyle = `rgba(253, 224, 71, ${flicker.toFixed(3)})`;
-  ctx.fillRect(Math.round(344 * sx), Math.round(212 * sy), Math.round(22 * sx), Math.round(18 * sy));
-  ctx.fillRect(Math.round(375 * sx), Math.round(212 * sy), Math.round(22 * sx), Math.round(18 * sy));
+  ctx.fillRect(Math.round((tcx - 18) * sx), Math.round(168 * sy), Math.round(36 * sx), Math.round(34 * sy));
 
-  // Wandering golden-lime fireflies over the night meadow
-  for (let i = 0; i < 22; i++) {
-    const fx = 64 + ((i * 37) % 390) + Math.sin(timeSec * (0.7 + (i % 4) * 0.18) + i) * 14;
-    const fy = 226 + (i % 5) * 8 + Math.cos(timeSec * (0.9 + (i % 3) * 0.2) + i * 1.4) * 6;
-    const glow = (Math.sin(timeSec * 3.1 + i * 2.2) + 1) * 0.5;
+  // Wandering golden-lime fireflies hovering around pines, steps & lotus pond
+  for (let i = 0; i < 24; i++) {
+    const fx = 110 + ((i * 34) % 352) + Math.sin(timeSec * (0.65 + (i % 4) * 0.18) + i) * 14;
+    const fy = 176 + (i % 6) * 13 + Math.cos(timeSec * (0.85 + (i % 3) * 0.2) + i * 1.4) * 6;
+    const glow = (Math.sin(timeSec * 3.2 + i * 2.1) + 1) * 0.5;
     if (glow < 0.22) continue;
-    const ix = Math.round(fx * sx);
-    const iy = Math.round(fy * sy);
-    ctx.fillStyle = `rgba(253, 230, 138, ${(glow * 0.92).toFixed(2)})`;
-    ctx.fillRect(ix, iy, p, p);
+    ctx.fillStyle = `rgba(253, 230, 138, ${(glow * 0.94).toFixed(2)})`;
+    ctx.fillRect(Math.round(fx * sx), Math.round(fy * sy), p, p);
   }
 }
 
@@ -1673,11 +2034,11 @@ const VARIANT_META: Record<
     altVi: "Phong cảnh pixel mực tàu cây hoa anh đào rơi cánh hồng, cầu gỗ cong và ngôi chùa tháp trên nền giấy dó",
   },
   "night-cottage": {
-    labelEn: "Night Cottage",
-    labelVi: "Nhà gỗ đêm sao",
-    fallbackBg: "linear-gradient(180deg, #080c20 0%, #1c2b59 68%, #1c3633 100%)",
-    altEn: "Animated pixel art starry night sky with crescent moon, glowing wooden cottage, rising chimney smoke, and wandering fireflies",
-    altVi: "Phong cảnh pixel đêm sao trăng lưỡi liềm, ngôi nhà gỗ sáng đèn, khói bay và đom đóm",
+    labelEn: "Night Temple",
+    labelVi: "Cổ tự đêm sao",
+    fallbackBg: "linear-gradient(180deg, #060a1c 0%, #172450 68%, #0a1426 100%)",
+    altEn: "Animated pixel art starry night sky with crescent moon, grand ancient Chinese temple with curved roofs, glowing red lanterns, rising incense smoke, lotus pond reflections, and fireflies",
+    altVi: "Phong cảnh pixel đêm sao trăng lưỡi liềm, ngôi chùa cổ kính Trung Hoa mái cong lưu ly, đèn lồng đỏ đung đưa, khói trầm, hồ sen phản chiếu và đom đóm",
   },
 };
 
