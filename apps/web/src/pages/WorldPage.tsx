@@ -653,8 +653,8 @@ export function WorldPage() {
             </h2>
             <p className="max-w-2xl text-xs text-[var(--nb-muted)] sm:text-sm">
               {isVi
-                ? "Ba tác phẩm nghệ thuật 32-bit chuyển động được vẽ bằng thuật toán Bayer 4×4: Vũ Trụ Mặt Trời, Phế Tích Đón Nắng và Cầu Sóng Lục Giác."
-                : "Three museum-framed 32-bit procedural animations painted with Bayer 4×4 dithering: Solar Cosmos, Sunlit Ruins, and Hex Wave Orb."}
+                ? "Bốn tác phẩm nghệ thuật 64-bit chuyển động được vẽ bằng thuật toán Bayer 4×4: Vũ Trụ Mặt Trời, Mặt Trăng Chuyển Pha 3D xoay đều, Phế Tích Đón Nắng và Cầu Sóng Lục Giác."
+                : "Four museum-framed 64-bit procedural animations painted with Bayer 4×4 dithering: Solar Cosmos, 3D rotating Lunar Phase, Sunlit Ruins, and Hex Wave Orb."}
             </p>
           </div>
           <Link to="/docs/components/pixel-painting" className="no-underline">
@@ -664,11 +664,20 @@ export function WorldPage() {
           </Link>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2">
           <div className="min-w-0">
             <PixelPainting
               scene="solar-cosmos"
-              bitDepth="32bit"
+              bitDepth="64bit"
+              framed
+              interactiveSwitcher={false}
+              locale={isVi ? "vi" : "en"}
+            />
+          </div>
+          <div className="min-w-0">
+            <PixelPainting
+              scene="lunar-orbit"
+              bitDepth="64bit"
               framed
               interactiveSwitcher={false}
               locale={isVi ? "vi" : "en"}
@@ -677,7 +686,7 @@ export function WorldPage() {
           <div className="min-w-0">
             <PixelPainting
               scene="sunlit-ruins"
-              bitDepth="32bit"
+              bitDepth="64bit"
               framed
               interactiveSwitcher={false}
               locale={isVi ? "vi" : "en"}
@@ -686,7 +695,7 @@ export function WorldPage() {
           <div className="min-w-0">
             <PixelPainting
               scene="hex-wave-orb"
-              bitDepth="32bit"
+              bitDepth="64bit"
               framed
               interactiveSwitcher={false}
               locale={isVi ? "vi" : "en"}

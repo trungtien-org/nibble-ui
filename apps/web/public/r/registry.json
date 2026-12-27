@@ -1392,7 +1392,7 @@
       "name": "pixel-painting",
       "type": "registry:block",
       "title": "Pixel Painting",
-      "description": "Museum-framed 32-bit animated pixel art paintings (solar cosmos, sunlit ruins, hex wave orb) rendered with Bayer dithering.",
+      "description": "Museum-framed animated pixel art paintings (solar cosmos, sunlit ruins, hex wave orb, lunar phase) rendered with Bayer 4x4 dithering and 3D lighting.",
       "dependencies": [
         "clsx",
         "tailwind-merge"
@@ -1474,7 +1474,7 @@
       "name": "pixel-scenic-footer",
       "type": "registry:block",
       "title": "Pixel Scenic Footer",
-      "description": "Reusable animated 8-bit/16-bit/32-bit pixel-art scenic footer and canvas block with Bayer 4x4 dithering and 60fps Canvas 2D motion across three curated presets (meadow-sky, sakura-pagoda, night-cottage), working newsletter form, bilingual EN/VI labels, and SSR/jsdom-safe fallback.",
+      "description": "Reusable animated 8-bit/16-bit/32-bit/64-bit pixel-art scenic footer and canvas block with Bayer 4x4 dithering and 60fps Canvas 2D motion across three curated presets (meadow-sky, sakura-pagoda, night-cottage grand ancient Chinese temple), working newsletter form, bilingual EN/VI labels, and SSR/jsdom-safe fallback.",
       "dependencies": [
         "clsx",
         "tailwind-merge"

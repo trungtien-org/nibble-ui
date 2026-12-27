@@ -242,13 +242,13 @@ export function usePhase6Demo(name: string): DemoRenderResult {
             <DemoSelect
               label="scene"
               value={paintingScene}
-              options={["solar-cosmos", "sunlit-ruins", "hex-wave-orb"]}
+              options={["solar-cosmos", "lunar-orbit", "sunlit-ruins", "hex-wave-orb"]}
               onChange={(v) => setPaintingScene(v as PixelPaintingScene)}
             />
             <DemoSelect
               label="bitDepth"
               value={paintingBitDepth}
-              options={["8bit", "16bit", "32bit"]}
+              options={["8bit", "16bit", "32bit", "64bit"]}
               onChange={(v) => setPaintingBitDepth(v as PixelBitDepth)}
             />
             <Checkbox
