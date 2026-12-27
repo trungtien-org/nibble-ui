@@ -1430,6 +1430,26 @@
       ]
     },
     {
+      "name": "pixel-scene-composer",
+      "type": "registry:block",
+      "title": "Pixel Scene Composer",
+      "description": "Interactive drag-and-drop living pixel art painting studio with 36 animated 32px/64px stamps, 24-hour Bayer-dithered sky/terrain/lake backdrop, weather overlays, layer ordering, 4 presets, PNG export, and React JSX export.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-scene-composer.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "pixel-scene",
       "type": "registry:block",
       "title": "Pixel Scene",

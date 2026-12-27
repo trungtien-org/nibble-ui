@@ -248,3 +248,21 @@ export {
   type PixelStampLocale,
   type ExportStampPngOptions,
 } from "./pixel-stamp";
+export {
+  PixelComposedScene,
+  PixelSceneComposer,
+  COMPOSER_PRESETS,
+  COMPOSER_BACKDROPS,
+  COMPOSER_WEATHERS,
+  exportComposedScenePng,
+  buildComposedSceneJsx,
+  type ComposerBackdrop,
+  type ComposerWeather,
+  type ComposerPresetId,
+  type ComposerPreset,
+  type ComposerLocale,
+  type ComposedStampItem,
+  type PixelComposedSceneProps,
+  type ExportComposedScenePngOptions,
+  type PixelSceneComposerProps,
+} from "./pixel-scene-composer";
