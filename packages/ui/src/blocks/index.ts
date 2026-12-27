@@ -75,3 +75,45 @@ export {
   type DraggableFrameProps,
   type DraggablePosition,
 } from "./kanban-board";
+export {
+  AppShell,
+  type AppShellProps,
+  type AppShellNavGroup,
+  type AppShellNavItem,
+} from "./app-shell";
+export {
+  UptimeBar,
+  PixelHeatmap,
+  type UptimeBarProps,
+  type UptimeBarLabels,
+  type UptimeDay,
+  type UptimeStatus,
+  type PixelHeatmapProps,
+  type PixelHeatmapLegendLabels,
+  type HeatmapDay,
+} from "./uptime-heatmap";
+export {
+  ChatComposer,
+  ToolCallCard,
+  ApprovalPrompt,
+  ContextWindow,
+  type ChatComposerProps,
+  type ChatComposerSendMeta,
+  type ChatAttachment,
+  type ChatModelOption,
+  type ToolCallCardProps,
+  type ToolCallStatus,
+  type ApprovalPromptProps,
+  type ApprovalPromptRiskLabels,
+  type ApprovalRisk,
+  type ApprovalStatus,
+  type ContextWindowProps,
+  type ContextSegment,
+  type ContextSegmentTone,
+} from "./ai-agent";
+export {
+  DecodeText,
+  type DecodeTextProps,
+  type DecodeTextTag,
+  type DecodeTextTrigger,
+} from "./decode-text";
