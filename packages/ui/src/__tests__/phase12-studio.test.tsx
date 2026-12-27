@@ -14,7 +14,7 @@ import {
   PixelPalettePicker,
   PixelProjectChecklist,
   PixelPromptLibrary,
-} from "../blocks/phase12-studio";
+} from "../blocks";
 import * as soundLib from "../lib/sound";
 import { NibbleProvider } from "../provider/NibbleProvider";
 

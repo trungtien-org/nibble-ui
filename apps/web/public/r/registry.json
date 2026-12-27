@@ -358,6 +358,26 @@
       ]
     },
     {
+      "name": "carousel",
+      "type": "registry:ui",
+      "title": "Carousel",
+      "description": "Swipeable pixel slide carousel with stepped pixel position dots and keyboard navigation.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/carousel.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
@@ -394,6 +414,25 @@
       "files": [
         {
           "path": "nibble-ui/components/code-block.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "Lightweight pixel disclosure container for toggling details open or closed.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/collapsible.tsx",
           "type": "registry:ui"
         }
       ]
@@ -508,6 +547,26 @@
       ]
     },
     {
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "Drawer",
+      "description": "Bottom pull-up drawer with a segmented pixel handle, swipe-to-dismiss, and backdrop.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/drawer.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "dropdown-menu",
       "type": "registry:ui",
       "title": "Dropdown Menu",
@@ -570,6 +629,44 @@
       ]
     },
     {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "title": "Hover Card",
+      "description": "Floating pixel preview card shown on hover or keyboard focus with viewport clamping.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/hover-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input-group",
+      "type": "registry:ui",
+      "title": "Input Group",
+      "description": "Combine icons, prefixes, units, and action buttons inside one unified pixel input frame.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/input-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
@@ -608,6 +705,25 @@
       "files": [
         {
           "path": "nibble-ui/components/kbd.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "layout-primitives",
+      "type": "registry:ui",
+      "title": "Layout & Marker Primitives",
+      "description": "AspectRatio frame, labeled pixel Divider, and dotted PixelMarker text highlight.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/layout-primitives.tsx",
           "type": "registry:ui"
         }
       ]
@@ -728,6 +844,44 @@
       "files": [
         {
           "path": "nibble-ui/components/radio-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "resizable",
+      "type": "registry:ui",
+      "title": "Resizable Panels",
+      "description": "Draggable split panels with a stepped pixel grip and keyboard resizing.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/resizable.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "Scroll Area",
+      "description": "Scrollable pixel container with a segmented scrollbar track and draggable pixel thumb.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/scroll-area.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1291,6 +1445,47 @@
       ]
     },
     {
+      "name": "pixel-execution-trace",
+      "type": "registry:block",
+      "title": "Pixel Execution Trace",
+      "description": "Inspect every step, timing, status, and expandable payload of an agent or build task.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-execution-trace.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "pixel-export-panel",
+      "type": "registry:block",
+      "title": "Pixel Export Panel",
+      "description": "Configure PNG, SVG, CSS, or JSON pixel export scale and copy settings with inline clipboard feedback.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-export-panel.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "pixel-flora",
       "type": "registry:block",
       "title": "Pixel Flora & Terrarium",
@@ -1347,6 +1542,30 @@
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-folder-deck.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "pixel-full-chat",
+      "type": "registry:block",
+      "title": "Pixel Full Chat",
+      "description": "Multi-room pixel studio chat with per-room draft persistence, attachments, questionnaires, and traces.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons",
+        "pixel-speech-bubble",
+        "pixel-questionnaire",
+        "pixel-execution-trace"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-full-chat.tsx",
           "type": "registry:block"
         }
       ]
@@ -1433,6 +1652,26 @@
       ]
     },
     {
+      "name": "pixel-palette-picker",
+      "type": "registry:block",
+      "title": "Pixel Palette Picker",
+      "description": "Recolor a live pixel sprite with curated retro palettes or custom swatches and export GPL/CSS/JSON.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-palette-picker.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "pixel-player",
       "type": "registry:block",
       "title": "Pixel Player",
@@ -1449,6 +1688,67 @@
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-player.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "pixel-project-checklist",
+      "type": "registry:block",
+      "title": "Pixel Project Checklist",
+      "description": "Track a pixel art or UI build from sketch and palette to animation, QA, and export.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-project-checklist.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "pixel-prompt-library",
+      "type": "registry:block",
+      "title": "Pixel Prompt Library",
+      "description": "Adapt structured pixel art and UI prompts with bit-depth, lighting, and palette controls.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-prompt-library.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "pixel-questionnaire",
+      "type": "registry:block",
+      "title": "Pixel Questionnaire",
+      "description": "Collect a single or multi-choice decision inline inside an AI or studio conversation.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-questionnaire.tsx",
           "type": "registry:block"
         }
       ]
@@ -1531,6 +1831,27 @@
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-sound-studio.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "pixel-speech-bubble",
+      "type": "registry:block",
+      "title": "Pixel Speech Bubble & Scroller",
+      "description": "Stepped pixel speech bubbles, file attachment cards, and a smart reading-position message scroller.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-speech-bubble.tsx",
           "type": "registry:block"
         }
       ]

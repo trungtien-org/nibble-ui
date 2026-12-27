@@ -12,7 +12,7 @@ import {
   SpeechBubble,
   type ExecutionTraceStep,
   type MessageAttachmentItem,
-} from "../blocks/phase12-chat";
+} from "../blocks";
 import { NibbleProvider } from "../provider/NibbleProvider";
 
 const BLOCKS_DIR = path.resolve(__dirname, "../blocks");
