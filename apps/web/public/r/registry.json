@@ -1307,6 +1307,26 @@
       ]
     },
     {
+      "name": "pixel-focus-timer",
+      "type": "registry:block",
+      "title": "Pixel Focus Timer",
+      "description": "Pomodoro focus timer featuring 60fps Bayer-dithered pixel hourglass and candle animations, Focus/Short Break/Long Break modes, 8-bit chime on completion, and completed session counter.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-focus-timer.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "pixel-folder-deck",
       "type": "registry:block",
       "title": "Pixel Folder & Card Deck",
@@ -1331,7 +1351,7 @@
       "name": "pixel-isometric-weather",
       "type": "registry:block",
       "title": "Pixel Isometric Weather",
-      "description": "32-bit floating isometric pixel island weather diorama with cottage, swaying trees, glowing lamp, hourly curve, and 5-day forecast.",
+      "description": "64-bit Studio Ghibli-inspired floating isometric pixel island weather diorama with cascading waterfall, curved-roof cottage, seasonal swaying trees, Tōrō lantern, volumetric cloud sea, hourly curve, and 5-day forecast.",
       "dependencies": [
         "clsx",
         "tailwind-merge"
@@ -1392,7 +1412,7 @@
       "name": "pixel-painting",
       "type": "registry:block",
       "title": "Pixel Painting",
-      "description": "Museum-framed animated pixel art paintings (solar cosmos, lunar phase, saturn & rings, world tree, sky island, eclipse citadel, sunlit ruins, hex wave orb) rendered with Bayer 4x4 dithering and 3D lighting.",
+      "description": "Museum-framed animated pixel art paintings (solar cosmos, lunar phase, saturn & rings, world tree, sky island, eclipse citadel, sunlit ruins, hex wave orb, sun & moon sea) rendered with Bayer 4x4 dithering and 3D lighting.",
       "dependencies": [
         "clsx",
         "tailwind-merge"
@@ -1492,6 +1512,46 @@
       ]
     },
     {
+      "name": "pixel-sound-studio",
+      "type": "registry:block",
+      "title": "Pixel Sound Studio",
+      "description": "Zero-asset 8-bit Web Audio API synthesizer with square, triangle, sawtooth, and noise waveforms, 8 classic presets, pitch sweep controls, live 60fps pixel oscilloscope canvas, randomizer, and copyable JS snippet.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-sound-studio.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "pixel-sprite-editor",
+      "type": "registry:block",
+      "title": "Pixel Sprite Editor",
+      "description": "Interactive browser pixel sprite editor with 8x8, 16x16, and 32x32 grids, up to 4 animation frames, BFS flood-fill bucket, mirror X, undo/redo, curated palettes, and PNG/SVG/Aseprite JSON/PixelSprite JSX export.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-sprite-editor.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "pixel-stamp",
       "type": "registry:block",
       "title": "Pixel Stamp & Asset Library",
@@ -1515,7 +1575,7 @@
       "name": "pixel-vfx-studio",
       "type": "registry:block",
       "title": "Pixel VFX Studio",
-      "description": "Deterministic seeded pixel VFX sprite-sheet generator (smoke, fire, sparks, magic, water splash, fusion core) with procedural node pipeline and PNG export.",
+      "description": "Deterministic seeded pixel VFX sprite-sheet generator (16 effects across Elements, Combat, Arcane & Arcade) with procedural 6-stage node pipeline, Mirror X, PNG export, and Aseprite-compatible JSON atlas.",
       "dependencies": [
         "clsx",
         "tailwind-merge"
@@ -1753,7 +1813,7 @@
       "name": "template-rpg-portfolio",
       "type": "registry:block",
       "title": "Pixel RPG Studio Portfolio Template",
-      "description": "Interactive indie developer & pixel studio portfolio combining PixelLivingCard hero, branching RpgDialog bio, StatBar skill tree, InventoryGrid tech stack, PixelPainting gallery, PixelCardDeck projects, and animated PixelScenicFooter.",
+      "description": "Interactive multi-edition indie developer & cosmic pixel RPG portfolio template (Sakura Forge, Saturn Observatory, World Tree Cosmos, Sky Island Citadel, Lunar & Eclipse Sanctum) combining PixelLivingCard heroes, branching RpgDialog bios, StatBar skill trees, InventoryGrid loadouts, 64-BIT PixelPainting gallery, PixelCardDeck quests, and animated PixelScenicFooter.",
       "dependencies": [
         "clsx",
         "tailwind-merge"
