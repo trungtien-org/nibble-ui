@@ -44,6 +44,19 @@ export {
   type MergedPixelSprite,
   type PixelDitherPattern,
 } from "./lib/pixel-engine";
+export {
+  PIXEL_STAMP_CATALOG,
+  PIXEL_STAMP_CATEGORIES,
+  getPixelStampMeta,
+  drawPixelStamp,
+  renderPixelStampRgba,
+  type PixelStampCategory,
+  type PixelStampCategoryMeta,
+  type PixelStampId,
+  type PixelStampMeta,
+  type DrawPixelStampOptions,
+  type RenderPixelStampBufferOptions,
+} from "./lib/pixel-stamps";
 
 export {
   NibbleProvider,
