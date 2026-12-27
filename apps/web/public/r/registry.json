@@ -1661,6 +1661,123 @@
       ]
     },
     {
+      "name": "template-ai-workspace",
+      "type": "registry:block",
+      "title": "Pixel AI Workspace Template",
+      "description": "Complete interactive pixel AI agent command center combining ChatComposer, ToolCallCard, ApprovalPrompt, ContextWindow, RetroTerminal, NotificationCenter, and CodeBlock.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons",
+        "badge",
+        "button",
+        "code-block",
+        "ai-agent",
+        "retro-terminal",
+        "notification-center"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/template-ai-workspace.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "template-ops-dashboard",
+      "type": "registry:block",
+      "title": "Pixel SaaS Ops Dashboard Template",
+      "description": "Complete interactive retro-modern SaaS analytics & incident operations dashboard combining AnnouncementBar, AnimatedNumber KPIs, UptimeBar, PixelHeatmap, PixelChart, DataTable, KanbanBoard, ActivityFeed, SecretField, and NotificationCenter.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons",
+        "animated-number",
+        "announcement-bar",
+        "badge",
+        "button",
+        "secret-field",
+        "tabs",
+        "uptime-heatmap",
+        "pixel-chart",
+        "data-table",
+        "kanban-board",
+        "timeline",
+        "notification-center"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/template-ops-dashboard.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "template-os-desktop",
+      "type": "registry:block",
+      "title": "Retro Pixel OS Desktop Template",
+      "description": "Interactive living pixel desktop OS featuring a 64-BIT 24-hour animated wallpaper, toggleable PixelWindow apps (Player, Terminal, Weather, Inventory Files, Control Center), top menu bar, and ArcadeDock taskbar.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons",
+        "pixel-scene",
+        "pixel-window",
+        "retro-terminal",
+        "pixel-player",
+        "pixel-living-card",
+        "inventory-grid",
+        "control-center",
+        "arcade-dock"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/template-os-desktop.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "template-rpg-portfolio",
+      "type": "registry:block",
+      "title": "Pixel RPG Studio Portfolio Template",
+      "description": "Interactive indie developer & pixel studio portfolio combining PixelLivingCard hero, branching RpgDialog bio, StatBar skill tree, InventoryGrid tech stack, PixelPainting gallery, PixelCardDeck projects, and animated PixelScenicFooter.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons",
+        "pixel-living-card",
+        "rpg-dialog",
+        "stat-bar",
+        "inventory-grid",
+        "pixel-painting",
+        "pixel-folder-deck",
+        "pixel-scenic-footer"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/template-rpg-portfolio.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "timeline",
       "type": "registry:block",
       "title": "Stepper & Activity Feed",
