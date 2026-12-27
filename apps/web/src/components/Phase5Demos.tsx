@@ -361,7 +361,7 @@ export function usePhase5Demo(name: string): DemoRenderResult {
               className="grid gap-3 sm:grid-cols-3"
             >
               <RadioGroupItem value="free" variant="card" label="Starter" description={isVi ? "Miễn phí" : "Free forever"} badge="0$" />
-              <RadioGroupItem value="pro" variant="card" label="Arcade Pro" description={isVi ? "80 mục registry" : "80 registry items"} badge="★" />
+              <RadioGroupItem value="pro" variant="card" label="Arcade Pro" description={isVi ? "84 mục registry" : "84 registry items"} badge="★" />
               <RadioGroupItem value="guild" variant="card" label="Guild" description={isVi ? "Đội ngũ lớn" : "Team workspace"} badge="∞" />
             </RadioGroup>
             <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-[var(--nb-border)]/30 pt-4">
@@ -598,8 +598,8 @@ export function usePhase5Demo(name: string): DemoRenderResult {
               icon={<SparklesIcon size={14} />}
               message={
                 isVi
-                  ? "Nibble UI v0.7 đã ra mắt — 43 Components, 34 Blocks, 36 Stamps, 8/16/32/64-BIT & MCP!"
-                  : "Nibble UI v0.7 is live — 43 Components, 34 Blocks, 36 Stamps, 8/16/32/64-BIT & MCP!"
+                  ? "Nibble UI v0.8 đã ra mắt — 43 Components, 38 Blocks (4 Templates), 36 Stamps, 8/16/32/64-BIT & MCP!"
+                  : "Nibble UI v0.8 is live — 43 Components, 38 Blocks (4 Templates), 36 Stamps, 8/16/32/64-BIT & MCP!"
               }
               countdownSec={1800}
               actionLabel={isVi ? "Khám phá" : "Explore"}
@@ -740,7 +740,7 @@ export function usePhase5Demo(name: string): DemoRenderResult {
                   ],
                 },
               ]}
-              sidebarFooter={<span className="nb-font-mono text-[10px] text-[var(--nb-muted)]">v0.7.0 · 80 items</span>}
+              sidebarFooter={<span className="nb-font-mono text-[10px] text-[var(--nb-muted)]">v0.8.0 · 84 items</span>}
             >
               <div className="space-y-3 p-4">
                 <div className="nb-font-display text-base font-bold uppercase">
@@ -822,14 +822,14 @@ export function usePhase5Demo(name: string): DemoRenderResult {
                 toolName="build_registry"
                 status="success"
                 durationMs={412}
-                summary={isVi ? "Đã sinh 80 mục JSON" : "Emitted 80 JSON items"}
+                summary={isVi ? "Đã sinh 84 mục JSON" : "Emitted 84 JSON items"}
                 input={{ source: "packages/ui/src" }}
                 output={{ items: 80, llmsTxt: true }}
                 defaultOpen
               />
               <ApprovalPrompt
                 title={isVi ? "Cập nhật apps/web/public/r/" : "Update apps/web/public/r/"}
-                description={isVi ? "Ghi đè 80 tệp registry JSON đã biên dịch." : "Overwrite 80 compiled registry JSON artifacts."}
+                description={isVi ? "Ghi đè 84 tệp registry JSON đã biên dịch." : "Overwrite 84 compiled registry JSON artifacts."}
                 command="npm run build:registry"
                 risk="medium"
                 status={approvalStatus}
@@ -895,7 +895,7 @@ export function usePhase5Demo(name: string): DemoRenderResult {
             />
             <DecodeText
               playKey={decodeKey}
-              text="NIBBLE_UI :: v0.7.0 :: 80_REGISTRY_ITEMS"
+              text="NIBBLE_UI :: v0.8.0 :: 84_REGISTRY_ITEMS"
               speedMs={24}
               className="nb-font-mono text-xs text-[var(--nb-accent)]"
             />
@@ -1132,7 +1132,7 @@ export function usePhase5Demo(name: string): DemoRenderResult {
               cards={[
                 { id: "f1", title: "Micro-Pixel", subtitle: "1px/2px/3px/4px" },
                 { id: "f2", title: "25 Flora", subtitle: "Living garden" },
-                { id: "f3", title: "Registry", subtitle: "80 JSON items" },
+                { id: "f3", title: "Registry", subtitle: "84 JSON items" },
               ]}
             />
             <PixelCardDeck

@@ -399,7 +399,7 @@ function renderThumbnail(name: string): React.ReactNode {
     case "alert":
       return (
         <div className="nb-frame w-48 border-l-4 border-l-[var(--nb-success)] bg-[var(--nb-surface)] px-2.5 py-2 text-[10px] font-bold">
-          ✓ Synced 80 items!
+          ✓ Synced 84 items!
         </div>
       );
     case "alert-dialog":
@@ -575,7 +575,7 @@ function renderThumbnail(name: string): React.ReactNode {
     case "announcement-bar":
       return (
         <div className="nb-frame w-48 bg-[var(--nb-accent)]! px-2.5 py-1.5 text-[10px] font-bold text-[var(--nb-accent-fg)]!">
-          ★ v0.7.0 is live!
+          ★ v0.8.0 is live!
         </div>
       );
     case "context-menu":
@@ -733,6 +733,34 @@ function renderThumbnail(name: string): React.ReactNode {
         <div className="nb-frame flex items-center gap-2 bg-gradient-to-b from-[#173668] to-[#5aa6ee] px-3.5 py-2.5 text-[10px] font-bold text-white">
           <span>36 STAMPS</span>
           <span className="border border-white/50 bg-black/30 px-1.5 py-0.5 text-[9px]">32/64PX</span>
+        </div>
+      );
+    case "template-os-desktop":
+      return (
+        <div className="nb-frame flex items-center gap-2 bg-gradient-to-b from-[#173668] via-[#3b82f6] to-[#f59e0b] px-3.5 py-2.5 text-[10px] font-bold text-white">
+          <span>OS APP</span>
+          <span className="border border-white/50 bg-black/35 px-1.5 py-0.5 text-[9px]">64-BIT DESKTOP</span>
+        </div>
+      );
+    case "template-rpg-portfolio":
+      return (
+        <div className="nb-frame flex items-center gap-2 bg-gradient-to-b from-[#4b316b] via-[#c85866] to-[#ffc074] px-3.5 py-2.5 text-[10px] font-bold text-white">
+          <span>RPG APP</span>
+          <span className="border border-white/50 bg-black/35 px-1.5 py-0.5 text-[9px]">PORTFOLIO</span>
+        </div>
+      );
+    case "template-ai-workspace":
+      return (
+        <div className="nb-frame flex items-center gap-2 bg-gradient-to-b from-[#0f172a] via-[#1d4ed8] to-[#06b6d4] px-3.5 py-2.5 text-[10px] font-bold text-white">
+          <span>AI APP</span>
+          <span className="border border-white/50 bg-black/35 px-1.5 py-0.5 text-[9px]">WORKSPACE</span>
+        </div>
+      );
+    case "template-ops-dashboard":
+      return (
+        <div className="nb-frame flex items-center gap-2 bg-gradient-to-b from-[#132215] via-[#15803d] to-[#4ade80] px-3.5 py-2.5 text-[10px] font-bold text-white">
+          <span>OPS APP</span>
+          <span className="border border-white/50 bg-black/35 px-1.5 py-0.5 text-[9px]">DASHBOARD</span>
         </div>
       );
     default:

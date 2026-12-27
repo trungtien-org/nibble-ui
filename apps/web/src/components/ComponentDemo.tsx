@@ -109,6 +109,13 @@ const PHASE7_NAMES = new Set([
   "pixel-stamp",
 ]);
 
+const PHASE8_NAMES = new Set([
+  "template-os-desktop",
+  "template-rpg-portfolio",
+  "template-ai-workspace",
+  "template-ops-dashboard",
+]);
+
 const DENSITY_PX: Record<NibbleDensity, string> = {
   micro: "1px",
   crisp: "2px",
@@ -147,6 +154,15 @@ const LazyPhase7Stage = React.lazy(() =>
   import("./Phase7Demos").then((m) => ({
     default: function Phase7StageInner({ name }: { name: string }) {
       const demo = m.usePhase7Demo(name);
+      return <ManagedStageView demo={demo} name={name} />;
+    },
+  })),
+);
+
+const LazyPhase8Stage = React.lazy(() =>
+  import("./Phase8Demos").then((m) => ({
+    default: function Phase8StageInner({ name }: { name: string }) {
+      const demo = m.usePhase8Demo(name);
       return <ManagedStageView demo={demo} name={name} />;
     },
   })),
@@ -225,6 +241,19 @@ export interface DemoRenderResult {
 }
 
 export function PreviewStage({ name }: { name: string }) {
+  if (PHASE8_NAMES.has(name)) {
+    return (
+      <React.Suspense
+        fallback={
+          <div className="nb-frame flex min-h-[360px] items-center justify-center p-8 text-xs font-bold text-[var(--nb-muted)]">
+            Loading template...
+          </div>
+        }
+      >
+        <LazyPhase8Stage name={name} />
+      </React.Suspense>
+    );
+  }
   if (PHASE7_NAMES.has(name)) {
     return (
       <React.Suspense

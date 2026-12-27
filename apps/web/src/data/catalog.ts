@@ -4,6 +4,7 @@ import { PHASE4_BLOCKS, PHASE4_COMPONENTS } from "./catalog-phase4";
 import { PHASE5_BLOCKS, PHASE5_COMPONENTS } from "./catalog-phase5";
 import { PHASE6_BLOCKS } from "./catalog-phase6";
 import { PHASE7_BLOCKS } from "./catalog-phase7";
+import { PHASE8_BLOCKS } from "./catalog-phase8";
 
 export type CatalogKind = "component" | "block";
 
@@ -1160,7 +1161,8 @@ export const SIGNATURE_BLOCKS: readonly CatalogItem[] = [
   ...PHASE4_BLOCKS.map((item) => ({ ...item, isNew: false })),
   ...PHASE5_BLOCKS.map((item) => ({ ...item, isNew: false })),
   ...PHASE6_BLOCKS.map((item) => ({ ...item, isNew: false })),
-  ...PHASE7_BLOCKS,
+  ...PHASE7_BLOCKS.map((item) => ({ ...item, isNew: false })),
+  ...PHASE8_BLOCKS,
 ];
 
 export const CATALOG_ITEMS: readonly CatalogItem[] = [

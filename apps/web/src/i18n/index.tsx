@@ -347,7 +347,7 @@ const EN: Messages = {
     themeStudio: "Theme Studio",
   },
   home: {
-    heroBadge: "43 COMPONENTS · 34 BLOCKS · 113 ICONS · 36 STAMPS · 8/16/32/64-BIT · MCP",
+    heroBadge: "43 COMPONENTS · 38 BLOCKS · 4 TEMPLATES · 113 ICONS · 8/16/32/64-BIT · MCP",
     heroTitleLine1: "One pixel API.",
     heroTitleLine2: "Five nostalgic eras.",
     heroSubtitle:
@@ -366,7 +366,7 @@ const EN: Messages = {
     hudQuestLabel: "Build Progress",
     hudPressHint: "Quick jump:",
     bentoBadge: "LIVE PLAYGROUND",
-    bentoTitle: "Play with All 34 Signature Blocks",
+    bentoTitle: "Play with All 38 Signature Blocks",
     bentoSubtitle:
       "Not static screenshots — branch RPG dialogue, play real 8-bit chiptune audio, and submit real forms through an animated DataFlow pipeline that updates DataTable, PixelChart, NotificationCenter, and Kanban live.",
     bentoGroupClassic: "Classic HUD & OS",
@@ -429,7 +429,7 @@ const EN: Messages = {
       "Includes pre-compiled dist/styles.css with all 5 themes and primitives. Zero Tailwind setup required.",
     distRegistryTitle: "shadcn Registry JSON",
     distRegistryDesc:
-      "80 installable registry items (3 base + 43 ui + 34 blocks) generated from @registry JSDoc pragmas inside /r/registry.json.",
+      "84 installable registry items (3 base + 43 ui + 38 blocks incl. 4 full-app templates) generated from @registry JSDoc pragmas inside /r/registry.json.",
     distAiTitle: "AI-Ready llms.txt",
     distAiDesc:
       "Structured documentation index exposing APIs, theme tokens, and registry URLs for AI assistants.",
@@ -457,7 +457,7 @@ const EN: Messages = {
       "Override any CSS custom property on :root or a scoped container to customize your palette and pixel scale.",
     aiTitle: "Registry JSON & AI Guide",
     aiDesc:
-      "All 80 registry items (3 base foundation, 43 base components, 34 signature blocks) are served statically with an AI-ready index and built-in MCP server.",
+      "All 84 registry items (3 base foundation, 43 base components, 38 signature blocks including 4 full-app templates) are served statically with an AI-ready index and built-in MCP server.",
     diacriticsTitle: "Vietnamese Pixel Typography Check",
     diacriticsSample:
       "Tiếng Việt sắc nét trên cả 5 thời đại: Ă, Â, Đ, Ê, Ô, Ơ, Ư · “Chào mừng người chơi đến với Nibble UI!”",
@@ -468,7 +468,7 @@ const EN: Messages = {
       "43 accessible, keyboard-friendly React 19 primitives built on Base UI & Nibble CSS tokens.",
     blocksTitle: "Signature Blocks",
     blocksSubtitle:
-      "34 interactive retro blocks for the 64-BIT scene composer, 36 pixel stamps, living 24h worlds, procedural VFX, scenic footers, isometric dioramas, museum paintings, AI agents, and data flows.",
+      "38 interactive retro blocks including 4 full-app templates, the 64-BIT scene composer, 36 pixel stamps, living 24h worlds, procedural VFX, scenic footers, isometric dioramas, museum paintings, AI agents, and data flows.",
     filterPlaceholder: "Filter by name or description...",
     baseTag: "BASE UI",
     blockTag: "BLOCK",
@@ -651,7 +651,7 @@ const VI: Messages = {
     themeStudio: "Theme Studio",
   },
   home: {
-    heroBadge: "43 COMPONENTS · 34 BLOCKS · 113 ICONS · 36 STAMPS · 8/16/32/64-BIT · MCP",
+    heroBadge: "43 COMPONENTS · 38 BLOCKS · 4 TEMPLATES · 113 ICONS · 8/16/32/64-BIT · MCP",
     heroTitleLine1: "Một API pixel.",
     heroTitleLine2: "Năm thời đại hoài cổ.",
     heroSubtitle:
@@ -670,7 +670,7 @@ const VI: Messages = {
     hudQuestLabel: "Tiến độ build",
     hudPressHint: "Tìm nhanh:",
     bentoBadge: "TRẢI NGHIỆM TRỰC TIẾP",
-    bentoTitle: "Chơi thử cả 34 Signature Blocks",
+    bentoTitle: "Chơi thử cả 38 Signature Blocks",
     bentoSubtitle:
       "Không phải ảnh tĩnh — chọn hội thoại rẽ nhánh, phát nhạc chiptune thật, và gửi form qua pipeline DataFlow động để tự động cập nhật DataTable, PixelChart, NotificationCenter và Kanban.",
     bentoGroupClassic: "HUD & OS Cổ điển",
@@ -733,7 +733,7 @@ const VI: Messages = {
       "Kèm sẵn dist/styles.css đã biên dịch đủ 5 theme và primitive. Không cần cấu hình Tailwind.",
     distRegistryTitle: "shadcn Registry JSON",
     distRegistryDesc:
-      "80 mục registry (3 base + 43 ui + 34 blocks) sinh tự động từ JSDoc @registry, phục vụ trực tiếp tại /r/registry.json.",
+      "84 mục registry (3 base + 43 ui + 38 blocks gồm 4 full-app templates) sinh tự động từ JSDoc @registry, phục vụ trực tiếp tại /r/registry.json.",
     distAiTitle: "llms.txt sẵn sàng cho AI",
     distAiDesc:
       "Chỉ mục tài liệu có cấu trúc cung cấp API, CSS token và URL registry cho AI coding agent.",
@@ -761,7 +761,7 @@ const VI: Messages = {
       "Ghi đè bất kỳ biến CSS nào trên :root hoặc container riêng để tùy chỉnh bảng màu và tỉ lệ pixel.",
     aiTitle: "Registry JSON & Hướng dẫn AI",
     aiDesc:
-      "Toàn bộ 80 mục registry (3 nền tảng, 43 base component, 34 signature block) được xuất tĩnh kèm chỉ mục cho AI và máy chủ MCP tích hợp.",
+      "Toàn bộ 84 mục registry (3 nền tảng, 43 base component, 38 signature block gồm 4 full-app templates) được xuất tĩnh kèm chỉ mục cho AI và máy chủ MCP tích hợp.",
     diacriticsTitle: "Kiểm tra dấu tiếng Việt",
     diacriticsSample:
       "Tiếng Việt sắc nét trên cả 5 thời đại: Ă, Â, Đ, Ê, Ô, Ơ, Ư · “Chào mừng người chơi đến với Nibble UI!”",
@@ -772,7 +772,7 @@ const VI: Messages = {
       "43 component React 19 nền tảng, hỗ trợ bàn phím và truy cập chuẩn, xây trên Base UI & token Nibble.",
     blocksTitle: "Signature Blocks",
     blocksSubtitle:
-      "34 block retro tương tác gồm xưởng ghép tranh 64-BIT, kho 36 mảnh pixel, thế giới sống 24h, VFX procedural, footer phong cảnh, đảo nổi isometric, tranh bảo tàng, AI agent và data flow.",
+      "38 block retro tương tác gồm 4 mẫu ứng dụng Full-App, xưởng ghép tranh 64-BIT, kho 36 mảnh pixel, thế giới sống 24h, VFX procedural, footer phong cảnh, đảo nổi isometric, tranh bảo tàng, AI agent và data flow.",
     filterPlaceholder: "Lọc theo tên hoặc mô tả...",
     baseTag: "BASE UI",
     blockTag: "BLOCK",

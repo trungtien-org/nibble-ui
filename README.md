@@ -1,8 +1,8 @@
 # Nibble UI
 
-Multi-era pixel component library for React 19 & Tailwind CSS v4 — one unified API that transforms across **5 iconic pixel eras** (`8bit`, `gameboy`, `rpg`, `win98`, `neo`) × **4 micro-pixel densities** (`micro` 1px, `crisp` 2px, `classic` 3px, `chunky` 4px) × **8/16/32/64-BIT HD pixel art**, in both Light and Dark modes, with optional `PixelCursor`, CRT scanlines, 8-bit Web Audio synthesis, **43 base components**, **34 signature blocks**, **113 crisp 16×16 pixel SVG icons** across **9 categories**, **36 animated 32px/64px pixel stamps**, **25 living flora/critter sprites**, **built-in stdio MCP server**, and an **open-source AI Skills Pack** (**80 registry items**).
+Multi-era pixel component library for React 19 & Tailwind CSS v4 — one unified API that transforms across **5 iconic pixel eras** (`8bit`, `gameboy`, `rpg`, `win98`, `neo`) × **4 micro-pixel densities** (`micro` 1px, `crisp` 2px, `classic` 3px, `chunky` 4px) × **8/16/32/64-BIT HD pixel art**, in both Light and Dark modes, with optional `PixelCursor`, CRT scanlines, 8-bit Web Audio synthesis, **43 base components**, **38 signature blocks** (including **4 full-app templates**), **113 crisp 16×16 pixel SVG icons** across **9 categories**, **36 animated 32px/64px pixel stamps**, **25 living flora/critter sprites**, **built-in stdio MCP server**, and an **open-source AI Skills Pack** (**84 registry items**).
 
-Thư viện component pixel đa thời đại cho React 19 & Tailwind CSS v4 — một API duy nhất biến hình qua **5 phong cách pixel kinh điển** (`8bit`, `gameboy`, `rpg`, `win98`, `neo`) × **4 mật độ micro-pixel** (`micro` 1px, `crisp` 2px, `classic` 3px, `chunky` 4px) × **nghệ thuật pixel 8/16/32/64-BIT** ở cả chế độ Sáng/Tối, hỗ trợ `PixelCursor`, CRT scanlines, âm thanh Web Audio 8-bit, **43 base components**, **34 signature blocks**, **113 pixel SVG icons (16×16)** chia làm **9 danh mục**, **36 mảnh pixel art 32px/64px**, **25 sprite thiên nhiên/sinh vật sống động**, **máy chủ MCP stdio tích hợp** và **bộ AI Skills Pack mã nguồn mở** (**80 registry items**) tối ưu typography tiếng Việt.
+Thư viện component pixel đa thời đại cho React 19 & Tailwind CSS v4 — một API duy nhất biến hình qua **5 phong cách pixel kinh điển** (`8bit`, `gameboy`, `rpg`, `win98`, `neo`) × **4 mật độ micro-pixel** (`micro` 1px, `crisp` 2px, `classic` 3px, `chunky` 4px) × **nghệ thuật pixel 8/16/32/64-BIT** ở cả chế độ Sáng/Tối, hỗ trợ `PixelCursor`, CRT scanlines, âm thanh Web Audio 8-bit, **43 base components**, **38 signature blocks** (gồm **4 full-app templates**), **113 pixel SVG icons (16×16)** chia làm **9 danh mục**, **36 mảnh pixel art 32px/64px**, **25 sprite thiên nhiên/sinh vật sống động**, **máy chủ MCP stdio tích hợp** và **bộ AI Skills Pack mã nguồn mở** (**84 registry items**) tối ưu typography tiếng Việt.
 
 - **Docs & Theme Studio:** https://trungtien-org.github.io/nibble-ui/
 - **Registry Index:** https://trungtien-org.github.io/nibble-ui/r/registry.json
@@ -118,14 +118,14 @@ Override registry URL or local folder with `--registry <url|path>`, `NIBBLE_REGI
 
 ### Option 3: shadcn CLI Registry JSON
 
-All **80 items** (3 foundation + 43 base components + 34 signature blocks) are published as shadcn-compatible JSON at `https://trungtien-org.github.io/nibble-ui/r/{name}.json`:
+All **84 items** (3 foundation + 43 base components + 38 signature blocks including 4 full-app templates) are published as shadcn-compatible JSON at `https://trungtien-org.github.io/nibble-ui/r/{name}.json`:
 
 ```bash
 npx shadcn@latest add https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json
 npx shadcn@latest add https://trungtien-org.github.io/nibble-ui/r/data-flow.json
 ```
 
-## Components & Blocks Catalog (80 Registry Items)
+## Components & Blocks Catalog (84 Registry Items)
 
 ### Foundation (3 registry items)
 - `nibble-styles` — Core `--nb-*` tokens, 4 micro-pixel densities (`micro`, `crisp`, `classic`, `chunky`), `PixelCursor`, primitive classes (`.nb-surface`, `.nb-frame`, `.nb-inset`, `.nb-interactive`, `.nb-titlebar`), CRT overlay, and all 5 themes
@@ -179,7 +179,7 @@ npx shadcn@latest add https://trungtien-org.github.io/nibble-ui/r/data-flow.json
 | `toggle-group` | `ToggleGroup` | Single or multi-select pixel toggle group |
 | `tooltip` | `Tooltip` | Composable tooltip & `SimpleTooltip` wrapper |
 
-### 34 Signature Blocks
+### 38 Signature Blocks (incl. 4 Full-App Templates)
 | Registry name | Export(s) | Description |
 |---|---|---|
 | `ai-agent` | `ChatComposer`, `ToolCallCard`, `ApprovalPrompt`, `ContextWindow` | Complete retro AI chat, tool trace, risk approval & context bar kit |
@@ -214,6 +214,10 @@ npx shadcn@latest add https://trungtien-org.github.io/nibble-ui/r/data-flow.json
 | `retro-terminal` | `RetroTerminal` | Interactive CRT terminal with command history, blinking cursor & built-in commands |
 | `rpg-dialog` | `RpgDialog` | 16-bit JRPG dialogue box with typewriter reveal, portrait & keyboard choices |
 | `stat-bar` | `StatBar` | Segmented HP/MP/XP/custom meter with low-threshold warning blink |
+| `template-ai-workspace` | `TemplateAiWorkspace` | Full-app AI agent command center with ChatComposer, ToolCallCard, ApprovalPrompt, ContextWindow & CodeBlock |
+| `template-ops-dashboard` | `TemplateOpsDashboard` | Full-app SaaS analytics & incident ops dashboard with KPIs, UptimeBar, PixelChart, DataTable, Kanban & SecretField |
+| `template-os-desktop` | `TemplateOsDesktop` | Full-app Retro Pixel OS desktop with 64-BIT 24h wallpaper, toggleable PixelWindow apps, Control Center & ArcadeDock |
+| `template-rpg-portfolio` | `TemplateRpgPortfolio` | Full-app indie studio portfolio with PixelLivingCard hero, branching RpgDialog, StatBar, PixelPainting & PixelScenicFooter |
 | `timeline` | `Stepper`, `ActivityFeed` | Responsive workflow Stepper & filterable ActivityFeed timeline |
 | `uptime-heatmap` | `UptimeBar`, `PixelHeatmap` | 30–90 day uptime status bar & GitHub-style contribution heatmap |
 
@@ -243,7 +247,7 @@ npm run build           # Full build: packages/ui -> packages/cli -> registry ->
 
 ## Structure / Cấu trúc
 
-- `packages/ui` — Core npm package (`nibble-ui`): tokens, 5 themes, 4 micro-pixel densities, `PixelCursor`, `NibbleProvider`, Web Audio synth, 113 pixel icons, 43 components, 34 blocks (8/16/32/64-bit HD art), 36 pixel stamps (32/64px), 25 flora sprites
+- `packages/ui` — Core npm package (`nibble-ui`): tokens, 5 themes, 4 micro-pixel densities, `PixelCursor`, `NibbleProvider`, Web Audio synth, 113 pixel icons, 43 components, 38 blocks (incl. 4 full-app templates, 8/16/32/64-bit HD art), 36 pixel stamps (32/64px), 25 flora sprites
 - `packages/cli` — CLI (`@nibble-ui/cli`: `init | add | list | skill | mcp`) with zero-dependency stdio MCP server
 - `skills/nibble-ui` — Open-source AI Skills Pack (`SKILL.md` + 5 reference guides)
 - `apps/web` — Bilingual EN/VI showcase, docs, `/world` living pixel showcase, `/docs/icons` JSX/SVG/PNG exporter, `/docs/skills` AI & MCP hub, Connected Data-Flow Studio, and Theme Studio (Vite 6 + React 19 + Tailwind CSS v4)

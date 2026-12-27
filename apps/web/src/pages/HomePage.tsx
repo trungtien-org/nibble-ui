@@ -100,8 +100,8 @@ const RPG_SCRIPT: Record<string, RpgNode> = {
     speaker: { en: "ARCHIVE MAGE", vi: "PHÁP SƯ LƯU TRỮ" },
     portrait: "wizard",
     text: {
-      en: "All 80 items compile into /r/*.json and /llms.txt automatically — ready for CLI, built-in MCP server, or AI coding agents!",
-      vi: "Toàn bộ 80 mục tự động xuất ra /r/*.json và /llms.txt — sẵn sàng cài qua CLI, MCP server tích hợp hoặc trợ lý AI!",
+      en: "All 84 items compile into /r/*.json and /llms.txt automatically — ready for CLI, built-in MCP server, or AI coding agents!",
+      vi: "Toàn bộ 84 mục tự động xuất ra /r/*.json và /llms.txt — sẵn sàng cài qua CLI, MCP server tích hợp hoặc trợ lý AI!",
     },
     choices: [
       {
@@ -165,7 +165,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
   const [termPresetLines, setTermPresetLines] = React.useState<
     Array<{ id: string; type: "input" | "output" | "error" | "system"; text: string }>
   >([
-    { id: "b1", type: "system", text: "Nibble OS v0.7.0 — Connected." },
+    { id: "b1", type: "system", text: "Nibble OS v0.8.0 — Connected." },
     {
       id: "b2",
       type: "system",
@@ -262,10 +262,10 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                 {t.home.ctaComponents}
               </Button>
             </Link>
-            <Link to="/world" className="no-underline">
+            <Link to="/templates" className="no-underline">
               <Button variant="secondary" size="lg">
                 <SparklesIcon size={16} />
-                {locale === "vi" ? "Xưởng Ghép Tranh" : "Scene Composer"}
+                {locale === "vi" ? "4 Mẫu Full-App" : "4 App Templates"}
               </Button>
             </Link>
             <Link to="/themes" className="no-underline">
@@ -849,13 +849,112 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
         </div>
       </section>
 
+      {/* FULL-APP TEMPLATES TEASER */}
+      <section className="nb-frame overflow-hidden bg-[var(--nb-surface)]">
+        <div className="space-y-6 p-6 sm:p-8">
+          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+            <div className="max-w-2xl space-y-2.5">
+              <Badge variant="accent">
+                <SparklesIcon size={12} />
+                <span>
+                  {locale === "vi"
+                    ? "MỚI TRONG v0.8 · 4 MẪU ỨNG DỤNG CHẠY THẬT"
+                    : "NEW IN v0.8 · 4 LIVE FULL-APP TEMPLATES"}
+                </span>
+              </Badge>
+              <h2 className="nb-font-display text-2xl font-bold tracking-tight sm:text-3xl">
+                {locale === "vi"
+                  ? "Khởi Động Nhanh Với 4 Full-App Templates"
+                  : "Ship Faster With 4 Full-App Templates"}
+              </h2>
+              <p className="text-sm leading-relaxed text-[var(--nb-muted)]">
+                {locale === "vi"
+                  ? "Xem trực tiếp và chơi thử 4 ứng dụng hoàn chỉnh (Retro OS Desktop, RPG Studio Portfolio, AI Command Workspace, SaaS Ops Dashboard) đổi nóng qua 5 thời đại theme × Sáng/Tối — cài ngay qua CLI."
+                  : "Preview and interact live with 4 complete apps (Retro OS Desktop, RPG Studio Portfolio, AI Command Workspace, SaaS Ops Dashboard) across 5 pixel eras × Light/Dark — install in one CLI command."}
+              </p>
+            </div>
+            <Link to="/templates" className="shrink-0 no-underline">
+              <Button size="md">
+                {locale === "vi" ? "Mở Live Preview" : "Open Live Preview"}
+                <ChevronRightIcon size={14} />
+              </Button>
+            </Link>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                id: "template-os-desktop",
+                tag: "64-BIT OS",
+                titleEn: "Retro Pixel OS",
+                titleVi: "Retro Pixel OS",
+                descEn: "24h animated wallpaper, windows, terminal, chiptune & dock.",
+                descVi: "Hình nền động 24h, cửa sổ ứng dụng, terminal & dock.",
+                gradient: "linear-gradient(135deg, #173668 0%, #5aa6ee 55%, #f59e0b 100%)",
+              },
+              {
+                id: "template-rpg-portfolio",
+                tag: "PORTFOLIO",
+                titleEn: "RPG Studio Portfolio",
+                titleVi: "Portfolio RPG Studio",
+                descEn: "Living hero, branching RpgDialog, gallery & scenic footer.",
+                descVi: "Hero sống 24h, RpgDialog rẽ nhánh, tranh & footer động.",
+                gradient: "linear-gradient(135deg, #4b316b 0%, #c85866 60%, #ffc074 100%)",
+              },
+              {
+                id: "template-ai-workspace",
+                tag: "AI AGENT",
+                titleEn: "AI Command Workspace",
+                titleVi: "AI Command Workspace",
+                descEn: "ChatComposer, ToolCallCard, ApprovalPrompt & token bar.",
+                descVi: "ChatComposer, ToolCallCard, duyệt lệnh & context bar.",
+                gradient: "linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #06b6d4 100%)",
+              },
+              {
+                id: "template-ops-dashboard",
+                tag: "SAAS OPS",
+                titleEn: "SaaS Ops Dashboard",
+                titleVi: "SaaS Ops Dashboard",
+                descEn: "KPIs, uptime heatmap, charts, data table & kanban.",
+                descVi: "KPI, uptime heatmap, biểu đồ, bảng & kanban.",
+                gradient: "linear-gradient(135deg, #132215 0%, #15803d 55%, #4ade80 100%)",
+              },
+            ].map((tpl) => (
+              <Link
+                key={tpl.id}
+                to={`/templates?template=${tpl.id}`}
+                className="nb-surface nb-interactive flex flex-col overflow-hidden text-[var(--nb-fg)] no-underline"
+              >
+                <div
+                  className="flex h-16 items-end justify-between px-3 py-2 text-white"
+                  style={{ background: tpl.gradient }}
+                >
+                  <span className="border border-white/50 bg-black/35 px-1.5 py-0.5 font-mono text-[9px] font-bold">
+                    {tpl.tag}
+                  </span>
+                  <span className="font-mono text-[10px] font-bold opacity-90">LIVE &gt;</span>
+                </div>
+                <div className="space-y-1 p-3">
+                  <div className="nb-font-display text-xs font-bold uppercase tracking-wide">
+                    {locale === "vi" ? tpl.titleVi : tpl.titleEn}
+                  </div>
+                  <p className="text-[11px] leading-snug text-[var(--nb-muted)]">
+                    {locale === "vi" ? tpl.descVi : tpl.descEn}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* PIXEL WORLD & PHASE 6 LIVING SHOWCASE TEASER */}
       <section className="nb-frame overflow-hidden bg-[var(--nb-surface)]">
         <div className="grid items-center gap-8 p-6 sm:p-8 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-7">
             <Badge variant="accent">
               <SparklesIcon size={12} />
-              <span>{locale === "vi" ? "MỚI TRONG v0.7 · 64-BIT, COMPOSER & 36 STAMPS" : "NEW IN v0.7 · 64-BIT, COMPOSER & 36 STAMPS"}</span>
+              <span>{locale === "vi" ? "64-BIT, COMPOSER & 36 STAMPS" : "64-BIT, COMPOSER & 36 STAMPS"}</span>
             </Badge>
             <h2 className="nb-font-display text-2xl font-bold tracking-tight sm:text-3xl">
               {locale === "vi"
@@ -864,8 +963,8 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
             </h2>
             <p className="max-w-xl text-sm leading-relaxed text-[var(--nb-muted)]">
               {locale === "vi"
-                ? "Kéo-thả 36 mảnh ghép 32px/64px trên PixelSceneComposer xuất ảnh PNG HD & React JSX, 4 thế giới PixelLivingCard kéo 24h, đại tu 64-BIT Bayer dithering cho PixelWorld/Scene/Weather, PixelVfxStudio, PixelScenicFooter cùng Skills Pack & MCP mã nguồn mở."
-                : "Drag and drop 36 animated 32px/64px stamps inside PixelSceneComposer with HD PNG & JSX export, four 24h PixelLivingCard worlds, overhauled 64-BIT Bayer-dithered scenes, PixelVfxStudio, PixelScenicFooter, plus open-source Skills & MCP server."}
+                ? "Kéo-thả 36 mảnh ghép 32px/64px trên PixelSceneComposer xuất ảnh PNG HD & React JSX, 4 thế giới PixelLivingCard kéo 24h chuẩn 8/16/32/64-BIT, PixelVfxStudio, PixelScenicFooter cùng Skills Pack & MCP mã nguồn mở."
+                : "Drag and drop 36 animated 32px/64px stamps inside PixelSceneComposer with HD PNG & JSX export, four 24h 8/16/32/64-BIT PixelLivingCard worlds, PixelVfxStudio, PixelScenicFooter, plus open-source Skills & MCP server."}
             </p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
               <div className="nb-surface space-y-0.5 p-2.5">
@@ -873,8 +972,8 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                 <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">UI Components</div>
               </div>
               <div className="nb-surface space-y-0.5 p-2.5">
-                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">34</div>
-                <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">Blocks</div>
+                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">38</div>
+                <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">Blocks (4 Apps)</div>
               </div>
               <div className="nb-surface space-y-0.5 p-2.5">
                 <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">113</div>
@@ -885,7 +984,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                 <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">64px Stamps</div>
               </div>
               <div className="nb-surface space-y-0.5 p-2.5">
-                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">80</div>
+                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">84</div>
                 <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">Registry Items</div>
               </div>
             </div>

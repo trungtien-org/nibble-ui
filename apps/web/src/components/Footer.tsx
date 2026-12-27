@@ -38,6 +38,9 @@ export function Footer() {
             <Link to="/docs/blocks" className="hover:text-[var(--nb-fg)]">
               {t.sidebar.signatureBlocks}
             </Link>
+            <Link to="/templates" className="hover:text-[var(--nb-fg)]">
+              Full-App Templates
+            </Link>
             <Link to="/docs/icons" className="hover:text-[var(--nb-fg)]">
               {t.sidebar.pixelIcons}
             </Link>

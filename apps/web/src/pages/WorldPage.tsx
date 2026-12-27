@@ -54,7 +54,7 @@ const DENSITY_LABELS: Record<NibbleDensity, { px: string; en: string; vi: string
   chunky: { px: "4px", en: "Chunky", vi: "Đậm nét" },
 };
 
-const BIT_DEPTHS: readonly PixelBitDepth[] = ["8bit", "16bit", "32bit"];
+const BIT_DEPTHS: readonly PixelBitDepth[] = ["8bit", "16bit", "32bit", "64bit"];
 
 const FLORA_CATEGORIES: Array<{ id: "all" | PixelFloraCategory; en: string; vi: string }> = [
   { id: "all", en: "All (25)", vi: "Tất cả (25)" },
@@ -122,7 +122,7 @@ export function WorldPage() {
     () => [
       { id: "n1", title: isVi ? "Hệ 8/16/32/64-BIT" : "8/16/32/64-BIT Engine", subtitle: "HD Bayer 4x4 Dither" },
       { id: "n2", title: isVi ? "36 Stamps + 25 Flora" : "36 Stamps + 25 Flora", subtitle: "Composer · PNG · JSX" },
-      { id: "n3", title: isVi ? "80 mục Registry" : "80 Registry Items", subtitle: "MCP + AI Skills Pack" },
+      { id: "n3", title: isVi ? "84 mục Registry" : "84 Registry Items", subtitle: "4 Templates + MCP + Skills" },
     ],
     [isVi],
   );
@@ -270,8 +270,8 @@ export function WorldPage() {
             </h2>
             <p className="max-w-2xl text-xs text-[var(--nb-muted)] sm:text-sm">
               {isVi
-                ? "Kéo thanh thời gian 0–24h ngay trên từng thẻ hoặc đổi độ sâu pixel 8-BIT / 16-BIT / 32-BIT để xem bầu trời dither Bayer, đèn lồng và đom đóm chuyển đổi trực tiếp."
-                : "Drag the 0–24h scrubber on any card or switch between 8-BIT, 16-BIT, and 32-BIT to watch Bayer-dithered skies, lanterns, and fireflies evolve in real time."}
+                ? "Kéo thanh thời gian 0–24h ngay trên từng thẻ hoặc đổi độ sâu pixel 8-BIT / 16-BIT / 32-BIT / 64-BIT để xem bầu trời dither Bayer, đèn lồng và đom đóm chuyển đổi trực tiếp."
+                : "Drag the 0–24h scrubber on any card or switch between 8-BIT, 16-BIT, 32-BIT, and 64-BIT to watch Bayer-dithered skies, lanterns, and fireflies evolve in real time."}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -790,14 +790,14 @@ export function WorldPage() {
           />
           <DotMatrixCard
             title={isVi ? "MỤC REGISTRY" : "REGISTRY"}
-            subtitle="v0.7.0"
-            value="80"
+            subtitle="v0.8.0"
+            value="84"
             unit="ITEMS"
             chartType="bars"
             bars={[2, 3, 4, 5, 6, 7, 8, 9, 10, 10]}
             accent
             footerLeft="43 UI"
-            footerRight="34 BLK"
+            footerRight="38 BLK"
           />
         </div>
 
@@ -841,7 +841,7 @@ export function WorldPage() {
                 PixelFolder
               </div>
               <PixelFolder
-                title={isVi ? "Ghi chú v0.7" : "Release Notes"}
+                title={isVi ? "Ghi chú v0.8" : "Release Notes"}
                 subtitle="nibble-ui"
                 itemCount={folderCards.length}
                 cards={folderCards}

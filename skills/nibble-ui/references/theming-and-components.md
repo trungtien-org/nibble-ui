@@ -89,4 +89,6 @@ Use `list_components` / `search_components` in MCP or `npx @nibble-ui/cli list` 
 - **AI Agent Suite:** `ai-agent` (`ChatComposer`, `ToolCallCard`, `ApprovalPrompt`, `ContextWindow`).
 - **Living Pixel Worlds, Composer & Stamps:** `pixel-scene`, `pixel-scene-composer` (`PixelSceneComposer`, `PixelComposedScene`), `pixel-stamp` (`PixelStamp`, `PixelStampGallery` — 36 animated 32px/64px stamps), `pixel-character`, `pixel-flora` (`PixelFlora`, `PixelTerrarium`), `pixel-weather`, `pixel-world` (8/16/32/64-BIT, `640×360`), `pixel-living-card`, `pixel-painting`, `pixel-vfx-studio`, `pixel-isometric-weather`, `pixel-scenic-footer` (`PixelScenicFooter`, `PixelScenicCanvas`).
 
-> Total registry: **80 items** (`3` base foundation + `43` UI components + `34` signature blocks + `113` 16×16 pixel icons + `36` 32px/64px pixel stamps + `25` flora sprites).
+- **Full-App Templates (`template-*`):** `template-os-desktop` (`TemplateOsDesktop`), `template-rpg-portfolio` (`TemplateRpgPortfolio`), `template-ai-workspace` (`TemplateAiWorkspace`), `template-ops-dashboard` (`TemplateOpsDashboard`).
+
+> Total registry: **84 items** (`3` base foundation + `43` UI components + `38` signature blocks incl. `4` full-app templates + `113` 16×16 pixel icons + `36` 32px/64px pixel stamps + `25` flora sprites).

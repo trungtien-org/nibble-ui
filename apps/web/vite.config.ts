@@ -63,6 +63,9 @@ export default defineConfig({
           ) {
             return "nibble-world";
           }
+          if (id.includes("/packages/ui/src/blocks/template-")) {
+            return "nibble-templates";
+          }
           if (id.includes("/packages/ui/src/blocks/")) {
             return "nibble-blocks";
           }

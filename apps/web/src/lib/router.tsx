@@ -7,6 +7,7 @@ export type RouteMatch =
   | { page: "blocks" }
   | { page: "icons" }
   | { page: "skills" }
+  | { page: "templates" }
   | { page: "world" }
   | { page: "detail"; name: string }
   | { page: "themes" }
@@ -54,6 +55,7 @@ export function matchRoute(pathname: string): RouteMatch {
   if (path === "/docs/blocks") return { page: "blocks" };
   if (path === "/docs/icons") return { page: "icons" };
   if (path === "/docs/skills") return { page: "skills" };
+  if (path === "/templates") return { page: "templates" };
   if (path === "/world") return { page: "world" };
   if (path === "/themes") return { page: "themes" };
 

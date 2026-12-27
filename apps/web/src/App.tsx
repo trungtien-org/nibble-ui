@@ -25,6 +25,9 @@ const IconsPage = React.lazy(() =>
 const SkillsPage = React.lazy(() =>
   import("./pages/SkillsPage").then((m) => ({ default: m.SkillsPage })),
 );
+const TemplatesPage = React.lazy(() =>
+  import("./pages/TemplatesPage").then((m) => ({ default: m.TemplatesPage })),
+);
 const WorldPage = React.lazy(() =>
   import("./pages/WorldPage").then((m) => ({ default: m.WorldPage })),
 );
@@ -77,6 +80,8 @@ function AppShell() {
         return <IconsPage />;
       case "skills":
         return <SkillsPage />;
+      case "templates":
+        return <TemplatesPage />;
       case "world":
         return <WorldPage />;
       case "detail":

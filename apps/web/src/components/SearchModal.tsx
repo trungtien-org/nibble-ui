@@ -65,6 +65,12 @@ export function SearchModal({
       { id: "page-docs", title: t.nav.docs, subtitle: "/docs", to: "/docs" },
       { id: "page-components", title: t.catalog.componentsTitle, subtitle: "/docs/components", to: "/docs/components" },
       { id: "page-blocks", title: t.catalog.blocksTitle, subtitle: "/docs/blocks", to: "/docs/blocks" },
+      {
+        id: "page-templates",
+        title: locale === "vi" ? "Mẫu Full-App (Templates)" : "Full-App Templates",
+        subtitle: "/templates — Retro OS, RPG Portfolio, AI Workspace, Ops Dashboard",
+        to: "/templates",
+      },
       { id: "page-icons", title: t.icons.title, subtitle: "/docs/icons", to: "/docs/icons" },
       { id: "page-skills", title: "AI Skills & MCP", subtitle: "/docs/skills — Skills Pack & stdio MCP", to: "/docs/skills" },
       { id: "page-world", title: t.nav.world, subtitle: "/world — 24h Worlds, VFX, Isometric & Flora", to: "/world" },

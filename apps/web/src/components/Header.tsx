@@ -45,16 +45,19 @@ export function Header({ onOpenSearch }: HeaderProps) {
     setMobileOpen(false);
   }, [pathname]);
 
-  const isBlockDetail = SIGNATURE_BLOCKS.some((b) => pathname === `/docs/components/${b.name}`);
+  const isTemplateDetail = pathname.startsWith("/docs/components/template-");
+  const isBlockDetail =
+    !isTemplateDetail &&
+    SIGNATURE_BLOCKS.some((b) => pathname === `/docs/components/${b.name}`);
   const navItems = [
     { to: "/docs", label: t.nav.docs, shortLabel: t.nav.docs, active: pathname === "/docs" },
     {
       to: "/docs/components",
       label: t.nav.components,
-      shortLabel: t.nav.components,
+      shortLabel: "UI",
       active:
         pathname === "/docs/components" ||
-        (pathname.startsWith("/docs/components/") && !isBlockDetail),
+        (pathname.startsWith("/docs/components/") && !isBlockDetail && !isTemplateDetail),
     },
     {
       to: "/docs/blocks",
@@ -63,14 +66,21 @@ export function Header({ onOpenSearch }: HeaderProps) {
       active: pathname === "/docs/blocks" || isBlockDetail,
     },
     {
+      to: "/templates",
+      label: locale === "vi" ? "Mẫu App" : "Templates",
+      shortLabel: locale === "vi" ? "Mẫu" : "Apps",
+      active: pathname === "/templates" || isTemplateDetail,
+      highlight: true,
+    },
+    {
       to: "/world",
-      label: t.nav.world,
-      shortLabel: t.nav.world,
+      label: locale === "vi" ? "Thế giới" : "World",
+      shortLabel: "World",
       active: pathname === "/world",
     },
     {
       to: "/themes",
-      label: t.nav.themeStudio,
+      label: "Themes",
       shortLabel: "Themes",
       active: pathname === "/themes",
     },
@@ -112,9 +122,9 @@ export function Header({ onOpenSearch }: HeaderProps) {
       className="sticky top-0 z-40 border-b-[length:var(--nb-border-width)] border-[var(--nb-border)] bg-[var(--nb-surface)]"
       style={{ boxShadow: "0 3px 0 0 color-mix(in srgb, var(--nb-shadow-color) 20%, transparent)" }}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-6">
         {/* Left: Logo + Primary Nav */}
-        <div className="flex min-w-0 items-center gap-2 lg:gap-6">
+        <div className="flex min-w-0 items-center gap-2 lg:gap-4">
           <Link
             to="/"
             className="flex shrink-0 items-center gap-2 text-[var(--nb-fg)] no-underline"
@@ -130,10 +140,12 @@ export function Header({ onOpenSearch }: HeaderProps) {
               <Link
                 key={item.to}
                 to={item.to}
-                className={`nb-font-display whitespace-nowrap border-2 px-1.5 py-1 text-[10px] font-bold uppercase tracking-tight no-underline transition-colors lg:px-2 lg:text-xs lg:tracking-wide ${
+                className={`nb-font-display whitespace-nowrap border-2 px-1.5 py-1 text-[10px] font-bold uppercase tracking-tight no-underline transition-colors lg:px-2 lg:text-[11px] lg:tracking-wide ${
                   item.active
                     ? "border-[var(--nb-border)] bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
-                    : "border-transparent text-[var(--nb-fg)] hover:border-[var(--nb-border)] hover:bg-[var(--nb-surface-alt)]"
+                    : item.highlight
+                      ? "border-[var(--nb-accent)]/60 bg-[var(--nb-accent)]/10 text-[var(--nb-accent)] hover:border-[var(--nb-border)] hover:bg-[var(--nb-accent)] hover:text-[var(--nb-accent-fg)]"
+                      : "border-transparent text-[var(--nb-fg)] hover:border-[var(--nb-border)] hover:bg-[var(--nb-surface-alt)]"
                 }`}
               >
                 <span className="xl:hidden">{item.shortLabel}</span>

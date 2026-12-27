@@ -84,8 +84,8 @@ const MCP_TOOLS = [
   {
     name: "list_components",
     params: 'type?: "all" | "base" | "ui" | "block"',
-    descEn: "Lists all 80 registry items grouped by foundation, UI primitives, and signature blocks.",
-    descVi: "Liệt kê toàn bộ 80 mục registry theo nhóm base, UI primitives và signature blocks.",
+    descEn: "Lists all 84 registry items grouped by foundation, UI primitives, and signature blocks (incl. 4 full-app templates).",
+    descVi: "Liệt kê toàn bộ 84 mục registry theo nhóm base, UI primitives và signature blocks (gồm 4 full-app templates).",
   },
   {
     name: "search_components",
