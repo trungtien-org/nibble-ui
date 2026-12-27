@@ -239,3 +239,12 @@ export {
   type PixelPaintingProps,
   type PixelPaintingScene,
 } from "./pixel-paintings";
+export {
+  PixelStamp,
+  PixelStampGallery,
+  exportStampPng,
+  type PixelStampProps,
+  type PixelStampGalleryProps,
+  type PixelStampLocale,
+  type ExportStampPngOptions,
+} from "./pixel-stamp";
