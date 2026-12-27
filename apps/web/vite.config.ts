@@ -20,6 +20,9 @@ export default defineConfig({
           if (id.includes("node_modules/@base-ui")) {
             return "base-ui";
           }
+          if (id.includes("/packages/ui/src/icons/") || id.includes("/packages/ui/dist/icons")) {
+            return "nibble-icons";
+          }
           if (id.includes("/packages/ui/")) {
             return "nibble-ui";
           }

@@ -106,7 +106,7 @@ export function SelectPopup({
     <BaseSelect.Popup
       ref={ref}
       className={cn(
-        "nb-frame min-w-[var(--anchor-width)] max-h-[min(20rem,var(--available-height))] overflow-hidden",
+        "nb-frame min-w-[var(--anchor-width)] max-w-[calc(100vw-1.5rem)] max-h-[min(20rem,var(--available-height))] overflow-hidden",
         "bg-[var(--nb-surface)]! text-[var(--nb-fg)] outline-none",
         className,
       )}

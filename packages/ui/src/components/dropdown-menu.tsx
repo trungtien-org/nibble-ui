@@ -70,7 +70,7 @@ export function DropdownMenuPopup({
     <BaseMenu.Popup
       ref={ref}
       className={cn(
-        "nb-frame min-w-[12rem] overflow-hidden p-1",
+        "nb-frame min-w-[12rem] max-w-[calc(100vw-1.5rem)] overflow-hidden p-1",
         "bg-[var(--nb-surface)]! text-[var(--nb-fg)] outline-none",
         className,
       )}

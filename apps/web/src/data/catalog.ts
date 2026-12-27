@@ -1,5 +1,6 @@
 import type { LocalizedText } from "./themes";
 import { PHASE2_BLOCKS, PHASE2_COMPONENTS } from "./catalog-phase2";
+import { PHASE4_BLOCKS, PHASE4_COMPONENTS } from "./catalog-phase4";
 
 export type CatalogKind = "component" | "block";
 
@@ -239,6 +240,24 @@ const PHASE1_ITEMS: readonly CatalogItem[] = [
         },
       },
       {
+        name: "clearable",
+        type: "boolean",
+        defaultValue: "false",
+        description: {
+          en: "Shows a compact pixel clear button whenever the input has text.",
+          vi: "Hiện nút X xóa nhanh pixel khi ô nhập đang có nội dung.",
+        },
+      },
+      {
+        name: "onClear / clearLabel",
+        type: "() => void / string",
+        defaultValue: 'undefined / "Clear"',
+        description: {
+          en: "Callback and aria-label for the built-in clear button.",
+          vi: "Callback và nhãn aria-label cho nút xóa tích hợp.",
+        },
+      },
+      {
         name: "wrapperClassName",
         type: "string",
         defaultValue: "undefined",
@@ -285,6 +304,24 @@ const PHASE1_ITEMS: readonly CatalogItem[] = [
         description: {
           en: "Controls whether users can resize vertically.",
           vi: "Cho phép hoặc khóa kéo giãn theo chiều dọc.",
+        },
+      },
+      {
+        name: "showCount",
+        type: "boolean",
+        defaultValue: "false",
+        description: {
+          en: "Displays a live character counter (len or len/maxLength) beneath the field.",
+          vi: "Hiển thị bộ đếm ký tự trực tiếp (len hoặc len/maxLength) bên dưới.",
+        },
+      },
+      {
+        name: "autoResize",
+        type: "boolean",
+        defaultValue: "false",
+        description: {
+          en: "Automatically expands height to fit multi-line text content.",
+          vi: "Tự động giãn chiều cao vừa khít nội dung nhiều dòng.",
         },
       },
       {
@@ -1109,12 +1146,14 @@ const PHASE1_ITEMS: readonly CatalogItem[] = [
 
 export const BASE_COMPONENTS: readonly CatalogItem[] = [
   ...PHASE1_ITEMS.filter((item) => item.kind === "component"),
-  ...PHASE2_COMPONENTS,
+  ...PHASE2_COMPONENTS.map((item) => ({ ...item, isNew: false })),
+  ...PHASE4_COMPONENTS,
 ];
 
 export const SIGNATURE_BLOCKS: readonly CatalogItem[] = [
   ...PHASE1_ITEMS.filter((item) => item.kind === "block"),
-  ...PHASE2_BLOCKS,
+  ...PHASE2_BLOCKS.map((item) => ({ ...item, isNew: false })),
+  ...PHASE4_BLOCKS,
 ];
 
 export const CATALOG_ITEMS: readonly CatalogItem[] = [

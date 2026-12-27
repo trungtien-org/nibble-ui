@@ -12,6 +12,7 @@ import {
   Input,
   Kbd,
   PIXEL_ICONS,
+  PIXEL_ICON_META,
   PIXEL_ICON_NAMES,
   SearchIcon,
   useNibble,
@@ -145,17 +146,27 @@ export function SearchModal({
       }
     }
 
-    const matchedIcons = PIXEL_ICON_NAMES.filter(
-      (name) => !q || name.toLowerCase().includes(q) || "icon".includes(q),
-    ).slice(0, q ? 12 : 6);
+    const matchedIcons = PIXEL_ICON_NAMES.filter((name) => {
+      if (!q || "icon".includes(q)) return true;
+      if (name.toLowerCase().includes(q)) return true;
+      const meta = PIXEL_ICON_META[name];
+      if (!meta) return false;
+      return (
+        meta.category.toLowerCase().includes(q) ||
+        meta.tags.some((tag) => tag.toLowerCase().includes(q))
+      );
+    }).slice(0, q ? 16 : 6);
 
     for (const iconName of matchedIcons) {
       const Icon = PIXEL_ICONS[iconName];
+      const meta = PIXEL_ICON_META[iconName];
       list.push({
         id: `icon-${iconName}`,
         group: t.search.groupIcons,
         title: iconName,
-        subtitle: `<${iconName} size={20} />`,
+        subtitle: meta
+          ? `<${iconName} size={20} /> · ${meta.tags.slice(0, 3).join(", ")}`
+          : `<${iconName} size={20} />`,
         badge: copiedIcon === iconName ? t.common.copied : t.search.copyIconAction,
         icon: copiedIcon === iconName ? <CheckIcon size={16} /> : <Icon size={16} />,
         action: () => {

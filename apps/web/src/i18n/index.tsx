@@ -92,6 +92,14 @@ export interface Messages {
     bentoSubtitle: string;
     bentoGroupClassic: string;
     bentoGroupArcade: string;
+    bentoGroupRealApp: string;
+    realAppBadge: string;
+    realAppTitle: string;
+    realAppSubtitle: string;
+    realAppFormTitle: string;
+    realAppSubmit: string;
+    realAppSubmittedToast: string;
+    realAppReset: string;
     rpgTitle: string;
     rpgReplay: string;
     rpgBranchTag: string;
@@ -188,6 +196,11 @@ export interface Messages {
     clickHint: string;
     copiedPrefix: string;
     countLabel: string;
+    allCategories: string;
+    categories: Record<
+      "navigation" | "actions" | "calendar" | "users" | "media" | "files" | "data" | "commerce" | "status",
+      string
+    >;
   };
   studio: {
     badge: string;
@@ -309,14 +322,14 @@ const EN: Messages = {
   sidebar: {
     gettingStarted: "Getting Started",
     overview: "Overview & Setup",
-    baseComponents: "Base Components (20)",
-    signatureBlocks: "Signature Blocks (8)",
-    pixelIcons: "Pixel Icons (32)",
+    baseComponents: "Base Components (32)",
+    signatureBlocks: "Signature Blocks (14)",
+    pixelIcons: "Pixel Icons (113)",
     tools: "Customize",
     themeStudio: "Theme Studio",
   },
   home: {
-    heroBadge: "20 COMPONENTS · 8 SIGNATURE BLOCKS · 5 ERAS",
+    heroBadge: "32 COMPONENTS · 14 SIGNATURE BLOCKS · 113 ICONS · 5 ERAS",
     heroTitleLine1: "One pixel API.",
     heroTitleLine2: "Five nostalgic eras.",
     heroSubtitle:
@@ -335,11 +348,20 @@ const EN: Messages = {
     hudQuestLabel: "Build Progress",
     hudPressHint: "Quick jump:",
     bentoBadge: "LIVE PLAYGROUND",
-    bentoTitle: "Play with All 8 Signature Blocks",
+    bentoTitle: "Play with All 14 Signature Blocks",
     bentoSubtitle:
-      "Not static screenshots — branch RPG dialogue, drop HP below 25%, play real 8-bit chiptune audio, filter loot by rarity, magnify dock icons, and tune CRT phosphor overlays live.",
+      "Not static screenshots — branch RPG dialogue, play real 8-bit chiptune audio, and submit real forms through an animated DataFlow pipeline that updates DataTable, PixelChart, NotificationCenter, and Kanban live.",
     bentoGroupClassic: "Classic HUD & OS",
     bentoGroupArcade: "Arcade & Audio",
+    bentoGroupRealApp: "Real-App & Data Flow",
+    realAppBadge: "CONNECTED REAL-APP STUDIO",
+    realAppTitle: "Submit a Task → Watch Data Flow Live",
+    realAppSubtitle:
+      "Fill the form with clearable Input, EN/VI DatePicker, SimpleSelect, TagInput, and FileDropzone. Submitting runs the real DataFlow pipeline and updates DataTable, PixelChart, NotificationCenter, and KanbanBoard together.",
+    realAppFormTitle: "Task Dispatch Form",
+    realAppSubmit: "Submit & Run Flow",
+    realAppSubmittedToast: "Dispatched through DataFlow pipeline!",
+    realAppReset: "Reset sample",
     rpgTitle: "1. RpgDialog — Branching Quest",
     rpgReplay: "Replay",
     rpgBranchTag: "Interactive dialogue",
@@ -389,7 +411,7 @@ const EN: Messages = {
       "Includes pre-compiled dist/styles.css with all 5 themes and primitives. Zero Tailwind setup required.",
     distRegistryTitle: "shadcn Registry JSON",
     distRegistryDesc:
-      "31 installable registry items (3 base + 20 ui + 8 blocks) generated from @registry JSDoc pragmas inside /r/registry.json.",
+      "49 installable registry items (3 base + 32 ui + 14 blocks) generated from @registry JSDoc pragmas inside /r/registry.json.",
     distAiTitle: "AI-Ready llms.txt",
     distAiDesc:
       "Structured documentation index exposing APIs, theme tokens, and registry URLs for AI assistants.",
@@ -417,7 +439,7 @@ const EN: Messages = {
       "Override any CSS custom property on :root or a scoped container to customize your palette and pixel scale.",
     aiTitle: "Registry JSON & AI Guide",
     aiDesc:
-      "All 31 registry items (3 base foundation, 20 base components, 8 signature blocks) are served statically with an AI-ready index.",
+      "All 49 registry items (3 base foundation, 32 base components, 14 signature blocks) are served statically with an AI-ready index.",
     diacriticsTitle: "Vietnamese Pixel Typography Check",
     diacriticsSample:
       "Tiếng Việt sắc nét trên cả 5 thời đại: Ă, Â, Đ, Ê, Ô, Ơ, Ư · “Chào mừng người chơi đến với Nibble UI!”",
@@ -425,10 +447,10 @@ const EN: Messages = {
   catalog: {
     componentsTitle: "Base Components",
     componentsSubtitle:
-      "20 accessible, keyboard-friendly React 19 primitives built on Base UI & Nibble CSS tokens.",
+      "32 accessible, keyboard-friendly React 19 primitives built on Base UI & Nibble CSS tokens.",
     blocksTitle: "Signature Blocks",
     blocksSubtitle:
-      "8 interactive retro blocks designed for games, audio players, developer tools, dashboards, and nostalgic web apps.",
+      "14 interactive retro blocks designed for real apps, data flows, tables, charts, games, audio players, and nostalgic interfaces.",
     filterPlaceholder: "Filter by name or description...",
     baseTag: "BASE UI",
     blockTag: "BLOCK",
@@ -447,12 +469,24 @@ const EN: Messages = {
     badge: "16×16 CRISP-EDGE SVG",
     title: "Pixel Icons Gallery",
     subtitle:
-      "32 hand-crafted 16×16 pixel SVG icons using currentColor and shapeRendering=\"crispEdges\". Zero external icon dependencies.",
-    searchPlaceholder: "Filter 32 icons (e.g. heart, terminal, sun)...",
+      "113 hand-crafted 16×16 pixel SVG icons organized into 9 categories using currentColor and shapeRendering=\"crispEdges\". Zero external icon dependencies.",
+    searchPlaceholder: "Search by name or tag...",
     sizeLabel: "Size",
     clickHint: "Click any icon to copy its JSX snippet.",
     copiedPrefix: "Copied",
     countLabel: "icons shown",
+    allCategories: "All",
+    categories: {
+      navigation: "Navigation",
+      actions: "Actions",
+      calendar: "Calendar & Time",
+      users: "Users & Auth",
+      media: "Media & Comms",
+      files: "Files & Dev",
+      data: "Data & Flow",
+      commerce: "Commerce & Tech",
+      status: "Status & RPG",
+    },
   },
   studio: {
     badge: "LIVE THEME BUILDER",
@@ -575,14 +609,14 @@ const VI: Messages = {
   sidebar: {
     gettingStarted: "Bắt đầu",
     overview: "Tổng quan & Cài đặt",
-    baseComponents: "Base Components (20)",
-    signatureBlocks: "Signature Blocks (8)",
-    pixelIcons: "Pixel Icons (32)",
+    baseComponents: "Base Components (32)",
+    signatureBlocks: "Signature Blocks (14)",
+    pixelIcons: "Pixel Icons (113)",
     tools: "Tùy biến",
     themeStudio: "Theme Studio",
   },
   home: {
-    heroBadge: "20 COMPONENTS · 8 SIGNATURE BLOCKS · 5 THỜI ĐẠI",
+    heroBadge: "32 COMPONENTS · 14 SIGNATURE BLOCKS · 113 ICONS · 5 THỜI ĐẠI",
     heroTitleLine1: "Một API pixel.",
     heroTitleLine2: "Năm thời đại hoài cổ.",
     heroSubtitle:
@@ -601,11 +635,20 @@ const VI: Messages = {
     hudQuestLabel: "Tiến độ build",
     hudPressHint: "Tìm nhanh:",
     bentoBadge: "TRẢI NGHIỆM TRỰC TIẾP",
-    bentoTitle: "Chơi thử cả 8 Signature Blocks",
+    bentoTitle: "Chơi thử cả 14 Signature Blocks",
     bentoSubtitle:
-      "Không phải ảnh tĩnh — chọn hội thoại rẽ nhánh, giảm HP dưới 25%, phát nhạc chiptune 8-bit thật, lọc trang bị 4 độ hiếm, phóng to dock từng nấc và bật/tắt phosphor CRT ngay tại đây.",
+      "Không phải ảnh tĩnh — chọn hội thoại rẽ nhánh, phát nhạc chiptune thật, và gửi form qua pipeline DataFlow động để tự động cập nhật DataTable, PixelChart, NotificationCenter và Kanban.",
     bentoGroupClassic: "HUD & OS Cổ điển",
     bentoGroupArcade: "Arcade & Âm thanh",
+    bentoGroupRealApp: "Real-App & Data Flow",
+    realAppBadge: "STUDIO ỨNG DỤNG KẾT NỐI",
+    realAppTitle: "Gửi tác vụ → Xem luồng dữ liệu chạy thật",
+    realAppSubtitle:
+      "Nhập Form gồm Input có nút xóa, DatePicker EN/VI, SimpleSelect, TagInput và FileDropzone. Bấm Gửi sẽ chạy thật qua DataFlow pipeline và đồng bộ ngay DataTable, PixelChart, chuông NotificationCenter và KanbanBoard.",
+    realAppFormTitle: "Biểu mẫu điều phối tác vụ",
+    realAppSubmit: "Gửi & Chạy DataFlow",
+    realAppSubmittedToast: "Đã xử lý xuyên suốt DataFlow pipeline!",
+    realAppReset: "Khôi phục mẫu",
     rpgTitle: "1. RpgDialog — Hội thoại rẽ nhánh",
     rpgReplay: "Phát lại",
     rpgBranchTag: "Tương tác trực tiếp",
@@ -655,7 +698,7 @@ const VI: Messages = {
       "Kèm sẵn dist/styles.css đã biên dịch đủ 5 theme và primitive. Không cần cấu hình Tailwind.",
     distRegistryTitle: "shadcn Registry JSON",
     distRegistryDesc:
-      "31 mục registry (3 base + 20 ui + 8 blocks) sinh tự động từ JSDoc @registry, phục vụ trực tiếp tại /r/registry.json.",
+      "49 mục registry (3 base + 32 ui + 14 blocks) sinh tự động từ JSDoc @registry, phục vụ trực tiếp tại /r/registry.json.",
     distAiTitle: "llms.txt sẵn sàng cho AI",
     distAiDesc:
       "Chỉ mục tài liệu có cấu trúc cung cấp API, CSS token và URL registry cho AI coding agent.",
@@ -683,7 +726,7 @@ const VI: Messages = {
       "Ghi đè bất kỳ biến CSS nào trên :root hoặc container riêng để tùy chỉnh bảng màu và tỉ lệ pixel.",
     aiTitle: "Registry JSON & Hướng dẫn AI",
     aiDesc:
-      "Toàn bộ 31 mục registry (3 nền tảng, 20 base component, 8 signature block) được xuất tĩnh kèm chỉ mục cho AI.",
+      "Toàn bộ 49 mục registry (3 nền tảng, 32 base component, 14 signature block) được xuất tĩnh kèm chỉ mục cho AI.",
     diacriticsTitle: "Kiểm tra dấu tiếng Việt",
     diacriticsSample:
       "Tiếng Việt sắc nét trên cả 5 thời đại: Ă, Â, Đ, Ê, Ô, Ơ, Ư · “Chào mừng người chơi đến với Nibble UI!”",
@@ -691,10 +734,10 @@ const VI: Messages = {
   catalog: {
     componentsTitle: "Base Components",
     componentsSubtitle:
-      "20 component React 19 nền tảng, hỗ trợ bàn phím và truy cập chuẩn, xây trên Base UI & token Nibble.",
+      "32 component React 19 nền tảng, hỗ trợ bàn phím và truy cập chuẩn, xây trên Base UI & token Nibble.",
     blocksTitle: "Signature Blocks",
     blocksSubtitle:
-      "8 block retro tương tác đặc trưng cho game, trình phát nhạc, công cụ lập trình viên, dashboard và ứng dụng hoài cổ.",
+      "14 block retro tương tác cho ứng dụng thực tế, data flow, bảng dữ liệu, biểu đồ, game, nhạc 8-bit và giao diện hoài cổ.",
     filterPlaceholder: "Lọc theo tên hoặc mô tả...",
     baseTag: "BASE UI",
     blockTag: "BLOCK",
@@ -713,12 +756,24 @@ const VI: Messages = {
     badge: "SVG PIXEL 16×16 SẮC NÉT",
     title: "Thư viện Pixel Icons",
     subtitle:
-      "32 icon SVG pixel 16×16 thủ công dùng currentColor và shapeRendering=\"crispEdges\". Không phụ thuộc thư viện icon ngoài.",
-    searchPlaceholder: "Lọc 32 icon (vd: heart, terminal, sun)...",
+      "113 icon SVG pixel 16×16 thủ công chia theo 9 danh mục, dùng currentColor và shapeRendering=\"crispEdges\". Không phụ thuộc thư viện icon ngoài.",
+    searchPlaceholder: "Tìm theo tên hoặc tag...",
     sizeLabel: "Kích thước",
     clickHint: "Bấm vào bất kỳ icon nào để chép nhanh mã JSX.",
     copiedPrefix: "Đã chép",
     countLabel: "icon đang hiển thị",
+    allCategories: "Tất cả",
+    categories: {
+      navigation: "Điều hướng",
+      actions: "Thao tác",
+      calendar: "Lịch & Thời gian",
+      users: "Người dùng & Bảo mật",
+      media: "Media & Liên lạc",
+      files: "Tệp & Lập trình",
+      data: "Dữ liệu & Luồng",
+      commerce: "Thương mại & Thiết bị",
+      status: "Trạng thái & RPG",
+    },
   },
   studio: {
     badge: "TRÌNH TẠO THEME TRỰC TIẾP",

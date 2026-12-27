@@ -271,7 +271,7 @@ export function KanbanBoard({
   return (
     <div
       data-nibble-block="kanban-board"
-      className={cn("flex w-full gap-3 overflow-x-auto pb-2", className)}
+      className={cn("grid w-full grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3", className)}
       {...rest}
     >
       {columns.map((column, colIndex) => {
@@ -289,7 +289,7 @@ export function KanbanBoard({
             onDragLeave={(e) => handleColumnDragLeave(e, column.id)}
             onDrop={(e) => handleColumnDrop(e, column.id)}
             className={cn(
-              "nb-surface flex min-w-[240px] flex-1 flex-col gap-2.5 p-3 transition-colors",
+              "nb-surface flex min-w-0 flex-col gap-2.5 p-3 transition-colors",
               isOver &&
                 "border-dashed border-[var(--nb-accent)] bg-[color-mix(in_srgb,var(--nb-accent)_10%,var(--nb-surface-alt))] shadow-[inset_0_0_0_2px_var(--nb-accent)]",
             )}
@@ -603,7 +603,7 @@ export function DraggableFrame({
         transform: `translate(${pos.x}px, ${pos.y}px)`,
       }}
       className={cn(
-        "nb-frame absolute top-0 left-0 flex flex-col overflow-hidden bg-[var(--nb-surface)] text-[var(--nb-fg)]",
+        "nb-frame absolute top-0 left-0 flex max-w-[calc(100%-0.5rem)] flex-col overflow-hidden bg-[var(--nb-surface)] text-[var(--nb-fg)]",
         dragging && "z-40 shadow-[6px_6px_0_0_var(--nb-shadow-color)]",
         className,
       )}

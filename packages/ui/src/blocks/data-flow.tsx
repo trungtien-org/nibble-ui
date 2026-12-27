@@ -685,7 +685,7 @@ export function DataFlow({
                   data-node-id={node.id}
                   data-node-status={status}
                   className={cn(
-                    "nb-surface nb-interactive relative flex min-w-[140px] flex-col gap-1.5 p-3 text-left md:w-[156px] md:shrink-0",
+                    "nb-surface nb-interactive relative flex min-w-0 flex-col gap-1.5 p-2.5 text-left md:w-[136px] md:shrink-0",
                   )}
                   style={{
                     borderColor: isSelected
@@ -764,7 +764,7 @@ export function DataFlow({
                 {index < nodes.length - 1 && (
                   <div
                     aria-hidden="true"
-                    className="relative flex h-8 w-full shrink-0 items-center justify-center md:h-6 md:w-10"
+                    className="relative flex h-7 w-full shrink-0 items-center justify-center md:h-6 md:w-7"
                   >
                     {/* Vertical track (mobile) */}
                     <div

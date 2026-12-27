@@ -104,7 +104,7 @@ export function ThemeStudioPage() {
 
       <div className="grid gap-8 lg:grid-cols-12">
         {/* Controls Column */}
-        <div className="space-y-5 lg:col-span-4">
+        <div className="min-w-0 space-y-5 lg:col-span-4">
           <Card variant="elevated">
             <CardContent className="space-y-5 p-5">
               {/* Base Theme */}
@@ -265,7 +265,7 @@ export function ThemeStudioPage() {
         </div>
 
         {/* Live Preview Playground */}
-        <div className="space-y-5 lg:col-span-8">
+        <div className="min-w-0 space-y-5 lg:col-span-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="nb-font-display text-xl font-bold">

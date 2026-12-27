@@ -202,7 +202,7 @@ export function NotificationCenter({
       data-slot="notification-panel"
       className={cn(
         "nb-frame flex w-full flex-col overflow-hidden bg-[var(--nb-surface)] text-[var(--nb-fg)]",
-        !inline && "w-80 max-w-[calc(100vw-2rem)] sm:w-96",
+        !inline && "w-[min(22rem,calc(100vw-1.5rem))]",
       )}
     >
       <div className="nb-titlebar min-h-[2.25rem]">

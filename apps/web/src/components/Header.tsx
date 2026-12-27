@@ -87,23 +87,23 @@ export function Header({ onOpenSearch }: HeaderProps) {
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6">
         {/* Left: Logo + Primary Nav */}
-        <div className="flex min-w-0 items-center gap-4 lg:gap-6">
+        <div className="flex min-w-0 items-center gap-2 lg:gap-6">
           <Link
             to="/"
             className="flex shrink-0 items-center gap-2 text-[var(--nb-fg)] no-underline"
           >
             <BrandMark size={24} />
-            <span className="nb-font-display text-lg font-bold tracking-wider whitespace-nowrap">
+            <span className="nb-font-display text-base font-bold tracking-wider whitespace-nowrap lg:text-lg">
               NIBBLE UI
             </span>
           </Link>
 
-          <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Primary" className="hidden items-center gap-0.5 md:flex lg:gap-1">
             {navItems.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
-                className={`nb-font-display whitespace-nowrap border-2 px-2.5 py-1 text-xs font-bold uppercase tracking-wide no-underline transition-colors ${
+                className={`nb-font-display whitespace-nowrap border-2 px-1.5 py-1 text-[10px] font-bold uppercase tracking-wide no-underline transition-colors lg:px-2.5 lg:text-xs ${
                   item.active
                     ? "border-[var(--nb-border)] bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
                     : "border-transparent text-[var(--nb-fg)] hover:border-[var(--nb-border)] hover:bg-[var(--nb-surface-alt)]"
@@ -158,7 +158,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
               setTheme(next);
               playSound("click");
             }}
-            className="nb-inset nb-font-display hidden h-8 cursor-pointer px-2 text-xs font-bold uppercase sm:block xl:hidden"
+            className="nb-inset nb-font-display hidden h-8 max-w-[76px] cursor-pointer px-1.5 text-[11px] font-bold uppercase sm:block xl:hidden"
             aria-label={t.nav.theme}
           >
             {THEME_ERAS.map((era) => (
@@ -181,7 +181,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
           >
             <SearchIcon size={14} />
             <span className="hidden lg:inline">{t.nav.search}</span>
-            <Kbd size="sm" className="hidden sm:inline-flex">
+            <Kbd size="sm" className="hidden lg:inline-flex">
               ⌘K
             </Kbd>
           </button>
@@ -228,7 +228,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
             href={GITHUB_URL}
             target="_blank"
             rel="noreferrer"
-            className="nb-surface nb-interactive hidden h-8 w-8 items-center justify-center p-0 text-[var(--nb-fg)] no-underline sm:inline-flex"
+            className="nb-surface nb-interactive hidden h-8 w-8 items-center justify-center p-0 text-[var(--nb-fg)] no-underline lg:inline-flex"
             aria-label={t.nav.github}
             title={GITHUB_URL}
           >

@@ -3,7 +3,9 @@ import {
   Avatar,
   AvatarFallback,
   Badge,
+  BellIcon,
   Button,
+  CalendarIcon,
   Card,
   CardContent,
   CardDescription,
@@ -32,6 +34,8 @@ import {
   Textarea,
   Toggle,
   ToggleGroup,
+  UploadIcon,
+  WorkflowIcon,
 } from "nibble-ui";
 import { DocsLayout } from "../components/DocsLayout";
 import { BASE_COMPONENTS, SIGNATURE_BLOCKS, type CatalogItem } from "../data/catalog";
@@ -288,6 +292,217 @@ function renderThumbnail(name: string): React.ReactNode {
         <div className="nb-frame relative w-48 overflow-hidden bg-[var(--nb-surface)] px-3 py-4 text-center text-[11px] font-bold">
           <span className="relative z-10">CRT PHOSPHOR</span>
           <CrtOverlay enabled intensity="heavy" phosphor="green" scope="container" />
+        </div>
+      );
+    case "calendar":
+      return (
+        <div className="nb-frame w-44 p-2 text-[9px]">
+          <div className="mb-1.5 flex items-center justify-between font-bold">
+            <span>‹</span>
+            <span>DEC 2026</span>
+            <span>›</span>
+          </div>
+          <div className="grid grid-cols-7 gap-0.5 text-center font-mono">
+            {[21, 22, 23, 24, 25, 26, 27].map((d) => (
+              <span
+                key={d}
+                className={
+                  d === 27
+                    ? "bg-[var(--nb-accent)] font-bold text-[var(--nb-accent-fg)]"
+                    : "bg-[var(--nb-surface-alt)]"
+                }
+              >
+                {d}
+              </span>
+            ))}
+          </div>
+        </div>
+      );
+    case "date-picker":
+      return (
+        <div className="nb-inset flex w-48 items-center justify-between px-2.5 py-1.5 text-xs font-mono">
+          <span className="inline-flex items-center gap-1.5">
+            <CalendarIcon size={12} />
+            2026-12-27
+          </span>
+          <span className="text-[var(--nb-muted)]">×</span>
+        </div>
+      );
+    case "form-field":
+      return (
+        <div className="w-48 space-y-1">
+          <div className="nb-font-display text-[10px] font-bold uppercase">Email *</div>
+          <div className="nb-inset px-2 py-1 text-[10px] text-[var(--nb-muted)]">
+            hero@nibble.dev
+          </div>
+        </div>
+      );
+    case "tag-input":
+      return (
+        <div className="nb-inset flex w-48 flex-wrap gap-1 p-1.5">
+          <span className="border border-[var(--nb-border)] bg-[var(--nb-accent)] px-1.5 py-0.5 text-[9px] font-bold text-[var(--nb-accent-fg)]">
+            react ×
+          </span>
+          <span className="border border-[var(--nb-border)] bg-[var(--nb-accent)] px-1.5 py-0.5 text-[9px] font-bold text-[var(--nb-accent-fg)]">
+            pixel ×
+          </span>
+        </div>
+      );
+    case "popover":
+      return (
+        <div className="flex flex-col items-center gap-1">
+          <div className="nb-frame px-2.5 py-1 text-[10px] font-bold">Anchored panel</div>
+          <Button size="sm" variant="outline">
+            Trigger
+          </Button>
+        </div>
+      );
+    case "dropdown-menu":
+      return (
+        <div className="nb-frame w-44 overflow-hidden text-[10px]">
+          <div className="bg-[var(--nb-accent)] px-2 py-1 font-bold text-[var(--nb-accent-fg)]">
+            Edit task
+          </div>
+          <div className="px-2 py-1 text-[var(--nb-danger)]">Delete</div>
+        </div>
+      );
+    case "pagination":
+      return (
+        <div className="flex items-center gap-1 font-mono text-[10px] font-bold">
+          <span className="nb-surface px-1.5 py-0.5">‹</span>
+          <span className="nb-frame bg-[var(--nb-accent)]! px-1.5 py-0.5 text-[var(--nb-accent-fg)]!">
+            2
+          </span>
+          <span className="nb-surface px-1.5 py-0.5">3</span>
+          <span className="nb-surface px-1.5 py-0.5">›</span>
+        </div>
+      );
+    case "breadcrumb":
+      return (
+        <div className="flex items-center gap-1 text-[10px] font-bold">
+          <span className="text-[var(--nb-muted)]">Home</span>
+          <span>›</span>
+          <span className="text-[var(--nb-muted)]">Docs</span>
+          <span>›</span>
+          <span>UI</span>
+        </div>
+      );
+    case "sheet":
+      return (
+        <div className="nb-frame relative h-16 w-44 overflow-hidden bg-[var(--nb-surface-alt)]">
+          <div className="absolute inset-y-0 right-0 w-24 border-l-2 border-[var(--nb-border)] bg-[var(--nb-surface)] p-1.5 text-[9px] font-bold">
+            <div className="border-b border-[var(--nb-border)] pb-0.5">DRAWER ×</div>
+            <div className="mt-1 text-[var(--nb-muted)]">Filters</div>
+          </div>
+        </div>
+      );
+    case "alert":
+      return (
+        <div className="nb-frame w-48 border-l-4 border-l-[var(--nb-success)] bg-[var(--nb-surface)] px-2.5 py-2 text-[10px] font-bold">
+          ✓ Synced 49 items!
+        </div>
+      );
+    case "alert-dialog":
+      return (
+        <div className="nb-frame w-44 overflow-hidden text-[10px]">
+          <div className="bg-[var(--nb-danger)] px-2 py-1 font-bold text-[var(--nb-bg)]">
+            DELETE ITEM?
+          </div>
+          <div className="flex justify-end gap-1 p-1.5">
+            <span className="nb-surface px-1.5 py-0.5">No</span>
+            <span className="bg-[var(--nb-danger)] px-1.5 py-0.5 font-bold text-[var(--nb-bg)]">
+              Yes
+            </span>
+          </div>
+        </div>
+      );
+    case "file-dropzone":
+      return (
+        <div className="nb-inset flex w-48 flex-col items-center gap-1 border-2 border-dashed border-[var(--nb-border)] p-3 text-[10px] font-bold">
+          <UploadIcon size={16} />
+          <span>Drop files here</span>
+        </div>
+      );
+    case "data-table":
+      return (
+        <div className="nb-frame w-full max-w-[260px] overflow-hidden text-[10px]">
+          <div className="grid grid-cols-3 border-b border-[var(--nb-border)] bg-[var(--nb-surface-alt)] px-2 py-1 font-bold">
+            <span>Task</span>
+            <span>Role</span>
+            <span className="text-right">Status</span>
+          </div>
+          <div className="grid grid-cols-3 px-2 py-1">
+            <span>Icons</span>
+            <span>UI</span>
+            <span className="text-right text-[var(--nb-success)]">DONE</span>
+          </div>
+          <div className="grid grid-cols-3 border-t border-[var(--nb-border)]/25 px-2 py-1">
+            <span>Flow</span>
+            <span>Block</span>
+            <span className="text-right text-[var(--nb-accent)]">LIVE</span>
+          </div>
+        </div>
+      );
+    case "data-flow":
+      return (
+        <div className="flex items-center gap-1.5 text-[9px] font-bold">
+          <span className="nb-surface inline-flex items-center gap-1 px-2 py-1">
+            <WorkflowIcon size={10} /> In
+          </span>
+          <span className="h-1 w-4 bg-[var(--nb-success)]" />
+          <span className="nb-surface border-[var(--nb-accent)]! px-2 py-1">Parse</span>
+          <span className="h-1 w-4 bg-[var(--nb-accent)]" />
+          <span className="nb-surface px-2 py-1">DB</span>
+        </div>
+      );
+    case "timeline":
+      return (
+        <div className="flex items-center gap-1 text-[9px] font-bold">
+          <span className="bg-[var(--nb-success)] px-1.5 py-0.5 text-white">01</span>
+          <span className="h-0.5 w-6 bg-[var(--nb-success)]" />
+          <span className="bg-[var(--nb-accent)] px-1.5 py-0.5 text-[var(--nb-accent-fg)]">
+            02
+          </span>
+          <span className="h-0.5 w-6 bg-[var(--nb-border)]/40" />
+          <span className="nb-surface px-1.5 py-0.5 text-[var(--nb-muted)]">03</span>
+        </div>
+      );
+    case "pixel-chart":
+      return (
+        <div className="nb-frame flex h-16 w-48 items-end gap-1.5 bg-[var(--nb-surface)] p-2">
+          {[40, 65, 50, 90, 72, 100].map((h, i) => (
+            <span
+              key={i}
+              className="flex-1 bg-[var(--nb-accent)]"
+              style={{ height: `${h}%` }}
+            />
+          ))}
+        </div>
+      );
+    case "notification-center":
+      return (
+        <div className="flex items-center gap-3">
+          <span className="nb-frame relative inline-flex h-10 w-10 items-center justify-center bg-[var(--nb-surface)]">
+            <BellIcon size={18} />
+            <span className="absolute -top-2 -right-2 border border-[var(--nb-border)] bg-[var(--nb-danger)] px-1 text-[9px] font-bold text-white">
+              3
+            </span>
+          </span>
+          <div className="nb-surface w-36 p-1.5 text-[9px]">
+            <div className="font-bold">Build passed</div>
+            <div className="text-[var(--nb-muted)]">2m ago</div>
+          </div>
+        </div>
+      );
+    case "kanban-board":
+      return (
+        <div className="grid w-full max-w-[260px] grid-cols-3 gap-1.5 text-[9px]">
+          {["TODO", "DOING", "DONE"].map((col) => (
+            <div key={col} className="nb-surface p-1">
+              <div className="mb-1 font-bold">{col}</div>
+              <div className="h-4 border border-[var(--nb-border)] bg-[var(--nb-surface-alt)]" />
+            </div>
+          ))}
         </div>
       );
     default:

@@ -228,7 +228,7 @@ export function DatePicker({
         <BasePopover.Positioner sideOffset={6} align="start" className="z-50 outline-none">
           <BasePopover.Popup
             className={cn(
-              "nb-frame flex flex-col gap-2 p-2",
+              "nb-frame flex max-w-[calc(100vw-1.5rem)] flex-col gap-2 p-2",
               "bg-[var(--nb-surface)]! text-[var(--nb-fg)] outline-none",
             )}
           >

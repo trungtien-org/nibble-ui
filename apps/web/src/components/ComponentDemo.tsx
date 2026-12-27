@@ -46,13 +46,37 @@ import { HeroPortraitSvg } from "./BrandMark";
 import { CodeBlock } from "./CodeBlock";
 import { usePhase2Demo } from "./Phase2Demos";
 
-export interface DemoRenderResult {
-  stage: React.ReactNode;
-  controls: React.ReactNode;
-  code: string;
-}
+const PHASE4_NAMES = new Set([
+  "calendar",
+  "date-picker",
+  "form-field",
+  "tag-input",
+  "popover",
+  "dropdown-menu",
+  "pagination",
+  "breadcrumb",
+  "sheet",
+  "alert",
+  "alert-dialog",
+  "file-dropzone",
+  "data-table",
+  "data-flow",
+  "timeline",
+  "pixel-chart",
+  "notification-center",
+  "kanban-board",
+]);
 
-export function PreviewStage({ name }: { name: string }) {
+const LazyPhase4Stage = React.lazy(() =>
+  import("./Phase4Demos").then((m) => ({
+    default: function Phase4StageInner({ name }: { name: string }) {
+      const demo = m.usePhase4Demo(name);
+      return <Phase4StageView demo={demo} name={name} />;
+    },
+  })),
+);
+
+function Phase4StageView({ demo, name }: { demo: DemoRenderResult; name: string }) {
   const { theme: pageTheme, mode: pageMode, crtEnabled: pageCrt, playSound } = useNibble();
   const { t } = useI18n();
   const [stageTheme, setStageTheme] = React.useState<NibbleTheme>(pageTheme);
@@ -68,16 +92,89 @@ export function PreviewStage({ name }: { name: string }) {
     }
   }, [synced, pageTheme, pageMode, pageCrt]);
 
-  const handleSync = () => {
-    setSynced(true);
-    setStageTheme(pageTheme);
-    setStageMode(pageMode);
-    setStageCrt(pageCrt);
-    playSound("confirm");
-  };
+  return (
+    <PreviewStageShell
+      name={name}
+      demo={demo}
+      stageTheme={stageTheme}
+      stageMode={stageMode}
+      stageCrt={stageCrt}
+      synced={synced}
+      onTheme={(id) => {
+        setSynced(false);
+        setStageTheme(id);
+        playSound("click");
+      }}
+      onToggleMode={() => {
+        setSynced(false);
+        setStageMode((m) => (m === "light" ? "dark" : "light"));
+        playSound("toggle");
+      }}
+      onToggleCrt={() => {
+        setSynced(false);
+        setStageCrt((c) => !c);
+        playSound("blip");
+      }}
+      onSync={() => {
+        setSynced(true);
+        setStageTheme(pageTheme);
+        setStageMode(pageMode);
+        setStageCrt(pageCrt);
+        playSound("confirm");
+      }}
+      t={t}
+    />
+  );
+}
 
-  const demo = useComponentDemo(name);
+export interface DemoRenderResult {
+  stage: React.ReactNode;
+  controls: React.ReactNode;
+  code: string;
+}
 
+export function PreviewStage({ name }: { name: string }) {
+  if (PHASE4_NAMES.has(name)) {
+    return (
+      <React.Suspense
+        fallback={
+          <div className="nb-frame flex min-h-[260px] items-center justify-center p-8 text-xs font-bold text-[var(--nb-muted)]">
+            Loading demo...
+          </div>
+        }
+      >
+        <LazyPhase4Stage name={name} />
+      </React.Suspense>
+    );
+  }
+  return <CorePreviewStage name={name} />;
+}
+
+function PreviewStageShell({
+  name,
+  demo,
+  stageTheme,
+  stageMode,
+  stageCrt,
+  synced,
+  onTheme,
+  onToggleMode,
+  onToggleCrt,
+  onSync,
+  t,
+}: {
+  name: string;
+  demo: DemoRenderResult;
+  stageTheme: NibbleTheme;
+  stageMode: NibbleMode;
+  stageCrt: boolean;
+  synced: boolean;
+  onTheme: (id: NibbleTheme) => void;
+  onToggleMode: () => void;
+  onToggleCrt: () => void;
+  onSync: () => void;
+  t: ReturnType<typeof useI18n>["t"];
+}) {
   return (
     <div className="nb-frame overflow-hidden">
       {/* Stage toolbar */}
@@ -89,11 +186,7 @@ export function PreviewStage({ name }: { name: string }) {
               <button
                 key={era.id}
                 type="button"
-                onClick={() => {
-                  setSynced(false);
-                  setStageTheme(era.id);
-                  playSound("click");
-                }}
+                onClick={() => onTheme(era.id)}
                 aria-pressed={active}
                 className={`nb-font-display cursor-pointer border-2 px-2 py-0.5 text-[11px] font-bold uppercase ${
                   active
@@ -110,22 +203,14 @@ export function PreviewStage({ name }: { name: string }) {
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
-            onClick={() => {
-              setSynced(false);
-              setStageMode((m) => (m === "light" ? "dark" : "light"));
-              playSound("toggle");
-            }}
+            onClick={onToggleMode}
             className="nb-surface nb-interactive px-2 py-0.5 text-[11px] font-bold uppercase"
           >
             {stageMode === "light" ? t.common.light : t.common.dark}
           </button>
           <button
             type="button"
-            onClick={() => {
-              setSynced(false);
-              setStageCrt((c) => !c);
-              playSound("blip");
-            }}
+            onClick={onToggleCrt}
             className={`nb-surface nb-interactive px-2 py-0.5 text-[11px] font-bold uppercase ${
               stageCrt ? "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!" : ""
             }`}
@@ -134,7 +219,7 @@ export function PreviewStage({ name }: { name: string }) {
           </button>
           <button
             type="button"
-            onClick={handleSync}
+            onClick={onSync}
             className="nb-surface nb-interactive px-2 py-0.5 text-[11px] font-bold"
           >
             {synced ? `✓ ${t.common.synced}` : t.common.syncPage}
@@ -163,13 +248,13 @@ export function PreviewStage({ name }: { name: string }) {
           >
             <div
               data-nibble-crt={stageCrt ? "true" : "false"}
-              className="flex min-h-[260px] flex-col items-center justify-center p-6 sm:p-10"
+              className="flex min-h-[260px] flex-col items-center justify-center p-4 sm:p-8"
               style={{
                 backgroundColor: "var(--nb-bg)",
                 color: "var(--nb-fg)",
               }}
             >
-              <div className="flex w-full max-w-2xl flex-col items-center justify-center">
+              <div className="flex w-full max-w-4xl flex-col items-center justify-center">
                 {demo.stage}
               </div>
             </div>
@@ -192,6 +277,59 @@ export function PreviewStage({ name }: { name: string }) {
         </TabsContent>
       </Tabs>
     </div>
+  );
+}
+
+function CorePreviewStage({ name }: { name: string }) {
+  const { theme: pageTheme, mode: pageMode, crtEnabled: pageCrt, playSound } = useNibble();
+  const { t } = useI18n();
+  const [stageTheme, setStageTheme] = React.useState<NibbleTheme>(pageTheme);
+  const [stageMode, setStageMode] = React.useState<NibbleMode>(pageMode);
+  const [stageCrt, setStageCrt] = React.useState<boolean>(pageCrt);
+  const [synced, setSynced] = React.useState(true);
+
+  React.useEffect(() => {
+    if (synced) {
+      setStageTheme(pageTheme);
+      setStageMode(pageMode);
+      setStageCrt(pageCrt);
+    }
+  }, [synced, pageTheme, pageMode, pageCrt]);
+
+  const demo = useComponentDemo(name);
+
+  return (
+    <PreviewStageShell
+      name={name}
+      demo={demo}
+      stageTheme={stageTheme}
+      stageMode={stageMode}
+      stageCrt={stageCrt}
+      synced={synced}
+      onTheme={(id) => {
+        setSynced(false);
+        setStageTheme(id);
+        playSound("click");
+      }}
+      onToggleMode={() => {
+        setSynced(false);
+        setStageMode((m) => (m === "light" ? "dark" : "light"));
+        playSound("toggle");
+      }}
+      onToggleCrt={() => {
+        setSynced(false);
+        setStageCrt((c) => !c);
+        playSound("blip");
+      }}
+      onSync={() => {
+        setSynced(true);
+        setStageTheme(pageTheme);
+        setStageMode(pageMode);
+        setStageCrt(pageCrt);
+        playSound("confirm");
+      }}
+      t={t}
+    />
   );
 }
 
@@ -408,6 +546,8 @@ function useComponentDemo(name: string): DemoRenderResult {
               size={inputSize}
               error={inputError}
               disabled={inputDisabled}
+              clearable
+              defaultValue={isVi ? "Nibble UI" : "Nibble UI"}
               placeholder={isVi ? "Tìm vật phẩm hoặc lệnh..." : "Search items or commands..."}
               leading={<SearchIcon size={14} />}
               trailing={<Kbd size="sm">⌘K</Kbd>}
@@ -434,7 +574,7 @@ function useComponentDemo(name: string): DemoRenderResult {
             />
           </>
         ),
-        code: `import { Input, SearchIcon, Kbd } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <Input\n      size="${inputSize}"${inputError ? "\n      error" : ""}${inputDisabled ? "\n      disabled" : ""}\n      placeholder="Search items..."\n      leading={<SearchIcon size={14} />}\n      trailing={<Kbd size="sm">⌘K</Kbd>}\n    />\n  );\n}`,
+        code: `import { Input, SearchIcon, Kbd } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <Input\n      size="${inputSize}"\n      clearable${inputError ? "\n      error" : ""}${inputDisabled ? "\n      disabled" : ""}\n      placeholder="Search items..."\n      leading={<SearchIcon size={14} />}\n      trailing={<Kbd size="sm">⌘K</Kbd>}\n    />\n  );\n}`,
       };
 
     case "textarea":
@@ -444,6 +584,10 @@ function useComponentDemo(name: string): DemoRenderResult {
             <Textarea
               error={taError}
               resize={taResize}
+              showCount
+              autoResize
+              maxLength={140}
+              defaultValue={isVi ? "Chào mừng đến Nibble UI!" : "Welcome to Nibble UI!"}
               placeholder={
                 isVi
                   ? "Nhập nhật ký phiêu lưu bằng tiếng Việt có dấu: Ă, Â, Đ, Ê, Ô, Ơ, Ư..."
@@ -463,7 +607,7 @@ function useComponentDemo(name: string): DemoRenderResult {
             <Checkbox label="error" checked={taError} onCheckedChange={setTaError} />
           </>
         ),
-        code: `import { Textarea } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <Textarea\n      resize="${taResize}"${taError ? "\n      error" : ""}\n      placeholder="Write your adventure log..."\n    />\n  );\n}`,
+        code: `import { Textarea } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <Textarea\n      resize="${taResize}"\n      showCount\n      autoResize\n      maxLength={140}${taError ? "\n      error" : ""}\n      placeholder="Write your adventure log..."\n    />\n  );\n}`,
       };
 
     case "checkbox":

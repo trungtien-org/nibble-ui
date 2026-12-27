@@ -397,7 +397,7 @@ export function DataTable<T>({
           )}
 
           {searchable && (
-            <div className="nb-inset relative flex min-w-[180px] flex-1 items-center gap-1.5 px-2 py-1 sm:max-w-xs sm:flex-initial">
+            <div className="nb-inset relative flex w-full min-w-0 items-center gap-1.5 px-2 py-1 sm:w-auto sm:max-w-xs sm:min-w-[180px]">
               <SearchIcon
                 size={14}
                 style={{ color: "var(--nb-muted)" }}

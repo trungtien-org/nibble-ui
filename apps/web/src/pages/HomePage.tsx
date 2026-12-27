@@ -40,6 +40,12 @@ import { THEME_ERAS, pickText } from "../data/themes";
 import { useI18n } from "../i18n";
 import { Link, assetUrl } from "../lib/router";
 
+const ConnectedAppShowcase = React.lazy(() =>
+  import("../components/ConnectedAppShowcase").then((m) => ({
+    default: m.ConnectedAppShowcase,
+  })),
+);
+
 interface RpgNode {
   speaker: { en: string; vi: string };
   portrait: "hero" | "wizard";
@@ -92,8 +98,8 @@ const RPG_SCRIPT: Record<string, RpgNode> = {
     speaker: { en: "ARCHIVE MAGE", vi: "PHÁP SƯ LƯU TRỮ" },
     portrait: "wizard",
     text: {
-      en: "All 31 items compile into /r/*.json and /llms.txt automatically — ready for CLI copy-paste or AI coding agents!",
-      vi: "Toàn bộ 31 mục tự động xuất ra /r/*.json và /llms.txt — sẵn sàng cài qua CLI hoặc nạp thẳng cho trợ lý AI!",
+      en: "All 49 items compile into /r/*.json and /llms.txt automatically — ready for CLI copy-paste or AI coding agents!",
+      vi: "Toàn bộ 49 mục tự động xuất ra /r/*.json và /llms.txt — sẵn sàng cài qua CLI hoặc nạp thẳng cho trợ lý AI!",
     },
     choices: [
       {
@@ -228,11 +234,11 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
     <div className="mx-auto max-w-7xl space-y-16 px-4 py-10 sm:px-6 lg:py-14">
       {/* HERO */}
       <section className="grid items-center gap-10 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-6">
-          <div className="inline-flex items-center gap-2">
-            <Badge variant="accent">
-              <SparklesIcon size={12} />
-              {t.home.heroBadge}
+        <div className="min-w-0 space-y-6 lg:col-span-6">
+          <div className="inline-flex max-w-full items-center gap-2">
+            <Badge variant="accent" className="max-w-full whitespace-normal text-left leading-snug">
+              <SparklesIcon size={12} className="shrink-0" />
+              <span>{t.home.heroBadge}</span>
             </Badge>
           </div>
 
@@ -280,7 +286,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
         </div>
 
         {/* Hero Interactive Mini Pixel Desktop / Game HUD */}
-        <div className="lg:col-span-6">
+        <div className="min-w-0 lg:col-span-6">
           <PixelWindow
             title={t.home.hudTitle}
             icon={<ShieldIcon size={14} />}
@@ -398,6 +404,11 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                 {t.home.bentoGroupArcade}
               </Button>
             </a>
+            <a href="#bento-realapp" className="no-underline">
+              <Button variant="outline" size="sm">
+                {t.home.bentoGroupRealApp}
+              </Button>
+            </a>
             <Link to="/docs/blocks" className="no-underline">
               <Button size="sm">
                 {t.common.viewAll}
@@ -417,7 +428,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
           </div>
           <div className="grid gap-6 lg:grid-cols-2">
           {/* 1. RpgDialog */}
-          <Card variant="elevated" className="justify-between">
+          <Card variant="elevated" className="min-w-0 justify-between">
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <CardTitle>{t.home.rpgTitle}</CardTitle>
@@ -463,7 +474,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
           </Card>
 
           {/* 2. StatBar */}
-          <Card variant="elevated" className="justify-between">
+          <Card variant="elevated" className="min-w-0 justify-between">
             <CardHeader>
               <CardTitle>{t.home.statTitle}</CardTitle>
               <CardDescription>{t.home.statHint}</CardDescription>
@@ -517,7 +528,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
           </Card>
 
           {/* 3. PixelWindow */}
-          <Card variant="elevated" className="justify-between">
+          <Card variant="elevated" className="min-w-0 justify-between">
             <CardHeader>
               <CardTitle>{t.home.winTitle}</CardTitle>
               <CardDescription>{t.home.winHint}</CardDescription>
@@ -547,7 +558,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
           </Card>
 
           {/* 4. RetroTerminal */}
-          <Card variant="elevated" className="justify-between">
+          <Card variant="elevated" className="min-w-0 justify-between">
             <CardHeader>
               <CardTitle>{t.home.termTitle}</CardTitle>
               <CardDescription>{t.home.termHint}</CardDescription>
@@ -590,7 +601,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
           </div>
           <div className="grid gap-6 lg:grid-cols-2">
             {/* 5. PixelPlayer */}
-            <Card variant="elevated" className="justify-between">
+            <Card variant="elevated" className="min-w-0 justify-between">
               <CardHeader>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <CardTitle>{t.home.playerTitle}</CardTitle>
@@ -608,7 +619,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
             </Card>
 
             {/* 6. InventoryGrid */}
-            <Card variant="elevated" className="justify-between">
+            <Card variant="elevated" className="min-w-0 justify-between">
               <CardHeader>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <CardTitle>{t.home.inventoryTitle}</CardTitle>
@@ -640,7 +651,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
             </Card>
 
             {/* 7. ArcadeDock */}
-            <Card variant="elevated" className="justify-between">
+            <Card variant="elevated" className="min-w-0 justify-between">
               <CardHeader>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <CardTitle>{t.home.dockTitle}</CardTitle>
@@ -653,7 +664,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                 <CardDescription>{t.home.dockHint}</CardDescription>
               </CardHeader>
               <CardContent className="flex flex-col items-center justify-center gap-4 pt-6 pb-6">
-                <div className="max-w-full overflow-x-auto px-2 pt-8 pb-2">
+                <div className="w-full max-w-full overflow-x-auto px-2 pt-8 pb-2 text-center">
                   <ArcadeDock
                     items={createSampleDockItems(isVi)}
                     activeId={bentoDockActive}
@@ -668,7 +679,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
             </Card>
 
             {/* 8. CrtOverlay */}
-            <Card variant="elevated" className="justify-between">
+            <Card variant="elevated" className="min-w-0 justify-between">
               <CardHeader>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <CardTitle>{t.home.crtTitle}</CardTitle>
@@ -742,6 +753,17 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
             </Card>
           </div>
         </div>
+
+        {/* Group 3: Real-App & Data Flow (Phase 4 Connected App Studio) */}
+        <React.Suspense
+          fallback={
+            <div className="nb-frame p-8 text-center text-xs font-bold text-[var(--nb-muted)]">
+              Loading Connected App Studio...
+            </div>
+          }
+        >
+          <ConnectedAppShowcase />
+        </React.Suspense>
       </section>
 
       {/* 5-ERA THEME CARDS */}

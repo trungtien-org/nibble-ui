@@ -16,10 +16,11 @@ export const PHASE2_COMPONENTS: readonly CatalogItem[] = [
       "SelectItem",
       "SelectGroup",
       "SelectGroupLabel",
+      "SimpleSelect",
     ],
     summary: {
-      en: "Accessible pixel dropdown select powered by Base UI with stepped frames, grouped options, and crisp pixel icons.",
-      vi: "Menu chọn thả xuống pixel chuẩn truy cập trên Base UI với khung bậc thang, nhóm tùy chọn và icon pixel sắc nét.",
+      en: "Accessible pixel dropdown select powered by Base UI — use composable primitives or the one-line <SimpleSelect options={...} /> wrapper.",
+      vi: "Menu chọn thả xuống pixel chuẩn truy cập trên Base UI — dùng primitive đầy đủ hoặc wrapper gọn nhẹ <SimpleSelect options={...} />.",
     },
     dependencies: ["@base-ui/react", "clsx", "tailwind-merge"],
     registryDependencies: ["nibble-styles", "pixel-icons"],
@@ -85,6 +86,15 @@ export const PHASE2_COMPONENTS: readonly CatalogItem[] = [
         description: {
           en: "Gap in pixels between trigger and popup on <SelectPositioner>.",
           vi: "Khoảng cách pixel giữa nút mở và danh sách trên <SelectPositioner>.",
+        },
+      },
+      {
+        name: "SimpleSelect.options",
+        type: "Array<{ value: string; label: string; disabled?: boolean; group?: string }>",
+        defaultValue: "required on SimpleSelect",
+        description: {
+          en: "One-line data-driven wrapper automatically building items and option groups.",
+          vi: "Wrapper truyền mảng dữ liệu gọn nhẹ, tự dựng item và nhóm option.",
         },
       },
       {
