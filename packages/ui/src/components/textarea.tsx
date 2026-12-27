@@ -16,8 +16,10 @@ export interface TextareaProps extends React.ComponentPropsWithRef<"textarea"> {
   error?: boolean;
   /** Controls whether the user may resize the textarea vertically. */
   resize?: "none" | "vertical";
-  /** Shows a live character counter (len or len/maxLength) below the textarea. */
+  /** Shows a live character counter (len or len/maxLength) and segmented pixel meter below the textarea. */
   showCount?: boolean;
+  /** Alias for `showCount` to display the segmented pixel counter when `maxLength` is set. */
+  showCounter?: boolean;
   /** Automatically grows textarea height to fit its content. */
   autoResize?: boolean;
   /** Extra classes applied to the outer wrapper when showCount is enabled. */
@@ -38,6 +40,7 @@ export function Textarea({
   error = false,
   resize = "vertical",
   showCount = false,
+  showCounter = false,
   autoResize = false,
   rows = 4,
   value,
@@ -102,11 +105,26 @@ export function Textarea({
     />
   );
 
-  if (!showCount) {
+  const shouldShowCount = showCount || showCounter;
+
+  if (!shouldShowCount) {
     return textareaEl;
   }
 
-  const atLimit = maxLength !== undefined && count >= maxLength;
+  const hasLimit = maxLength !== undefined && maxLength > 0;
+  const ratio = hasLimit ? Math.min(1, count / maxLength) : 0;
+  const tone: "accent" | "warning" | "danger" =
+    ratio >= 0.95 ? "danger" : ratio > 0.8 ? "warning" : "accent";
+  const atLimit = hasLimit && count >= maxLength;
+  const SEGMENT_COUNT = 16;
+  const filledSegments = hasLimit ? Math.ceil(ratio * SEGMENT_COUNT) : 0;
+
+  const toneColor =
+    tone === "danger"
+      ? "var(--nb-danger)"
+      : tone === "warning"
+        ? "var(--nb-warning)"
+        : "var(--nb-accent)";
 
   return (
     <div data-slot="textarea-wrapper" className={cn("w-full", wrapperClassName)}>
@@ -114,11 +132,44 @@ export function Textarea({
       <div
         data-slot="textarea-count"
         className={cn(
-          "nb-font-mono mt-1 flex justify-end text-[11px] tabular-nums",
-          atLimit ? "text-[var(--nb-danger)] font-bold" : "text-[var(--nb-muted)]",
+          "nb-font-mono mt-1.5 flex items-center justify-between gap-2 text-[11px] tabular-nums",
+          !hasLimit && "justify-end",
+          atLimit
+            ? "text-[var(--nb-danger)] font-bold"
+            : tone === "warning" && hasLimit
+              ? "text-[var(--nb-warning)] font-bold"
+              : "text-[var(--nb-muted)]",
         )}
       >
-        {maxLength !== undefined ? `${count}/${maxLength}` : `${count}`}
+        {hasLimit && (
+          <div
+            data-slot="textarea-meter"
+            role="progressbar"
+            aria-label="Character limit"
+            aria-valuemin={0}
+            aria-valuemax={maxLength}
+            aria-valuenow={Math.min(count, maxLength)}
+            className="flex flex-wrap items-center gap-[3px]"
+          >
+            {Array.from({ length: SEGMENT_COUNT }).map((_, i) => {
+              const filled = i < filledSegments;
+              return (
+                <span
+                  key={i}
+                  data-filled={filled ? "true" : "false"}
+                  data-tone={filled ? tone : "empty"}
+                  className="inline-block h-2 w-1.5 border border-[var(--nb-border)]"
+                  style={{
+                    backgroundColor: filled ? toneColor : "var(--nb-surface-alt)",
+                  }}
+                />
+              );
+            })}
+          </div>
+        )}
+        <span className="shrink-0">
+          {maxLength !== undefined ? `${count}/${maxLength}` : `${count}`}
+        </span>
       </div>
     </div>
   );
