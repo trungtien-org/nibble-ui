@@ -274,3 +274,13 @@ export {
   TemplateOpsDashboard,
   type TemplateOpsDashboardProps,
 } from "./template-ops-dashboard";
+export {
+  TemplateOsDesktop,
+  type TemplateOsDesktopProps,
+  type OsAppId,
+} from "./template-os-desktop";
+export {
+  TemplateRpgPortfolio,
+  type TemplateRpgPortfolioProps,
+  type PortfolioDialogNodeId,
+} from "./template-rpg-portfolio";
