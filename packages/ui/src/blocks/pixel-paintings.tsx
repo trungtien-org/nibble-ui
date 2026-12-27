@@ -3,7 +3,7 @@
  * name="pixel-painting"
  * type="block"
  * title="Pixel Painting"
- * description="Museum-framed animated pixel art paintings (solar cosmos, lunar phase, saturn & rings, world tree, sky island, eclipse citadel, sunlit ruins, hex wave orb) rendered with Bayer 4x4 dithering and 3D lighting."
+ * description="Museum-framed animated pixel art paintings (solar cosmos, lunar phase, saturn & rings, world tree, sky island, eclipse citadel, sunlit ruins, hex wave orb, sun & moon sea) rendered with Bayer 4x4 dithering and 3D lighting."
  * dependencies="clsx,tailwind-merge"
  * registryDependencies="nibble-styles,nibble-provider"
  */
@@ -26,7 +26,8 @@ export type PixelPaintingScene =
   | "sky-island"
   | "eclipse-citadel"
   | "sunlit-ruins"
-  | "hex-wave-orb";
+  | "hex-wave-orb"
+  | "twin-horizon-sea";
 
 export interface PixelPaintingProps
   extends Omit<React.HTMLAttributes<HTMLElement>, "onChange"> {
@@ -57,6 +58,7 @@ const SCENE_ORDER: readonly PixelPaintingScene[] = [
   "eclipse-citadel",
   "sunlit-ruins",
   "hex-wave-orb",
+  "twin-horizon-sea",
 ];
 
 const BIT_DEPTH_ORDER: readonly PixelBitDepth[] = ["8bit", "16bit", "32bit", "64bit"];
@@ -134,6 +136,13 @@ const SCENE_META: Record<PixelPaintingScene, SceneMeta> = {
     subtitleEn: "Rotating geodesic lattice · Rim-lit dither study",
     subtitleVi: "Mạng lục giác xoay · Hiệu ứng viền sáng dither",
     plateNo: "NO. 08",
+  },
+  "twin-horizon-sea": {
+    titleEn: "Sun & Moon Sea",
+    titleVi: "Biển Nhật Nguyệt",
+    subtitleEn: "Twin horizon · Sunset sun, silver moon & ocean waves",
+    subtitleVi: "Giao hòa ngày đêm · Mặt trời hoàng hôn, trăng bạc & sóng biển",
+    plateNo: "NO. 09",
   },
 };
 
@@ -2818,6 +2827,648 @@ function renderEclipseCitadel(w: number, h: number, timeSec: number, data: Uint8
 }
 
 /* -------------------------------------------------------------------------- */
+/* Painting 9: Sun & Moon Sea (Twin Horizon Sunset, Cratered Moon & Ocean)    */
+/* -------------------------------------------------------------------------- */
+
+const TWIN_SUNSET_SKY_RAMP: readonly RGB[] = [
+  [54, 24, 72],
+  [98, 34, 86],
+  [158, 56, 86],
+  [214, 92, 74],
+  [244, 146, 76],
+  [255, 198, 104],
+  [255, 242, 178],
+];
+
+const TWIN_SUN_RAMP: readonly RGB[] = [
+  [255, 138, 62],
+  [255, 184, 78],
+  [255, 224, 124],
+  [255, 246, 188],
+  [255, 254, 232],
+];
+
+const TWIN_MOON_LIT_RAMP: readonly RGB[] = [
+  [104, 124, 162],
+  [144, 164, 196],
+  [184, 202, 226],
+  [218, 230, 244],
+  [244, 249, 255],
+];
+
+const TWIN_MOON_SHADOW_RAMP: readonly RGB[] = [
+  [26, 36, 74],
+  [42, 56, 102],
+  [62, 78, 128],
+];
+
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = clamp01((x - edge0) / (edge1 - edge0));
+  return t * t * (3 - 2 * t);
+}
+
+function drawSoftPixelCloud(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  maxY: number,
+  cx: number,
+  cy: number,
+  scale: number,
+  lobes: readonly [number, number, number, number][],
+  litCol: RGB,
+  midCol: RGB,
+  shadowCol: RGB,
+  rimCol: RGB,
+  alpha: number,
+  seed: number,
+  rimFromBelow: boolean,
+): void {
+  // Compute bounding box
+  let minX = w;
+  let maxX = 0;
+  let minCY = h;
+  let maxCY = 0;
+  for (const [ox, oy, rx, ry] of lobes) {
+    minX = Math.min(minX, Math.floor(cx + (ox - rx) * scale - 2));
+    maxX = Math.max(maxX, Math.ceil(cx + (ox + rx) * scale + 2));
+    minCY = Math.min(minCY, Math.floor(cy + (oy - ry) * scale - 2));
+    maxCY = Math.max(maxCY, Math.ceil(cy + (oy + ry) * scale + 2));
+  }
+  minX = Math.max(0, minX);
+  maxX = Math.min(w - 1, maxX);
+  minCY = Math.max(0, minCY);
+  maxCY = Math.min(maxY - 1, maxCY);
+
+  for (let y = minCY; y <= maxCY; y++) {
+    const rowT = clamp01((y - minCY) / Math.max(1, maxCY - minCY));
+    for (let x = minX; x <= maxX; x++) {
+      // Smooth metaball sum fuses overlapping lobes into cohesive painted cumulus clouds!
+      let sum = 0;
+      for (const [ox, oy, rx, ry] of lobes) {
+        const dx = (x - (cx + ox * scale)) / (rx * scale);
+        const dy = (y - (cy + oy * scale)) / (ry * scale);
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 1.25) {
+          const k = 1 - d2 / 1.25;
+          sum += k * k * 1.15;
+        }
+      }
+      if (sum <= 0.16) continue;
+      const n = fbm(x * 0.06 + seed, y * 0.08 - seed * 0.4, seed);
+      const density = sum + (n - 0.5) * 0.24;
+      if (density < 0.28) continue;
+      const bayer = bayerAt(x, y);
+      const edgeFade = clamp01((density - 0.28) / 0.36);
+      if (edgeFade < bayer * 0.85) continue;
+
+      // Cohesive smooth lighting across the whole cloud mass (no per-lobe bubble seams!)
+      const litBase = rimFromBelow ? rowT : 1 - rowT;
+      const shadeT = clamp01(litBase * 0.92 + (n - 0.5) * 0.26);
+      let col: RGB;
+      if (shadeT > 0.72) {
+        col = shadeT > 0.86 ? rimCol : litCol;
+      } else if (shadeT > 0.38) {
+        col = (shadeT - 0.38) / 0.34 > bayer ? litCol : midCol;
+      } else {
+        col = shadeT / 0.38 > bayer ? midCol : shadowCol;
+      }
+      blendPixel(data, w, h, x, y, col, alpha * clamp01(edgeFade * 1.12));
+    }
+  }
+}
+
+function quantizeRgbBayer(rgb: RGB, x: number, y: number, levels = 14): RGB {
+  const b = bayerAt(x, y) - 0.5;
+  const q = (v: number) => {
+    const scaled = clamp01(v / 255) * (levels - 1) + b * 0.78;
+    return Math.round((Math.max(0, Math.min(levels - 1, Math.round(scaled))) / (levels - 1)) * 255);
+  };
+  return [q(rgb[0]), q(rgb[1]), q(rgb[2])];
+}
+
+function renderTwinHorizonSea(w: number, h: number, timeSec: number, data: Uint8ClampedArray): void {
+  const scale = Math.min(w, h) / 300;
+  const horizonY = Math.round(h * 0.585);
+  const seaH = Math.max(1, h - horizonY);
+
+  // Give both giant celestial bodies generous breathing room above horizon & below top frame!
+  const sunCx = w * 0.235;
+  const sunCy = h * 0.34;
+  const sunR = Math.min(w, h) * 0.132;
+  const sunPulse = 1 + Math.sin(timeSec * 0.9) * 0.012;
+
+  const moonCx = w * 0.765;
+  const moonCy = h * 0.295;
+  const moonR = Math.min(w, h) * 0.122;
+
+  // Sun illuminates the Moon softly from the left (poetic astronomical harmony!)
+  const moonLx = -0.36;
+  const moonLy = 0.08;
+  const moonLz = 0.929;
+
+  // 1. Silky Velvet Day -> Twilight Violet -> Starry Night Sky (Bayer 4x4 quantized, zero harsh seam!)
+  for (let y = 0; y < horizonY; y++) {
+    const ny = y / horizonY; // 0 zenith, 1 horizon
+    for (let x = 0; x < w; x++) {
+      const nx = x / w;
+      const p = (y * w + x) * 4;
+      const bayer = bayerAt(x, y);
+
+      const warp = (fbm(nx * 2.6 + timeSec * 0.01, ny * 2.2 - 0.5, 31) - 0.5) * 0.1;
+      const bandT = smoothstep(0.12, 0.88, nx + warp);
+
+      // Subtle atmospheric grain / twilight nebula & Milky Way dust right side
+      const neb = fbm(nx * 4.4 - timeSec * 0.012, ny * 3.2 + 1.1, 73);
+      const milky =
+        Math.exp(-Math.pow((ny - 0.34 + (nx - 0.78) * 0.78) * 3.8, 2)) *
+        smoothstep(0.48, 0.82, nx) *
+        0.18;
+
+      const sunDist = Math.hypot(x - sunCx, y - sunCy) / sunR;
+      const moonDist = Math.hypot(x - moonCx, y - moonCy) / moonR;
+
+      // Smooth continuous sky color bases for sunset, twilight bridge, and midnight indigo
+      const sunHorizon = Math.pow(ny, 1.32);
+      const sunBase = mixRgb(
+        samplePaletteDither(TWIN_SUNSET_SKY_RAMP, clamp01(0.08 + sunHorizon * 0.74 + (neb - 0.5) * 0.08), x, y),
+        mixRgb([62, 26, 78], [255, 212, 128], Math.pow(ny, 1.15)),
+        0.55,
+      );
+      const twiBase = mixRgb([34, 18, 66], [218, 124, 128], Math.pow(ny, 1.38));
+      const nightBase = mixRgb(
+        [5, 8, 28],
+        [72, 102, 158],
+        clamp01(Math.pow(ny, 1.5) * 0.78 + milky + (neb - 0.5) * 0.08),
+      );
+
+      let smoothSky: RGB;
+      if (bandT < 0.5) {
+        smoothSky = mixRgb(sunBase, twiBase, smoothstep(0.0, 1.0, bandT * 2));
+      } else {
+        smoothSky = mixRgb(twiBase, nightBase, smoothstep(0.0, 1.0, (bandT - 0.5) * 2));
+      }
+
+      // Luminous warm horizon haze left & misty twilight glow right
+      const horizonHaze = Math.exp(-Math.pow((1 - ny) * 4.6, 2));
+      if (horizonHaze > 0.02) {
+        const hazeCol = mixRgb([255, 224, 142], [116, 148, 202], bandT);
+        smoothSky = mixRgb(smoothSky, hazeCol, horizonHaze * (0.48 - bandT * 0.22));
+      }
+
+      // Broad radiant solar glow pouring smoothly across left twilight sky (zero ring steps!)
+      if (sunDist < 3.8 && sunDist > 0.94) {
+        const angle = Math.atan2(y - sunCy, x - sunCx);
+        const rays = 0.88 + 0.12 * Math.sin(angle * 10 + timeSec * 0.22);
+        const sGlow = Math.exp(-(sunDist - 0.95) * 1.5) * 0.74 * rays * sunPulse;
+        const tOuter = smoothstep(1.0, 2.35, sunDist);
+        const gCol = mixRgb(
+          mixRgb([255, 244, 178], [255, 178, 92], smoothstep(1.0, 1.6, sunDist)),
+          [232, 108, 86],
+          tOuter,
+        );
+        smoothSky = mixRgb(smoothSky, gCol, clamp01(sGlow));
+      }
+
+      // Smooth silver-blue atmospheric halo encircling the Moon (zero ring steps!)
+      if (moonDist < 3.4 && moonDist > 0.96) {
+        const mGlow = Math.exp(-(moonDist - 0.97) * 1.75) * 0.62;
+        const mCol = mixRgb([214, 234, 255], [96, 138, 208], smoothstep(1.0, 2.0, moonDist));
+        smoothSky = mixRgb(smoothSky, mCol, clamp01(mGlow));
+      }
+
+      // Subtle diagonal sunlit crepuscular rays gently brushing lower left sky
+      if (nx < 0.52 && ny > 0.28) {
+        const rayCoord = nx - ny * 0.36;
+        const r1 = Math.exp(-Math.pow((rayCoord - 0.01) * 15, 2));
+        const r2 = Math.exp(-Math.pow((rayCoord - 0.13) * 18, 2)) * 0.65;
+        const beam = (r1 + r2) * (1 - smoothstep(0.28, 0.52, nx)) * ny * 0.22;
+        if (beam > 0.02) {
+          smoothSky = mixRgb(smoothSky, [255, 232, 152], beam);
+        }
+      }
+
+      // Authentic cohesive Bayer 4x4 pixel-art quantization (silky, zero harsh checkerboard!)
+      const rgb = quantizeRgbBayer(smoothSky, x, y, 20);
+      // Tiny deliberate Bayer shimmer right around the mid-zone horizon transition
+      if (bandT > 0.38 && bandT < 0.62 && bayer > 0.72) {
+        const shimmerHint = mixRgb(rgb, [242, 168, 134], (1 - Math.abs(bandT - 0.5) * 8) * 0.12 * ny);
+        data[p] = shimmerHint[0];
+        data[p + 1] = shimmerHint[1];
+        data[p + 2] = shimmerHint[2];
+      } else {
+        data[p] = rgb[0];
+        data[p + 1] = rgb[1];
+        data[p + 2] = rgb[2];
+      }
+      data[p + 3] = 255;
+    }
+  }
+
+  // 2. Twinkling night stars & cross sparkles emerging smoothly from twilight -> midnight
+  const starCount = Math.round((w * h) / 480);
+  for (let i = 0; i < starCount; i++) {
+    const sx = Math.floor(hash2(i, 5, 1103) * w);
+    const sy = Math.floor(hash2(i, 11, 1109) * (horizonY * 0.86));
+    const nx = sx / w;
+    const ny = sy / horizonY;
+    const visibility = smoothstep(0.36, 0.68, nx) * (1 - smoothstep(0.68, 0.96, ny));
+    if (visibility < 0.14) continue;
+    if (Math.hypot(sx - moonCx, sy - moonCy) < moonR * 1.24) continue;
+    if (hash2(i, 19, 1117) > visibility * 1.15) continue;
+
+    const tw = Math.sin(timeSec * (1.1 + (i % 5) * 0.35) + i * 2.9);
+    const bright = tw > 0.32;
+    const warm = i % 5 === 0;
+    const sc: RGB = bright
+      ? warm
+        ? [255, 244, 212]
+        : [232, 244, 255]
+      : [148, 168, 224];
+    if (i % 12 === 0 && bright && visibility > 0.48) {
+      drawSparkleStar(data, w, h, sx, sy, 2, sc, warm ? [232, 194, 138] : [132, 178, 242]);
+    } else {
+      blendPixel(data, w, h, sx, sy, sc, visibility * (bright ? 0.96 : 0.72));
+    }
+  }
+
+  // Periodic delicate shooting star arcing cleanly in the upper twilight-to-night sky
+  const shootCycle = timeSec % 9.0;
+  if (shootCycle < 1.35) {
+    const prog = shootCycle / 1.35;
+    const fade = Math.sin(prog * Math.PI);
+    const hx = w * (0.48 + prog * 0.2);
+    const hy = h * (0.06 + prog * 0.12);
+    const tailLen = Math.round(36 * scale);
+    for (let k = 0; k < tailLen; k++) {
+      const ix = Math.round(hx - k);
+      const iy = Math.round(hy - k * 0.42);
+      if (ix < 0 || ix >= w || iy < 0 || iy >= horizonY) continue;
+      if (Math.hypot(ix - moonCx, iy - moonCy) < moonR * 1.12) continue;
+      const tf = (1 - k / tailLen) * fade;
+      blendPixel(data, w, h, ix, iy, k < 3 ? [255, 255, 248] : [198, 228, 255], tf * 0.92);
+    }
+  }
+
+  // 3. Giant Glowing Pixel Sun (left sky) with crisp stylized atmospheric radiance
+  for (let y = Math.floor(sunCy - sunR - 1); y <= Math.ceil(sunCy + sunR + 1); y++) {
+    if (y < 0 || y >= horizonY) continue;
+    for (let x = Math.floor(sunCx - sunR - 1); x <= Math.ceil(sunCx + sunR + 1); x++) {
+      if (x < 0 || x >= w) continue;
+      const dx = x - sunCx;
+      const dy = y - sunCy;
+      const nr = Math.hypot(dx, dy) / sunR;
+      if (nr <= 1.0) {
+        const nyDisc = dy / sunR;
+        const nz = Math.sqrt(Math.max(0, 1 - nr * nr));
+        const shimmer = (fbm(x * 0.08 + timeSec * 0.22, y * 0.14 - timeSec * 0.06, 43) - 0.5) * 0.1;
+        const discVal = clamp01(0.32 + nz * 0.68 - nyDisc * 0.26 + shimmer);
+        setPixel(data, w, h, x, y, samplePaletteDither(TWIN_SUN_RAMP, discVal, x, y));
+      }
+    }
+  }
+
+  // 4. Giant Silver Cratered Moon (right sky) with crisp lunar maria & craters!
+  const spinAngle = 0.62 + timeSec * 0.025;
+  const cosSpin = Math.cos(spinAngle);
+  const sinSpin = Math.sin(spinAngle);
+  for (let y = Math.floor(moonCy - moonR - 1); y <= Math.ceil(moonCy + moonR + 1); y++) {
+    if (y < 0 || y >= horizonY) continue;
+    for (let x = Math.floor(moonCx - moonR - 1); x <= Math.ceil(moonCx + moonR + 1); x++) {
+      if (x < 0 || x >= w) continue;
+      const dx = x - moonCx;
+      const dy = y - moonCy;
+      const nr = Math.hypot(dx, dy) / moonR;
+      if (nr <= 1.0) {
+        const nx = dx / moonR;
+        const ny = dy / moonR;
+        const nz = Math.sqrt(Math.max(0, 1 - nr * nr));
+
+        const ux = nx * cosSpin + nz * sinSpin;
+        const uz = -nx * sinSpin + nz * cosSpin;
+        const surf = sampleLunarHeight(ux, ny, uz);
+        const eps = 0.028;
+        const hX = sampleLunarHeight(ux + eps, ny, uz).craterH;
+        const hY = sampleLunarHeight(ux, ny + eps, uz).craterH;
+        const gradX = (hX - surf.craterH) / eps;
+        const gradY = (hY - surf.craterH) / eps;
+
+        const pnx = nx - gradX * cosSpin * 0.22;
+        const pny = ny - gradY * 0.22;
+        const pLen = Math.hypot(pnx, pny, nz) || 1;
+        const ndotl = (pnx * moonLx + pny * moonLy + nz * moonLz) / pLen;
+        const geomNdotL = nx * moonLx + ny * moonLy + nz * moonLz;
+
+        let col: RGB;
+        if (geomNdotL > 0.08) {
+          const wrap = Math.pow(clamp01(geomNdotL), 0.5);
+          const lit = clamp01(surf.albedo * (0.42 + 0.58 * clamp01(ndotl * 1.1)) + wrap * 0.14);
+          col = samplePaletteDither(TWIN_MOON_LIT_RAMP, lit, x, y);
+          if (nx < -0.58) {
+            col = mixRgb(col, [255, 238, 220], clamp01((-nx - 0.58) / 0.42) * 0.16);
+          }
+        } else {
+          const es = clamp01(0.22 + surf.albedo * 0.62 + (1 - nz) * 0.15);
+          const shCol = samplePaletteDither(TWIN_MOON_SHADOW_RAMP, es, x, y);
+          if (geomNdotL > -0.02) {
+            const termMix = clamp01((geomNdotL + 0.02) / 0.1);
+            const litCol = samplePaletteDither(TWIN_MOON_LIT_RAMP, clamp01(surf.albedo * 0.5), x, y);
+            col = termMix > bayerAt(x, y) ? litCol : shCol;
+          } else {
+            col = shCol;
+          }
+        }
+        setPixel(data, w, h, x, y, col);
+      }
+    }
+  }
+
+  // 5. Soft Fluffy Billowing Horizon Clouds framing (NEVER covering!) Sun & Moon!
+  const driftA = Math.sin(timeSec * 0.12) * 8 * scale;
+  const driftB = Math.cos(timeSec * 0.1) * 7 * scale;
+  // Far left warm sunlit sunset bank hugging the horizon
+  drawSoftPixelCloud(
+    data, w, h, horizonY, w * 0.07 + driftA * 0.7, horizonY * 0.87, scale,
+    [[-34, 4, 24, 14], [-14, -4, 20, 15], [6, -1, 22, 13], [26, 5, 20, 12], [44, 9, 16, 9]],
+    [252, 168, 102], [202, 92, 88], [108, 42, 82], [255, 232, 162], 0.9, 23, true,
+  );
+  // Mid-left coral-gold trailing cloud wisps well below the Sun
+  drawSoftPixelCloud(
+    data, w, h, horizonY, w * 0.36 + driftB * 0.5, horizonY * 0.91, scale,
+    [[-26, 3, 18, 8], [-8, -2, 16, 9], [10, 0, 17, 8], [26, 4, 14, 7]],
+    [248, 178, 118], [194, 98, 106], [116, 52, 98], [255, 230, 168], 0.76, 41, true,
+  );
+  // Delicate distant magenta-violet wisp near the center horizon
+  drawSoftPixelCloud(
+    data, w, h, horizonY, w * 0.52 + driftA * 0.4, horizonY * 0.89, scale,
+    [[-22, 2, 16, 7], [-4, -2, 14, 8], [14, 2, 15, 7]],
+    [186, 112, 132], [114, 64, 114], [58, 36, 86], [232, 168, 156], 0.62, 59, true,
+  );
+  // Right silver-rimmed night cumulus bank framing the horizon below & right of the Moon
+  drawSoftPixelCloud(
+    data, w, h, horizonY, w * 0.90 - driftA * 0.6, horizonY * 0.84, scale,
+    [[-38, 6, 22, 11], [-18, -2, 24, 14], [4, -6, 24, 16], [24, 0, 22, 13], [44, 6, 18, 11]],
+    [82, 112, 158], [44, 64, 108], [20, 30, 66], [164, 198, 234], 0.92, 79, false,
+  );
+  // Subtle wispy mid-right silver cloud just flanking the horizon
+  drawSoftPixelCloud(
+    data, w, h, horizonY, w * 0.66 + driftB * 0.5, horizonY * 0.92, scale,
+    [[-22, 3, 16, 7], [-2, -1, 15, 8], [16, 2, 15, 7]],
+    [92, 122, 168], [52, 72, 116], [24, 34, 72], [176, 206, 238], 0.7, 97, false,
+  );
+
+  // 6. Animated Ocean Waves (~41.5% lower frame) with Crisp Horizontal Glitter Reflections!
+  for (let y = horizonY; y < h; y++) {
+    const dySea = y - horizonY;
+    const depth = dySea / seaH; // 0 horizon, 1 foreground
+    const persp = Math.pow(depth, 1.38);
+    // Perspective z compresses waves tightly at horizon and expands smoothly toward foreground
+    const rowScale = 0.25 + depth * 1.15;
+    const rowPhase = Math.sin(dySea / (1.35 + depth * 2.8) - timeSec * (2.6 - depth * 0.8));
+    const rowJitter = (hash2(dySea, 3, 701) - 0.5) * 0.012 * (0.4 + depth);
+    const waveBand =
+      Math.sin((dySea * 0.65) / rowScale - timeSec * 1.85) * 0.55 +
+      rowPhase * 0.45;
+
+    for (let x = 0; x < w; x++) {
+      const nx = x / w;
+      const p = (y * w + x) * 4;
+      const bayer = bayerAt(x, y);
+
+      const seaSplit = smoothstep(0.14, 0.86, nx + (fbm(nx * 3.0, depth * 2.6, 53) - 0.5) * 0.06);
+      const chop =
+        Math.sin(nx * (44 - depth * 18) + waveBand * 2.2 + timeSec * 1.4) * 0.45 +
+        (fbm(nx * 14 + Math.sin(timeSec * 0.2) * 0.2, depth * 9 - timeSec * 0.35, 61) - 0.5) * 0.7;
+      const crest = clamp01(0.45 + waveBand * 0.28 + chop * 0.28);
+
+      // Rich sunset plum-amber ocean melting smoothly into deep sapphire-indigo ocean
+      const sunSeaSmooth = mixRgb(
+        mixRgb([184, 78, 72], [248, 166, 92], (1 - depth) * 0.82),
+        [36, 18, 52],
+        Math.pow(depth, 0.82) * 0.82,
+      );
+      const nightSeaSmooth = mixRgb(
+        mixRgb([38, 68, 118], [86, 126, 178], (1 - depth) * 0.72),
+        [6, 12, 34],
+        Math.pow(depth, 0.82) * 0.85,
+      );
+      let seaCol = mixRgb(sunSeaSmooth, nightSeaSmooth, seaSplit);
+
+      // Subtle layered dark troughs & pastel horizon-bounced crests
+      if (crest > 0.62) {
+        const bounceCol = mixRgb([255, 198, 118], [132, 178, 228], seaSplit);
+        seaCol = mixRgb(seaCol, bounceCol, (crest - 0.62) * (0.48 - depth * 0.18));
+      } else if (crest < 0.38) {
+        const troughCol = mixRgb([24, 10, 34], [3, 6, 20], seaSplit);
+        seaCol = mixRgb(seaCol, troughCol, (0.38 - crest) * 0.62);
+      }
+
+      let rgb = quantizeRgbBayer(seaCol, x, y, 20);
+
+      // Iconic horizontal pixel-art SUN glitter path (left cone, crisp broken horizontal sparkles!)
+      const sunConeW = (0.036 + persp * 0.155) * (0.9 + Math.sin(dySea * 0.38 - timeSec * 2.1) * 0.14);
+      const sunCenterDrift = 0.235 + rowJitter + Math.sin(dySea * 0.22 - timeSec * 1.4) * (0.004 + persp * 0.01);
+      const sunDx = Math.abs(nx - sunCenterDrift) / sunConeW;
+      if (sunDx < 1.25) {
+        const rowDash = Math.sin(dySea * 1.05 / (0.45 + depth * 0.85) - timeSec * 2.4 + Math.cos(nx * 22) * 0.6);
+        const horizBreak = Math.sin(nx * (135 - depth * 65) + hash2(dySea, 9, 419) * 6.28 + timeSec * 1.2);
+        const falloff = Math.exp(-sunDx * sunDx * 2.5);
+        const glitter = falloff * clamp01((rowDash * 0.65 + horizBreak * 0.55 + 0.55)) * (1.12 - depth * 0.18);
+        if (glitter > 0.28) {
+          const core = sunDx < 0.42 && glitter > 0.64;
+          const glintCol: RGB = core
+            ? [255, 253, 224]
+            : glitter > 0.5
+              ? [255, 204, 92]
+              : [242, 128, 68];
+          if (glitter > bayer * 0.52) {
+            rgb = glintCol;
+          }
+        }
+      }
+
+      // Iconic horizontal pixel-art MOON glitter path (right cone, crisp shimmering silver ribbons!)
+      const moonConeW = (0.032 + persp * 0.138) * (0.92 + Math.cos(dySea * 0.4 - timeSec * 1.9) * 0.13);
+      const moonCenterDrift = 0.765 - rowJitter + Math.cos(dySea * 0.24 - timeSec * 1.3) * (0.004 + persp * 0.009);
+      const moonDx = Math.abs(nx - moonCenterDrift) / moonConeW;
+      if (moonDx < 1.25) {
+        const rowDash = Math.sin(dySea * 1.08 / (0.45 + depth * 0.85) - timeSec * 2.1 + Math.sin(nx * 24) * 0.6);
+        const horizBreak = Math.sin(nx * (142 - depth * 68) + hash2(dySea, 13, 433) * 6.28 - timeSec * 1.1);
+        const falloff = Math.exp(-moonDx * moonDx * 2.65);
+        const glitter = falloff * clamp01((rowDash * 0.65 + horizBreak * 0.55 + 0.52)) * (1.08 - depth * 0.18);
+        if (glitter > 0.29) {
+          const core = moonDx < 0.4 && glitter > 0.62;
+          const glintCol: RGB = core
+            ? [246, 251, 255]
+            : glitter > 0.5
+              ? [182, 218, 250]
+              : [98, 152, 214];
+          if (glitter > bayer * 0.55) {
+            rgb = glintCol;
+          }
+        }
+      }
+
+      // Delicate glowing horizon seam joining sky & water
+      if (dySea === 0 || dySea === 1) {
+        const seamCol = mixRgb([255, 232, 162], [156, 190, 236], seaSplit);
+        rgb = mixRgb(rgb, seamCol, dySea === 0 ? 0.58 : 0.3);
+      }
+
+      data[p] = rgb[0];
+      data[p + 1] = rgb[1];
+      data[p + 2] = rgb[2];
+      data[p + 3] = 255;
+    }
+  }
+
+  // 7. Bioluminescent Cyan-Emerald Sparks (right foreground) & Warm Amber Glints (left)
+  const sparkleCount = Math.round((w * seaH) / 480);
+  for (let i = 0; i < sparkleCount; i++) {
+    const sx = Math.floor(hash2(i, 7, 1301) * w);
+    const sy = Math.floor(horizonY + seaH * (0.28 + hash2(i, 13, 1307) * 0.68));
+    const nx = sx / w;
+    const tw = Math.sin(timeSec * (1.8 + (i % 4) * 0.45) + i * 2.1);
+    if (tw < 0.12) continue;
+    if (nx > 0.54) {
+      const a = clamp01((tw - 0.08) * 1.15);
+      const bio: RGB = tw > 0.62 ? [204, 255, 250] : [64, 244, 220];
+      blendPixel(data, w, h, sx, sy, bio, a);
+      if (i % 3 === 0 && sx + 1 < w) {
+        blendPixel(data, w, h, sx + 1, sy, [72, 242, 218], a * 0.85);
+      }
+      if (i % 7 === 0 && tw > 0.55) {
+        blendPixel(data, w, h, sx - 1, sy, [54, 214, 204], a * 0.6);
+        blendPixel(data, w, h, sx + 2, sy, [54, 214, 204], a * 0.55);
+      }
+    } else if (nx < 0.44 && tw > 0.42) {
+      blendPixel(data, w, h, sx, sy, [255, 236, 162], clamp01((tw - 0.38) * 1.35));
+    }
+  }
+
+  // 8. Centerpiece Sailboat gliding gracefully along the Day/Night Twilight Boundary!
+  const boatX = w * (0.50 + Math.sin(timeSec * 0.24) * 0.02);
+  const boatBob = Math.sin(timeSec * 2.1) * 1.1 * scale;
+  const boatY = horizonY + seaH * 0.15 + boatBob;
+
+  // Soft shimmering wake trailing gently behind the sailboat
+  const wakeLen = Math.round(32 * scale);
+  for (let k = 1; k <= wakeLen; k++) {
+    const f = 1 - k / wakeLen;
+    const wy = Math.round(boatY + 2 * scale + Math.sin(timeSec * 3.0 + k * 0.35) * 0.65);
+    const spread = Math.round(k * 0.13);
+    blendPixel(data, w, h, boatX - k - 6 * scale, wy + spread * 0.4, [255, 224, 152], f * 0.48);
+    blendPixel(data, w, h, boatX - k - 6 * scale, wy - spread * 0.2, [178, 218, 250], f * 0.4);
+  }
+
+  // Broken vertical water reflection of the dual-lit sails & lantern beneath hull
+  const reflH = Math.round(24 * scale);
+  for (let dy = 2; dy <= reflH; dy++) {
+    const f = 1 - dy / reflH;
+    const sway = Math.round(Math.sin(dy * 0.9 - timeSec * 3.2) * (1.1 + dy * 0.08));
+    const hw = Math.round((8 - (dy / reflH) * 5) * scale);
+    if (dy % 2 === 1 && dy > 6) continue; // Crisp broken ripple reflection!
+    for (let dx = -hw; dx <= hw; dx++) {
+      const col: RGB = dx < 0 ? [255, 198, 122] : [148, 192, 238];
+      blendPixel(data, w, h, boatX + dx + sway, boatY + dy, col, f * 0.46);
+    }
+  }
+
+  // Boat Hull (crisp dark indigo silhouette with dual-lit rim highlights!)
+  const hullHalfW = 14.5 * scale;
+  const hullH = 5.5 * scale;
+  for (let dy = -Math.floor(hullH); dy <= Math.floor(1.5 * scale); dy++) {
+    const t = (dy + hullH) / (hullH + 1.5 * scale);
+    const hw = hullHalfW * (0.7 + 0.34 * (1 - t * 0.55));
+    for (let dx = -Math.ceil(hw); dx <= Math.ceil(hw); dx++) {
+      const px = boatX + dx;
+      const py = boatY + dy;
+      let col: RGB = [16, 14, 34];
+      if (dy <= -Math.floor(hullH) + 1) {
+        col = dx < 0 ? [255, 208, 122] : [178, 214, 248];
+      } else if (dx <= -hw + 1.2) {
+        col = [238, 146, 86];
+      } else if (dx >= hw - 1.2) {
+        col = [116, 162, 218];
+      }
+      setPixel(data, w, h, px, py, col);
+    }
+  }
+
+  // Wooden Mast & Dual-Lit Mainsail + Forward Jib Sail
+  const mastH = 26.5 * scale;
+  for (let k = 0; k <= Math.ceil(mastH); k++) {
+    setPixel(data, w, h, boatX - 1 * scale, boatY - hullH - k, [36, 24, 46]);
+    setPixel(data, w, h, boatX, boatY - hullH - k, [176, 142, 134]);
+  }
+  for (let dy = 0; dy <= Math.ceil(mastH * 0.86); dy++) {
+    const t = dy / (mastH * 0.86);
+    const sailW = Math.max(1, (t * 11.2 + Math.sin(t * Math.PI) * 2.5) * scale);
+    const py = boatY - hullH - mastH + 2 * scale + dy;
+    for (let dx = 1; dx <= Math.ceil(sailW); dx++) {
+      const frac = dx / Math.max(1, sailW);
+      const col: RGB =
+        frac < 0.28
+          ? [255, 226, 154]
+          : frac > 0.78
+            ? [198, 226, 252]
+            : mixRgb([242, 188, 148], [174, 194, 232], frac);
+      setPixel(data, w, h, boatX - dx - 0.5, py, col);
+    }
+  }
+  for (let dy = 0; dy <= Math.ceil(mastH * 0.68); dy++) {
+    const t = dy / (mastH * 0.68);
+    const jibW = Math.max(1, t * 9.5 * scale);
+    const py = boatY - hullH - mastH + 7 * scale + dy;
+    for (let dx = 1; dx <= Math.ceil(jibW); dx++) {
+      const frac = dx / Math.max(1, jibW);
+      const col: RGB = frac > 0.68 ? [232, 242, 255] : mixRgb([246, 206, 176], [198, 222, 248], frac);
+      setPixel(data, w, h, boatX + dx, py, col);
+    }
+  }
+  // Tiny fluttering pennant at mast tip
+  const penLen = Math.max(3, Math.round(7.5 * scale));
+  for (let k = 1; k <= penLen; k++) {
+    const wy = Math.sin(timeSec * 5.4 - k * 0.55) * 1.1 * scale;
+    setPixel(data, w, h, boatX + k, boatY - hullH - mastH + wy, k < 3 ? [255, 212, 122] : [238, 134, 148]);
+  }
+  // Warm glowing stern lantern dot
+  drawSparkleStar(
+    data, w, h,
+    boatX - 9.5 * scale, boatY - hullH - 1 * scale,
+    1, [255, 250, 206], [255, 186, 86],
+  );
+
+  // 9. Graceful Seagulls gliding cleanly across the twilight sky between Sun & Moon
+  const gullDefs: readonly [number, number, number, number][] = [
+    [0.44, 0.36, 1.05, 0.2],
+    [0.51, 0.29, 0.88, 1.7],
+    [0.57, 0.40, 0.94, 3.1],
+    [0.39, 0.45, 0.78, 4.4],
+    [0.62, 0.33, 0.76, 2.3],
+  ];
+  for (let i = 0; i < gullDefs.length; i++) {
+    const [gx0, gy0, sizeMul, phase] = gullDefs[i];
+    const gx = gx0 * w + Math.sin(timeSec * 0.28 + phase) * 16 * scale;
+    const gy = gy0 * horizonY + Math.sin(timeSec * 1.4 + phase) * 4.5 * scale;
+    const span = Math.round(5.8 * sizeMul * scale);
+    const flap = Math.sin(timeSec * 4.6 + phase) * 2.8 * sizeMul * scale;
+    const gullCol: RGB = gx < w * 0.49 ? [74, 36, 62] : [218, 232, 250];
+    const rimCol: RGB = gx < w * 0.49 ? [255, 210, 142] : [132, 170, 224];
+    setPixel(data, w, h, gx, gy, gullCol);
+    for (let k = 1; k <= span; k++) {
+      const arch = Math.sin((k / span) * Math.PI * 0.85) * flap;
+      setPixel(data, w, h, gx - k, gy - arch, gullCol);
+      setPixel(data, w, h, gx + k, gy - arch, gullCol);
+      if (k <= span * 0.55) {
+        blendPixel(data, w, h, gx - k, gy - arch - 1, rimCol, 0.5);
+        blendPixel(data, w, h, gx + k, gy - arch - 1, rimCol, 0.5);
+      }
+    }
+  }
+}
+
+/* -------------------------------------------------------------------------- */
 /* Tiny Inline Icons                                                          */
 /* -------------------------------------------------------------------------- */
 
@@ -2912,6 +3563,9 @@ export function PixelPainting({
           break;
         case "hex-wave-orb":
           renderHexWaveOrb(dims.w, dims.h, timeSec, img.data);
+          break;
+        case "twin-horizon-sea":
+          renderTwinHorizonSea(dims.w, dims.h, timeSec, img.data);
           break;
       }
       ctx.putImageData(img, 0, 0);
@@ -3029,7 +3683,7 @@ export function PixelPainting({
 
         {interactiveSwitcher && (
           <div className="flex flex-col gap-1.5 pt-1.5 border-t border-[var(--nb-border)]/30">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1">
               {SCENE_ORDER.map((item) => {
                 const active = scene === item;
                 const sMeta = SCENE_META[item];
