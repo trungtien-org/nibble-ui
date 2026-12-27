@@ -85,10 +85,10 @@ export function Header({ onOpenSearch }: HeaderProps) {
       active: pathname === "/themes",
     },
     {
-      to: "/docs/skills",
+      to: "/skills",
       label: locale === "vi" ? "AI & MCP" : "Skills",
       shortLabel: "Skills",
-      active: pathname === "/docs/skills",
+      active: pathname === "/skills" || pathname === "/docs/skills",
     },
   ];
 

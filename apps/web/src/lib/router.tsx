@@ -54,7 +54,7 @@ export function matchRoute(pathname: string): RouteMatch {
   if (path === "/docs/components") return { page: "components" };
   if (path === "/docs/blocks") return { page: "blocks" };
   if (path === "/docs/icons") return { page: "icons" };
-  if (path === "/docs/skills") return { page: "skills" };
+  if (path === "/skills" || path === "/docs/skills") return { page: "skills" };
   if (path === "/templates") return { page: "templates" };
   if (path === "/world") return { page: "world" };
   if (path === "/themes") return { page: "themes" };
