@@ -69,10 +69,23 @@ Switch themes and modes by setting HTML attributes (handled automatically by `Ni
 - **Pixel Icons (32 × 16x16)** (`pixel-icons`): 32 hand-crafted crisp-edge 16x16 SVG pixel icons with PIXEL_ICONS map and PIXEL_ICON_NAMES array. — Registry: `https://nibble-ui.dev/r/pixel-icons.json`
 
 ## Base Components
-- (none yet in this build)
+- **Badge** (`badge`): Crisp pixel status badge supporting semantic variants across all 5 themes in light and dark modes. — Registry: `https://nibble-ui.dev/r/badge.json`
+- **Button** (`button`): Multi-era pixel button with mechanical press states, loading indicator, and optional 8-bit click FX. — Registry: `https://nibble-ui.dev/r/button.json`
+- **Card** (`card`): Multi-era pixel card container with default, elevated, and flat frame variants plus header, content, and footer slots. — Registry: `https://nibble-ui.dev/r/card.json`
+- **Checkbox** (`checkbox`): Accessible pixel checkbox powered by Base UI with crisp CheckIcon mark, indeterminate state, and optional 8-bit toggle FX. — Registry: `https://nibble-ui.dev/r/checkbox.json`
+- **Dialog** (`dialog`): Accessible modal dialog powered by Base UI using Nibble pixel frames, themed titlebar, and crisp close button. — Registry: `https://nibble-ui.dev/r/dialog.json`
+- **Input** (`input`): Recessed pixel text input with leading/trailing slots, size variants, and error state styling. — Registry: `https://nibble-ui.dev/r/input.json`
+- **Kbd** (`kbd`): Raised mechanical pixel keycap indicator with 3D light-dark bevels. — Registry: `https://nibble-ui.dev/r/kbd.json`
+- **Progress** (`progress`): Segmented or continuous pixel progress bar with semantic variants and full progressbar ARIA attributes. — Registry: `https://nibble-ui.dev/r/progress.json`
+- **Switch** (`switch`): Accessible mechanical pixel toggle switch powered by Base UI with stepped thumb motion and optional 8-bit toggle FX. — Registry: `https://nibble-ui.dev/r/switch.json`
+- **Tabs** (`tabs`): Accessible pixel tabs built on Base UI with distinct active tab elevation across all 5 themes. — Registry: `https://nibble-ui.dev/r/tabs.json`
+- **Textarea** (`textarea`): Recessed multi-line pixel textarea with error state and configurable resize behavior. — Registry: `https://nibble-ui.dev/r/textarea.json`
 
 ## Signature Pixel Blocks
-- (none yet in this build)
+- **Pixel Window** (`pixel-window`): Retro OS window frame with minimize, maximize/restore, close/reopen, optional menuBar, and statusBar across all 5 pixel themes. — Registry: `https://nibble-ui.dev/r/pixel-window.json`
+- **Retro Terminal** (`retro-terminal`): CRT scanline terminal window with interactive command execution, arrow-key history, blinking block cursor, built-in commands, and quick log copy. — Registry: `https://nibble-ui.dev/r/retro-terminal.json`
+- **RPG Dialog** (`rpg-dialog`): 16-bit JRPG dialogue box with smooth typewriter reveal, pixel portrait frame, speaker nameplate, blinking continue arrow, and keyboard-navigable choices. — Registry: `https://nibble-ui.dev/r/rpg-dialog.json`
+- **Stat Bar** (`stat-bar`): Segmented pixel HP/MP/XP/custom meter with automatic low-threshold warning color and stepped pixel blink. — Registry: `https://nibble-ui.dev/r/stat-bar.json`
 
 ## Full Registry Index
 - Registry JSON: `https://nibble-ui.dev/r/registry.json`

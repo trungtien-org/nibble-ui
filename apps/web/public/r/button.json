@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "button",
+  "type": "registry:ui",
+  "title": "Button",
+  "description": "Multi-era pixel button with mechanical press states, loading indicator, and optional 8-bit click FX.",
+  "dependencies": [
+    "class-variance-authority",
+    "clsx",
+    "tailwind-merge"
+  ],
+  "registryDependencies": [
+    "nibble-provider"
+  ],
+  "files": [
+    {
+      "path": "nibble-ui/components/button.tsx",
+      "type": "registry:ui",
+      "content": "/**\n * @registry\n * name=\"button\"\n * type=\"ui\"\n * title=\"Button\"\n * description=\"Multi-era pixel button with mechanical press states, loading indicator, and optional 8-bit click FX.\"\n * dependencies=\"class-variance-authority,clsx,tailwind-merge\"\n * registryDependencies=\"nibble-provider\"\n */\n\nimport * as React from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"../lib/cn\";\nimport { usePixelSound } from \"../provider/NibbleProvider\";\n\nexport const buttonVariants = cva(\n  [\n    \"nb-interactive nb-font-display inline-flex items-center justify-center gap-2\",\n    \"whitespace-nowrap font-bold tracking-wide leading-none select-none\",\n    \"disabled:pointer-events-none disabled:opacity-55\",\n  ],\n  {\n    variants: {\n      variant: {\n        primary: \"nb-frame bg-none! bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!\",\n        secondary: \"nb-frame bg-none! bg-[var(--nb-surface-alt)]! text-[var(--nb-fg)]!\",\n        outline: \"nb-frame bg-[var(--nb-surface)]! text-[var(--nb-fg)]!\",\n        ghost:\n          \"bg-transparent text-[var(--nb-fg)] border-2 border-transparent hover:bg-[var(--nb-surface-alt)] hover:border-[var(--nb-border)]\",\n        danger:\n          \"nb-frame bg-none! bg-[var(--nb-danger)]! text-[var(--nb-bg)]! [--nb-border:var(--nb-danger)]\",\n      },\n      size: {\n        sm: \"h-8 px-3 text-xs\",\n        md: \"h-10 px-4 text-sm\",\n        lg: \"h-12 px-6 text-base\",\n        icon: \"h-10 w-10 p-0 text-sm\",\n      },\n    },\n    defaultVariants: {\n      variant: \"primary\",\n      size: \"md\",\n    },\n  },\n);\n\nexport interface ButtonProps\n  extends React.ComponentPropsWithRef<\"button\">,\n    VariantProps<typeof buttonVariants> {\n  /** Shows a pixel loading indicator and prevents interaction. */\n  loading?: boolean;\n  /** Plays the 8-bit click sound when NibbleProvider soundEnabled is true. */\n  sound?: boolean;\n}\n\nexport function Button({\n  className,\n  variant = \"primary\",\n  size = \"md\",\n  loading = false,\n  sound = true,\n  disabled,\n  type = \"button\",\n  onClick,\n  children,\n  ref,\n  ...props\n}: ButtonProps) {\n  const { playSound } = usePixelSound();\n  const isDisabled = Boolean(disabled || loading);\n\n  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {\n    if (isDisabled) {\n      event.preventDefault();\n      return;\n    }\n    if (sound) {\n      playSound(\"click\");\n    }\n    onClick?.(event);\n  };\n\n  return (\n    <button\n      ref={ref}\n      type={type}\n      disabled={isDisabled}\n      aria-busy={loading || undefined}\n      data-variant={variant ?? \"primary\"}\n      data-size={size ?? \"md\"}\n      className={cn(buttonVariants({ variant, size }), className)}\n      onClick={handleClick}\n      {...props}\n    >\n      {loading && (\n        <span\n          aria-hidden=\"true\"\n          data-testid=\"nibble-button-spinner\"\n          className=\"inline-flex items-center gap-[3px]\"\n        >\n          <span className=\"nb-blink-cursor inline-block h-[5px] w-[5px] bg-current\" />\n          <span\n            className=\"nb-blink-cursor inline-block h-[5px] w-[5px] bg-current\"\n            style={{ animationDelay: \"180ms\" }}\n          />\n          <span\n            className=\"nb-blink-cursor inline-block h-[5px] w-[5px] bg-current\"\n            style={{ animationDelay: \"360ms\" }}\n          />\n        </span>\n      )}\n      {children}\n    </button>\n  );\n}\n"
+    }
+  ]
+}

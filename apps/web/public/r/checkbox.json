@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "checkbox",
+  "type": "registry:ui",
+  "title": "Checkbox",
+  "description": "Accessible pixel checkbox powered by Base UI with crisp CheckIcon mark, indeterminate state, and optional 8-bit toggle FX.",
+  "dependencies": [
+    "@base-ui/react",
+    "clsx",
+    "tailwind-merge"
+  ],
+  "registryDependencies": [
+    "nibble-provider",
+    "pixel-icons"
+  ],
+  "files": [
+    {
+      "path": "nibble-ui/components/checkbox.tsx",
+      "type": "registry:ui",
+      "content": "/**\n * @registry\n * name=\"checkbox\"\n * type=\"ui\"\n * title=\"Checkbox\"\n * description=\"Accessible pixel checkbox powered by Base UI with crisp CheckIcon mark, indeterminate state, and optional 8-bit toggle FX.\"\n * dependencies=\"@base-ui/react,clsx,tailwind-merge\"\n * registryDependencies=\"nibble-provider,pixel-icons\"\n */\n\nimport * as React from \"react\";\nimport { Checkbox as BaseCheckbox } from \"@base-ui/react/checkbox\";\nimport { CheckIcon } from \"../icons/PixelIcon\";\nimport { cn } from \"../lib/cn\";\nimport { usePixelSound } from \"../provider/NibbleProvider\";\n\nexport interface CheckboxProps\n  extends Omit<React.ComponentPropsWithoutRef<typeof BaseCheckbox.Root>, \"children\"> {\n  /** Optional text or element label rendered beside the checkbox. */\n  label?: React.ReactNode;\n  /** Plays the 8-bit toggle sound when NibbleProvider soundEnabled is true. */\n  sound?: boolean;\n  /** Extra classes applied to the outer label wrapper when label is present. */\n  wrapperClassName?: string;\n  /** Ref forwarded to the checkbox root element. */\n  ref?: React.Ref<HTMLElement>;\n}\n\nexport function Checkbox({\n  className,\n  wrapperClassName,\n  label,\n  sound = true,\n  disabled = false,\n  indeterminate = false,\n  onCheckedChange,\n  ref,\n  ...props\n}: CheckboxProps) {\n  const { playSound } = usePixelSound();\n\n  const handleCheckedChange: NonNullable<typeof onCheckedChange> = (\n    checked,\n    eventDetails,\n  ) => {\n    if (sound && !disabled) {\n      playSound(\"toggle\");\n    }\n    onCheckedChange?.(checked, eventDetails);\n  };\n\n  const control = (\n    <BaseCheckbox.Root\n      ref={ref}\n      disabled={disabled}\n      indeterminate={indeterminate}\n      onCheckedChange={handleCheckedChange}\n      className={cn(\n        \"nb-inset nb-interactive inline-flex h-5 w-5 shrink-0 items-center justify-center p-0\",\n        \"text-[var(--nb-accent-fg)]\",\n        \"data-[checked]:bg-[var(--nb-accent)]! data-[checked]:text-[var(--nb-accent-fg)]!\",\n        \"data-[indeterminate]:bg-[var(--nb-accent)]! data-[indeterminate]:text-[var(--nb-accent-fg)]!\",\n        \"data-[disabled]:cursor-not-allowed data-[disabled]:opacity-55\",\n        \"focus-visible:outline focus-visible:outline-[length:var(--nb-unit)] focus-visible:outline-[var(--nb-accent)] focus-visible:outline-offset-2\",\n        className,\n      )}\n      {...props}\n    >\n      <BaseCheckbox.Indicator className=\"flex items-center justify-center text-current\">\n        {indeterminate ? (\n          <span\n            aria-hidden=\"true\"\n            className=\"inline-block h-[3px] w-2.5 bg-current\"\n          />\n        ) : (\n          <CheckIcon size={12} />\n        )}\n      </BaseCheckbox.Indicator>\n    </BaseCheckbox.Root>\n  );\n\n  if (!label) {\n    return control;\n  }\n\n  return (\n    <label\n      className={cn(\n        \"inline-flex items-center gap-2.5 text-sm leading-snug text-[var(--nb-fg)] select-none\",\n        disabled ? \"cursor-not-allowed opacity-60\" : \"cursor-pointer\",\n        wrapperClassName,\n      )}\n    >\n      {control}\n      <span>{label}</span>\n    </label>\n  );\n}\n"
+    }
+  ]
+}

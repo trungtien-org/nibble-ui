@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kbd",
+  "type": "registry:ui",
+  "title": "Kbd",
+  "description": "Raised mechanical pixel keycap indicator with 3D light-dark bevels.",
+  "dependencies": [
+    "class-variance-authority",
+    "clsx",
+    "tailwind-merge"
+  ],
+  "registryDependencies": [
+    "nibble-styles"
+  ],
+  "files": [
+    {
+      "path": "nibble-ui/components/kbd.tsx",
+      "type": "registry:ui",
+      "content": "/**\n * @registry\n * name=\"kbd\"\n * type=\"ui\"\n * title=\"Kbd\"\n * description=\"Raised mechanical pixel keycap indicator with 3D light-dark bevels.\"\n * dependencies=\"class-variance-authority,clsx,tailwind-merge\"\n * registryDependencies=\"nibble-styles\"\n */\n\nimport * as React from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"../lib/cn\";\n\nexport const kbdVariants = cva(\n  [\n    \"nb-font-mono inline-flex items-center justify-center whitespace-nowrap select-none\",\n    \"font-bold leading-none text-[var(--nb-fg)] bg-[var(--nb-surface)]\",\n    \"border-2 border-[var(--nb-border)]\",\n    \"shadow-[inset_1px_1px_0_0_var(--nb-bevel-light),inset_-1px_-1px_0_0_var(--nb-bevel-dark),0_2px_0_0_var(--nb-shadow-color)]\",\n  ],\n  {\n    variants: {\n      size: {\n        sm: \"min-w-5 h-5 px-1 text-[10px] border-b-[3px]\",\n        md: \"min-w-6 h-6 px-1.5 text-xs border-b-[4px]\",\n      },\n    },\n    defaultVariants: {\n      size: \"md\",\n    },\n  },\n);\n\nexport interface KbdProps\n  extends React.ComponentPropsWithRef<\"kbd\">,\n    VariantProps<typeof kbdVariants> {}\n\nexport function Kbd({ className, size = \"md\", ref, ...props }: KbdProps) {\n  return (\n    <kbd\n      ref={ref}\n      data-size={size ?? \"md\"}\n      className={cn(kbdVariants({ size }), className)}\n      {...props}\n    />\n  );\n}\n"
+    }
+  ]
+}

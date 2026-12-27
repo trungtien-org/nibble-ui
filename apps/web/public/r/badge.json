@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "badge",
+  "type": "registry:ui",
+  "title": "Badge",
+  "description": "Crisp pixel status badge supporting semantic variants across all 5 themes in light and dark modes.",
+  "dependencies": [
+    "class-variance-authority",
+    "clsx",
+    "tailwind-merge"
+  ],
+  "registryDependencies": [
+    "nibble-styles"
+  ],
+  "files": [
+    {
+      "path": "nibble-ui/components/badge.tsx",
+      "type": "registry:ui",
+      "content": "/**\n * @registry\n * name=\"badge\"\n * type=\"ui\"\n * title=\"Badge\"\n * description=\"Crisp pixel status badge supporting semantic variants across all 5 themes in light and dark modes.\"\n * dependencies=\"class-variance-authority,clsx,tailwind-merge\"\n * registryDependencies=\"nibble-styles\"\n */\n\nimport * as React from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"../lib/cn\";\n\nexport const badgeVariants = cva(\n  [\n    \"nb-font-display inline-flex items-center gap-1.5 whitespace-nowrap\",\n    \"px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider leading-tight select-none\",\n  ],\n  {\n    variants: {\n      variant: {\n        default: \"nb-surface bg-[var(--nb-surface-alt)]! text-[var(--nb-fg)]!\",\n        accent: \"nb-surface bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!\",\n        success:\n          \"nb-surface bg-[color-mix(in_srgb,var(--nb-success)_18%,var(--nb-surface))]! text-[var(--nb-fg)]! [--nb-border:var(--nb-success)]\",\n        warning:\n          \"nb-surface bg-[color-mix(in_srgb,var(--nb-warning)_20%,var(--nb-surface))]! text-[var(--nb-fg)]! [--nb-border:var(--nb-warning)]\",\n        danger:\n          \"nb-surface bg-[var(--nb-danger)]! text-[var(--nb-bg)]! [--nb-border:var(--nb-danger)]\",\n        outline: \"bg-transparent text-[var(--nb-fg)] border-2 border-[var(--nb-border)]\",\n      },\n    },\n    defaultVariants: {\n      variant: \"default\",\n    },\n  },\n);\n\nexport interface BadgeProps\n  extends React.ComponentPropsWithRef<\"span\">,\n    VariantProps<typeof badgeVariants> {}\n\nexport function Badge({\n  className,\n  variant = \"default\",\n  children,\n  ref,\n  ...props\n}: BadgeProps) {\n  const showDot = variant === \"success\" || variant === \"warning\";\n\n  return (\n    <span\n      ref={ref}\n      data-variant={variant ?? \"default\"}\n      className={cn(badgeVariants({ variant }), className)}\n      {...props}\n    >\n      {showDot && (\n        <span\n          aria-hidden=\"true\"\n          className=\"inline-block h-[6px] w-[6px] shrink-0\"\n          style={{\n            backgroundColor:\n              variant === \"success\" ? \"var(--nb-success)\" : \"var(--nb-warning)\",\n          }}\n        />\n      )}\n      {children}\n    </span>\n  );\n}\n"
+    }
+  ]
+}

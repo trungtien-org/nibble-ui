@@ -96,6 +96,310 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "Crisp pixel status badge supporting semantic variants across all 5 themes in light and dark modes.",
+      "dependencies": [
+        "class-variance-authority",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/badge.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Multi-era pixel button with mechanical press states, loading indicator, and optional 8-bit click FX.",
+      "dependencies": [
+        "class-variance-authority",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "Multi-era pixel card container with default, elevated, and flat frame variants plus header, content, and footer slots.",
+      "dependencies": [
+        "class-variance-authority",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "Accessible pixel checkbox powered by Base UI with crisp CheckIcon mark, indeterminate state, and optional 8-bit toggle FX.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/checkbox.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "Accessible modal dialog powered by Base UI using Nibble pixel frames, themed titlebar, and crisp close button.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/dialog.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "Recessed pixel text input with leading/trailing slots, size variants, and error state styling.",
+      "dependencies": [
+        "class-variance-authority",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Kbd",
+      "description": "Raised mechanical pixel keycap indicator with 3D light-dark bevels.",
+      "dependencies": [
+        "class-variance-authority",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/kbd.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "description": "Segmented or continuous pixel progress bar with semantic variants and full progressbar ARIA attributes.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/progress.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "Accessible mechanical pixel toggle switch powered by Base UI with stepped thumb motion and optional 8-bit toggle FX.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/switch.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Accessible pixel tabs built on Base UI with distinct active tab elevation across all 5 themes.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/tabs.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "Recessed multi-line pixel textarea with error state and configurable resize behavior.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/textarea.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pixel-window",
+      "type": "registry:block",
+      "title": "Pixel Window",
+      "description": "Retro OS window frame with minimize, maximize/restore, close/reopen, optional menuBar, and statusBar across all 5 pixel themes.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-window.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "retro-terminal",
+      "type": "registry:block",
+      "title": "Retro Terminal",
+      "description": "CRT scanline terminal window with interactive command execution, arrow-key history, blinking block cursor, built-in commands, and quick log copy.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/retro-terminal.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "rpg-dialog",
+      "type": "registry:block",
+      "title": "RPG Dialog",
+      "description": "16-bit JRPG dialogue box with smooth typewriter reveal, pixel portrait frame, speaker nameplate, blinking continue arrow, and keyboard-navigable choices.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/rpg-dialog.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "stat-bar",
+      "type": "registry:block",
+      "title": "Stat Bar",
+      "description": "Segmented pixel HP/MP/XP/custom meter with automatic low-threshold warning color and stepped pixel blink.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/stat-bar.tsx",
+          "type": "registry:block"
+        }
+      ]
     }
   ]
 }

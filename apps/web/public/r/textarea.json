@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "textarea",
+  "type": "registry:ui",
+  "title": "Textarea",
+  "description": "Recessed multi-line pixel textarea with error state and configurable resize behavior.",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "registryDependencies": [
+    "nibble-styles"
+  ],
+  "files": [
+    {
+      "path": "nibble-ui/components/textarea.tsx",
+      "type": "registry:ui",
+      "content": "/**\n * @registry\n * name=\"textarea\"\n * type=\"ui\"\n * title=\"Textarea\"\n * description=\"Recessed multi-line pixel textarea with error state and configurable resize behavior.\"\n * dependencies=\"clsx,tailwind-merge\"\n * registryDependencies=\"nibble-styles\"\n */\n\nimport * as React from \"react\";\nimport { cn } from \"../lib/cn\";\n\nexport interface TextareaProps extends React.ComponentPropsWithRef<\"textarea\"> {\n  /** Marks the textarea as invalid and highlights the pixel border with --nb-danger. */\n  error?: boolean;\n  /** Controls whether the user may resize the textarea vertically. */\n  resize?: \"none\" | \"vertical\";\n}\n\nexport function Textarea({\n  className,\n  error = false,\n  resize = \"vertical\",\n  rows = 4,\n  ref,\n  ...props\n}: TextareaProps) {\n  return (\n    <textarea\n      ref={ref}\n      rows={rows}\n      aria-invalid={error || undefined}\n      data-error={error ? \"true\" : undefined}\n      className={cn(\n        \"nb-inset min-h-[88px] w-full px-3 py-2 text-sm leading-relaxed font-mono\",\n        \"placeholder:text-[var(--nb-muted)] placeholder:opacity-80\",\n        \"disabled:cursor-not-allowed disabled:opacity-55\",\n        resize === \"none\" ? \"resize-none\" : \"resize-y\",\n        error && \"[--nb-border:var(--nb-danger)] focus-visible:outline-[var(--nb-danger)]\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n"
+    }
+  ]
+}

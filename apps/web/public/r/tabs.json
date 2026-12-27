@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tabs",
+  "type": "registry:ui",
+  "title": "Tabs",
+  "description": "Accessible pixel tabs built on Base UI with distinct active tab elevation across all 5 themes.",
+  "dependencies": [
+    "@base-ui/react",
+    "clsx",
+    "tailwind-merge"
+  ],
+  "registryDependencies": [
+    "nibble-styles"
+  ],
+  "files": [
+    {
+      "path": "nibble-ui/components/tabs.tsx",
+      "type": "registry:ui",
+      "content": "/**\n * @registry\n * name=\"tabs\"\n * type=\"ui\"\n * title=\"Tabs\"\n * description=\"Accessible pixel tabs built on Base UI with distinct active tab elevation across all 5 themes.\"\n * dependencies=\"@base-ui/react,clsx,tailwind-merge\"\n * registryDependencies=\"nibble-styles\"\n */\n\nimport * as React from \"react\";\nimport { Tabs as BaseTabs } from \"@base-ui/react/tabs\";\nimport { cn } from \"../lib/cn\";\n\nexport interface TabsProps extends React.ComponentPropsWithoutRef<typeof BaseTabs.Root> {\n  ref?: React.Ref<HTMLDivElement>;\n}\n\nexport function Tabs({ className, ref, ...props }: TabsProps) {\n  return (\n    <BaseTabs.Root\n      ref={ref}\n      className={cn(\"flex w-full flex-col\", className)}\n      {...props}\n    />\n  );\n}\n\nexport interface TabsListProps\n  extends React.ComponentPropsWithoutRef<typeof BaseTabs.List> {\n  ref?: React.Ref<HTMLDivElement>;\n}\n\nexport function TabsList({ className, ref, ...props }: TabsListProps) {\n  return (\n    <BaseTabs.List\n      ref={ref}\n      className={cn(\n        \"nb-surface bg-[var(--nb-surface-alt)]! inline-flex flex-wrap items-center gap-1 p-1\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nexport interface TabsTriggerProps\n  extends React.ComponentPropsWithoutRef<typeof BaseTabs.Tab> {\n  ref?: React.Ref<HTMLElement>;\n}\n\nexport function TabsTrigger({ className, ref, ...props }: TabsTriggerProps) {\n  return (\n    <BaseTabs.Tab\n      ref={ref}\n      className={cn(\n        \"nb-font-display inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap select-none\",\n        \"border-2 border-transparent px-3 py-1.5 text-sm font-bold leading-none\",\n        \"text-[var(--nb-muted)] transition-colors\",\n        \"hover:text-[var(--nb-fg)] hover:bg-[var(--nb-surface)]/70\",\n        \"data-[active]:bg-[var(--nb-accent)]! data-[active]:text-[var(--nb-accent-fg)]!\",\n        \"data-[active]:border-[var(--nb-border)] data-[active]:shadow-[2px_2px_0_0_var(--nb-shadow-color)]\",\n        \"data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50\",\n        \"focus-visible:outline focus-visible:outline-[length:var(--nb-unit)] focus-visible:outline-[var(--nb-accent)] focus-visible:outline-offset-2\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nexport interface TabsContentProps\n  extends React.ComponentPropsWithoutRef<typeof BaseTabs.Panel> {\n  ref?: React.Ref<HTMLDivElement>;\n}\n\nexport function TabsContent({ className, ref, ...props }: TabsContentProps) {\n  return (\n    <BaseTabs.Panel\n      ref={ref}\n      className={cn(\n        \"mt-3 text-[var(--nb-fg)]\",\n        \"focus-visible:outline focus-visible:outline-[length:var(--nb-unit)] focus-visible:outline-[var(--nb-accent)] focus-visible:outline-offset-2\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n"
+    }
+  ]
+}
