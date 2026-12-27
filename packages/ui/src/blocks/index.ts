@@ -75,3 +75,17 @@ export {
   type DraggableFrameProps,
   type DraggablePosition,
 } from "./kanban-board";
+export {
+  PixelFlora,
+  PixelTerrarium,
+  PIXEL_FLORA_NAMES,
+  PIXEL_FLORA_META,
+  PIXEL_FLORA_GRIDS,
+  type PixelFloraProps,
+  type PixelFloraName,
+  type PixelFloraCategory,
+  type PixelFloraAnimation,
+  type PixelFloraMeta,
+  type PixelTerrariumProps,
+  type TerrariumItem,
+} from "./pixel-flora";
