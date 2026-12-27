@@ -59,3 +59,19 @@ export {
   type PixelChartPoint,
   type PixelChartType,
 } from "./pixel-chart";
+export {
+  NotificationCenter,
+  type NotificationCenterProps,
+  type NotificationItem,
+  type NotificationKind,
+} from "./notification-center";
+export {
+  KanbanBoard,
+  DraggableFrame,
+  type KanbanBoardProps,
+  type KanbanColumn,
+  type KanbanCard,
+  type KanbanCardPriority,
+  type DraggableFrameProps,
+  type DraggablePosition,
+} from "./kanban-board";
