@@ -1,8 +1,7 @@
-/* Theme: neo (Modern Neo-Pixel) — crisp 0px corners, clean 2px borders, high legibility */
+/* Theme: neo (Modern Neo-Pixel) — surgical micro-pixel rim, crisp corners, tight offset shadow */
 
 [data-nibble-theme="neo"][data-nibble-mode="light"],
 [data-nibble-theme="neo"] {
-  --nb-unit: 2px;
   --nb-bg: #f8fafc;
   --nb-surface: #ffffff;
   --nb-surface-alt: #f1f5f9;
@@ -18,8 +17,7 @@
   --nb-success: #059669;
   --nb-warning: #d97706;
   --nb-info: #2563eb;
-  --nb-border-width: 2px;
-  --nb-shadow-offset: 4px;
+  --nb-shadow-offset: calc(var(--nb-unit) + var(--nb-px));
 }
 
 [data-nibble-theme="neo"][data-nibble-mode="dark"] {
@@ -41,37 +39,41 @@
 }
 
 [data-nibble-theme="neo"] .nb-surface {
-  border: 2px solid var(--nb-border);
-  box-shadow: none;
+  border: var(--nb-border-width) solid var(--nb-border);
+  box-shadow: inset var(--nb-px) var(--nb-px) 0 0 color-mix(in srgb, var(--nb-bevel-light) 55%, transparent);
 }
 
 [data-nibble-theme="neo"] .nb-frame,
 [data-nibble-theme="neo"] .nb-box {
-  border: 2px solid var(--nb-border);
-  box-shadow: 4px 4px 0 0 var(--nb-shadow-color);
+  border: var(--nb-border-width) solid var(--nb-border);
+  box-shadow:
+    inset var(--nb-px) var(--nb-px) 0 0 color-mix(in srgb, var(--nb-bevel-light) 50%, transparent),
+    calc(var(--nb-unit) + var(--nb-px)) calc(var(--nb-unit) + var(--nb-px)) 0 0 var(--nb-shadow-color);
 }
 
 [data-nibble-theme="neo"] .nb-inset {
   background-color: var(--nb-surface-alt);
-  border: 2px solid var(--nb-border);
-  box-shadow: none;
+  border: var(--nb-border-width) solid var(--nb-border);
+  box-shadow: inset var(--nb-px) var(--nb-px) 0 0 color-mix(in srgb, var(--nb-bevel-dark) 18%, transparent);
 }
 
 [data-nibble-theme="neo"] .nb-interactive:hover:not(:disabled):not([aria-disabled="true"]),
 [data-nibble-theme="neo"] .nb-btn:hover:not(:disabled):not([aria-disabled="true"]) {
   filter: none;
-  box-shadow: 5px 5px 0 0 var(--nb-shadow-color);
+  box-shadow:
+    inset var(--nb-px) var(--nb-px) 0 0 color-mix(in srgb, var(--nb-bevel-light) 60%, transparent),
+    calc(var(--nb-unit) + var(--nb-px) * 2) calc(var(--nb-unit) + var(--nb-px) * 2) 0 0 var(--nb-shadow-color);
 }
 
 [data-nibble-theme="neo"] .nb-interactive:active:not(:disabled):not([aria-disabled="true"]),
 [data-nibble-theme="neo"] .nb-btn:active:not(:disabled):not([aria-disabled="true"]) {
-  transform: translate(3px, 3px);
-  box-shadow: 1px 1px 0 0 var(--nb-shadow-color);
+  transform: translate(var(--nb-unit), var(--nb-unit));
+  box-shadow: var(--nb-px) var(--nb-px) 0 0 var(--nb-shadow-color);
 }
 
 [data-nibble-theme="neo"] .nb-titlebar {
   background-color: var(--nb-surface-alt);
   color: var(--nb-fg);
-  border-bottom: 2px solid var(--nb-border);
+  border-bottom: var(--nb-border-width) solid var(--nb-border);
   font-weight: 600;
 }

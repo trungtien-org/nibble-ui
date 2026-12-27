@@ -4,8 +4,9 @@
  */
 
 :root {
-  /* Pixel grid unit (customizable: 2px / 3px / 4px) */
-  --nb-unit: 3px;
+  /* Micro-pixel grid units (density: micro=1px, crisp=2px default, classic=3px, chunky=4px) */
+  --nb-unit: 2px;
+  --nb-px: 1px;
 
   /* Default fallback tokens (8bit light) */
   --nb-bg: #f7f3e3;
@@ -33,8 +34,37 @@
 
   /* Derived layout values */
   --nb-border-width: 2px;
-  --nb-shadow-offset: calc(var(--nb-unit) * 1.5);
+  --nb-shadow-offset: calc(var(--nb-unit) + var(--nb-px));
   --nb-radius: 0px;
+}
+
+/* Pixel density presets — global (on <html>) or scoped (on .nb-root / div) */
+[data-nibble-density="micro"] {
+  --nb-unit: 1px;
+  --nb-px: 1px;
+  --nb-border-width: 1px;
+  --nb-shadow-offset: 2px;
+}
+
+[data-nibble-density="crisp"] {
+  --nb-unit: 2px;
+  --nb-px: 1px;
+  --nb-border-width: 2px;
+  --nb-shadow-offset: calc(var(--nb-unit) + var(--nb-px));
+}
+
+[data-nibble-density="classic"] {
+  --nb-unit: 3px;
+  --nb-px: 2px;
+  --nb-border-width: 2px;
+  --nb-shadow-offset: calc(var(--nb-unit) + var(--nb-px));
+}
+
+[data-nibble-density="chunky"] {
+  --nb-unit: 4px;
+  --nb-px: 2px;
+  --nb-border-width: 3px;
+  --nb-shadow-offset: calc(var(--nb-unit) + var(--nb-px));
 }
 
 /* Base root surface */
@@ -66,7 +96,7 @@
 [data-nibble-theme] :focus-visible,
 .nb-root :focus-visible {
   outline: var(--nb-unit) solid var(--nb-accent);
-  outline-offset: 2px;
+  outline-offset: var(--nb-px);
 }
 
 /* Display font utility */
@@ -101,8 +131,8 @@
   border: var(--nb-border-width) solid var(--nb-border);
   border-radius: var(--nb-radius);
   box-shadow:
-    inset 2px 2px 0 0 color-mix(in srgb, var(--nb-bevel-dark) 55%, transparent),
-    inset -1px -1px 0 0 color-mix(in srgb, var(--nb-bevel-light) 65%, transparent);
+    inset var(--nb-px) var(--nb-px) 0 0 color-mix(in srgb, var(--nb-bevel-dark) 55%, transparent),
+    inset calc(var(--nb-px) * -1) calc(var(--nb-px) * -1) 0 0 color-mix(in srgb, var(--nb-bevel-light) 65%, transparent);
 }
 
 .nb-interactive,
@@ -119,7 +149,7 @@
 
 .nb-interactive:active:not(:disabled):not([aria-disabled="true"]),
 .nb-btn:active:not(:disabled):not([aria-disabled="true"]) {
-  transform: translate(2px, 2px);
+  transform: translate(var(--nb-px), var(--nb-px));
 }
 
 .nb-interactive:disabled,

@@ -2,8 +2,10 @@ import * as React from "react";
 import { cn } from "../lib/cn";
 import { playPixelSound } from "../lib/sound";
 import {
+  NIBBLE_DENSITIES,
   NIBBLE_MODES,
   NIBBLE_THEMES,
+  type NibbleDensity,
   type NibbleMode,
   type NibbleSoundKind,
   type NibbleTheme,
@@ -12,12 +14,15 @@ import {
 export interface NibbleProviderProps {
   defaultTheme?: NibbleTheme;
   defaultMode?: NibbleMode;
+  defaultDensity?: NibbleDensity;
   defaultSoundEnabled?: boolean;
   defaultCrtEnabled?: boolean;
   theme?: NibbleTheme;
   mode?: NibbleMode;
+  density?: NibbleDensity;
   onThemeChange?: (theme: NibbleTheme) => void;
   onModeChange?: (mode: NibbleMode) => void;
+  onDensityChange?: (density: NibbleDensity) => void;
   target?: "root" | "self";
   storageKey?: string;
   className?: string;
@@ -29,6 +34,8 @@ export interface NibbleContextValue {
   setTheme: (theme: NibbleTheme) => void;
   mode: NibbleMode;
   setMode: (mode: NibbleMode) => void;
+  density: NibbleDensity;
+  setDensity: (density: NibbleDensity) => void;
   toggleMode: () => void;
   soundEnabled: boolean;
   setSoundEnabled: (enabled: boolean) => void;
@@ -47,9 +54,14 @@ function isNibbleMode(value: unknown): value is NibbleMode {
   return typeof value === "string" && NIBBLE_MODES.includes(value as NibbleMode);
 }
 
+function isNibbleDensity(value: unknown): value is NibbleDensity {
+  return typeof value === "string" && NIBBLE_DENSITIES.includes(value as NibbleDensity);
+}
+
 interface StoredState {
   theme?: NibbleTheme;
   mode?: NibbleMode;
+  density?: NibbleDensity;
   soundEnabled?: boolean;
   crtEnabled?: boolean;
 }
@@ -63,6 +75,7 @@ function readStoredState(storageKey?: string): StoredState {
     return {
       theme: isNibbleTheme(parsed.theme) ? parsed.theme : undefined,
       mode: isNibbleMode(parsed.mode) ? parsed.mode : undefined,
+      density: isNibbleDensity(parsed.density) ? parsed.density : undefined,
       soundEnabled: typeof parsed.soundEnabled === "boolean" ? parsed.soundEnabled : undefined,
       crtEnabled: typeof parsed.crtEnabled === "boolean" ? parsed.crtEnabled : undefined,
     };
@@ -74,12 +87,15 @@ function readStoredState(storageKey?: string): StoredState {
 export function NibbleProvider({
   defaultTheme = "8bit",
   defaultMode = "light",
+  defaultDensity = "crisp",
   defaultSoundEnabled = false,
   defaultCrtEnabled = false,
   theme: controlledTheme,
   mode: controlledMode,
+  density: controlledDensity,
   onThemeChange,
   onModeChange,
+  onDensityChange,
   target = "root",
   storageKey,
   className,
@@ -93,6 +109,9 @@ export function NibbleProvider({
   const [internalMode, setInternalMode] = React.useState<NibbleMode>(
     initialStored.mode ?? defaultMode,
   );
+  const [internalDensity, setInternalDensity] = React.useState<NibbleDensity>(
+    initialStored.density ?? defaultDensity,
+  );
   const [soundEnabled, setSoundEnabled] = React.useState<boolean>(
     initialStored.soundEnabled ?? defaultSoundEnabled,
   );
@@ -102,6 +121,7 @@ export function NibbleProvider({
 
   const theme = controlledTheme ?? internalTheme;
   const mode = controlledMode ?? internalMode;
+  const density = controlledDensity ?? internalDensity;
 
   const setTheme = React.useCallback(
     (next: NibbleTheme) => {
@@ -123,6 +143,16 @@ export function NibbleProvider({
     [controlledMode, onModeChange],
   );
 
+  const setDensity = React.useCallback(
+    (next: NibbleDensity) => {
+      if (controlledDensity === undefined) {
+        setInternalDensity(next);
+      }
+      onDensityChange?.(next);
+    },
+    [controlledDensity, onDensityChange],
+  );
+
   const toggleMode = React.useCallback(() => {
     setMode(mode === "light" ? "dark" : "light");
   }, [mode, setMode]);
@@ -138,20 +168,21 @@ export function NibbleProvider({
   React.useEffect(() => {
     if (!storageKey || typeof window === "undefined") return;
     try {
-      const payload: StoredState = { theme, mode, soundEnabled, crtEnabled };
+      const payload: StoredState = { theme, mode, density, soundEnabled, crtEnabled };
       window.localStorage.setItem(storageKey, JSON.stringify(payload));
     } catch {
       // Ignore storage quota or private browsing errors.
     }
-  }, [storageKey, theme, mode, soundEnabled, crtEnabled]);
+  }, [storageKey, theme, mode, density, soundEnabled, crtEnabled]);
 
   React.useEffect(() => {
     if (target !== "root" || typeof document === "undefined") return;
     const html = document.documentElement;
     html.setAttribute("data-nibble-theme", theme);
     html.setAttribute("data-nibble-mode", mode);
+    html.setAttribute("data-nibble-density", density);
     html.setAttribute("data-nibble-crt", crtEnabled ? "true" : "false");
-  }, [target, theme, mode, crtEnabled]);
+  }, [target, theme, mode, density, crtEnabled]);
 
   const value = React.useMemo<NibbleContextValue>(
     () => ({
@@ -159,6 +190,8 @@ export function NibbleProvider({
       setTheme,
       mode,
       setMode,
+      density,
+      setDensity,
       toggleMode,
       soundEnabled,
       setSoundEnabled,
@@ -166,7 +199,7 @@ export function NibbleProvider({
       setCrtEnabled,
       playSound,
     }),
-    [theme, setTheme, mode, setMode, toggleMode, soundEnabled, crtEnabled, playSound],
+    [theme, setTheme, mode, setMode, density, setDensity, toggleMode, soundEnabled, crtEnabled, playSound],
   );
 
   if (target === "self") {
@@ -175,6 +208,7 @@ export function NibbleProvider({
         <div
           data-nibble-theme={theme}
           data-nibble-mode={mode}
+          data-nibble-density={density}
           data-nibble-crt={crtEnabled ? "true" : "false"}
           className={cn("nb-root", className)}
         >
@@ -192,6 +226,8 @@ const FALLBACK_CONTEXT: NibbleContextValue = {
   setTheme: () => {},
   mode: "light",
   setMode: () => {},
+  density: "crisp",
+  setDensity: () => {},
   toggleMode: () => {},
   soundEnabled: false,
   setSoundEnabled: () => {},
