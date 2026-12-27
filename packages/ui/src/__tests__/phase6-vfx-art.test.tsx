@@ -239,7 +239,7 @@ describe("PixelIsometricWeather", () => {
 });
 
 describe("PixelPainting", () => {
-  it("switches across all 3 paintings and bitDepth presets", () => {
+  it("switches across all 4 paintings (including lunar-orbit) and bitDepth presets", () => {
     const onSceneChange = vi.fn();
     const { container } = render(
       <NibbleProvider>
@@ -261,6 +261,11 @@ describe("PixelPainting", () => {
     fireEvent.click(screen.getByRole("button", { name: "Hex Wave Orb" }));
     expect(root).toHaveAttribute("data-scene", "hex-wave-orb");
 
+    fireEvent.click(screen.getByRole("button", { name: "Lunar Phase" }));
+    expect(root).toHaveAttribute("data-scene", "lunar-orbit");
+    expect(onSceneChange).toHaveBeenCalledWith("lunar-orbit");
+    expect(screen.getByText("NO. 04")).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole("button", { name: "16bit" }));
     expect(root).toHaveAttribute("data-bit-depth", "16bit");
     expect(container.querySelector("canvas")).toHaveAttribute("width", "224");
@@ -268,6 +273,44 @@ describe("PixelPainting", () => {
     fireEvent.click(screen.getByRole("button", { name: "8bit" }));
     expect(root).toHaveAttribute("data-bit-depth", "8bit");
     expect(container.querySelector("canvas")).toHaveAttribute("width", "144");
+  });
+
+  it("renders lunar-orbit pixels with distinct lit and earthshine shadow regions in Vietnamese locale", () => {
+    const mockCtx = {
+      imageSmoothingEnabled: true,
+      createImageData: vi.fn((w: number, h: number) => ({
+        data: new Uint8ClampedArray(w * h * 4),
+      })),
+      putImageData: vi.fn(),
+    };
+    const origGetContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = vi.fn(
+      () => mockCtx,
+    ) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+
+    try {
+      const { container } = render(
+        <PixelPainting scene="lunar-orbit" bitDepth="32bit" locale="vi" animated={false} />,
+      );
+      expect(container.querySelector('[data-slot="pixel-painting"]')).toHaveAttribute(
+        "data-scene",
+        "lunar-orbit",
+      );
+      expect(screen.getAllByText("Mặt Trăng Chuyển Pha").length).toBeGreaterThanOrEqual(1);
+      expect(mockCtx.putImageData).toHaveBeenCalledTimes(1);
+      const rendered = mockCtx.putImageData.mock.calls[0][0].data as Uint8ClampedArray;
+      let brightPixels = 0;
+      let earthshinePixels = 0;
+      for (let i = 0; i < rendered.length; i += 4) {
+        const lum = rendered[i] * 0.299 + rendered[i + 1] * 0.587 + rendered[i + 2] * 0.114;
+        if (lum > 180) brightPixels++;
+        if (rendered[i + 2] > rendered[i] + 10 && lum > 15 && lum < 75) earthshinePixels++;
+      }
+      expect(brightPixels).toBeGreaterThan(200);
+      expect(earthshinePixels).toBeGreaterThan(200);
+    } finally {
+      HTMLCanvasElement.prototype.getContext = origGetContext;
+    }
   });
 
   it("supports frameless mode, Vietnamese locale, and cancels RAF on unmount", () => {

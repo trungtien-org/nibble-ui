@@ -135,7 +135,7 @@ describe("PixelScenicFooter & PixelScenicCanvas", () => {
     expect(footer).toHaveAttribute("data-variant", "meadow-sky");
     expect(screen.getByText("Product")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Night Cottage" }));
+    fireEvent.click(screen.getByRole("button", { name: "Night Temple" }));
     expect(footer).toHaveAttribute("data-variant", "night-cottage");
 
     fireEvent.click(screen.getByRole("button", { name: "8-bit" }));

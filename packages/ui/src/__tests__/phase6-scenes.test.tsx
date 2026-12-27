@@ -175,6 +175,35 @@ describe("PixelScene bit-depth scaling", () => {
     expect(counts["32bit"]).toBeGreaterThan(counts["16bit"]);
     expect(counts["64bit"]).toBeGreaterThan(counts["32bit"]);
   });
+
+  it("renders cybercity at 64bit across both rain/night and sunset palettes without errors", () => {
+    for (const cfg of [
+      { weather: "rain" as const, timeOfDay: "night" as const },
+      { weather: "sunny" as const, timeOfDay: "sunset" as const },
+    ]) {
+      const fillRect = vi.fn();
+      const fakeCtx = {
+        imageSmoothingEnabled: true,
+        fillStyle: "",
+        fillRect,
+        clearRect: vi.fn(),
+      } as unknown as CanvasRenderingContext2D;
+      vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(fakeCtx);
+
+      const { unmount } = render(
+        <PixelScene
+          scene="cybercity"
+          weather={cfg.weather}
+          timeOfDay={cfg.timeOfDay}
+          bitDepth="64bit"
+          animated={false}
+        />,
+      );
+      expect(fakeCtx.imageSmoothingEnabled).toBe(false);
+      expect(fillRect.mock.calls.length).toBeGreaterThan(10000);
+      unmount();
+    }
+  });
 });
 
 describe("PixelWeather bit-depth icons", () => {
