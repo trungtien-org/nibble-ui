@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@source "../";
+
+@import "./tokens.css";
+@import "./themes/8bit.css";
+@import "./themes/gameboy.css";
+@import "./themes/rpg.css";
+@import "./themes/win98.css";
+@import "./themes/neo.css";

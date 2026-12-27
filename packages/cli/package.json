@@ -1,0 +1,21 @@
+{
+  "name": "@nibble-ui/cli",
+  "version": "0.1.0",
+  "description": "CLI for scaffolding and installing Nibble UI components and registry items",
+  "type": "module",
+  "bin": {
+    "nibble-ui": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3"
+  }
+}

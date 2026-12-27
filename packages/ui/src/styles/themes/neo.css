@@ -1,0 +1,77 @@
+/* Theme: neo (Modern Neo-Pixel) — crisp 0px corners, clean 2px borders, high legibility */
+
+[data-nibble-theme="neo"][data-nibble-mode="light"],
+[data-nibble-theme="neo"] {
+  --nb-unit: 2px;
+  --nb-bg: #f8fafc;
+  --nb-surface: #ffffff;
+  --nb-surface-alt: #f1f5f9;
+  --nb-fg: #0f172a;
+  --nb-muted: #475569;
+  --nb-border: #0f172a;
+  --nb-accent: #4f46e5;
+  --nb-accent-fg: #ffffff;
+  --nb-bevel-light: #e2e8f0;
+  --nb-bevel-dark: #334155;
+  --nb-shadow-color: #0f172a;
+  --nb-danger: #dc2626;
+  --nb-success: #059669;
+  --nb-warning: #d97706;
+  --nb-info: #2563eb;
+  --nb-border-width: 2px;
+  --nb-shadow-offset: 4px;
+}
+
+[data-nibble-theme="neo"][data-nibble-mode="dark"] {
+  --nb-bg: #0b0f19;
+  --nb-surface: #131a2a;
+  --nb-surface-alt: #1b2438;
+  --nb-fg: #f1f5f9;
+  --nb-muted: #94a3b8;
+  --nb-border: #cbd5e1;
+  --nb-accent: #818cf8;
+  --nb-accent-fg: #0b0f19;
+  --nb-bevel-light: #334155;
+  --nb-bevel-dark: #020617;
+  --nb-shadow-color: #020617;
+  --nb-danger: #f87171;
+  --nb-success: #34d399;
+  --nb-warning: #fbbf24;
+  --nb-info: #60a5fa;
+}
+
+[data-nibble-theme="neo"] .nb-surface {
+  border: 2px solid var(--nb-border);
+  box-shadow: none;
+}
+
+[data-nibble-theme="neo"] .nb-frame,
+[data-nibble-theme="neo"] .nb-box {
+  border: 2px solid var(--nb-border);
+  box-shadow: 4px 4px 0 0 var(--nb-shadow-color);
+}
+
+[data-nibble-theme="neo"] .nb-inset {
+  background-color: var(--nb-surface-alt);
+  border: 2px solid var(--nb-border);
+  box-shadow: none;
+}
+
+[data-nibble-theme="neo"] .nb-interactive:hover:not(:disabled):not([aria-disabled="true"]),
+[data-nibble-theme="neo"] .nb-btn:hover:not(:disabled):not([aria-disabled="true"]) {
+  filter: none;
+  box-shadow: 5px 5px 0 0 var(--nb-shadow-color);
+}
+
+[data-nibble-theme="neo"] .nb-interactive:active:not(:disabled):not([aria-disabled="true"]),
+[data-nibble-theme="neo"] .nb-btn:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 0 var(--nb-shadow-color);
+}
+
+[data-nibble-theme="neo"] .nb-titlebar {
+  background-color: var(--nb-surface-alt);
+  color: var(--nb-fg);
+  border-bottom: 2px solid var(--nb-border);
+  font-weight: 600;
+}

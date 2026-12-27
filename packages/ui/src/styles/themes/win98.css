@@ -1,0 +1,100 @@
+/* Theme: win98 (Retro OS 95/98) — classic gray, 3D outset/inset bevels, navy gradient titlebar */
+
+[data-nibble-theme="win98"][data-nibble-mode="light"],
+[data-nibble-theme="win98"] {
+  --nb-unit: 2px;
+  --nb-bg: #c0c0c0;
+  --nb-surface: #d4d0c8;
+  --nb-surface-alt: #b6b2aa;
+  --nb-fg: #000000;
+  --nb-muted: #404040;
+  --nb-border: #000000;
+  --nb-accent: #000080;
+  --nb-accent-fg: #ffffff;
+  --nb-bevel-light: #ffffff;
+  --nb-bevel-dark: #808080;
+  --nb-shadow-color: #000000;
+  --nb-danger: #a00000;
+  --nb-success: #006600;
+  --nb-warning: #805500;
+  --nb-info: #000080;
+  --nb-border-width: 2px;
+  --nb-shadow-offset: 2px;
+}
+
+[data-nibble-theme="win98"][data-nibble-mode="dark"] {
+  --nb-bg: #2b2d31;
+  --nb-surface: #36393f;
+  --nb-surface-alt: #232529;
+  --nb-fg: #f0f2f5;
+  --nb-muted: #b5bac1;
+  --nb-border: #0d0e10;
+  --nb-accent: #1060b0;
+  --nb-accent-fg: #ffffff;
+  --nb-bevel-light: #5c616a;
+  --nb-bevel-dark: #181a1d;
+  --nb-shadow-color: #0a0b0d;
+  --nb-danger: #ff6b6b;
+  --nb-success: #5cd67d;
+  --nb-warning: #f5b942;
+  --nb-info: #6cb4ff;
+}
+
+/* Signature 3D Windows 95/98 outset bevel */
+[data-nibble-theme="win98"] .nb-surface {
+  border: 0;
+  box-shadow:
+    inset 1px 1px 0 0 var(--nb-bevel-light),
+    inset -1px -1px 0 0 var(--nb-border),
+    inset 2px 2px 0 0 color-mix(in srgb, var(--nb-surface) 80%, var(--nb-bevel-light)),
+    inset -2px -2px 0 0 var(--nb-bevel-dark);
+}
+
+[data-nibble-theme="win98"] .nb-frame,
+[data-nibble-theme="win98"] .nb-box {
+  border: 0;
+  box-shadow:
+    inset 2px 2px 0 0 var(--nb-bevel-light),
+    inset -2px -2px 0 0 var(--nb-shadow-color),
+    inset 3px 3px 0 0 var(--nb-surface),
+    inset -3px -3px 0 0 var(--nb-bevel-dark);
+}
+
+/* Classic sunken inset panel */
+[data-nibble-theme="win98"] .nb-inset {
+  background-color: var(--nb-bevel-light);
+  color: #000000;
+  border: 0;
+  box-shadow:
+    inset 2px 2px 0 0 var(--nb-bevel-dark),
+    inset -2px -2px 0 0 var(--nb-bevel-light),
+    inset 3px 3px 0 0 var(--nb-shadow-color);
+}
+
+[data-nibble-theme="win98"][data-nibble-mode="dark"] .nb-inset {
+  background-color: #1a1b1e;
+  color: var(--nb-fg);
+}
+
+/* Mechanical sunken press on active */
+[data-nibble-theme="win98"] .nb-interactive:active:not(:disabled):not([aria-disabled="true"]),
+[data-nibble-theme="win98"] .nb-btn:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translate(1px, 1px);
+  box-shadow:
+    inset 2px 2px 0 0 var(--nb-shadow-color),
+    inset -2px -2px 0 0 var(--nb-bevel-light),
+    inset 3px 3px 0 0 var(--nb-bevel-dark);
+}
+
+/* Classic navy -> royal blue gradient titlebar */
+[data-nibble-theme="win98"] .nb-titlebar {
+  background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+  color: #ffffff;
+  border-bottom: 2px solid var(--nb-surface);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+[data-nibble-theme="win98"][data-nibble-mode="dark"] .nb-titlebar {
+  background: linear-gradient(90deg, #0a3466 0%, #1c6ec4 100%);
+}

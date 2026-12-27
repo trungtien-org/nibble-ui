@@ -1,0 +1,101 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "nibble-ui",
+  "homepage": "https://nibble-ui.dev",
+  "items": [
+    {
+      "name": "nibble-styles",
+      "type": "registry:style",
+      "title": "Nibble Styles & Themes",
+      "description": "Core --nb-* CSS tokens, pixel primitives (.nb-surface, .nb-frame, .nb-inset, .nb-interactive, .nb-titlebar), CRT overlay, and all 5 pixel themes (8bit, gameboy, rpg, win98, neo) in Light & Dark modes.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "nibble-ui/styles/tokens.css",
+          "type": "registry:file",
+          "target": "src/styles/tokens.css"
+        },
+        {
+          "path": "nibble-ui/styles/themes/8bit.css",
+          "type": "registry:file",
+          "target": "src/styles/themes/8bit.css"
+        },
+        {
+          "path": "nibble-ui/styles/themes/gameboy.css",
+          "type": "registry:file",
+          "target": "src/styles/themes/gameboy.css"
+        },
+        {
+          "path": "nibble-ui/styles/themes/rpg.css",
+          "type": "registry:file",
+          "target": "src/styles/themes/rpg.css"
+        },
+        {
+          "path": "nibble-ui/styles/themes/win98.css",
+          "type": "registry:file",
+          "target": "src/styles/themes/win98.css"
+        },
+        {
+          "path": "nibble-ui/styles/themes/neo.css",
+          "type": "registry:file",
+          "target": "src/styles/themes/neo.css"
+        },
+        {
+          "path": "nibble-ui/styles/index.css",
+          "type": "registry:file",
+          "target": "src/styles/index.css"
+        }
+      ]
+    },
+    {
+      "name": "nibble-provider",
+      "type": "registry:ui",
+      "title": "NibbleProvider & Audio Synth",
+      "description": "Context provider for switching 5 pixel themes, light/dark modes, root or scoped preview stages (target='self'), CRT scanlines, and optional SSR-safe 8-bit Web Audio synth.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/lib/types.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "nibble-ui/lib/cn.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "nibble-ui/lib/sound.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "nibble-ui/provider/NibbleProvider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pixel-icons",
+      "type": "registry:ui",
+      "title": "Pixel Icons (32 × 16x16)",
+      "description": "32 hand-crafted crisp-edge 16x16 SVG pixel icons with PIXEL_ICONS map and PIXEL_ICON_NAMES array.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "nibble-ui/icons/PixelIcon.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "nibble-ui/icons/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+/* Theme: rpg (16-bit SNES / JRPG) — double royal/gold ornamental frames & hard text shadow */
+
+[data-nibble-theme="rpg"][data-nibble-mode="light"],
+[data-nibble-theme="rpg"] {
+  --nb-unit: 3px;
+  --nb-bg: #eef1f7;
+  --nb-surface: #fffaf0;
+  --nb-surface-alt: #e3e7f3;
+  --nb-fg: #141a38;
+  --nb-muted: #4b5272;
+  --nb-border: #1e317a;
+  --nb-accent: #1e317a;
+  --nb-accent-fg: #f8e38c;
+  --nb-bevel-light: #e5b93c;
+  --nb-bevel-dark: #101b4d;
+  --nb-shadow-color: #0e163b;
+  --nb-danger: #b42336;
+  --nb-success: #16794f;
+  --nb-warning: #a16207;
+  --nb-info: #1d4ed8;
+  --nb-border-width: 2px;
+  --nb-shadow-offset: 4px;
+}
+
+[data-nibble-theme="rpg"][data-nibble-mode="dark"] {
+  --nb-bg: #080d26;
+  --nb-surface: #14215c;
+  --nb-surface-alt: #0f1947;
+  --nb-fg: #f0f4ff;
+  --nb-muted: #aebce6;
+  --nb-border: #f5d76e;
+  --nb-accent: #f5d76e;
+  --nb-accent-fg: #0a1033;
+  --nb-bevel-light: #fff3b8;
+  --nb-bevel-dark: #070c24;
+  --nb-shadow-color: #030512;
+  --nb-danger: #ff6b7d;
+  --nb-success: #5ce1a0;
+  --nb-warning: #ffd166;
+  --nb-info: #78b9ff;
+}
+
+/* Signature SNES double border + inner gold/silver trim */
+[data-nibble-theme="rpg"] .nb-surface {
+  border: 2px solid var(--nb-border);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nb-bevel-light) 65%, transparent);
+}
+
+[data-nibble-theme="rpg"] .nb-frame,
+[data-nibble-theme="rpg"] .nb-box {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--nb-bevel-light) 8%, var(--nb-surface)) 0%,
+    var(--nb-surface) 38%,
+    var(--nb-surface-alt) 100%
+  );
+  border: 2px solid var(--nb-border);
+  outline: 2px solid var(--nb-bevel-dark);
+  outline-offset: 0px;
+  box-shadow:
+    inset 0 0 0 2px var(--nb-bevel-light),
+    inset 0 0 0 4px var(--nb-bevel-dark),
+    4px 4px 0 2px var(--nb-shadow-color);
+}
+
+[data-nibble-theme="rpg"] .nb-inset {
+  background-color: var(--nb-surface-alt);
+  border: 2px solid var(--nb-border);
+  box-shadow:
+    inset 2px 2px 0 0 var(--nb-bevel-dark),
+    inset -1px -1px 0 0 var(--nb-bevel-light);
+}
+
+[data-nibble-theme="rpg"] .nb-interactive:active:not(:disabled):not([aria-disabled="true"]),
+[data-nibble-theme="rpg"] .nb-btn:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translate(2px, 2px);
+  box-shadow:
+    inset 0 0 0 2px var(--nb-bevel-light),
+    inset 0 0 0 4px var(--nb-bevel-dark),
+    1px 1px 0 1px var(--nb-shadow-color);
+}
+
+[data-nibble-theme="rpg"] .nb-titlebar {
+  background: linear-gradient(90deg, var(--nb-bevel-dark) 0%, #243b94 60%, var(--nb-bevel-dark) 100%);
+  color: #f8e38c;
+  border-bottom: 2px solid var(--nb-border);
+  text-shadow: 2px 2px 0 #050819;
+  letter-spacing: 0.04em;
+}
+
+[data-nibble-theme="rpg"][data-nibble-mode="dark"] .nb-frame h1,
+[data-nibble-theme="rpg"][data-nibble-mode="dark"] .nb-frame h2,
+[data-nibble-theme="rpg"][data-nibble-mode="dark"] .nb-frame h3 {
+  text-shadow: 2px 2px 0 var(--nb-shadow-color);
+}

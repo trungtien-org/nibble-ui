@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "nibble-ui": ["../../packages/ui/src/index.ts"],
+      "nibble-ui/icons": ["../../packages/ui/src/icons/index.ts"]
+    }
+  },
+  "include": ["src"]
+}

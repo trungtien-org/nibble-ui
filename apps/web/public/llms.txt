@@ -1,0 +1,79 @@
+# Nibble UI
+
+> Multi-era pixel component library for React 19 & Tailwind CSS v4. One unified API that transforms across 5 iconic pixel eras (`8bit`, `gameboy`, `rpg`, `win98`, `neo`) in both Light and Dark modes, with optional CRT scanlines, 8-bit Web Audio FX, and 32 crisp 16×16 pixel SVG icons.
+
+## Installation
+
+### Option 1: Standalone npm package (zero Tailwind config required)
+```bash
+npm install nibble-ui
+```
+
+```tsx
+import { NibbleProvider, HeartIcon, TerminalIcon } from "nibble-ui";
+import "nibble-ui/styles.css";
+
+export function App() {
+  return (
+    <NibbleProvider defaultTheme="8bit" defaultMode="light">
+      <div className="nb-frame p-4">
+        <HeartIcon size={20} /> Ready Player One
+      </div>
+    </NibbleProvider>
+  );
+}
+```
+
+### Option 2: Nibble UI CLI
+```bash
+npx @nibble-ui/cli init
+npx @nibble-ui/cli add nibble-provider pixel-icons
+npx @nibble-ui/cli list
+```
+
+### Option 3: shadcn-compatible Registry JSON
+Install any item from `/r/{name}.json`:
+```bash
+npx shadcn@latest add https://nibble-ui.dev/r/nibble-provider.json
+```
+
+## Themes & Attributes
+
+Switch themes and modes by setting HTML attributes (handled automatically by `NibbleProvider` with `target="root"` or scoped with `target="self"`):
+
+- `data-nibble-theme`: `"8bit"` | `"gameboy"` | `"rpg"` | `"win98"` | `"neo"`
+- `data-nibble-mode`: `"light"` | `"dark"`
+- `data-nibble-crt`: `"true"` | `"false"`
+
+### Themes
+- **8bit** (NES / Arcade): stepped pixel corners, ink borders, 45° hard shadows, arcade accents
+- **gameboy** (DMG-01): classic 4-shade olive LCD palette, subtle dot-matrix screen texture
+- **rpg** (16-bit SNES / JRPG): double ornamental royal/gold frames, hard 2px text shadows
+- **win98** (Retro OS 95/98): 3D outset/inset bevels, navy-to-blue gradient titlebars
+- **neo** (Modern Neo-Pixel): crisp 0px corners, clean 2px borders, high legibility for apps
+
+### Core CSS Tokens
+`--nb-unit`, `--nb-bg`, `--nb-surface`, `--nb-surface-alt`, `--nb-fg`, `--nb-muted`, `--nb-border`, `--nb-accent`, `--nb-accent-fg`, `--nb-bevel-light`, `--nb-bevel-dark`, `--nb-shadow-color`, `--nb-danger`, `--nb-success`, `--nb-warning`, `--nb-info`, `--nb-font-display`, `--nb-font-body`, `--nb-font-mono`.
+
+### Shared Pixel Primitive Classes
+- `.nb-surface`: themed panel background, border, and subtle surface treatment
+- `.nb-frame` / `.nb-box`: signature era frame (stepped corners, double gold, 3D bevel, or hard shadow)
+- `.nb-inset`: recessed surface for inputs, tracks, and terminal screens
+- `.nb-interactive` / `.nb-btn`: hover/active mechanical pixel press behavior
+- `.nb-titlebar`: themed window header bar
+- `[data-nibble-crt="true"]`: non-interactive CRT scanline overlay
+
+## Foundation Registry Items
+- **Nibble Styles & Themes** (`nibble-styles`): Core --nb-* CSS tokens, pixel primitives (.nb-surface, .nb-frame, .nb-inset, .nb-interactive, .nb-titlebar), CRT overlay, and all 5 pixel themes (8bit, gameboy, rpg, win98, neo) in Light & Dark modes. — Registry: `https://nibble-ui.dev/r/nibble-styles.json`
+- **NibbleProvider & Audio Synth** (`nibble-provider`): Context provider for switching 5 pixel themes, light/dark modes, root or scoped preview stages (target='self'), CRT scanlines, and optional SSR-safe 8-bit Web Audio synth. — Registry: `https://nibble-ui.dev/r/nibble-provider.json`
+- **Pixel Icons (32 × 16x16)** (`pixel-icons`): 32 hand-crafted crisp-edge 16x16 SVG pixel icons with PIXEL_ICONS map and PIXEL_ICON_NAMES array. — Registry: `https://nibble-ui.dev/r/pixel-icons.json`
+
+## Base Components
+- (none yet in this build)
+
+## Signature Pixel Blocks
+- (none yet in this build)
+
+## Full Registry Index
+- Registry JSON: `https://nibble-ui.dev/r/registry.json`
+- LLMs guide: `https://nibble-ui.dev/llms.txt`
