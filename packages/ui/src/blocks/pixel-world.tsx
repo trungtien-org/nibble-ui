@@ -19,14 +19,13 @@ import {
 } from "./pixel-character";
 import {
   PixelScene,
-  type PixelSceneBitDepth,
   type PixelSceneKind,
   type PixelTimeOfDay,
   type PixelWeatherKind,
 } from "./pixel-scene";
 import { PixelWeather } from "./pixel-weather";
 
-export type PixelWorldBitDepth = PixelBitDepth | "64bit";
+export type PixelWorldBitDepth = PixelBitDepth;
 
 export interface PixelWorldProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
@@ -195,7 +194,6 @@ export function PixelWorld({
   const bitDepth = controlledBitDepth ?? internalBitDepth;
   const activeRes = WORLD_RESOLUTIONS[bitDepth];
   const hour = controlledHour ?? internalHour;
-  const charBitDepth: PixelBitDepth = bitDepth === "64bit" ? "32bit" : bitDepth;
 
   const handleSelectBitDepth = React.useCallback(
     (next: PixelWorldBitDepth) => {
@@ -398,7 +396,7 @@ export function PixelWorld({
           weather={weather}
           timeOfDay={timeOfDay}
           hour={hour}
-          bitDepth={bitDepth as PixelSceneBitDepth}
+          bitDepth={bitDepth}
           className="w-full min-h-[200px] border-0 border-b-2 border-[var(--nb-border)]"
         >
           {/* Compact top-left live HUD */}
@@ -426,7 +424,7 @@ export function PixelWorld({
               character={character}
               action={action}
               facing={facing}
-              bitDepth={charBitDepth}
+              bitDepth={bitDepth}
               size={64}
               speech={speechVisible}
               hp={92}

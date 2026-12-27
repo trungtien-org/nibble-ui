@@ -10,7 +10,10 @@
 
 import * as React from "react";
 import { cn } from "../lib/cn";
+import type { PixelBitDepth } from "../lib/types";
 import { usePixelSound } from "../provider/NibbleProvider";
+
+export type { PixelBitDepth };
 
 /* -------------------------------------------------------------------------- */
 /* Types & Constants                                                          */
@@ -62,8 +65,6 @@ export type PixelFloraAnimation =
   | "twinkle"
   | "hop"
   | "waddle";
-
-export type PixelBitDepth = "8bit" | "16bit" | "32bit" | "64bit";
 
 export interface PixelFloraMeta {
   label: string;

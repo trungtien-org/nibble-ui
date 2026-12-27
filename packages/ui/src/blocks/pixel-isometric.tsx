@@ -66,6 +66,7 @@ const BIT_DEPTH_DIMENSIONS: Record<PixelBitDepth, { w: number; h: number }> = {
   "8bit": { w: 160, h: 120 },
   "16bit": { w: 224, h: 168 },
   "32bit": { w: 320, h: 240 },
+  "64bit": { w: 480, h: 360 },
 };
 
 const VIRTUAL_W = 320;

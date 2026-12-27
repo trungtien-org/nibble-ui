@@ -22,7 +22,7 @@ export type PixelWeatherKind =
   | "snow"
   | "night"
   | "sakura";
-export type PixelSceneBitDepth = PixelBitDepth | "64bit";
+export type PixelSceneBitDepth = PixelBitDepth;
 
 export interface PixelSceneProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {

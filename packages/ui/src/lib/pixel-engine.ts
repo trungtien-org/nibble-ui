@@ -19,6 +19,7 @@ export const BIT_DEPTH_RESOLUTIONS: Record<
   "8bit": { width: 160, height: 90 },
   "16bit": { width: 320, height: 180 },
   "32bit": { width: 480, height: 270 },
+  "64bit": { width: 640, height: 360 },
 };
 
 export interface PixelRun {

@@ -22,7 +22,7 @@ export type PixelWeatherKind =
   | "night"
   | "sakura";
 
-export type PixelWeatherBitDepth = PixelBitDepth | "64bit";
+export type PixelWeatherBitDepth = PixelBitDepth;
 
 export interface PixelForecastDay {
   day: string;

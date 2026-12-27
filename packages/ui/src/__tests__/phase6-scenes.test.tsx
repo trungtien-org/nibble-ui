@@ -29,11 +29,12 @@ afterEach(() => {
 
 describe("Phase 6 bit-depth types & pixel-engine helpers", () => {
   it("exports NIBBLE_BIT_DEPTHS and BIT_DEPTH_RESOLUTIONS with exact preset dimensions", () => {
-    expect(NIBBLE_BIT_DEPTHS).toEqual(["8bit", "16bit", "32bit"]);
+    expect(NIBBLE_BIT_DEPTHS).toEqual(["8bit", "16bit", "32bit", "64bit"]);
     expect(BIT_DEPTH_RESOLUTIONS).toEqual({
       "8bit": { width: 160, height: 90 },
       "16bit": { width: 320, height: 180 },
       "32bit": { width: 480, height: 270 },
+      "64bit": { width: 640, height: 360 },
     });
   });
 
@@ -95,8 +96,7 @@ describe("PixelScene bit-depth scaling", () => {
 
     for (const depth of ["8bit", "16bit", "32bit", "64bit"] as const) {
       rerender(<PixelScene scene="castle" weather="night" timeOfDay="night" bitDepth={depth} />);
-      const expected =
-        depth === "64bit" ? { width: 640, height: 360 } : BIT_DEPTH_RESOLUTIONS[depth];
+      const expected = BIT_DEPTH_RESOLUTIONS[depth];
       expect(root).toHaveAttribute("data-bit-depth", depth);
       expect(root).toHaveAttribute("data-resolution", `${expected.width}x${expected.height}`);
       expect(canvas).toHaveAttribute("width", String(expected.width));

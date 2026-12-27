@@ -10,6 +10,9 @@
 
 import * as React from "react";
 import { cn } from "../lib/cn";
+import type { PixelBitDepth } from "../lib/types";
+
+export type { PixelBitDepth };
 
 export type PixelCharacterKind =
   | "knight"
@@ -25,8 +28,6 @@ export type PixelCharacterAction =
   | "jump"
   | "attack"
   | "celebrate";
-
-export type PixelBitDepth = "8bit" | "16bit" | "32bit";
 
 export interface PixelCharacterProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
@@ -1825,8 +1826,9 @@ function getCompiledCharLayers(
   bitDepth: PixelBitDepth,
   frameKey: FrameKey,
 ): { size: 16 | 24 | 32; palette: Record<string, string>; layers: CompiledCharLayer[] } {
-  const cacheKey = `${bitDepth}:${character}:${frameKey}`;
-  if (bitDepth === "8bit") {
+  const effectiveDepth = bitDepth === "64bit" ? "32bit" : bitDepth;
+  const cacheKey = `${effectiveDepth}:${character}:${frameKey}`;
+  if (effectiveDepth === "8bit") {
     const spec = SPRITE_SPECS[character] ?? SPRITE_SPECS.knight;
     let layers = LAYER_CACHE.get(cacheKey);
     if (!layers) {
@@ -1845,7 +1847,7 @@ function getCompiledCharLayers(
     }
     return { size: 16, palette: spec.palette, layers };
   }
-  const table = bitDepth === "16bit" ? HD_CHAR_24 : HD_CHAR_32;
+  const table = effectiveDepth === "16bit" ? HD_CHAR_24 : HD_CHAR_32;
   const spec = table[character] ?? table.knight;
   let layers = LAYER_CACHE.get(cacheKey);
   if (!layers) {

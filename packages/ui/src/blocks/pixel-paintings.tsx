@@ -46,12 +46,13 @@ const SCENE_ORDER: readonly PixelPaintingScene[] = [
   "hex-wave-orb",
 ];
 
-const BIT_DEPTH_ORDER: readonly PixelBitDepth[] = ["8bit", "16bit", "32bit"];
+const BIT_DEPTH_ORDER: readonly PixelBitDepth[] = ["8bit", "16bit", "32bit", "64bit"];
 
 const PAINTING_SIZES: Record<PixelBitDepth, { w: number; h: number }> = {
   "8bit": { w: 144, h: 90 },
   "16bit": { w: 224, h: 140 },
   "32bit": { w: 320, h: 200 },
+  "64bit": { w: 480, h: 300 },
 };
 
 type RGB = readonly [number, number, number];

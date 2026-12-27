@@ -18,6 +18,7 @@ import {
   ShareIcon,
 } from "../icons/PixelIcon";
 import { cn } from "../lib/cn";
+import type { PixelBitDepth } from "../lib/types";
 import { usePixelSound } from "../provider/NibbleProvider";
 
 /* -------------------------------------------------------------------------- */
@@ -25,7 +26,7 @@ import { usePixelSound } from "../provider/NibbleProvider";
 /* -------------------------------------------------------------------------- */
 
 export type PixelScenicVariant = "meadow-sky" | "sakura-pagoda" | "night-cottage";
-export type PixelScenicBitDepth = "8bit" | "16bit" | "32bit";
+export type PixelScenicBitDepth = PixelBitDepth;
 export type PixelScenicLocale = "en" | "vi";
 
 export interface PixelScenicFooterLink {
@@ -83,6 +84,7 @@ const BIT_DEPTH_SIZES: Record<PixelScenicBitDepth, { w: number; h: number }> = {
   "8bit": { w: 160, h: 90 },
   "16bit": { w: 288, h: 162 },
   "32bit": { w: 480, h: 270 },
+  "64bit": { w: 640, h: 360 },
 };
 
 const BAYER_4X4: readonly number[] = [
@@ -2372,9 +2374,16 @@ export function PixelScenicFooter({
               <span aria-hidden="true" className="hidden h-4 w-px bg-current opacity-25 sm:inline-block" />
 
               <div className="flex items-center gap-1" role="group" aria-label={isVi ? "Độ sâu pixel" : "Bit depth"}>
-                {(["8bit", "16bit", "32bit"] as const).map((depth) => {
+                {(["8bit", "16bit", "32bit", "64bit"] as const).map((depth) => {
                   const selected = activeBitDepth === depth;
-                  const label = depth === "8bit" ? "8-bit" : depth === "16bit" ? "16-bit" : "32-bit";
+                  const label =
+                    depth === "8bit"
+                      ? "8-bit"
+                      : depth === "16bit"
+                        ? "16-bit"
+                        : depth === "32bit"
+                          ? "32-bit"
+                          : "64-bit";
                   return (
                     <button
                       key={depth}

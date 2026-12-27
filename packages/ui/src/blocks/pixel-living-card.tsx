@@ -85,6 +85,7 @@ const BIT_DEPTH_CANVAS: Record<PixelBitDepth, { w: number; h: number }> = {
   "8bit": { w: 120, h: 160 },
   "16bit": { w: 180, h: 240 },
   "32bit": { w: 240, h: 320 },
+  "64bit": { w: 320, h: 426 },
 };
 
 type RGB = readonly [number, number, number];
