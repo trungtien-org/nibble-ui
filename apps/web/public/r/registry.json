@@ -82,8 +82,8 @@
     {
       "name": "pixel-icons",
       "type": "registry:ui",
-      "title": "Pixel Icons (32 × 16x16)",
-      "description": "32 hand-crafted crisp-edge 16x16 SVG pixel icons with PIXEL_ICONS map and PIXEL_ICON_NAMES array.",
+      "title": "Pixel Icons (113 × 16x16)",
+      "description": "113 hand-crafted crisp-edge 16x16 SVG pixel icons with PIXEL_ICONS map, PIXEL_ICON_NAMES array, and category metadata.",
       "dependencies": [],
       "registryDependencies": [],
       "files": [
@@ -115,6 +115,48 @@
       "files": [
         {
           "path": "nibble-ui/components/accordion.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "title": "Alert Dialog",
+      "description": "Accessible modal alert and confirmation dialog powered by Base UI with 4 semantic tones and optional 8-bit sound FX.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/alert-dialog.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "Multi-era pixel inline alert and full-width banner with 5 semantic variants, action slot, custom icon, and dismissible state.",
+      "dependencies": [
+        "class-variance-authority",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/alert.tsx",
           "type": "registry:ui"
         }
       ]
@@ -162,6 +204,27 @@
       ]
     },
     {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "Semantic pixel breadcrumb navigation trail with crisp ChevronRight separators and current-page indicator.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "pixel-icons",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/breadcrumb.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
@@ -177,6 +240,26 @@
       "files": [
         {
           "path": "nibble-ui/components/button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "Calendar",
+      "description": "Interactive pixel calendar supporting single and range selection, event dots, EN/VI localization, and quick month picking.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/calendar.tsx",
           "type": "registry:ui"
         }
       ]
@@ -246,6 +329,28 @@
       ]
     },
     {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date Picker",
+      "description": "Pixel date picker combining a recessed trigger, Base UI popover, and interactive Calendar with EN/VI formatting, Today shortcut, and clear control.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider",
+        "pixel-icons",
+        "calendar"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/date-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "dialog",
       "type": "registry:ui",
       "title": "Dialog",
@@ -268,10 +373,72 @@
       ]
     },
     {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown Menu",
+      "description": "Keyboard-navigable pixel dropdown menu powered by Base UI with groups, labels, separators, and destructive item support.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/dropdown-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "file-dropzone",
+      "type": "registry:ui",
+      "title": "File Dropzone",
+      "description": "Pixel drag-and-drop file uploader with format and size validation, image thumbnail previews, segmented upload progress, and file list management.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/file-dropzone.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "form-field",
+      "type": "registry:ui",
+      "title": "Form Field & Inputs",
+      "description": "Real-app form essentials: FormField wrapper with accessible error/description wiring, PasswordInput, SearchInput, and stepper NumberInput.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider",
+        "pixel-icons",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/form-field.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
-      "description": "Recessed pixel text input with leading/trailing slots, size variants, and error state styling.",
+      "description": "Recessed pixel text input with leading/trailing slots, optional clear button, size variants, and error state styling.",
       "dependencies": [
         "class-variance-authority",
         "clsx",
@@ -279,6 +446,7 @@
       ],
       "registryDependencies": [
         "nibble-styles",
+        "pixel-icons",
         "nibble-provider"
       ],
       "files": [
@@ -305,6 +473,47 @@
       "files": [
         {
           "path": "nibble-ui/components/kbd.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Pixel pagination control with previous/next buttons, smart ellipsis collapsing, and compact mode.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/pagination.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "Anchored pixel popover overlay powered by Base UI with stepped frames and crisp close control.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/popover.tsx",
           "type": "registry:ui"
         }
       ]
@@ -347,6 +556,28 @@
       "files": [
         {
           "path": "nibble-ui/components/select.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "Sheet",
+      "description": "Slide-in pixel drawer panel powered by Base UI Dialog with left, right, and bottom sheet orientations.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "pixel-icons",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/sheet.tsx",
           "type": "registry:ui"
         }
       ]
@@ -434,10 +665,30 @@
       ]
     },
     {
+      "name": "tag-input",
+      "type": "registry:ui",
+      "title": "Tag Input",
+      "description": "Interactive pixel chip/tag input supporting Enter or comma entry, Backspace removal, duplicate prevention, maxTags cap, and quick suggestions.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/tag-input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "textarea",
       "type": "registry:ui",
       "title": "Textarea",
-      "description": "Recessed multi-line pixel textarea with error state and configurable resize behavior.",
+      "description": "Recessed multi-line pixel textarea with error state, configurable resize, character counter, and auto-resize support.",
       "dependencies": [
         "clsx",
         "tailwind-merge"
@@ -556,6 +807,48 @@
       ]
     },
     {
+      "name": "data-flow",
+      "type": "registry:block",
+      "title": "Data Flow",
+      "description": "Interactive pixel data pipeline diagram with animated pixel packets, Run/Step/Simulate Error/Reset controls, and JSON payload inspector.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/data-flow.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:block",
+      "title": "Data Table",
+      "description": "Multi-era pixel data table with instant search, column sorting, row selection with bulk actions, and pagination.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/data-table.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "inventory-grid",
       "type": "registry:block",
       "title": "Inventory Grid",
@@ -572,6 +865,67 @@
       "files": [
         {
           "path": "nibble-ui/blocks/inventory-grid.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "kanban-board",
+      "type": "registry:block",
+      "title": "Kanban Board & Draggable Frame",
+      "description": "Drag-and-drop pixel Kanban board with keyboard column transfers, quick card creation, and a pointer-draggable floating panel frame.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/kanban-board.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "notification-center",
+      "type": "registry:block",
+      "title": "Notification Center",
+      "description": "Pixel notification bell popup and inline inbox with unread badge, All/Unread filters, category indicators, mark-as-read, dismiss, and clear all.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/notification-center.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "pixel-chart",
+      "type": "registry:block",
+      "title": "Pixel Chart",
+      "description": "Interactive crisp-edge pixel Bar & Stepped Line SVG chart with theme-aware palette, gridlines, bar/line toggle, and hover/focus/click tooltips.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-chart.tsx",
           "type": "registry:block"
         }
       ]
@@ -677,6 +1031,27 @@
       "files": [
         {
           "path": "nibble-ui/blocks/stat-bar.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "timeline",
+      "type": "registry:block",
+      "title": "Stepper & Activity Feed",
+      "description": "Multi-era pixel workflow Stepper (horizontal/vertical) and filterable ActivityFeed timeline with semantic pixel markers.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/timeline.tsx",
           "type": "registry:block"
         }
       ]

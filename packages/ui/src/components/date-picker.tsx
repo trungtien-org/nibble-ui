@@ -12,21 +12,21 @@ import * as React from "react";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { CalendarIcon, CloseIcon } from "../icons/PixelIcon";
 import { cn } from "../lib/cn";
-import { Calendar, type DateRange } from "./calendar";
+import { Calendar, normalizeDate, type DateInput, type DateRange } from "./calendar";
 
 export interface DatePickerProps {
   /** Selection mode: single date or date range. Defaults to "single". */
   mode?: "single" | "range";
-  /** Controlled selected date (single mode). */
-  value?: Date | null;
-  /** Initial selected date (uncontrolled single mode). */
-  defaultValue?: Date | null;
+  /** Controlled selected date (single mode). Accepts Date or ISO string. */
+  value?: DateInput;
+  /** Initial selected date (uncontrolled single mode). Accepts Date or ISO string. */
+  defaultValue?: DateInput;
   /** Called when the selected date changes (single mode). */
   onChange?: (date: Date | null) => void;
-  /** Controlled selected range (range mode). */
-  rangeValue?: DateRange;
-  /** Initial selected range (uncontrolled range mode). */
-  defaultRangeValue?: DateRange;
+  /** Controlled selected range (range mode). Accepts Date or ISO string endpoints. */
+  rangeValue?: { from: DateInput; to: DateInput };
+  /** Initial selected range (uncontrolled range mode). Accepts Date or ISO string endpoints. */
+  defaultRangeValue?: { from: DateInput; to: DateInput };
   /** Called when the selected range changes (range mode). */
   onRangeChange?: (range: DateRange) => void;
   /** Placeholder text when no date is selected. */
@@ -41,10 +41,10 @@ export interface DatePickerProps {
   disabled?: boolean;
   /** Event markers forwarded to Calendar. */
   events?: Record<string, string | number>;
-  /** Minimum selectable date. */
-  minDate?: Date;
-  /** Maximum selectable date. */
-  maxDate?: Date;
+  /** Minimum selectable date. Accepts Date or ISO string. */
+  minDate?: Date | string;
+  /** Maximum selectable date. Accepts Date or ISO string. */
+  maxDate?: Date | string;
   /** Predicate returning true for disabled dates. */
   disabledDates?: (date: Date) => boolean;
   /** First day of week: 0 = Sunday, 1 = Monday. Defaults to 1. */
@@ -84,20 +84,33 @@ export function DatePicker({
   className,
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false);
-  const [internalDate, setInternalDate] = React.useState<Date | null>(
-    defaultValue,
+  const [internalDate, setInternalDate] = React.useState<Date | null>(() =>
+    normalizeDate(defaultValue),
   );
-  const [internalRange, setInternalRange] = React.useState<DateRange>(
-    defaultRangeValue,
-  );
+  const [internalRange, setInternalRange] = React.useState<DateRange>(() => ({
+    from: normalizeDate(defaultRangeValue.from),
+    to: normalizeDate(defaultRangeValue.to),
+  }));
+
+  const selectedDate =
+    value !== undefined ? normalizeDate(value) : internalDate;
+  const selectedRange: DateRange =
+    rangeValue !== undefined
+      ? {
+          from: normalizeDate(rangeValue.from),
+          to: normalizeDate(rangeValue.to),
+        }
+      : internalRange;
+
   const [visibleMonth, setVisibleMonth] = React.useState<Date>(() => {
     const anchor =
-      value ?? defaultValue ?? rangeValue?.from ?? defaultRangeValue.from ?? new Date();
+      normalizeDate(value) ??
+      normalizeDate(defaultValue) ??
+      normalizeDate(rangeValue?.from) ??
+      normalizeDate(defaultRangeValue.from) ??
+      new Date();
     return new Date(anchor.getFullYear(), anchor.getMonth(), 1);
   });
-
-  const selectedDate = value !== undefined ? value : internalDate;
-  const selectedRange = rangeValue !== undefined ? rangeValue : internalRange;
 
   const hasValue =
     mode === "single"

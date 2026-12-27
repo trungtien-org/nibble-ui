@@ -174,3 +174,126 @@ export function SelectGroupLabel({
     />
   );
 }
+
+export interface SimpleSelectOption {
+  value: string;
+  label: string;
+  disabled?: boolean;
+  group?: string;
+}
+
+export interface SimpleSelectProps {
+  /** Options rendered inside the dropdown popup. */
+  options: SimpleSelectOption[];
+  /** Controlled selected value. */
+  value?: string | null;
+  /** Initial selected value for uncontrolled mode. */
+  defaultValue?: string | null;
+  /** Called when the selected value changes. */
+  onValueChange?: (value: string | null) => void;
+  /** Placeholder shown when no option is selected. */
+  placeholder?: string;
+  /** Disables the select trigger. */
+  disabled?: boolean;
+  /** Optional accessible label forwarded to SelectTrigger. */
+  "aria-label"?: string;
+  /** Optional id forwarded to SelectTrigger. */
+  id?: string;
+  /** Optional form field name forwarded to Select. */
+  name?: string;
+  /** Extra classes applied to SelectTrigger. */
+  className?: string;
+}
+
+export function SimpleSelect({
+  options,
+  value,
+  defaultValue,
+  onValueChange,
+  placeholder,
+  disabled,
+  "aria-label": ariaLabel,
+  id,
+  name,
+  className,
+}: SimpleSelectProps) {
+  const items = React.useMemo(
+    () => options.map((opt) => ({ value: opt.value, label: opt.label })),
+    [options],
+  );
+
+  const segments = React.useMemo(() => {
+    const result: Array<{ group?: string; items: SimpleSelectOption[] }> = [];
+    const groupMap = new Map<string, SimpleSelectOption[]>();
+
+    for (const option of options) {
+      if (option.group) {
+        let groupItems = groupMap.get(option.group);
+        if (!groupItems) {
+          groupItems = [];
+          groupMap.set(option.group, groupItems);
+          result.push({ group: option.group, items: groupItems });
+        }
+        groupItems.push(option);
+      } else {
+        result.push({ items: [option] });
+      }
+    }
+
+    return result;
+  }, [options]);
+
+  const handleValueChange = React.useCallback(
+    (next: unknown) => {
+      onValueChange?.(next === undefined || next === null ? null : String(next));
+    },
+    [onValueChange],
+  );
+
+  return (
+    <Select
+      items={items}
+      value={value}
+      defaultValue={defaultValue}
+      onValueChange={onValueChange ? handleValueChange : undefined}
+      disabled={disabled}
+      name={name}
+    >
+      <SelectTrigger id={id} aria-label={ariaLabel} className={className}>
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectPortal>
+        <SelectPositioner>
+          <SelectPopup>
+            {segments.map((segment, segIdx) =>
+              segment.group ? (
+                <SelectGroup key={`group:${segment.group}`}>
+                  <SelectGroupLabel>{segment.group}</SelectGroupLabel>
+                  {segment.items.map((opt) => (
+                    <SelectItem
+                      key={opt.value}
+                      value={opt.value}
+                      disabled={opt.disabled}
+                    >
+                      {opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              ) : (
+                segment.items.map((opt) => (
+                  <SelectItem
+                    key={`${segIdx}:${opt.value}`}
+                    value={opt.value}
+                    disabled={opt.disabled}
+                  >
+                    {opt.label}
+                  </SelectItem>
+                ))
+              ),
+            )}
+          </SelectPopup>
+        </SelectPositioner>
+      </SelectPortal>
+    </Select>
+  );
+}

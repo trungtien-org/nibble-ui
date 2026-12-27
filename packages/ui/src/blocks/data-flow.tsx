@@ -29,6 +29,7 @@ export interface DataFlowNode {
   latencyMs?: number;
   inputPayload?: unknown;
   outputPayload?: unknown;
+  transform?: (input: unknown) => unknown;
   description?: string;
   icon?: React.ReactNode;
 }
@@ -42,6 +43,7 @@ export interface DataFlowRunResult {
 export interface DataFlowProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   nodes: DataFlowNode[];
+  initialPayload?: unknown;
   title?: string;
   autoRun?: boolean;
   stepDelayMs?: number;
@@ -49,6 +51,11 @@ export interface DataFlowProps
   onNodeSelect?: (node: DataFlowNode) => void;
   interactive?: boolean;
   className?: string;
+}
+
+interface NodeRuntimePayload {
+  input: unknown;
+  output: unknown;
 }
 
 function StepIcon() {
@@ -135,11 +142,63 @@ function buildInitialStatuses(nodes: DataFlowNode[]): Record<string, DataFlowNod
   return map;
 }
 
+function hasDynamicDataFlow(list: DataFlowNode[], initialPayload: unknown): boolean {
+  return (
+    initialPayload !== undefined ||
+    list.some((node) => typeof node.transform === "function")
+  );
+}
+
+function evaluateNodePayload(
+  list: DataFlowNode[],
+  idx: number,
+  initialPayload: unknown,
+  payloadMap: Record<string, NodeRuntimePayload>,
+): { input: unknown; output: unknown; error?: string } {
+  const node = list[idx];
+  const prevNode = idx > 0 ? list[idx - 1] : undefined;
+  const prevEntry = prevNode ? payloadMap[prevNode.id] : undefined;
+
+  const input =
+    idx === 0
+      ? initialPayload !== undefined
+        ? initialPayload
+        : node.inputPayload
+      : prevEntry !== undefined
+        ? prevEntry.output
+        : prevNode?.outputPayload !== undefined
+          ? prevNode.outputPayload
+          : node.inputPayload;
+
+  if (typeof node.transform === "function") {
+    try {
+      return { input, output: node.transform(input) };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      return {
+        input,
+        error: message,
+        output: {
+          error: "TRANSFORM_FAILURE",
+          nodeId: node.id,
+          message,
+        },
+      };
+    }
+  }
+
+  return {
+    input,
+    output: node.outputPayload !== undefined ? node.outputPayload : input,
+  };
+}
+
 /**
  * Interactive pixel data pipeline visualizer with animated packets and JSON payload inspector.
  */
 export function DataFlow({
   nodes,
+  initialPayload,
   title = "DATA FLOW",
   autoRun = false,
   stepDelayMs = 450,
@@ -154,6 +213,9 @@ export function DataFlow({
   const [statuses, setStatuses] = React.useState<Record<string, DataFlowNodeStatus>>(
     () => buildInitialStatuses(nodes),
   );
+  const [runtimePayloads, setRuntimePayloads] = React.useState<
+    Record<string, NodeRuntimePayload>
+  >({});
   const [selectedId, setSelectedId] = React.useState<string | null>(
     () => nodes[0]?.id ?? null,
   );
@@ -169,6 +231,8 @@ export function DataFlow({
   onRunCompleteRef.current = onRunComplete;
   const nodesRef = React.useRef(nodes);
   nodesRef.current = nodes;
+  const initialPayloadRef = React.useRef(initialPayload);
+  initialPayloadRef.current = initialPayload;
 
   const nodesKey = nodes.map((n) => n.id).join("|");
 
@@ -186,6 +250,7 @@ export function DataFlow({
   React.useEffect(() => {
     clearTimers();
     setStatuses(buildInitialStatuses(nodesRef.current));
+    setRuntimePayloads({});
     setStepCursor(0);
     setIsRunning(false);
     setPipelineState("idle");
@@ -201,19 +266,30 @@ export function DataFlow({
     statusMap: Record<string, DataFlowNodeStatus>,
     outcome: "success" | "error",
     errorId?: string,
+    payloadMap?: Record<string, NodeRuntimePayload>,
   ): DataFlowRunResult => ({
     status: outcome,
     failedNodeId: errorId,
-    nodes: nodesRef.current.map((n) => ({
-      ...n,
-      runtimeStatus: statusMap[n.id] ?? "idle",
-    })),
+    nodes: nodesRef.current.map((n) => {
+      const runtimeEntry = payloadMap?.[n.id];
+      return {
+        ...n,
+        ...(runtimeEntry !== undefined
+          ? {
+              inputPayload: runtimeEntry.input,
+              outputPayload: runtimeEntry.output,
+            }
+          : {}),
+        runtimeStatus: statusMap[n.id] ?? "idle",
+      };
+    }),
   });
 
   const handleReset = React.useCallback(() => {
     clearTimers();
     playSound("toggle");
     setStatuses(buildInitialStatuses(nodesRef.current));
+    setRuntimePayloads({});
     setIsRunning(false);
     setStepCursor(0);
     setPipelineState("idle");
@@ -227,11 +303,24 @@ export function DataFlow({
     clearTimers();
     playSound("confirm");
 
+    const dynamic = hasDynamicDataFlow(list, initialPayloadRef.current);
+    const payloadSnapshot: Record<string, NodeRuntimePayload> = {};
+    if (dynamic) {
+      payloadSnapshot[list[0].id] = {
+        input:
+          initialPayloadRef.current !== undefined
+            ? initialPayloadRef.current
+            : list[0].inputPayload,
+        output: undefined,
+      };
+    }
+
     const idleMap: Record<string, DataFlowNodeStatus> = {};
     for (const n of list) idleMap[n.id] = "idle";
     idleMap[list[0].id] = "running";
 
     setStatuses(idleMap);
+    setRuntimePayloads({ ...payloadSnapshot });
     setSelectedId(list[0].id);
     setFailedNodeId(null);
     setPipelineState("running");
@@ -240,25 +329,76 @@ export function DataFlow({
 
     const delay = Math.max(40, stepDelayMs);
     const snapshot: Record<string, DataFlowNodeStatus> = { ...idleMap };
+    let halted = false;
 
     list.forEach((node, idx) => {
       const timer = setTimeout(() => {
+        if (halted) return;
+
+        if (dynamic) {
+          const evaluated = evaluateNodePayload(
+            list,
+            idx,
+            initialPayloadRef.current,
+            payloadSnapshot,
+          );
+          payloadSnapshot[node.id] = {
+            input: evaluated.input,
+            output: evaluated.output,
+          };
+
+          if (evaluated.error !== undefined) {
+            halted = true;
+            clearTimers();
+            snapshot[node.id] = "error";
+            setStatuses({ ...snapshot });
+            setRuntimePayloads({ ...payloadSnapshot });
+            setSelectedId(node.id);
+            setFailedNodeId(node.id);
+            setStepCursor(idx);
+            setIsRunning(false);
+            setPipelineState("error");
+            playSound("error");
+            onRunCompleteRef.current?.(
+              buildResultSnapshot(snapshot, "error", node.id, payloadSnapshot),
+            );
+            return;
+          }
+        }
+
         snapshot[node.id] = "success";
         if (idx + 1 < list.length) {
           const nextNode = list[idx + 1];
+          if (dynamic) {
+            payloadSnapshot[nextNode.id] = {
+              input: payloadSnapshot[node.id]?.output,
+              output: undefined,
+            };
+            setRuntimePayloads({ ...payloadSnapshot });
+          }
           snapshot[nextNode.id] = "running";
           setStatuses({ ...snapshot });
           setSelectedId(nextNode.id);
           setStepCursor(idx + 1);
           playSound("blip");
         } else {
+          if (dynamic) {
+            setRuntimePayloads({ ...payloadSnapshot });
+          }
           setStatuses({ ...snapshot });
           setSelectedId(node.id);
           setStepCursor(list.length);
           setIsRunning(false);
           setPipelineState("success");
           playSound("success");
-          onRunCompleteRef.current?.(buildResultSnapshot(snapshot, "success"));
+          onRunCompleteRef.current?.(
+            buildResultSnapshot(
+              snapshot,
+              "success",
+              undefined,
+              dynamic ? payloadSnapshot : undefined,
+            ),
+          );
         }
       }, delay * (idx + 1));
 
@@ -282,7 +422,41 @@ export function DataFlow({
         ? Object.fromEntries(list.map((n) => [n.id, "idle" as DataFlowNodeStatus]))
         : { ...statuses };
 
+    const dynamic = hasDynamicDataFlow(list, initialPayloadRef.current);
+    const nextPayloads: Record<string, NodeRuntimePayload> =
+      startIdx === 0 ? {} : { ...runtimePayloads };
+
     const target = list[startIdx];
+    if (dynamic) {
+      const evaluated = evaluateNodePayload(
+        list,
+        startIdx,
+        initialPayloadRef.current,
+        nextPayloads,
+      );
+      nextPayloads[target.id] = {
+        input: evaluated.input,
+        output: evaluated.output,
+      };
+      setRuntimePayloads(nextPayloads);
+
+      if (evaluated.error !== undefined) {
+        nextMap[target.id] = "error";
+        setStatuses(nextMap);
+        setSelectedId(target.id);
+        setFailedNodeId(target.id);
+        setStepCursor(startIdx);
+        setPipelineState("error");
+        playSound("error");
+        onRunCompleteRef.current?.(
+          buildResultSnapshot(nextMap, "error", target.id, nextPayloads),
+        );
+        return;
+      }
+    } else if (startIdx === 0) {
+      setRuntimePayloads({});
+    }
+
     nextMap[target.id] = "success";
 
     const nextCursor = startIdx + 1;
@@ -294,12 +468,19 @@ export function DataFlow({
     if (nextCursor >= list.length) {
       setPipelineState("success");
       playSound("success");
-      onRunCompleteRef.current?.(buildResultSnapshot(nextMap, "success"));
+      onRunCompleteRef.current?.(
+        buildResultSnapshot(
+          nextMap,
+          "success",
+          undefined,
+          dynamic ? nextPayloads : undefined,
+        ),
+      );
     } else {
       setPipelineState("running");
       playSound("blip");
     }
-  }, [clearTimers, isRunning, pipelineState, playSound, statuses, stepCursor]);
+  }, [clearTimers, isRunning, pipelineState, playSound, runtimePayloads, statuses, stepCursor]);
 
   const handleSimulateError = React.useCallback(() => {
     const list = nodesRef.current;
@@ -320,6 +501,7 @@ export function DataFlow({
     });
 
     setStatuses(nextMap);
+    setRuntimePayloads({});
     setSelectedId(errNode.id);
     setFailedNodeId(errNode.id);
     setStepCursor(errIndex);
@@ -347,6 +529,23 @@ export function DataFlow({
   const selectedStatus: DataFlowNodeStatus = selectedNode
     ? (statuses[selectedNode.id] ?? selectedNode.status ?? "idle")
     : "idle";
+  const selectedRuntimePayload = selectedNode
+    ? runtimePayloads[selectedNode.id]
+    : undefined;
+  const displayedInputPayload =
+    selectedRuntimePayload !== undefined
+      ? selectedRuntimePayload.input
+      : selectedNode?.inputPayload;
+  const displayedOutputPayload =
+    selectedNode && selectedStatus === "error" && failedNodeId === selectedNode.id
+      ? (selectedRuntimePayload?.output ?? {
+          error: "SIMULATED_NODE_FAILURE",
+          nodeId: selectedNode.id,
+          message: `Pipeline halted at "${selectedNode.label}".`,
+        })
+      : selectedRuntimePayload !== undefined
+        ? selectedRuntimePayload.output
+        : selectedNode?.outputPayload;
 
   const handleSelectNode = (node: DataFlowNode) => {
     playSound("blip");
@@ -691,7 +890,7 @@ export function DataFlow({
                 className="nb-inset nb-font-mono max-h-40 overflow-auto p-2 text-[11px] leading-snug"
                 style={{ color: "var(--nb-fg)" }}
               >
-                {formatPayload(selectedNode.inputPayload)}
+                {formatPayload(displayedInputPayload)}
               </pre>
             </div>
 
@@ -716,15 +915,7 @@ export function DataFlow({
                       : "var(--nb-fg)",
                 }}
               >
-                {formatPayload(
-                  selectedStatus === "error" && failedNodeId === selectedNode.id
-                    ? {
-                        error: "SIMULATED_NODE_FAILURE",
-                        nodeId: selectedNode.id,
-                        message: `Pipeline halted at "${selectedNode.label}".`,
-                      }
-                    : selectedNode.outputPayload,
-                )}
+                {formatPayload(displayedOutputPayload)}
               </pre>
             </div>
           </div>

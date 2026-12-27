@@ -78,6 +78,20 @@ function readUiFile(relPath) {
   return fs.readFileSync(fullPath, "utf8");
 }
 
+function countPixelIcons() {
+  const source = readUiFile("icons/PixelIcon.tsx");
+  const mapMatch = source.match(
+    /export const PIXEL_ICONS\s*=\s*\{([\s\S]*?)\}\s*as const;/,
+  );
+  if (!mapMatch) {
+    throw new Error("Could not locate PIXEL_ICONS map in icons/PixelIcon.tsx");
+  }
+  const entries = mapMatch[1].match(/^\s*[A-Za-z0-9_]+Icon\s*(?::|,)/gm);
+  return entries ? entries.length : 0;
+}
+
+const PIXEL_ICON_COUNT = countPixelIcons();
+
 function collectBaseItems() {
   const themeNames = ["8bit", "gameboy", "rpg", "win98", "neo"];
   const styleFiles = [
@@ -135,9 +149,8 @@ function collectBaseItems() {
       $schema: ITEM_SCHEMA,
       name: "pixel-icons",
       type: "registry:ui",
-      title: "Pixel Icons (32 × 16x16)",
-      description:
-        "32 hand-crafted crisp-edge 16x16 SVG pixel icons with PIXEL_ICONS map and PIXEL_ICON_NAMES array.",
+      title: `Pixel Icons (${PIXEL_ICON_COUNT} × 16x16)`,
+      description: `${PIXEL_ICON_COUNT} hand-crafted crisp-edge 16x16 SVG pixel icons with PIXEL_ICONS map, PIXEL_ICON_NAMES array, and category metadata.`,
       dependencies: [],
       registryDependencies: [],
       files: iconFiles,
@@ -239,7 +252,7 @@ function generateLlmsTxt(items) {
 
   return `# Nibble UI
 
-> Multi-era pixel component library for React 19 & Tailwind CSS v4. One unified API that transforms across 5 iconic pixel eras (\`8bit\`, \`gameboy\`, \`rpg\`, \`win98\`, \`neo\`) in both Light and Dark modes, with optional CRT scanlines, 8-bit Web Audio FX, and 32 crisp 16×16 pixel SVG icons.
+> Multi-era pixel component library for React 19 & Tailwind CSS v4. One unified API that transforms across 5 iconic pixel eras (\`8bit\`, \`gameboy\`, \`rpg\`, \`win98\`, \`neo\`) in both Light and Dark modes, with optional CRT scanlines, 8-bit Web Audio FX, and ${PIXEL_ICON_COUNT} crisp 16×16 pixel SVG icons.
 
 ## Installation
 

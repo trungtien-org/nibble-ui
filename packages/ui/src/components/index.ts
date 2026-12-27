@@ -61,12 +61,15 @@ export {
   SelectItem,
   SelectGroup,
   SelectGroupLabel,
+  SimpleSelect,
   type SelectTriggerProps,
   type SelectValueProps,
   type SelectPositionerProps,
   type SelectPopupProps,
   type SelectItemProps,
   type SelectGroupLabelProps,
+  type SimpleSelectProps,
+  type SimpleSelectOption,
 } from "./select";
 export { Slider, type SliderProps } from "./slider";
 export {
@@ -145,7 +148,9 @@ export {
 export {
   Calendar,
   formatDateKey,
+  normalizeDate,
   type CalendarProps,
+  type DateInput,
   type DateRange,
 } from "./calendar";
 export { DatePicker, type DatePickerProps } from "./date-picker";

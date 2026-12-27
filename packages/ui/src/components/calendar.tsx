@@ -13,6 +13,8 @@ import { ChevronLeftIcon, ChevronRightIcon } from "../icons/PixelIcon";
 import { cn } from "../lib/cn";
 import { usePixelSound } from "../provider/NibbleProvider";
 
+export type DateInput = Date | string | null;
+
 export interface DateRange {
   from: Date | null;
   to: Date | null;
@@ -21,16 +23,16 @@ export interface DateRange {
 export interface CalendarProps {
   /** Selection mode: single date or date range. Defaults to "single". */
   mode?: "single" | "range";
-  /** Controlled selected date (single mode). */
-  value?: Date | null;
-  /** Initial selected date for uncontrolled single mode. */
-  defaultValue?: Date | null;
+  /** Controlled selected date (single mode). Accepts Date or ISO string. */
+  value?: DateInput;
+  /** Initial selected date for uncontrolled single mode. Accepts Date or ISO string. */
+  defaultValue?: DateInput;
   /** Called when the selected date changes (single mode). */
   onChange?: (date: Date | null) => void;
-  /** Controlled selected range (range mode). */
-  rangeValue?: DateRange;
-  /** Initial selected range for uncontrolled range mode. */
-  defaultRangeValue?: DateRange;
+  /** Controlled selected range (range mode). Accepts Date or ISO string endpoints. */
+  rangeValue?: { from: DateInput; to: DateInput };
+  /** Initial selected range for uncontrolled range mode. Accepts Date or ISO string endpoints. */
+  defaultRangeValue?: { from: DateInput; to: DateInput };
   /** Called when the selected range changes (range mode). */
   onRangeChange?: (range: DateRange) => void;
   /** Controlled visible month. */
@@ -39,10 +41,10 @@ export interface CalendarProps {
   onMonthChange?: (month: Date) => void;
   /** Event dots keyed by "YYYY-MM-DD" with label or count value. */
   events?: Record<string, string | number>;
-  /** Minimum selectable date (inclusive). */
-  minDate?: Date;
-  /** Maximum selectable date (inclusive). */
-  maxDate?: Date;
+  /** Minimum selectable date (inclusive). Accepts Date or ISO string. */
+  minDate?: Date | string;
+  /** Maximum selectable date (inclusive). Accepts Date or ISO string. */
+  maxDate?: Date | string;
   /** Predicate returning true for dates that should be disabled. */
   disabledDates?: (date: Date) => boolean;
   /** Display language for month names and weekdays. Defaults to "en". */
@@ -120,6 +122,38 @@ function stripTime(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
 
+const ISO_DATE_ONLY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * Safely normalizes a Date, "YYYY-MM-DD" string (parsed in local timezone to avoid UTC shift),
+ * or ISO timestamp string into a local midnight Date, or null if empty/invalid.
+ */
+export function normalizeDate(input: DateInput | undefined): Date | null {
+  if (input === null || input === undefined) return null;
+  if (input instanceof Date) {
+    return Number.isNaN(input.getTime()) ? null : stripTime(input);
+  }
+  const trimmed = input.trim();
+  if (!trimmed) return null;
+  const dateOnlyMatch = ISO_DATE_ONLY_RE.exec(trimmed);
+  if (dateOnlyMatch) {
+    const year = Number(dateOnlyMatch[1]);
+    const month = Number(dateOnlyMatch[2]);
+    const day = Number(dateOnlyMatch[3]);
+    const localDate = new Date(year, month - 1, day);
+    if (
+      localDate.getFullYear() !== year ||
+      localDate.getMonth() !== month - 1 ||
+      localDate.getDate() !== day
+    ) {
+      return null;
+    }
+    return localDate;
+  }
+  const parsed = new Date(trimmed);
+  return Number.isNaN(parsed.getTime()) ? null : stripTime(parsed);
+}
+
 export function formatDateKey(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -189,20 +223,24 @@ export function Calendar({
   const { playSound } = usePixelSound();
   const today = React.useMemo(() => stripTime(new Date()), []);
 
-  const [internalDate, setInternalDate] = React.useState<Date | null>(
-    defaultValue ? stripTime(defaultValue) : null,
+  const [internalDate, setInternalDate] = React.useState<Date | null>(() =>
+    normalizeDate(defaultValue),
   );
   const [internalRange, setInternalRange] = React.useState<DateRange>(() => ({
-    from: defaultRangeValue.from ? stripTime(defaultRangeValue.from) : null,
-    to: defaultRangeValue.to ? stripTime(defaultRangeValue.to) : null,
+    from: normalizeDate(defaultRangeValue.from),
+    to: normalizeDate(defaultRangeValue.to),
   }));
 
-  const selectedDate = value !== undefined ? (value ? stripTime(value) : null) : internalDate;
+  const normalizedMinDate = React.useMemo(() => normalizeDate(minDate), [minDate]);
+  const normalizedMaxDate = React.useMemo(() => normalizeDate(maxDate), [maxDate]);
+
+  const selectedDate =
+    value !== undefined ? normalizeDate(value) : internalDate;
   const selectedRange: DateRange =
     rangeValue !== undefined
       ? {
-          from: rangeValue.from ? stripTime(rangeValue.from) : null,
-          to: rangeValue.to ? stripTime(rangeValue.to) : null,
+          from: normalizeDate(rangeValue.from),
+          to: normalizeDate(rangeValue.to),
         }
       : internalRange;
 
@@ -242,8 +280,8 @@ export function Calendar({
   );
 
   const isDisabled = (date: Date): boolean => {
-    if (minDate && isBeforeDay(date, minDate)) return true;
-    if (maxDate && isAfterDay(date, maxDate)) return true;
+    if (normalizedMinDate && isBeforeDay(date, normalizedMinDate)) return true;
+    if (normalizedMaxDate && isAfterDay(date, normalizedMaxDate)) return true;
     if (disabledDates && disabledDates(date)) return true;
     return false;
   };

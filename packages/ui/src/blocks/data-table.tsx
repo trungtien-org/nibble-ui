@@ -33,7 +33,7 @@ export interface DataTableProps<T>
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   columns: DataTableColumn<T>[];
   data: T[];
-  rowKey: (row: T, index: number) => string;
+  rowKey?: keyof T | ((row: T, index: number) => string);
   searchable?: boolean;
   searchPlaceholder?: string;
   pageSize?: number;
@@ -165,6 +165,32 @@ function getAlignJustify(align?: "left" | "center" | "right"): string {
   return "justify-start";
 }
 
+function resolveRowKey<T>(
+  row: T,
+  index: number,
+  rowKey?: keyof T | ((row: T, index: number) => string),
+): string {
+  if (typeof rowKey === "function") {
+    return rowKey(row, index);
+  }
+  if (rowKey !== undefined) {
+    if (row && typeof row === "object") {
+      const value = (row as Record<PropertyKey, unknown>)[rowKey];
+      if (value !== undefined && value !== null) {
+        return String(value);
+      }
+    }
+    return String(index);
+  }
+  if (row && typeof row === "object") {
+    const id = (row as { id?: unknown }).id;
+    if (id !== undefined && id !== null) {
+      return String(id);
+    }
+  }
+  return String(index);
+}
+
 /**
  * Multi-era pixel data table with search, sorting, row selection, bulk actions, and pagination.
  */
@@ -204,7 +230,12 @@ export function DataTable<T>({
 
   // Build stable key -> row map across all data
   const indexedRows = React.useMemo(
-    () => data.map((row, index) => ({ row, index, key: rowKey(row, index) })),
+    () =>
+      data.map((row, index) => ({
+        row,
+        index,
+        key: resolveRowKey(row, index, rowKey),
+      })),
     [data, rowKey],
   );
 
