@@ -3,13 +3,14 @@
  * name="input"
  * type="ui"
  * title="Input"
- * description="Recessed pixel text input with leading/trailing slots, size variants, and error state styling."
+ * description="Recessed pixel text input with leading/trailing slots, optional clear button, size variants, and error state styling."
  * dependencies="class-variance-authority,clsx,tailwind-merge"
- * registryDependencies="nibble-styles"
+ * registryDependencies="nibble-styles,pixel-icons"
  */
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
+import { CloseIcon } from "../icons/PixelIcon";
 import { cn } from "../lib/cn";
 
 export const inputWrapperVariants = cva(
@@ -48,8 +49,22 @@ export interface InputProps
   leading?: React.ReactNode;
   /** Optional icon, badge, or action rendered after the native input. */
   trailing?: React.ReactNode;
+  /** Shows a compact pixel clear button when the input has a value. */
+  clearable?: boolean;
+  /** Callback fired when the clear button is pressed. */
+  onClear?: () => void;
+  /** Accessible label for the clear button. */
+  clearLabel?: string;
   /** Extra classes applied to the recessed outer wrapper. */
   wrapperClassName?: string;
+}
+
+function assignRef<T>(ref: React.Ref<T> | undefined, value: T | null) {
+  if (typeof ref === "function") {
+    ref(value);
+  } else if (ref && "current" in ref) {
+    (ref as React.MutableRefObject<T | null>).current = value;
+  }
 }
 
 export function Input({
@@ -59,11 +74,56 @@ export function Input({
   error = false,
   leading,
   trailing,
+  clearable = false,
+  onClear,
+  clearLabel = "Clear",
   disabled,
+  readOnly,
   type = "text",
+  value,
+  defaultValue,
+  onChange,
   ref,
   ...props
 }: InputProps) {
+  const inputRef = React.useRef<HTMLInputElement | null>(null);
+  const isControlled = value !== undefined;
+  const [internalValue, setInternalValue] = React.useState<string>(() =>
+    defaultValue !== undefined ? String(defaultValue) : "",
+  );
+
+  const currentLength = isControlled
+    ? String(value ?? "").length
+    : internalValue.length;
+  const showClear = clearable && !disabled && !readOnly && currentLength > 0;
+
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (!isControlled) {
+      setInternalValue(event.target.value);
+    }
+    onChange?.(event);
+  };
+
+  const handleClear = () => {
+    const el = inputRef.current;
+    if (!isControlled) {
+      setInternalValue("");
+      if (el) {
+        el.value = "";
+      }
+    }
+    if (el && isControlled && !onClear && onChange) {
+      const setter = Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value",
+      )?.set;
+      setter?.call(el, "");
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    onClear?.();
+    el?.focus();
+  };
+
   return (
     <div
       data-slot="input-wrapper"
@@ -80,9 +140,15 @@ export function Input({
         </span>
       )}
       <input
-        ref={ref}
+        ref={(node) => {
+          inputRef.current = node;
+          assignRef(ref, node);
+        }}
         type={type}
         disabled={disabled}
+        readOnly={readOnly}
+        value={isControlled ? value : internalValue}
+        onChange={handleChange}
         aria-invalid={error || undefined}
         className={cn(
           "h-full w-full min-w-0 bg-transparent text-inherit",
@@ -92,6 +158,21 @@ export function Input({
         )}
         {...props}
       />
+      {showClear && (
+        <button
+          type="button"
+          onClick={handleClear}
+          aria-label={clearLabel}
+          data-slot="input-clear"
+          className={cn(
+            "nb-interactive inline-flex h-5 w-5 shrink-0 items-center justify-center",
+            "border border-transparent text-[var(--nb-muted)]",
+            "hover:border-[var(--nb-border)] hover:bg-[var(--nb-surface-alt)] hover:text-[var(--nb-fg)]",
+          )}
+        >
+          <CloseIcon size={10} />
+        </button>
+      )}
       {trailing && (
         <span className="inline-flex shrink-0 items-center text-[var(--nb-muted)]">
           {trailing}

@@ -1,6 +1,11 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { PIXEL_ICONS, PIXEL_ICON_NAMES } from "../icons";
+import {
+  PIXEL_ICONS,
+  PIXEL_ICON_CATEGORIES,
+  PIXEL_ICON_META,
+  PIXEL_ICON_NAMES,
+} from "../icons";
 
 const REQUIRED_ICON_NAMES = [
   "HeartIcon",
@@ -38,11 +43,13 @@ const REQUIRED_ICON_NAMES = [
 ] as const;
 
 describe("Pixel Icons (16x16)", () => {
-  it("exports all 32 required icons", () => {
-    expect(PIXEL_ICON_NAMES.length).toBeGreaterThanOrEqual(32);
+  it("exports all 32 Phase 1 icons and at least 96 total icons with categories and metadata", () => {
+    expect(PIXEL_ICON_NAMES.length).toBeGreaterThanOrEqual(96);
+    expect(PIXEL_ICON_CATEGORIES.length).toBe(9);
     for (const name of REQUIRED_ICON_NAMES) {
       expect(PIXEL_ICON_NAMES).toContain(name);
       expect(PIXEL_ICONS[name]).toBeTypeOf("function");
+      expect(PIXEL_ICON_META[name]).toBeDefined();
     }
   });
 
