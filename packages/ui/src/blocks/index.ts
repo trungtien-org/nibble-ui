@@ -75,3 +75,34 @@ export {
   type DraggableFrameProps,
   type DraggablePosition,
 } from "./kanban-board";
+export {
+  DotMatrixDisplay,
+  DotMatrixCard,
+  DOT_MATRIX_FONT,
+  type DotMatrixDisplayProps,
+  type DotMatrixCardProps,
+  type DotMatrixChartType,
+} from "./dot-matrix";
+export {
+  PixelLiquidMeter,
+  type PixelLiquidMeterProps,
+  type PixelLiquidTone,
+} from "./pixel-liquid";
+export {
+  PixelFolder,
+  PixelCardDeck,
+  type PixelFolderProps,
+  type PixelFolderCardItem,
+  type PixelCardDeckProps,
+  type PixelCardDeckItem,
+} from "./pixel-folder-deck";
+export {
+  PixelControlCenter,
+  AvatarGroup,
+  type PixelControlCenterProps,
+  type ControlCenterToggle,
+  type AvatarGroupProps,
+  type AvatarGroupItem,
+  type AvatarGroupStatus,
+  type AvatarGroupSize,
+} from "./control-center";
