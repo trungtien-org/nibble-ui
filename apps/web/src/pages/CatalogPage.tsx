@@ -399,7 +399,7 @@ function renderThumbnail(name: string): React.ReactNode {
     case "alert":
       return (
         <div className="nb-frame w-48 border-l-4 border-l-[var(--nb-success)] bg-[var(--nb-surface)] px-2.5 py-2 text-[10px] font-bold">
-          ✓ Synced 84 items!
+          ✓ Synced 87 items!
         </div>
       );
     case "alert-dialog":
@@ -704,21 +704,21 @@ function renderThumbnail(name: string): React.ReactNode {
       return (
         <div className="nb-frame flex items-center gap-2 bg-[#131838] px-3.5 py-2.5 text-[10px] font-bold text-[#67e8f9]">
           <span>VFX</span>
-          <span className="border border-[#67e8f9]/40 bg-[#1d4ed8]/40 px-1.5 py-0.5 text-[9px] text-[#fef08a]">6 STAGES</span>
+          <span className="border border-[#67e8f9]/40 bg-[#1d4ed8]/40 px-1.5 py-0.5 text-[9px] text-[#fef08a]">16 FX · JSON</span>
         </div>
       );
     case "pixel-isometric-weather":
       return (
         <div className="nb-frame flex items-center gap-2 bg-gradient-to-b from-[#60aeee] to-[#bae4fa] px-3.5 py-2.5 text-[10px] font-bold text-[#0f2942]">
           <span>ISO</span>
-          <span className="border border-[#0f2942]/30 bg-white/70 px-1.5 py-0.5 text-[9px]">SKY ISLAND</span>
+          <span className="border border-[#0f2942]/30 bg-white/70 px-1.5 py-0.5 text-[9px]">64-BIT ISLAND</span>
         </div>
       );
     case "pixel-painting":
       return (
         <div className="nb-frame flex items-center gap-2 bg-[#2a183b] px-3.5 py-2.5 text-[10px] font-bold text-[#fde68a]">
           <span>GALLERY</span>
-          <span className="border border-[#fde68a]/40 bg-black/30 px-1.5 py-0.5 text-[9px]">3 STUDIES</span>
+          <span className="border border-[#fde68a]/40 bg-black/30 px-1.5 py-0.5 text-[9px]">9 STUDIES</span>
         </div>
       );
     case "pixel-scene-composer":
@@ -746,7 +746,28 @@ function renderThumbnail(name: string): React.ReactNode {
       return (
         <div className="nb-frame flex items-center gap-2 bg-gradient-to-b from-[#4b316b] via-[#c85866] to-[#ffc074] px-3.5 py-2.5 text-[10px] font-bold text-white">
           <span>RPG APP</span>
-          <span className="border border-white/50 bg-black/35 px-1.5 py-0.5 text-[9px]">PORTFOLIO</span>
+          <span className="border border-white/50 bg-black/35 px-1.5 py-0.5 text-[9px]">5 REALMS</span>
+        </div>
+      );
+    case "pixel-sprite-editor":
+      return (
+        <div className="nb-frame flex items-center gap-2 bg-[#1d2b53] px-3.5 py-2.5 text-[10px] font-bold text-[#ffec27]">
+          <span>SPRITE</span>
+          <span className="border border-[#ffec27]/50 bg-[#ff004d]/70 px-1.5 py-0.5 text-[9px] text-white">8/16/32PX</span>
+        </div>
+      );
+    case "pixel-sound-studio":
+      return (
+        <div className="nb-frame flex items-center gap-2 bg-[#0f172a] px-3.5 py-2.5 text-[10px] font-bold text-[#2de2e6]">
+          <span>SYNTH</span>
+          <span className="border border-[#2de2e6]/50 bg-[#0891b2]/30 px-1.5 py-0.5 text-[9px] text-[#f9f871]">8-BIT SFX</span>
+        </div>
+      );
+    case "pixel-focus-timer":
+      return (
+        <div className="nb-frame flex items-center gap-2 bg-[#221e36] px-3.5 py-2.5 text-[10px] font-bold text-[#fde68a]">
+          <span>25:00</span>
+          <span className="border border-[#fde68a]/40 bg-[#f59e0b]/25 px-1.5 py-0.5 text-[9px]">POMODORO</span>
         </div>
       );
     case "template-ai-workspace":

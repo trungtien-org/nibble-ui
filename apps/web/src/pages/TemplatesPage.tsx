@@ -88,7 +88,7 @@ const TEMPLATES: readonly TemplateEntry[] = [
   {
     id: "template-rpg-portfolio",
     cliCommand: "npx @nibble-ui/cli add template-rpg-portfolio",
-    accentLabel: "STUDIO PORTFOLIO",
+    accentLabel: "5 REALMS · RPG",
     title: {
       en: "Pixel RPG Studio Portfolio",
       vi: "Portfolio Indie Studio RPG",
@@ -98,16 +98,16 @@ const TEMPLATES: readonly TemplateEntry[] = [
       vi: "RPG Portfolio",
     },
     tagline: {
-      en: "Branching bio, gallery & scenic footer",
-      vi: "Hội thoại rẽ nhánh, phòng tranh & footer động",
+      en: "5 cosmic realms, gallery & scenic footer",
+      vi: "5 Realms Vũ Trụ, phòng tranh & footer động",
     },
     description: {
-      en: "Exhibition-ready indie studio portfolio uniting a 24h PixelLivingCard hero, branching RpgDialog bio, StatBar skill tree, InventoryGrid tech stack, animated PixelPainting archive, and PixelScenicFooter.",
-      vi: "Trang portfolio indie studio đẳng cấp triển lãm kết hợp hero PixelLivingCard 24h, hội thoại rẽ nhánh RpgDialog, cây kỹ năng StatBar, túi công nghệ InventoryGrid, phòng tranh PixelPainting và PixelScenicFooter.",
+      en: "Exhibition-ready indie studio portfolio with 5 switchable mythic/cosmic realms (Sakura Forge, Saturn Observatory, World Tree Cosmos, Sky Island Citadel, Lunar Sanctum), 64-BIT PixelPainting archive, branching RpgDialog bio, StatBar skill tree, and PixelScenicFooter.",
+      vi: "Trang portfolio indie studio với 5 phiên bản Vũ Trụ/Thần Thoại (Sakura Forge, Saturn Observatory, World Tree Cosmos, Sky Island Citadel, Lunar Sanctum), phòng tranh 64-BIT PixelPainting, hội thoại rẽ nhánh RpgDialog, StatBar và PixelScenicFooter.",
     },
     hint: {
-      en: "Click RPG dialogue choices to branch the story, hover inventory slots, and browse the museum gallery.",
-      vi: "Bấm các lựa chọn trong hộp thoại RPG để rẽ nhánh, xem ô kỹ năng và khám phá phòng tranh pixel động.",
+      en: "Switch between the 5 cosmic realm editions below the header, branch RPG dialogue choices, and browse the gallery.",
+      vi: "Thử chuyển 5 Realms Vũ Trụ ngay dưới header, bấm lựa chọn hội thoại RPG để rẽ nhánh và xem phòng tranh động.",
     },
     blocks: [
       "PixelTreeCard",
@@ -314,7 +314,7 @@ export function TemplatesPage() {
             {[
               { val: "4", label: isVi ? "Mẫu App" : "Templates" },
               { val: "5×2", label: isVi ? "Theme L/D" : "Eras L/D" },
-              { val: "84", label: isVi ? "Mục Reg." : "Registry" },
+              { val: "87", label: isVi ? "Mục Reg." : "Registry" },
               { val: "EN/VI", label: isVi ? "Song ngữ" : "Bilingual" },
             ].map((stat) => (
               <div key={stat.label} className="nb-surface min-w-[78px] px-3 py-2 text-center">
@@ -595,7 +595,7 @@ export function TemplatesPage() {
           </div>
           <Link to="/docs/blocks" className="no-underline">
             <Button size="sm" variant="outline">
-              {isVi ? "Xem cả 38 Blocks" : "Browse All 38 Blocks"}
+              {isVi ? "Xem cả 41 Blocks" : "Browse All 41 Blocks"}
               <ChevronRightIcon size={13} />
             </Button>
           </Link>

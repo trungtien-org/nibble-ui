@@ -48,6 +48,13 @@ export default defineConfig({
             return "nibble-scenic";
           }
           if (
+            id.includes("/packages/ui/src/blocks/pixel-sprite-editor") ||
+            id.includes("/packages/ui/src/blocks/pixel-sound-studio") ||
+            id.includes("/packages/ui/src/blocks/pixel-focus-timer")
+          ) {
+            return "nibble-creative";
+          }
+          if (
             id.includes("/packages/ui/src/blocks/pixel-vfx") ||
             id.includes("/packages/ui/src/blocks/pixel-isometric") ||
             id.includes("/packages/ui/src/blocks/pixel-paintings")

@@ -18,6 +18,7 @@ import {
   PixelCharacter,
   PixelControlCenter,
   PixelFlora,
+  PixelFocusTimer,
   PixelFolder,
   PixelGardenCard,
   PixelIsometricWeather,
@@ -25,6 +26,8 @@ import {
   PixelPainting,
   PixelSceneComposer,
   PixelScenicFooter,
+  PixelSoundStudio,
+  PixelSpriteEditor,
   PixelStampGallery,
   PixelTerrarium,
   PixelTreeCard,
@@ -39,6 +42,7 @@ import {
   type PixelFloraCategory,
   type PixelFloraName,
   type PixelLiquidTone,
+  type PixelPaintingScene,
   type PixelWeatherKind,
   useNibble,
 } from "nibble-ui";
@@ -74,12 +78,30 @@ const CHARACTER_ITEMS: Array<{ kind: PixelCharacterKind; en: string; vi: string 
   { kind: "astronaut", en: "Astronaut", vi: "Phi hành gia" },
 ];
 
+const PAINTING_GALLERY_ITEMS: ReadonlyArray<{
+  id: PixelPaintingScene;
+  no: string;
+  en: string;
+  vi: string;
+}> = [
+  { id: "solar-cosmos", no: "01", en: "Solar Cosmos", vi: "Vũ Trụ Mặt Trời" },
+  { id: "lunar-orbit", no: "02", en: "Lunar Phase", vi: "Mặt Trăng Chuyển Pha" },
+  { id: "saturn-rings", no: "03", en: "Saturn & Rings", vi: "Sao Thổ & Vành Đai" },
+  { id: "world-tree-star", no: "04", en: "World Tree", vi: "Cây Thế Giới" },
+  { id: "sky-island", no: "05", en: "Sky Island", vi: "Đảo Thiên Không" },
+  { id: "eclipse-citadel", no: "06", en: "Eclipse Citadel", vi: "Tháp Nhật Thực" },
+  { id: "sunlit-ruins", no: "07", en: "Sunlit Ruins", vi: "Phế Tích Đón Nắng" },
+  { id: "hex-wave-orb", no: "08", en: "Hex Wave Orb", vi: "Cầu Sóng Lục Giác" },
+  { id: "twin-horizon-sea", no: "09", en: "Sun & Moon Sea", vi: "Biển Nhật Nguyệt" },
+];
+
 export function WorldPage() {
   const { density, setDensity, playSound } = useNibble();
   const { locale, t } = useI18n();
   const isVi = locale === "vi";
 
   const [livingBitDepth, setLivingBitDepth] = React.useState<PixelBitDepth>("32bit");
+  const [featuredPainting, setFeaturedPainting] = React.useState<PixelPaintingScene>("twin-horizon-sea");
   const [floraCategory, setFloraCategory] = React.useState<"all" | PixelFloraCategory>("all");
   const [spriteFeedback, setSpriteFeedback] = React.useState<string | null>(null);
   const [glasses, setGlasses] = React.useState(5);
@@ -122,7 +144,7 @@ export function WorldPage() {
     () => [
       { id: "n1", title: isVi ? "Hệ 8/16/32/64-BIT" : "8/16/32/64-BIT Engine", subtitle: "HD Bayer 4x4 Dither" },
       { id: "n2", title: isVi ? "36 Stamps + 25 Flora" : "36 Stamps + 25 Flora", subtitle: "Composer · PNG · JSX" },
-      { id: "n3", title: isVi ? "84 mục Registry" : "84 Registry Items", subtitle: "4 Templates + MCP + Skills" },
+      { id: "n3", title: isVi ? "87 mục Registry" : "87 Registry Items", subtitle: "4 Templates · 12 Skills · MCP" },
     ],
     [isVi],
   );
@@ -146,12 +168,12 @@ export function WorldPage() {
         id: "d2",
         title: "VFX & ART",
         badge: "02/03",
-        subtitle: isVi ? "6 bước VFX + 3 tranh" : "6-stage VFX + 3 paintings",
+        subtitle: isVi ? "16 hiệu ứng VFX + 9 tranh" : "16 VFX + 9 paintings",
         content: (
           <p className="text-xs leading-relaxed text-[var(--nb-muted)]">
             {isVi
-              ? "Xuất sprite-sheet PNG từ PixelVfxStudio, xoay đảo nổi Isometric và thưởng thức tranh bảo tàng Bayer 4x4."
-              : "Export deterministic sprite sheets from PixelVfxStudio, toggle floating islands, and enjoy museum paintings."}
+              ? "Xuất sprite-sheet PNG & Aseprite JSON từ PixelVfxStudio, xoay đảo nổi Isometric 64-BIT và thưởng thức 9 tranh bảo tàng Bayer 4x4."
+              : "Export deterministic sprite sheets & Aseprite JSON from PixelVfxStudio, explore the 64-BIT floating island, and enjoy 9 museum paintings."}
           </p>
         ),
       },
@@ -351,7 +373,7 @@ export function WorldPage() {
       </section>
 
       {/* 2B. PIXEL SCENE COMPOSER (DRAG-AND-DROP LIVING STUDIO) */}
-      <section id="composer" className="scroll-mt-20 space-y-4">
+      <section id="composer" className="scroll-mt-20 space-y-4 [content-visibility:auto] [contain-intrinsic-size:auto_700px]">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1">
             <Badge variant="accent">NEW · 64-BIT LIVING STUDIO</Badge>
@@ -382,7 +404,7 @@ export function WorldPage() {
       </section>
 
       {/* 3. PIXEL WORLD STAGE */}
-      <section className="space-y-4">
+      <section className="space-y-4 [content-visibility:auto] [contain-intrinsic-size:auto_700px]">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1">
             <h2 className="nb-font-display text-2xl font-bold leading-snug">
@@ -413,7 +435,7 @@ export function WorldPage() {
       </section>
 
       {/* 4. PIXEL TERRARIUM + SPRITE & CRITTER EXPORTER GALLERY */}
-      <section id="terrarium" className="scroll-mt-20 space-y-6">
+      <section id="terrarium" className="scroll-mt-20 space-y-6 [content-visibility:auto] [contain-intrinsic-size:auto_700px]">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1">
             <h2 className="nb-font-display text-2xl font-bold">
@@ -611,7 +633,7 @@ export function WorldPage() {
       </section>
 
       {/* 4B. 36 PIXEL STAMP GALLERY (32px / 64px) */}
-      <section id="stamps" className="scroll-mt-20 space-y-5">
+      <section id="stamps" className="scroll-mt-20 space-y-5 [content-visibility:auto] [contain-intrinsic-size:auto_700px]">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1">
             <Badge variant="accent">NEW · 36 STAMPS · 32PX / 64PX</Badge>
@@ -641,20 +663,20 @@ export function WorldPage() {
         />
       </section>
 
-      {/* 5. ANIMATED PIXEL PAINTING GALLERY */}
-      <section id="paintings" className="scroll-mt-20 space-y-5">
+      {/* 5. ANIMATED 9-PIECE PIXEL PAINTING GALLERY (64-BIT) */}
+      <section id="paintings" className="scroll-mt-20 space-y-5 [content-visibility:auto] [contain-intrinsic-size:auto_700px]">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1">
-            <Badge variant="outline">MUSEUM PIXEL GALLERY</Badge>
+            <Badge variant="accent">MUSEUM PIXEL GALLERY · 9 × 64-BIT</Badge>
             <h2 className="nb-font-display text-2xl font-bold leading-snug">
               {isVi
-                ? "6. Triển Lãm Tranh Pixel Động (PixelPainting)"
-                : "6. Animated Pixel Painting Gallery (PixelPainting)"}
+                ? "6. Phòng Tranh Pixel Động — Trọn Bộ 9 Tác Phẩm 64-BIT"
+                : "6. Museum Pixel Painting Gallery — All 9 64-BIT Studies"}
             </h2>
             <p className="max-w-2xl text-xs text-[var(--nb-muted)] sm:text-sm">
               {isVi
-                ? "Bốn tác phẩm nghệ thuật 64-bit chuyển động được vẽ bằng thuật toán Bayer 4×4: Vũ Trụ Mặt Trời, Mặt Trăng Chuyển Pha 3D xoay đều, Phế Tích Đón Nắng và Cầu Sóng Lục Giác."
-                : "Four museum-framed 64-bit procedural animations painted with Bayer 4×4 dithering: Solar Cosmos, 3D rotating Lunar Phase, Sunlit Ruins, and Hex Wave Orb."}
+                ? "Chọn nhanh đủ 9 tác phẩm 64-bit chuyển động vẽ bằng Bayer 4×4 trên khung trưng bày chính (mặc định mở Biển Nhật Nguyệt) cùng 3 bức thần thoại/vũ trụ nổi bật phía dưới."
+                : "Switch smoothly across all 9 Bayer 4×4 animated 64-bit paintings inside the hero frame (opening on Sun & Moon Sea) alongside 3 highlighted mythic/cosmic studies below."}
             </p>
           </div>
           <Link to="/docs/components/pixel-painting" className="no-underline">
@@ -664,60 +686,100 @@ export function WorldPage() {
           </Link>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-2">
-          <div className="min-w-0">
-            <PixelPainting
-              scene="solar-cosmos"
-              bitDepth="64bit"
-              framed
-              interactiveSwitcher={false}
-              locale={isVi ? "vi" : "en"}
-            />
+        {/* Hero Featured Painting Frame + 3×3 Switcher */}
+        <div className="nb-frame space-y-4 bg-[var(--nb-surface)] p-4 sm:p-5">
+          <div className="grid items-start gap-5 lg:grid-cols-12">
+            <div className="min-w-0 lg:col-span-7">
+              <PixelPainting
+                scene={featuredPainting}
+                onSceneChange={setFeaturedPainting}
+                bitDepth="64bit"
+                framed
+                interactiveSwitcher={false}
+                locale={isVi ? "vi" : "en"}
+              />
+            </div>
+
+            <div className="min-w-0 space-y-3 lg:col-span-5">
+              <div className="flex items-center justify-between gap-2 border-b-2 border-[var(--nb-border)]/30 pb-2">
+                <span className="nb-font-display text-xs font-bold uppercase tracking-wider text-[var(--nb-muted)]">
+                  {isVi ? "Chọn tranh (3×3 · Đủ 9 bức)" : "Select study (3×3 · All 9)"}
+                </span>
+                <Badge variant="outline" className="font-mono text-[10px]">
+                  64-BIT
+                </Badge>
+              </div>
+              <div
+                role="group"
+                aria-label={isVi ? "Chọn 1 trong 9 bức tranh pixel" : "Select one of 9 pixel paintings"}
+                className="grid grid-cols-3 gap-2"
+              >
+                {PAINTING_GALLERY_ITEMS.map((item) => {
+                  const active = featuredPainting === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => {
+                        setFeaturedPainting(item.id);
+                        playSound("click");
+                      }}
+                      className={`nb-interactive flex min-h-[62px] cursor-pointer flex-col items-start justify-between border-2 p-2 text-left transition-colors ${
+                        active
+                          ? "border-[var(--nb-border)] bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
+                          : "border-[var(--nb-border)]/50 bg-[var(--nb-surface-alt)] text-[var(--nb-fg)] hover:border-[var(--nb-border)]"
+                      }`}
+                    >
+                      <span className="font-mono text-[9px] font-bold opacity-80">
+                        NO.{item.no}
+                      </span>
+                      <span className="nb-font-display text-[10px] font-bold leading-tight">
+                        {isVi ? item.vi : item.en}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-[11px] leading-relaxed text-[var(--nb-muted)]">
+                {isVi
+                  ? "Mẹo: Bấm thẳng các ô 01–09 để chuyển cảnh tức thì mà vẫn giữ trang cuộn siêu nhẹ mượt."
+                  : "Tip: Click plates 01–09 to switch scenes inside a single live 64-bit canvas, keeping scroll ultra smooth."}
+              </p>
+            </div>
           </div>
-          <div className="min-w-0">
-            <PixelPainting
-              scene="lunar-orbit"
-              bitDepth="64bit"
-              framed
-              interactiveSwitcher={false}
-              locale={isVi ? "vi" : "en"}
-            />
-          </div>
-          <div className="min-w-0">
-            <PixelPainting
-              scene="sunlit-ruins"
-              bitDepth="64bit"
-              framed
-              interactiveSwitcher={false}
-              locale={isVi ? "vi" : "en"}
-            />
-          </div>
-          <div className="min-w-0">
-            <PixelPainting
-              scene="hex-wave-orb"
-              bitDepth="64bit"
-              framed
-              interactiveSwitcher={false}
-              locale={isVi ? "vi" : "en"}
-            />
-          </div>
+        </div>
+
+        {/* 3 Highlighted Mythic / Cosmic Paintings */}
+        <div className="grid gap-5 md:grid-cols-3">
+          {(["saturn-rings", "world-tree-star", "sky-island"] as const).map((sceneId) => (
+            <div key={sceneId} className="min-w-0">
+              <PixelPainting
+                scene={sceneId}
+                bitDepth="64bit"
+                framed
+                interactiveSwitcher={false}
+                locale={isVi ? "vi" : "en"}
+              />
+            </div>
+          ))}
         </div>
       </section>
 
       {/* 6. PROCEDURAL PIXEL VFX STUDIO & FLOATING ISOMETRIC WEATHER */}
-      <section id="vfx-iso" className="scroll-mt-20 space-y-5">
+      <section id="vfx-iso" className="scroll-mt-20 space-y-5 [content-visibility:auto] [contain-intrinsic-size:auto_700px]">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1">
-            <Badge variant="accent">VFX PIPELINE & ISOMETRIC DIORAMA</Badge>
+            <Badge variant="accent">16 VFX + ASEPRITE JSON &amp; 64-BIT ISOMETRIC</Badge>
             <h2 className="nb-font-display text-2xl font-bold leading-snug">
               {isVi
-                ? "7. Pixel VFX Studio & Đảo Nổi Isometric"
-                : "7. Procedural VFX Studio & Floating Isometric Island"}
+                ? "7. Pixel VFX Studio (16 Hiệu Ứng) & Đảo Bay Isometric 64-BIT"
+                : "7. Procedural VFX Studio (16 Effects) & 64-BIT Isometric Island"}
             </h2>
             <p className="max-w-2xl text-xs text-[var(--nb-muted)] sm:text-sm">
               {isVi
-                ? "Thử nghiệm 6 hiệu ứng VFX hạt với pipeline 6 bước và xuất sprite-sheet PNG trực tiếp — cạnh bên là sa bàn thời tiết đảo nổi isometric 32-bit."
-                : "Tweak 6 deterministic seeded VFX effects across a 6-stage pipeline with instant PNG sprite-sheet export beside a 32-bit floating isometric island."}
+                ? "Thử nghiệm 16 hiệu ứng VFX hạt qua 4 nhóm (Nguyên tố, Chiến đấu, Phép thuật, Arcade) kèm pipeline 6 bước, xuất PNG & Aseprite JSON — cạnh bên là sa bàn Đảo Bay Isometric 64-BIT có thác nước đổ mới đại tu."
+                : "Explore 16 deterministic VFX effects across Elements, Combat, Arcane, and Arcade with PNG & Aseprite JSON export beside the overhauled 64-BIT floating isometric island with cascading waterfall."}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -746,8 +808,8 @@ export function WorldPage() {
           <div className="min-w-0 xl:col-span-5">
             <PixelIsometricWeather
               defaultCondition="rain"
-              bitDepth="32bit"
-              location={isVi ? "Đảo Nổi · Sa Pa" : "Sky Island · Kyoto"}
+              bitDepth="64bit"
+              location={isVi ? "Đảo Bay · Sa Pa" : "Sky Island · Kyoto"}
               locale={isVi ? "vi" : "en"}
               interactive
             />
@@ -755,12 +817,100 @@ export function WorldPage() {
         </div>
       </section>
 
+      {/* 6B. CREATIVE PIXEL STUDIO (PHASE 11) */}
+      <section id="creative-studio" className="scroll-mt-20 space-y-5 [content-visibility:auto] [contain-intrinsic-size:auto_700px]">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1">
+            <Badge variant="accent">NEW · CREATIVE PIXEL STUDIO</Badge>
+            <h2 className="nb-font-display text-2xl font-bold leading-snug">
+              {isVi
+                ? "8. Creative Pixel Studio — Vẽ Sprite, Synth 8-Bit & Đồng Hồ Tập Trung"
+                : "8. Creative Pixel Studio — Sprite Editor, 8-Bit Synth & Focus Timer"}
+            </h2>
+            <p className="max-w-2xl text-xs text-[var(--nb-muted)] sm:text-sm">
+              {isVi
+                ? "Ba công cụ sáng tạo chạy thẳng trong trình duyệt không cần asset ngoài: trình vẽ sprite xuất PNG/SVG/Aseprite/JSX, bộ synth Web Audio 8-bit kèm dao động ký 60fps và đồng hồ Pomodoro dither Bayer."
+                : "Three zero-asset browser creation tools: a multi-frame sprite editor (PNG/SVG/Aseprite/JSX export), a live Web Audio 8-bit synth with 60fps oscilloscope, and a Bayer-dithered Pomodoro timer."}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/docs/components/pixel-sprite-editor" className="no-underline">
+              <Button size="sm" variant="outline">
+                Sprite Docs <ChevronRightIcon size={13} />
+              </Button>
+            </Link>
+            <Link to="/docs/components/pixel-sound-studio" className="no-underline">
+              <Button size="sm" variant="outline">
+                Sound Docs <ChevronRightIcon size={13} />
+              </Button>
+            </Link>
+            <Link to="/docs/components/pixel-focus-timer" className="no-underline">
+              <Button size="sm" variant="outline">
+                Timer Docs <ChevronRightIcon size={13} />
+              </Button>
+            </Link>
+          </div>
+        </div>
+
+        <div className="space-y-6">
+          <div className="min-w-0 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="nb-font-display text-xs font-bold uppercase text-[var(--nb-muted)]">
+                PixelSpriteEditor
+              </span>
+              <Link to="/docs/components/pixel-sprite-editor" className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--nb-accent)] no-underline hover:underline">
+                Docs <ChevronRightIcon size={12} />
+              </Link>
+            </div>
+            <PixelSpriteEditor
+              defaultSize={16}
+              defaultStarter="heart"
+              defaultPalette="pico8"
+              locale={isVi ? "vi" : "en"}
+            />
+          </div>
+
+          <div className="grid items-start gap-6 xl:grid-cols-12">
+            <div className="min-w-0 space-y-2 xl:col-span-7">
+              <div className="flex items-center justify-between gap-2">
+                <span className="nb-font-display text-xs font-bold uppercase text-[var(--nb-muted)]">
+                  PixelSoundStudio
+                </span>
+                <Link to="/docs/components/pixel-sound-studio" className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--nb-accent)] no-underline hover:underline">
+                  Docs <ChevronRightIcon size={12} />
+                </Link>
+              </div>
+              <PixelSoundStudio
+                defaultPreset="coin"
+                locale={isVi ? "vi" : "en"}
+              />
+            </div>
+
+            <div className="min-w-0 space-y-2 xl:col-span-5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="nb-font-display text-xs font-bold uppercase text-[var(--nb-muted)]">
+                  PixelFocusTimer
+                </span>
+                <Link to="/docs/components/pixel-focus-timer" className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--nb-accent)] no-underline hover:underline">
+                  Docs <ChevronRightIcon size={12} />
+                </Link>
+              </div>
+              <PixelFocusTimer
+                defaultMode="focus"
+                defaultVisual="hourglass"
+                locale={isVi ? "vi" : "en"}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 7. TACTILE PIXEL DELIGHT LAB */}
-      <section id="tactile" className="scroll-mt-20 space-y-6">
+      <section id="tactile" className="scroll-mt-20 space-y-6 [content-visibility:auto] [contain-intrinsic-size:auto_700px]">
         <div className="space-y-1">
           <Badge variant="outline">TACTILE PIXEL DELIGHT</Badge>
           <h2 className="nb-font-display text-2xl font-bold">
-            {isVi ? "8. Phòng Thí Nghiệm Tactile Pixel" : "8. Tactile Pixel Delight Lab"}
+            {isVi ? "9. Phòng Thí Nghiệm Tactile Pixel" : "9. Tactile Pixel Delight Lab"}
           </h2>
           <p className="text-xs text-[var(--nb-muted)] sm:text-sm">{t.world.tactileSubtitle}</p>
         </div>
@@ -799,14 +949,14 @@ export function WorldPage() {
           />
           <DotMatrixCard
             title={isVi ? "MỤC REGISTRY" : "REGISTRY"}
-            subtitle="v0.8.0"
-            value="84"
+            subtitle="v0.9.0"
+            value="87"
             unit="ITEMS"
             chartType="bars"
             bars={[2, 3, 4, 5, 6, 7, 8, 9, 10, 10]}
             accent
             footerLeft="43 UI"
-            footerRight="38 BLK"
+            footerRight="41 BLK"
           />
         </div>
 
@@ -922,14 +1072,14 @@ export function WorldPage() {
       </section>
 
       {/* 8. ANIMATED 32-BIT PIXEL SCENIC FOOTER SHOWCASE */}
-      <section id="scenic-footer" className="scroll-mt-20 space-y-4">
+      <section id="scenic-footer" className="scroll-mt-20 space-y-4 [content-visibility:auto] [contain-intrinsic-size:auto_700px]">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1">
             <Badge variant="accent">ANIMATED 32-BIT SCENIC FOOTER</Badge>
             <h2 className="nb-font-display text-2xl font-bold leading-snug">
               {isVi
-                ? "9. Footer Phong Cảnh Pixel Động (PixelScenicFooter)"
-                : "9. Animated Scenic Footer (PixelScenicFooter)"}
+                ? "10. Footer Phong Cảnh Pixel Động (PixelScenicFooter)"
+                : "10. Animated Scenic Footer (PixelScenicFooter)"}
             </h2>
             <p className="max-w-2xl text-xs text-[var(--nb-muted)] sm:text-sm">
               {isVi

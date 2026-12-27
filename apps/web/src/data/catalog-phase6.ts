@@ -163,8 +163,8 @@ export const PHASE6_BLOCKS: readonly CatalogItem[] = [
     isNew: true,
     exportsList: ["PixelVfxStudio", "PixelVfxCanvas", "renderPixelVfxFrame"],
     summary: {
-      en: "Deterministic seeded pixel VFX sprite-sheet studio (Fusion Core, Fire, Smoke, Sparks, Magic, Water Splash) with a 6-stage procedural pipeline and strip/grid PNG export.",
-      vi: "Studio tạo hiệu ứng VFX pixel theo seed (Lõi Hợp Nhất, Lửa, Khói, Tia Lửa, Phép Thuật, Nước Bắn) kèm pipeline xử lý 6 bước và xuất sprite-sheet PNG dạng strip/grid.",
+      en: "Deterministic seeded pixel VFX sprite-sheet studio (16 effects across Elements, Combat, Arcane & Arcade) with a 6-stage procedural pipeline, strip/grid PNG export, and Aseprite-compatible JSON atlas.",
+      vi: "Studio tạo hiệu ứng VFX pixel theo seed (16 hiệu ứng qua 4 nhóm Nguyên tố, Chiến đấu, Phép thuật & Arcade) kèm pipeline 6 bước, xuất sprite-sheet PNG strip/grid và Aseprite JSON atlas.",
     },
     dependencies: ["clsx", "tailwind-merge"],
     registryDependencies: ["nibble-styles", "nibble-provider"],
@@ -172,11 +172,11 @@ export const PHASE6_BLOCKS: readonly CatalogItem[] = [
     props: [
       {
         name: "defaultEffect",
-        type: '"fusion-core" | "fire" | "smoke" | "sparks" | "magic" | "water-splash"',
+        type: '"fusion-core" | "fire" | "smoke" | "water-splash" | "frost-nova" | "lightning-strike" | "sparks" | "explosion" | "slash-arc" | "magic" | "black-hole" | "arcane-portal" | "healing-ring" | "coin-burst" | "confetti-pop" | "glitch-wipe"',
         defaultValue: '"fusion-core"',
         description: {
-          en: "Initial procedural VFX simulation preset.",
-          vi: "Hiệu ứng mô phỏng VFX khởi tạo mặc định.",
+          en: "Initial procedural VFX simulation preset (16 total across 4 categories).",
+          vi: "Hiệu ứng mô phỏng VFX khởi tạo mặc định (đủ 16 hiệu ứng thuộc 4 nhóm).",
         },
       },
       {
@@ -216,12 +216,12 @@ export const PHASE6_BLOCKS: readonly CatalogItem[] = [
         },
       },
       {
-        name: "onExport / locale",
-        type: 'callback / "en" | "vi"',
-        defaultValue: 'undefined / "en"',
+        name: "onExport / onExportAtlas / locale",
+        type: 'callback / callback / "en" | "vi"',
+        defaultValue: 'undefined / undefined / "en"',
         description: {
-          en: "Receives exported PNG dataUrl, layout format, and metadata; switches EN/VI UI copy.",
-          vi: "Nhận dataUrl ảnh PNG đã xuất kèm metadata; hỗ trợ giao diện song ngữ EN/VI.",
+          en: "Receives exported PNG dataUrl or Aseprite-compatible JSON atlas + metadata; switches EN/VI UI copy.",
+          vi: "Nhận dataUrl ảnh PNG hoặc JSON atlas chuẩn Aseprite kèm metadata; hỗ trợ song ngữ EN/VI.",
         },
       },
     ],
@@ -233,8 +233,8 @@ export const PHASE6_BLOCKS: readonly CatalogItem[] = [
     isNew: true,
     exportsList: ["PixelIsometricWeather"],
     summary: {
-      en: "32-bit floating isometric pixel island weather diorama with cottage, swaying trees, glowing lamp, hourly temperature curve, and 5-day forecast.",
-      vi: "Sa bàn thời tiết đảo nổi isometric 32-bit gồm nhà gỗ, cây đung đưa, đèn đường phát sáng, biểu đồ nhiệt độ theo giờ và dự báo 5 ngày.",
+      en: "64-bit Studio Ghibli-inspired floating isometric pixel island weather diorama with cascading waterfall, curved-roof cottage, seasonal swaying trees, Tōrō lantern, volumetric cloud sea, hourly curve, and 5-day forecast.",
+      vi: "Sa bàn thời tiết đảo nổi isometric 64-bit cảm hứng Ghibli với thác nước đổ xuống biển mây, nhà gỗ mái cong, cây đung đưa theo mùa, đèn Tōrō, biểu đồ nhiệt độ theo giờ và dự báo 5 ngày.",
     },
     dependencies: ["clsx", "tailwind-merge"],
     registryDependencies: ["nibble-styles", "nibble-provider"],
@@ -251,11 +251,11 @@ export const PHASE6_BLOCKS: readonly CatalogItem[] = [
       },
       {
         name: "bitDepth",
-        type: '"8bit" | "16bit" | "32bit"',
-        defaultValue: '"32bit"',
+        type: '"8bit" | "16bit" | "32bit" | "64bit"',
+        defaultValue: '"64bit"',
         description: {
-          en: "Logical pixel rendering resolution (160×120, 224×168, or 320×240).",
-          vi: "Độ phân giải pixel logic (160×120, 224×168 hoặc 320×240).",
+          en: "Logical pixel rendering resolution up to crisp 64-BIT HD.",
+          vi: "Độ phân giải pixel logic lên tới chuẩn 64-BIT sắc nét.",
         },
       },
       {
@@ -294,8 +294,8 @@ export const PHASE6_BLOCKS: readonly CatalogItem[] = [
     isNew: true,
     exportsList: ["PixelPainting"],
     summary: {
-      en: "Museum-framed 32-bit animated pixel art paintings (Solar Cosmos, Sunlit Ruins, Hex Wave Orb) painted procedurally with Bayer 4×4 dithering.",
-      vi: "Tranh pixel nghệ thuật đóng khung bảo tàng 32-bit chuyển động (Vũ Trụ Mặt Trời, Phế Tích Đón Nắng, Cầu Sóng Lục Giác) vẽ bằng Bayer 4×4 dithering.",
+      en: "Museum-framed 64-bit animated pixel art gallery featuring 9 Bayer 4×4 procedural paintings: Solar Cosmos, Lunar Phase, Saturn & Rings, World Tree, Sky Island, Eclipse Citadel, Sunlit Ruins, Hex Wave Orb, and Sun & Moon Sea.",
+      vi: "Bộ sưu tập 9 tranh pixel động 64-bit đóng khung bảo tàng vẽ bằng Bayer 4×4: Vũ Trụ Mặt Trời, Mặt Trăng Chuyển Pha, Sao Thổ & Vành Đai, Cây Thế Giới, Đảo Thiên Không, Tháp Nhật Thực, Phế Tích Đón Nắng, Cầu Sóng Lục Giác và Biển Nhật Nguyệt.",
     },
     dependencies: ["clsx", "tailwind-merge"],
     registryDependencies: ["nibble-styles", "nibble-provider"],
@@ -303,20 +303,20 @@ export const PHASE6_BLOCKS: readonly CatalogItem[] = [
     props: [
       {
         name: "scene / defaultScene",
-        type: '"solar-cosmos" | "sunlit-ruins" | "hex-wave-orb"',
+        type: '"solar-cosmos" | "lunar-orbit" | "saturn-rings" | "world-tree-star" | "sky-island" | "eclipse-citadel" | "sunlit-ruins" | "hex-wave-orb" | "twin-horizon-sea"',
         defaultValue: '"solar-cosmos"',
         description: {
-          en: "Selects which museum study canvas is displayed.",
-          vi: "Chọn tác phẩm tranh pixel động được trưng bày.",
+          en: "Selects which of the 9 museum study canvases is displayed.",
+          vi: "Chọn 1 trong 9 tác phẩm tranh pixel động được trưng bày.",
         },
       },
       {
         name: "bitDepth / defaultBitDepth",
-        type: '"8bit" | "16bit" | "32bit"',
-        defaultValue: '"32bit"',
+        type: '"8bit" | "16bit" | "32bit" | "64bit"',
+        defaultValue: '"64bit"',
         description: {
-          en: "Pixel granularity of the painting canvas (144×90, 224×140, or 320×200).",
-          vi: "Độ mịn pixel của bức tranh (144×90, 224×140 hoặc 320×200).",
+          en: "Pixel granularity of the painting canvas (8-BIT through 64-BIT HD).",
+          vi: "Độ mịn pixel của bức tranh (từ 8-BIT đến 64-BIT HD).",
         },
       },
       {

@@ -88,10 +88,20 @@ export const PHASE8_BLOCKS: readonly CatalogItem[] = [
     title: "Pixel RPG Studio Portfolio",
     kind: "block",
     isNew: true,
-    exportsList: ["TemplateRpgPortfolio", "PortfolioDialogNodeId", "TemplateRpgPortfolioProps"],
+    exportsList: [
+      "TemplateRpgPortfolio",
+      "TemplateSaturnPortfolio",
+      "TemplateWorldTreePortfolio",
+      "TemplateSkyIslandPortfolio",
+      "TemplateLunarPortfolio",
+      "RPG_PORTFOLIO_EDITIONS",
+      "RpgPortfolioEdition",
+      "PortfolioDialogNodeId",
+      "TemplateRpgPortfolioProps",
+    ],
     summary: {
-      en: "Exhibition-grade indie developer & pixel studio portfolio uniting PixelLivingCard hero, branching RpgDialog bio, StatBar skill tree, InventoryGrid stack, PixelPainting gallery, PixelCardDeck quests, and animated PixelScenicFooter.",
-      vi: "Trang Portfolio Indie Studio đẳng cấp triển lãm kết hợp hero PixelLivingCard, hội thoại rẽ nhánh RpgDialog, cây kỹ năng StatBar, túi công nghệ InventoryGrid, phòng tranh PixelPainting, PixelCardDeck và footer động PixelScenicFooter.",
+      en: "Multi-edition cosmic & mythic pixel RPG studio portfolio with 5 switchable realms (Sakura Forge, Saturn Observatory, World Tree Cosmos, Sky Island Citadel, Lunar Sanctum), PixelLivingCard hero, branching RpgDialog bio, StatBar skill tree, InventoryGrid stack, 64-BIT PixelPainting gallery, and animated PixelScenicFooter.",
+      vi: "Trang Portfolio Indie Studio đa phiên bản với 5 Realms Vũ Trụ/Thần Thoại (Sakura Forge, Saturn Observatory, World Tree Cosmos, Sky Island Citadel, Lunar Sanctum), hero PixelLivingCard, hội thoại rẽ nhánh RpgDialog, cây kỹ năng StatBar, InventoryGrid, phòng tranh 64-BIT PixelPainting và PixelScenicFooter.",
     },
     dependencies: ["clsx", "tailwind-merge"],
     registryDependencies: [
@@ -117,6 +127,24 @@ export const PHASE8_BLOCKS: readonly CatalogItem[] = [
       "--nb-accent-fg",
     ],
     props: [
+      {
+        name: "edition / defaultEdition",
+        type: '"sakura-forge" | "saturn-observatory" | "world-tree-cosmos" | "sky-island-citadel" | "lunar-sanctum"',
+        defaultValue: '"sakura-forge"',
+        description: {
+          en: "Selects which of the 5 cosmic/mythic RPG portfolio realm editions is active.",
+          vi: "Chọn 1 trong 5 phiên bản Vũ Trụ/Thần Thoại cho trang portfolio RPG.",
+        },
+      },
+      {
+        name: "showEditionSwitcher",
+        type: "boolean",
+        defaultValue: "true",
+        description: {
+          en: "Displays the compact 5-realm switcher bar below the portfolio header.",
+          vi: "Hiển thị thanh chọn nhanh 5 Realms ngay dưới header portfolio.",
+        },
+      },
       {
         name: "locale",
         type: '"en" | "vi"',

@@ -73,7 +73,7 @@ export function SearchModal({
       },
       { id: "page-icons", title: t.icons.title, subtitle: "/docs/icons", to: "/docs/icons" },
       { id: "page-skills", title: "AI Skills & MCP", subtitle: "/docs/skills — Skills Pack & stdio MCP", to: "/docs/skills" },
-      { id: "page-world", title: t.nav.world, subtitle: "/world — 24h Worlds, VFX, Isometric & Flora", to: "/world" },
+      { id: "page-world", title: t.nav.world, subtitle: "/world — 9 Paintings, 16 VFX, Creative Studio & Flora", to: "/world" },
       { id: "page-themes", title: t.nav.themeStudio, subtitle: "/themes", to: "/themes" },
     ];
 
