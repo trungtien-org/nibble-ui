@@ -122,6 +122,25 @@ const PHASE11_NAMES = new Set([
   "pixel-focus-timer",
 ]);
 
+const PHASE12_NAMES = new Set([
+  "resizable",
+  "carousel",
+  "drawer",
+  "hover-card",
+  "scroll-area",
+  "collapsible",
+  "input-group",
+  "layout-primitives",
+  "pixel-palette-picker",
+  "pixel-export-panel",
+  "pixel-project-checklist",
+  "pixel-prompt-library",
+  "pixel-speech-bubble",
+  "pixel-questionnaire",
+  "pixel-execution-trace",
+  "pixel-full-chat",
+]);
+
 const DENSITY_PX: Record<NibbleDensity, string> = {
   micro: "1px",
   crisp: "2px",
@@ -178,6 +197,15 @@ const LazyPhase11Stage = React.lazy(() =>
   import("./Phase11Demos").then((m) => ({
     default: function Phase11StageInner({ name }: { name: string }) {
       const demo = m.usePhase11Demo(name);
+      return <ManagedStageView demo={demo} name={name} />;
+    },
+  })),
+);
+
+const LazyPhase12Stage = React.lazy(() =>
+  import("./Phase12Demos").then((m) => ({
+    default: function Phase12StageInner({ name }: { name: string }) {
+      const demo = m.usePhase12Demo(name);
       return <ManagedStageView demo={demo} name={name} />;
     },
   })),
@@ -256,6 +284,19 @@ export interface DemoRenderResult {
 }
 
 export function PreviewStage({ name }: { name: string }) {
+  if (PHASE12_NAMES.has(name)) {
+    return (
+      <React.Suspense
+        fallback={
+          <div className="nb-frame flex min-h-[280px] items-center justify-center p-8 text-xs font-bold text-[var(--nb-muted)]">
+            Loading demo...
+          </div>
+        }
+      >
+        <LazyPhase12Stage name={name} />
+      </React.Suspense>
+    );
+  }
   if (PHASE11_NAMES.has(name)) {
     return (
       <React.Suspense

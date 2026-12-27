@@ -399,7 +399,7 @@ function renderThumbnail(name: string): React.ReactNode {
     case "alert":
       return (
         <div className="nb-frame w-48 border-l-4 border-l-[var(--nb-success)] bg-[var(--nb-surface)] px-2.5 py-2 text-[10px] font-bold">
-          ✓ Synced 87 items!
+          ✓ Synced 103 items!
         </div>
       );
     case "alert-dialog":
@@ -782,6 +782,142 @@ function renderThumbnail(name: string): React.ReactNode {
         <div className="nb-frame flex items-center gap-2 bg-gradient-to-b from-[#132215] via-[#15803d] to-[#4ade80] px-3.5 py-2.5 text-[10px] font-bold text-white">
           <span>OPS APP</span>
           <span className="border border-white/50 bg-black/35 px-1.5 py-0.5 text-[9px]">DASHBOARD</span>
+        </div>
+      );
+    case "resizable":
+      return (
+        <div className="nb-frame flex h-12 w-48 overflow-hidden text-[9px] font-bold">
+          <div className="flex w-20 items-center justify-center bg-[var(--nb-surface-alt)]">A</div>
+          <div className="w-1.5 bg-[var(--nb-accent)]" />
+          <div className="flex flex-1 items-center justify-center bg-[var(--nb-surface)]">B</div>
+        </div>
+      );
+    case "carousel":
+      return (
+        <div className="flex flex-col items-center gap-2">
+          <div className="nb-frame flex h-10 w-44 items-center justify-between bg-[var(--nb-surface)] px-2 text-[10px] font-bold">
+            <span>‹</span><span>SLIDE 1/3</span><span>›</span>
+          </div>
+          <div className="flex gap-1">
+            <span className="h-2 w-5 bg-[var(--nb-accent)]" />
+            <span className="h-2 w-2 bg-[var(--nb-border)]/40" />
+            <span className="h-2 w-2 bg-[var(--nb-border)]/40" />
+          </div>
+        </div>
+      );
+    case "drawer":
+      return (
+        <div className="nb-frame relative h-14 w-44 overflow-hidden bg-[var(--nb-surface-alt)]">
+          <div className="absolute inset-x-0 bottom-0 h-9 border-t-2 border-[var(--nb-border)] bg-[var(--nb-surface)] px-2 pt-1 text-[9px] font-bold">
+            <div className="mx-auto mb-1 h-1 w-8 bg-[var(--nb-border)]/50" />
+            <span>DRAWER</span>
+          </div>
+        </div>
+      );
+    case "hover-card":
+      return (
+        <div className="flex flex-col items-center gap-1">
+          <div className="nb-frame px-2.5 py-1 text-[9px] font-bold">@nibble-ui</div>
+          <span className="text-[9px] underline text-[var(--nb-accent)]">Hover trigger</span>
+        </div>
+      );
+    case "scroll-area":
+      return (
+        <div className="nb-frame flex h-14 w-44 gap-1 bg-[var(--nb-surface)] p-1.5 text-[9px] font-mono">
+          <div className="flex-1 space-y-1">
+            <div className="h-2.5 w-full bg-[var(--nb-surface-alt)]" />
+            <div className="h-2.5 w-4/5 bg-[var(--nb-surface-alt)]" />
+            <div className="h-2.5 w-full bg-[var(--nb-surface-alt)]" />
+          </div>
+          <div className="w-1.5 bg-[var(--nb-surface-alt)]"><div className="h-5 w-full bg-[var(--nb-accent)]" /></div>
+        </div>
+      );
+    case "collapsible":
+      return (
+        <div className="nb-frame w-44 overflow-hidden text-[9px]">
+          <div className="flex justify-between bg-[var(--nb-surface-alt)] px-2 py-1 font-bold">
+            <span>Details</span><span>[-]</span>
+          </div>
+          <div className="px-2 py-1 text-[var(--nb-muted)]">Expanded content</div>
+        </div>
+      );
+    case "input-group":
+      return (
+        <div className="nb-frame flex w-48 overflow-hidden text-[9px] font-bold">
+          <span className="border-r border-[var(--nb-border)] bg-[var(--nb-surface-alt)] px-2 py-1.5">⌘</span>
+          <span className="flex-1 px-2 py-1.5 text-[var(--nb-muted)]">registry.json</span>
+          <span className="bg-[var(--nb-accent)] px-2 py-1.5 text-[var(--nb-accent-fg)]">GO</span>
+        </div>
+      );
+    case "layout-primitives":
+      return (
+        <div className="flex w-44 flex-col items-center gap-2 text-[9px] font-bold">
+          <div className="nb-surface px-2.5 py-1">16:9</div>
+          <div className="h-0.5 w-full border-t-2 border-dotted border-[var(--nb-border)]" />
+          <span className="bg-[var(--nb-accent)] px-1.5 py-0.5 text-[var(--nb-accent-fg)]">MARKER</span>
+        </div>
+      );
+    case "pixel-palette-picker":
+      return (
+        <div className="nb-frame flex flex-col gap-1.5 bg-[var(--nb-surface)] p-2.5">
+          <div className="flex gap-1">
+            {["#2d1b2e", "#574b67", "#e86a73", "#f6c28b", "#38bdf8"].map((c) => (
+              <span key={c} className="h-5 w-5 border border-[var(--nb-border)]" style={{ backgroundColor: c }} />
+            ))}
+          </div>
+          <span className="font-mono text-[9px] font-bold text-[var(--nb-muted)]">.GPL · CSS · JSON</span>
+        </div>
+      );
+    case "pixel-export-panel":
+      return (
+        <div className="nb-frame flex items-center gap-2 bg-[var(--nb-surface)] px-3 py-2 text-[9px] font-bold">
+          <span className="bg-[var(--nb-accent)] px-1.5 py-0.5 text-[var(--nb-accent-fg)]">PNG</span>
+          <span>SVG</span><span>CSS</span><span>4×</span>
+        </div>
+      );
+    case "pixel-project-checklist":
+      return (
+        <div className="nb-frame w-44 space-y-1 bg-[var(--nb-surface)] p-2 text-[9px] font-bold">
+          <div className="text-[var(--nb-success)]">[x] Sketch 16×16</div>
+          <div className="text-[var(--nb-muted)]">[ ] Export PNG</div>
+        </div>
+      );
+    case "pixel-prompt-library":
+      return (
+        <div className="nb-frame flex items-center gap-1.5 bg-[var(--nb-surface)] px-3 py-2 text-[9px] font-bold">
+          <span className="border border-[var(--nb-border)] bg-[var(--nb-surface-alt)] px-1.5 py-0.5">64-bit</span>
+          <span className="border border-[var(--nb-border)] bg-[var(--nb-accent)] px-1.5 py-0.5 text-[var(--nb-accent-fg)]">BAYER</span>
+        </div>
+      );
+    case "pixel-speech-bubble":
+      return (
+        <div className="flex w-44 flex-col gap-1 text-[9px] font-bold">
+          <div className="nb-surface w-32 px-2 py-1">Hi! Ready?</div>
+          <div className="nb-surface ml-auto w-28 bg-[var(--nb-accent)]! px-2 py-1 text-[var(--nb-accent-fg)]!">Ship it!</div>
+        </div>
+      );
+    case "pixel-questionnaire":
+      return (
+        <div className="nb-frame w-44 space-y-1 bg-[var(--nb-surface)] p-2 text-[9px] font-bold">
+          <div><span className="nb-surface mr-1 px-1">1</span>8-Bit Arcade</div>
+          <div><span className="bg-[var(--nb-accent)] mr-1 px-1 text-[var(--nb-accent-fg)]">2</span>Game Boy</div>
+        </div>
+      );
+    case "pixel-execution-trace":
+      return (
+        <div className="nb-frame w-44 space-y-1 bg-[var(--nb-surface)] p-2 font-mono text-[9px] font-bold">
+          <div className="text-[var(--nb-success)]">● Palette  180ms</div>
+          <div className="text-[var(--nb-accent)]">● Bundle   310ms</div>
+        </div>
+      );
+    case "pixel-full-chat":
+      return (
+        <div className="nb-frame flex h-14 w-48 overflow-hidden text-[9px] font-bold">
+          <div className="w-16 border-r border-[var(--nb-border)] bg-[var(--nb-surface-alt)] p-1.5">#studio</div>
+          <div className="flex flex-1 flex-col justify-between bg-[var(--nb-surface)] p-1.5">
+            <span className="truncate">Hi from Pixel Bot</span>
+            <span className="h-2.5 w-full border border-[var(--nb-border)] bg-[var(--nb-surface-alt)]" />
+          </div>
         </div>
       );
     default:

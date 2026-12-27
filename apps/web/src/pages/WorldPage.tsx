@@ -17,6 +17,7 @@ import {
   PixelCelestialCard,
   PixelCharacter,
   PixelControlCenter,
+  PixelExportPanel,
   PixelFlora,
   PixelFocusTimer,
   PixelFolder,
@@ -24,6 +25,9 @@ import {
   PixelIsometricWeather,
   PixelLiquidMeter,
   PixelPainting,
+  PixelPalettePicker,
+  PixelProjectChecklist,
+  PixelPromptLibrary,
   PixelSceneComposer,
   PixelScenicFooter,
   PixelSoundStudio,
@@ -36,6 +40,10 @@ import {
   PixelWeatherWorld,
   PixelWorld,
   SparklesIcon,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
   type NibbleDensity,
   type PixelBitDepth,
   type PixelCharacterKind,
@@ -144,7 +152,7 @@ export function WorldPage() {
     () => [
       { id: "n1", title: isVi ? "Hệ 8/16/32/64-BIT" : "8/16/32/64-BIT Engine", subtitle: "HD Bayer 4x4 Dither" },
       { id: "n2", title: isVi ? "36 Stamps + 25 Flora" : "36 Stamps + 25 Flora", subtitle: "Composer · PNG · JSX" },
-      { id: "n3", title: isVi ? "87 mục Registry" : "87 Registry Items", subtitle: "4 Templates · 12 Skills · MCP" },
+      { id: "n3", title: isVi ? "103 mục Registry" : "103 Registry Items", subtitle: "4 Templates · 12 Skills · MCP" },
     ],
     [isVi],
   );
@@ -902,6 +910,68 @@ export function WorldPage() {
               />
             </div>
           </div>
+
+          {/* Phase 12B — Pixel Studio Workflow Deck */}
+          <div className="space-y-3 border-t-2 border-[var(--nb-border)]/30 pt-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div className="space-y-1">
+                <Badge variant="outline">PHASE 12 · STUDIO WORKFLOW</Badge>
+                <h3 className="nb-font-display text-lg font-bold">
+                  {isVi
+                    ? "Quy Trình Pixel Studio — Bảng Màu, Xuất File, Checklist & Prompt"
+                    : "Pixel Studio Workflow — Palette, Export, Checklist & Prompts"}
+                </h3>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                <Link to="/docs/components/pixel-palette-picker" className="no-underline">
+                  <Button size="sm" variant="ghost">Palette</Button>
+                </Link>
+                <Link to="/docs/components/pixel-export-panel" className="no-underline">
+                  <Button size="sm" variant="ghost">Export</Button>
+                </Link>
+                <Link to="/docs/components/pixel-project-checklist" className="no-underline">
+                  <Button size="sm" variant="ghost">Checklist</Button>
+                </Link>
+                <Link to="/docs/components/pixel-prompt-library" className="no-underline">
+                  <Button size="sm" variant="ghost">Prompts</Button>
+                </Link>
+              </div>
+            </div>
+
+            <Tabs defaultValue="palette" className="w-full space-y-4">
+              <TabsList className="flex flex-wrap">
+                <TabsTrigger value="palette">
+                  {isVi ? "Bảng màu" : "Palette Picker"}
+                </TabsTrigger>
+                <TabsTrigger value="export">
+                  {isVi ? "Xuất Asset" : "Export Panel"}
+                </TabsTrigger>
+                <TabsTrigger value="checklist">
+                  {isVi ? "Checklist" : "Project Checklist"}
+                </TabsTrigger>
+                <TabsTrigger value="prompts">
+                  {isVi ? "Thư viện Prompt" : "Prompt Library"}
+                </TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="palette" className="mt-0 min-w-0">
+                <PixelPalettePicker locale={isVi ? "vi" : "en"} />
+              </TabsContent>
+              <TabsContent value="export" className="mt-0 min-w-0">
+                <div className="max-w-3xl">
+                  <PixelExportPanel locale={isVi ? "vi" : "en"} />
+                </div>
+              </TabsContent>
+              <TabsContent value="checklist" className="mt-0 min-w-0">
+                <div className="max-w-3xl">
+                  <PixelProjectChecklist locale={isVi ? "vi" : "en"} />
+                </div>
+              </TabsContent>
+              <TabsContent value="prompts" className="mt-0 min-w-0">
+                <PixelPromptLibrary locale={isVi ? "vi" : "en"} />
+              </TabsContent>
+            </Tabs>
+          </div>
         </div>
       </section>
 
@@ -949,14 +1019,14 @@ export function WorldPage() {
           />
           <DotMatrixCard
             title={isVi ? "MỤC REGISTRY" : "REGISTRY"}
-            subtitle="v0.9.0"
-            value="87"
+            subtitle="v1.0.0"
+            value="103"
             unit="ITEMS"
             chartType="bars"
             bars={[2, 3, 4, 5, 6, 7, 8, 9, 10, 10]}
             accent
-            footerLeft="43 UI"
-            footerRight="41 BLK"
+            footerLeft="51 UI"
+            footerRight="49 BLK"
           />
         </div>
 

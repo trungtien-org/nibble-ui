@@ -78,18 +78,18 @@ Use `list_components` / `search_components` in MCP or `npx @nibble-ui/cli list` 
 
 ### Base UI, Forms & Navigation (`ui`)
 - **Actions & Controls:** `button`, `action-button` (`ActionButton`, `HoldButton`), `toggle-group`, `switch`, `checkbox`, `radio-group` (`RadioGroup`, `SegmentedControl`), `slider`, `kbd`.
-- **Inputs & Forms:** `input`, `textarea`, `form-field` (`FormField`, `PasswordInput`, `SearchInput`, `NumberInput`), `select`, `combobox`, `tag-input`, `otp-input`, `secret-field`, `file-dropzone`, `calendar`, `date-picker`.
-- **Overlays & Menus:** `dialog`, `alert-dialog`, `sheet`, `popover`, `tooltip`, `dropdown-menu`, `context-menu` (`ContextMenu`, `Menubar`), `command-menu`.
-- **Layout, Feedback & Display:** `card`, `tabs`, `accordion`, `breadcrumb`, `pagination`, `alert`, `announcement-bar`, `badge`, `avatar`, `progress`, `spinner`, `toast`, `skeleton` (`Skeleton`, `EmptyState`), `animated-number` (`AnimatedNumber`, `Countdown`), `code-block` (`CodeBlock`, `JsonInspector`).
+- **Layout, Feedback & Display:** `card`, `tabs`, `accordion`, `collapsible`, `resizable`, `carousel`, `scroll-area`, `layout-primitives` (`AspectRatio`, `Divider`, `PixelMarker`), `breadcrumb`, `pagination`, `alert`, `announcement-bar`, `badge`, `avatar`, `progress`, `spinner`, `toast`, `skeleton` (`Skeleton`, `EmptyState`), `animated-number` (`AnimatedNumber`, `Countdown`), `code-block` (`CodeBlock`, `JsonInspector`).
+- **Overlays & Menus:** `dialog`, `drawer`, `alert-dialog`, `sheet`, `popover`, `hover-card`, `tooltip`, `dropdown-menu`, `context-menu` (`ContextMenu`, `Menubar`), `command-menu`.
+- **Inputs & Forms:** `input`, `input-group` (`InputGroup`, `InputGroupAddon`, `InputGroupInput`, `InputGroupButton`, `InputGroupText`), `textarea`, `form-field` (`FormField`, `PasswordInput`, `SearchInput`, `NumberInput`), `select`, `combobox`, `tag-input`, `otp-input`, `secret-field`, `file-dropzone`, `calendar`, `date-picker`.
 - **Micro-Pixel Primitives:** `pixel-art` (`PixelSprite`, `PixelDither`, `PixelFrame`).
 
 ### Signature & World Blocks (`block`)
 - **Retro OS & HUD:** `pixel-window`, `rpg-dialog`, `stat-bar`, `retro-terminal`, `pixel-player`, `inventory-grid`, `arcade-dock`, `crt-overlay`, `control-center` (`PixelControlCenter`, `AvatarGroup`).
 - **Pro App & Data:** `app-shell`, `data-table`, `data-flow`, `pixel-chart`, `kanban-board` (`KanbanBoard`, `DraggableFrame`), `timeline` (`Stepper`, `ActivityFeed`), `uptime-heatmap` (`UptimeBar`, `PixelHeatmap`), `notification-center`, `dot-matrix`, `pixel-liquid`, `pixel-folder-deck`, `decode-text`.
-- **AI Agent Suite:** `ai-agent` (`ChatComposer`, `ToolCallCard`, `ApprovalPrompt`, `ContextWindow`).
+- **AI Agent & Messaging Suite:** `ai-agent` (`ChatComposer`, `ToolCallCard`, `ApprovalPrompt`, `ContextWindow`), `pixel-speech-bubble` (`SpeechBubble`, `MessageAttachment`, `MessageScroller`), `pixel-questionnaire` (`PixelQuestionnaire`), `pixel-execution-trace` (`ExecutionTrace`), `pixel-full-chat` (`PixelFullChat`).
 - **Living Pixel Worlds, Composer & Stamps:** `pixel-scene`, `pixel-scene-composer` (`PixelSceneComposer`, `PixelComposedScene`), `pixel-stamp` (`PixelStamp`, `PixelStampGallery` — 36 animated 32px/64px stamps), `pixel-character`, `pixel-flora` (`PixelFlora`, `PixelTerrarium`), `pixel-weather`, `pixel-world` (8/16/32/64-BIT, `640×360`), `pixel-living-card`, `pixel-painting` (**9 animated 64-BIT paintings**), `pixel-vfx-studio` (**16 VFX effects + Aseprite JSON**), `pixel-isometric-weather` (**64-BIT waterfall island**), `pixel-scenic-footer` (`PixelScenicFooter`, `PixelScenicCanvas`).
-- **Creative Pixel Studio:** `pixel-sprite-editor` (`PixelSpriteEditor`), `pixel-sound-studio` (`PixelSoundStudio`), `pixel-focus-timer` (`PixelFocusTimer`).
+- **Creative Pixel Studio:** `pixel-sprite-editor` (`PixelSpriteEditor`), `pixel-sound-studio` (`PixelSoundStudio`), `pixel-focus-timer` (`PixelFocusTimer`), `pixel-palette-picker` (`PixelPalettePicker`), `pixel-export-panel` (`PixelExportPanel`), `pixel-project-checklist` (`PixelProjectChecklist`), `pixel-prompt-library` (`PixelPromptLibrary`).
 
 - **Full-App Templates (`template-*`):** `template-os-desktop` (`TemplateOsDesktop`), `template-rpg-portfolio` (`TemplateRpgPortfolio` — **5 cosmic/mythic realms**), `template-ai-workspace` (`TemplateAiWorkspace`), `template-ops-dashboard` (`TemplateOpsDashboard`).
 
-> Total registry: **87 items** (`3` base foundation + `43` UI components + `41` signature blocks incl. `4` full-app templates & `3` creative studio tools + `113` 16×16 pixel icons + `36` 32px/64px pixel stamps + `25` flora sprites + `9` 64-BIT paintings + `16` VFX effects).
+> Total registry: **103 items** (`3` base foundation + `51` UI components + `49` signature blocks incl. `4` full-app templates, `7` creative studio tools & `4` chat suite blocks + `113` 16×16 pixel icons + `36` 32px/64px pixel stamps + `25` flora sprites + `9` 64-BIT paintings + `16` VFX effects).

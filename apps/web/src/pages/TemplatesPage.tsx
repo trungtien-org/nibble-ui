@@ -314,7 +314,7 @@ export function TemplatesPage() {
             {[
               { val: "4", label: isVi ? "Mẫu App" : "Templates" },
               { val: "5×2", label: isVi ? "Theme L/D" : "Eras L/D" },
-              { val: "87", label: isVi ? "Mục Reg." : "Registry" },
+              { val: "103", label: isVi ? "Mục Reg." : "Registry" },
               { val: "EN/VI", label: isVi ? "Song ngữ" : "Bilingual" },
             ].map((stat) => (
               <div key={stat.label} className="nb-surface min-w-[78px] px-3 py-2 text-center">
@@ -595,7 +595,7 @@ export function TemplatesPage() {
           </div>
           <Link to="/docs/blocks" className="no-underline">
             <Button size="sm" variant="outline">
-              {isVi ? "Xem cả 41 Blocks" : "Browse All 41 Blocks"}
+              {isVi ? "Xem cả 49 Blocks" : "Browse All 49 Blocks"}
               <ChevronRightIcon size={13} />
             </Button>
           </Link>

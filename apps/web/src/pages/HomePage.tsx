@@ -100,8 +100,8 @@ const RPG_SCRIPT: Record<string, RpgNode> = {
     speaker: { en: "ARCHIVE MAGE", vi: "PHÁP SƯ LƯU TRỮ" },
     portrait: "wizard",
     text: {
-      en: "All 87 items compile into /r/*.json and /llms.txt automatically — ready for CLI, built-in MCP server, or AI coding agents!",
-      vi: "Toàn bộ 87 mục tự động xuất ra /r/*.json và /llms.txt — sẵn sàng cài qua CLI, MCP server tích hợp hoặc trợ lý AI!",
+      en: "All 103 items compile into /r/*.json and /llms.txt automatically — ready for CLI, built-in MCP server, or AI coding agents!",
+      vi: "Toàn bộ 103 mục tự động xuất ra /r/*.json và /llms.txt — sẵn sàng cài qua CLI, MCP server tích hợp hoặc trợ lý AI!",
     },
     choices: [
       {
@@ -968,11 +968,11 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
             </p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
               <div className="nb-surface space-y-0.5 p-2.5">
-                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">43</div>
+                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">51</div>
                 <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">UI Components</div>
               </div>
               <div className="nb-surface space-y-0.5 p-2.5">
-                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">41</div>
+                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">49</div>
                 <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">Blocks (4 Apps)</div>
               </div>
               <div className="nb-surface space-y-0.5 p-2.5">
@@ -984,7 +984,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                 <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">64px Stamps</div>
               </div>
               <div className="nb-surface space-y-0.5 p-2.5">
-                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">87</div>
+                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">103</div>
                 <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">Registry Items</div>
               </div>
             </div>

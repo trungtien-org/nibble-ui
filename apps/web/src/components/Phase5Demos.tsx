@@ -138,8 +138,8 @@ const SAMPLE_JSON = {
   library: "nibble-ui",
   version: "0.7.0",
   stats: {
-    baseComponents: 43,
-    signatureBlocks: 34,
+    baseComponents: 51,
+    signatureBlocks: 49,
     pixelIcons: 113,
     floraSprites: 25,
     pixelStamps: 36,
@@ -361,7 +361,7 @@ export function usePhase5Demo(name: string): DemoRenderResult {
               className="grid gap-3 sm:grid-cols-3"
             >
               <RadioGroupItem value="free" variant="card" label="Starter" description={isVi ? "Miễn phí" : "Free forever"} badge="0$" />
-              <RadioGroupItem value="pro" variant="card" label="Arcade Pro" description={isVi ? "87 mục registry" : "87 registry items"} badge="★" />
+              <RadioGroupItem value="pro" variant="card" label="Arcade Pro" description={isVi ? "103 mục registry" : "103 registry items"} badge="★" />
               <RadioGroupItem value="guild" variant="card" label="Guild" description={isVi ? "Đội ngũ lớn" : "Team workspace"} badge="∞" />
             </RadioGroup>
             <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-[var(--nb-border)]/30 pt-4">
@@ -598,8 +598,8 @@ export function usePhase5Demo(name: string): DemoRenderResult {
               icon={<SparklesIcon size={14} />}
               message={
                 isVi
-                  ? "Nibble UI đã cập nhật — 43 Components, 41 Blocks (4 Templates · 5 RPG Realms), 9 Tranh 64-BIT, 16 VFX & 12 Skills!"
-                  : "Nibble UI updated — 43 Components, 41 Blocks (4 Templates · 5 RPG Realms), 9 Paintings, 16 VFX & 12 Skills!"
+                  ? "Nibble UI đã cập nhật — 51 Components, 49 Blocks (4 Templates · 5 RPG Realms), 9 Tranh 64-BIT, 16 VFX & 12 Skills!"
+                  : "Nibble UI updated — 51 Components, 49 Blocks (4 Templates · 5 RPG Realms), 9 Paintings, 16 VFX & 12 Skills!"
               }
               countdownSec={1800}
               actionLabel={isVi ? "Khám phá" : "Explore"}
@@ -740,7 +740,7 @@ export function usePhase5Demo(name: string): DemoRenderResult {
                   ],
                 },
               ]}
-              sidebarFooter={<span className="nb-font-mono text-[10px] text-[var(--nb-muted)]">v0.9.0 · 87 items</span>}
+              sidebarFooter={<span className="nb-font-mono text-[10px] text-[var(--nb-muted)]">v1.0.0 · 103 items</span>}
             >
               <div className="space-y-3 p-4">
                 <div className="nb-font-display text-base font-bold uppercase">
@@ -822,14 +822,14 @@ export function usePhase5Demo(name: string): DemoRenderResult {
                 toolName="build_registry"
                 status="success"
                 durationMs={412}
-                summary={isVi ? "Đã sinh 87 mục JSON" : "Emitted 87 JSON items"}
+                summary={isVi ? "Đã sinh 103 mục JSON" : "Emitted 103 JSON items"}
                 input={{ source: "packages/ui/src" }}
-                output={{ items: 87, llmsTxt: true }}
+                output={{ items: 103, llmsTxt: true }}
                 defaultOpen
               />
               <ApprovalPrompt
                 title={isVi ? "Cập nhật apps/web/public/r/" : "Update apps/web/public/r/"}
-                description={isVi ? "Ghi đè 87 tệp registry JSON đã biên dịch." : "Overwrite 87 compiled registry JSON artifacts."}
+                description={isVi ? "Ghi đè 103 tệp registry JSON đã biên dịch." : "Overwrite 103 compiled registry JSON artifacts."}
                 command="npm run build:registry"
                 risk="medium"
                 status={approvalStatus}
@@ -895,7 +895,7 @@ export function usePhase5Demo(name: string): DemoRenderResult {
             />
             <DecodeText
               playKey={decodeKey}
-              text="NIBBLE_UI :: v0.8.0 :: 84_REGISTRY_ITEMS"
+              text="NIBBLE_UI :: v1.0.0 :: 103_REGISTRY_ITEMS"
               speedMs={24}
               className="nb-font-mono text-xs text-[var(--nb-accent)]"
             />
@@ -1132,7 +1132,7 @@ export function usePhase5Demo(name: string): DemoRenderResult {
               cards={[
                 { id: "f1", title: "Micro-Pixel", subtitle: "1px/2px/3px/4px" },
                 { id: "f2", title: "25 Flora", subtitle: "Living garden" },
-                { id: "f3", title: "Registry", subtitle: "87 JSON items" },
+                { id: "f3", title: "Registry", subtitle: "103 JSON items" },
               ]}
             />
             <PixelCardDeck

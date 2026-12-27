@@ -1,8 +1,8 @@
 # Nibble UI
 
-Multi-era pixel component library for React 19 & Tailwind CSS v4 — one unified API that transforms across **5 iconic pixel eras** (`8bit`, `gameboy`, `rpg`, `win98`, `neo`) × **4 micro-pixel densities** (`micro` 1px, `crisp` 2px, `classic` 3px, `chunky` 4px) × **8/16/32/64-BIT HD pixel art**, in both Light and Dark modes, with optional `PixelCursor`, CRT scanlines, 8-bit Web Audio synthesis, **43 base components**, **41 signature blocks** (including **4 full-app templates** with **5 RPG Portfolio realms** and **3 Creative Pixel Studio tools**), **9 animated 64-BIT museum paintings**, **16 VFX effects + Aseprite JSON export**, **113 crisp 16×16 pixel SVG icons** across **9 categories**, **36 animated 32px/64px pixel stamps**, **25 living flora/critter sprites**, **built-in stdio MCP server**, and **12 open-source `nbl-*` AI Skills** (**87 registry items** / **84 docs pages**).
+Multi-era pixel component library for React 19 & Tailwind CSS v4 — one unified API that transforms across **5 iconic pixel eras** (`8bit`, `gameboy`, `rpg`, `win98`, `neo`) × **4 micro-pixel densities** (`micro` 1px, `crisp` 2px, `classic` 3px, `chunky` 4px) × **8/16/32/64-BIT HD pixel art**, in both Light and Dark modes, with optional `PixelCursor`, CRT scanlines, 8-bit Web Audio synthesis, **51 base components**, **49 signature blocks** (including **4 full-app templates** with **5 RPG Portfolio realms**, **7 Creative Pixel Studio tools**, and a **Multi-room AI Chat Suite**), **9 animated 64-BIT museum paintings**, **16 VFX effects + Aseprite JSON export**, **113 crisp 16×16 pixel SVG icons** across **9 categories**, **36 animated 32px/64px pixel stamps**, **25 living flora/critter sprites**, **built-in stdio MCP server**, and **12 open-source `nbl-*` AI Skills** (**103 registry items** / **100 docs pages**).
 
-Thư viện component pixel đa thời đại cho React 19 & Tailwind CSS v4 — một API duy nhất biến hình qua **5 phong cách pixel kinh điển** (`8bit`, `gameboy`, `rpg`, `win98`, `neo`) × **4 mật độ micro-pixel** (`micro` 1px, `crisp` 2px, `classic` 3px, `chunky` 4px) × **nghệ thuật pixel 8/16/32/64-BIT** ở cả chế độ Sáng/Tối, hỗ trợ `PixelCursor`, CRT scanlines, âm thanh Web Audio 8-bit, **43 base components**, **41 signature blocks** (gồm **4 full-app templates** với **5 Realms RPG Portfolio** và **3 công cụ Creative Pixel Studio**), **9 tranh bảo tàng 64-BIT**, **16 hiệu ứng VFX + xuất Aseprite JSON**, **113 pixel SVG icons (16×16)** chia làm **9 danh mục**, **36 mảnh pixel art 32px/64px**, **25 sprite thiên nhiên/sinh vật sống động**, **máy chủ MCP stdio tích hợp** và **12 AI Skills `nbl-*` mã nguồn mở** (**87 registry items** / **84 trang docs**) tối ưu typography tiếng Việt.
+Thư viện component pixel đa thời đại cho React 19 & Tailwind CSS v4 — một API duy nhất biến hình qua **5 phong cách pixel kinh điển** (`8bit`, `gameboy`, `rpg`, `win98`, `neo`) × **4 mật độ micro-pixel** (`micro` 1px, `crisp` 2px, `classic` 3px, `chunky` 4px) × **nghệ thuật pixel 8/16/32/64-BIT** ở cả chế độ Sáng/Tối, hỗ trợ `PixelCursor`, CRT scanlines, âm thanh Web Audio 8-bit, **51 base components**, **49 signature blocks** (gồm **4 full-app templates** với **5 Realms RPG Portfolio**, **7 công cụ Creative Pixel Studio** và **bộ AI Chat đa phòng**), **9 tranh bảo tàng 64-BIT**, **16 hiệu ứng VFX + xuất Aseprite JSON**, **113 pixel SVG icons (16×16)** chia làm **9 danh mục**, **36 mảnh pixel art 32px/64px**, **25 sprite thiên nhiên/sinh vật sống động**, **máy chủ MCP stdio tích hợp** và **12 AI Skills `nbl-*` mã nguồn mở** (**103 registry items** / **100 trang docs**) tối ưu typography tiếng Việt.
 
 - **Docs & Theme Studio:** https://trungtien-org.github.io/nibble-ui/
 - **Registry Index:** https://trungtien-org.github.io/nibble-ui/r/registry.json
@@ -120,21 +120,21 @@ Override registry URL or local folder with `--registry <url|path>`, `NIBBLE_REGI
 
 ### Option 3: shadcn CLI Registry JSON
 
-All **87 items** (3 foundation + 43 base components + 41 signature blocks including 4 full-app templates) are published as shadcn-compatible JSON at `https://trungtien-org.github.io/nibble-ui/r/{name}.json`:
+All **103 items** (3 foundation + 51 base components + 49 signature blocks including 4 full-app templates) are published as shadcn-compatible JSON at `https://trungtien-org.github.io/nibble-ui/r/{name}.json`:
 
 ```bash
 npx shadcn@latest add https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json
 npx shadcn@latest add https://trungtien-org.github.io/nibble-ui/r/data-flow.json
 ```
 
-## Components & Blocks Catalog (87 Registry Items)
+## Components & Blocks Catalog (103 Registry Items)
 
 ### Foundation (3 registry items)
 - `nibble-styles` — Core `--nb-*` tokens, 4 micro-pixel densities (`micro`, `crisp`, `classic`, `chunky`), `PixelCursor`, primitive classes (`.nb-surface`, `.nb-frame`, `.nb-inset`, `.nb-interactive`, `.nb-titlebar`), CRT overlay, and all 5 themes
 - `nibble-provider` — `NibbleProvider`, `useNibble` (including `cursor`/`setCursor`), `usePixelSound`, `cn`, pixel engine utilities (`BAYER_4X4`, `parsePixelGrid`), and SSR-safe 8-bit Web Audio synth (`playPixelSound`, `createChiptunePlayer`)
 - `pixel-icons` — **113** hand-crafted crisp-edge 16×16 SVG icons across **9 categories** (`PIXEL_ICON_CATEGORIES`, `PIXEL_ICON_META`)
 
-### 43 Base Components (`@base-ui/react` + CVA)
+### 51 Base Components (`@base-ui/react` + CVA)
 | Registry name | Export(s) | Description |
 |---|---|---|
 | `accordion` | `Accordion` | Collapsible pixel accordion with rotating `ChevronDownIcon` |
@@ -149,24 +149,32 @@ npx shadcn@latest add https://trungtien-org.github.io/nibble-ui/r/data-flow.json
 | `button` | `Button` | Mechanical press button with loading state & 8-bit click FX |
 | `calendar` | `Calendar` | Single/range pixel calendar with ISO input, event dots & EN/VI locale |
 | `card` | `Card` | Default, elevated, and flat frame card container |
+| `carousel` | `Carousel` | Swipeable pixel slide carousel with stepped dots & keyboard navigation |
 | `checkbox` | `Checkbox` | Accessible checkbox with indeterminate state & toggle FX |
 | `code-block` | `CodeBlock`, `JsonInspector` | Collapsible code display with line highlights & interactive JSON tree |
+| `collapsible` | `Collapsible` | Expandable disclosure panel with ARIA state & forceMount support |
 | `combobox` | `Combobox` | Searchable single/multi-select combobox with option groups and chips |
 | `command-menu` | `CommandMenu` | Keyboard-first command palette (`Cmd/Ctrl+K`) |
 | `context-menu` | `ContextMenu`, `Menubar` | Right-click context menu & desktop top menubar |
 | `date-picker` | `DatePicker` | Popover date picker with ISO string support, Today & Clear shortcuts |
 | `dialog` | `Dialog` | Modal dialog with themed titlebar & close button |
+| `drawer` | `Drawer` | Bottom pull-up mobile drawer with 5-block handle & swipe-to-dismiss |
 | `dropdown-menu` | `DropdownMenu` | Keyboard-navigable action menu with groups & destructive items |
 | `file-dropzone` | `FileDropzone` | Drag-drop uploader with validation, previews & segmented progress |
 | `form-field` | `FormField`, `PasswordInput`, `SearchInput`, `NumberInput` | Accessible field wrapper and real-app input primitives |
+| `hover-card` | `HoverCard` | Floating hover/focus preview card with viewport clamping |
 | `input` | `Input` | Recessed pixel text input with leading/trailing slots & `clearable` |
+| `input-group` | `InputGroup` | Unified pixel frame input group with start/end addons & buttons |
 | `kbd` | `Kbd` | Raised mechanical pixel keycap indicator |
+| `layout-primitives` | `AspectRatio`, `Divider`, `PixelMarker` | Aspect ratio box, pixel separator & semantic text marker |
 | `otp-input` | `OtpInput` | Multi-slot OTP input with paste distribution & masked mode |
 | `pagination` | `Pagination` | Smart ellipsis pagination with compact mobile mode |
 | `pixel-art` | `PixelSprite`, `PixelDither`, `PixelFrame` | ASCII/layered sprites, ordered Bayer dither overlays & stepped frames |
 | `popover` | `Popover` | Anchored Base UI pixel popover overlay |
 | `progress` | `Progress` | Segmented or continuous progress bar |
 | `radio-group` | `RadioGroup`, `RadioGroupItem`, `SegmentedControl` | Classic/card radio groups and keyboard-navigable segmented control |
+| `resizable` | `ResizablePanelGroup`, `ResizablePanel`, `ResizableHandle` | Draggable split panels with 3×2 pixel grip & keyboard resizing |
+| `scroll-area` | `ScrollArea` | Custom segmented pixel scrollbar container synced via ResizeObserver |
 | `secret-field` | `SecretField` | Masked API key field with reveal, copy & async rotation |
 | `select` | `Select`, `SimpleSelect` | Accessible dropdown select + one-line `SimpleSelect` wrapper |
 | `sheet` | `Sheet` | Slide-in drawer panel (`left`, `right`, `bottom`) |
@@ -181,7 +189,7 @@ npx shadcn@latest add https://trungtien-org.github.io/nibble-ui/r/data-flow.json
 | `toggle-group` | `ToggleGroup` | Single or multi-select pixel toggle group |
 | `tooltip` | `Tooltip` | Composable tooltip & `SimpleTooltip` wrapper |
 
-### 41 Signature Blocks (incl. 4 Full-App Templates & Creative Pixel Studio)
+### 49 Signature Blocks (incl. 4 Full-App Templates, Creative Pixel Studio & Chat Suite)
 | Registry name | Export(s) | Description |
 |---|---|---|
 | `ai-agent` | `ChatComposer`, `ToolCallCard`, `ApprovalPrompt`, `ContextWindow` | Complete retro AI chat, tool trace, risk approval & context bar kit |
@@ -198,18 +206,26 @@ npx shadcn@latest add https://trungtien-org.github.io/nibble-ui/r/data-flow.json
 | `notification-center` | `NotificationCenter` | Bell popover & inline inbox with unread badge, filters & actions |
 | `pixel-character` | `PixelCharacter` | 6 animated companions with 5 actions, speech bubble & HP bar |
 | `pixel-chart` | `PixelChart` | Crisp-edge segmented Bar & stepped Line SVG chart with tooltips |
+| `pixel-execution-trace` | `ExecutionTrace` | Stepped execution trace with status, timing & copyable payloads |
+| `pixel-export-panel` | `PixelExportPanel` | Asset exporter (PNG/SVG/CSS/JSON, 1×–8×, Bayer hints & manifest preview) |
 | `pixel-flora` | `PixelFlora`, `PixelTerrarium` | **25** multicolor living flora/critter sprites + interactive garden builder |
 | `pixel-focus-timer` | `PixelFocusTimer` | Pomodoro focus timer with 60fps Bayer-dithered hourglass & candle canvas, 3 modes, 8-bit chime & session counter |
 | `pixel-folder-deck` | `PixelFolder`, `PixelCardDeck` | Fanning OS folder and clickable/keyboard stacked card deck |
+| `pixel-full-chat` | `PixelFullChat` | Multi-room chat suite with draft persistence, attachments, questionnaires & traces |
 | `pixel-isometric-weather` | `PixelIsometricWeather` | 64-bit Ghibli-inspired floating isometric pixel island diorama with waterfall, cottage, hourly curve & 5-day forecast |
 | `pixel-liquid` | `PixelLiquidMeter` | Dithered pouring liquid meter with faucet animation & Undo |
 | `pixel-living-card` | `PixelLivingCard`, `PixelWeatherWorld`, `PixelTreeCard`, `PixelCelestialCard`, `PixelGardenCard` | 4 interactive 24-hour living pixel worlds with Bayer-dithered lighting scrubber |
 | `pixel-painting` | `PixelPainting` | Museum-framed 64-bit animated gallery of **9 paintings** (`solar-cosmos`, `lunar-orbit`, `saturn-rings`, `world-tree-star`, `sky-island`, `eclipse-citadel`, `sunlit-ruins`, `hex-wave-orb`, `twin-horizon-sea`) |
+| `pixel-palette-picker` | `PixelPalettePicker` | 5-swatch palette workbench with 6 presets, 16×16 live sprite recolor & `.gpl`/CSS/JSON export |
 | `pixel-player` | `PixelPlayer` | Winamp-inspired 8-bit chiptune player with visualizer & real Web Audio synth |
+| `pixel-project-checklist` | `PixelProjectChecklist` | 4-stage pixel workflow checklist with 16-segment XP bar & add/remove tasks |
+| `pixel-prompt-library` | `PixelPromptLibrary` | 8 pixel art prompt templates with bit-depth, lighting, dither & palette modifiers |
+| `pixel-questionnaire` | `PixelQuestionnaire` | Inline single/multi-choice card with keycaps (1–9), Other input & summary edit |
 | `pixel-scene` | `PixelScene` | Layered 8/16/32/64-bit pixel dioramas (meadow, cottage, castle, cybercity) × 4 times × 6 weather |
 | `pixel-scene-composer` | `PixelSceneComposer`, `PixelComposedScene`, `exportComposedScenePng`, `buildComposedSceneJsx` | Drag-and-drop 64-BIT living scene studio with 36 stamps, 24h lighting, 4 backdrops, 5 weather overlays, 4 presets, HD PNG & React JSX export |
 | `pixel-scenic-footer` | `PixelScenicFooter`, `PixelScenicCanvas` | Animated 8/16/32-bit scenic footers (`meadow-sky`, `sakura-pagoda`, `night-cottage`) + newsletter |
 | `pixel-sound-studio` | `PixelSoundStudio` | Zero-asset 8-bit Web Audio synth with 4 waveforms, 8 presets, 60fps oscilloscope & copyable JS snippet |
+| `pixel-speech-bubble` | `SpeechBubble`, `MessageAttachment`, `MessageScroller` | Stepped pixel speech bubbles, attachment cards & smart reading-position scroller |
 | `pixel-sprite-editor` | `PixelSpriteEditor` | Browser pixel sprite editor (8/16/32px, 4 frames, BFS bucket, mirror X, PNG/SVG/Aseprite JSON/JSX export) |
 | `pixel-stamp` | `PixelStamp`, `PixelStampGallery`, `exportStampPng` | **36** animated 32px/64px Bayer-dithered pixel stamps across 7 categories with 24h lighting & transparent PNG export |
 | `pixel-vfx-studio` | `PixelVfxStudio`, `PixelVfxCanvas`, `renderPixelVfxFrame` | Seeded 6-stage procedural VFX studio (**16 effects** across 4 categories) + PNG & Aseprite JSON atlas export |
@@ -253,7 +269,7 @@ npm run build           # Full build: packages/ui -> packages/cli -> registry ->
 
 ## Structure / Cấu trúc
 
-- `packages/ui` — Core npm package (`nibble-ui`): tokens, 5 themes, 4 micro-pixel densities, `PixelCursor`, `NibbleProvider`, Web Audio synth, 113 pixel icons, 43 components, 41 blocks (incl. 4 full-app templates with 5 RPG realms, 3 Creative Pixel Studio tools, 9 paintings, 16 VFX + Aseprite JSON, 8/16/32/64-bit HD art), 36 pixel stamps (32/64px), 25 flora sprites
+- `packages/ui` — Core npm package (`nibble-ui`): tokens, 5 themes, 4 micro-pixel densities, `PixelCursor`, `NibbleProvider`, Web Audio synth, 113 pixel icons, 51 components, 49 blocks (incl. 4 full-app templates with 5 RPG realms, 7 Creative Pixel Studio tools, Multi-room AI Chat Suite, 9 paintings, 16 VFX + Aseprite JSON, 8/16/32/64-bit HD art), 36 pixel stamps (32/64px), 25 flora sprites
 - `packages/cli` — CLI (`@nibble-ui/cli`: `init | add | list | skill | mcp`) with zero-dependency stdio MCP server
 - `skills/` — Open-source AI Skills Pack: `skills/catalog.json`, 12 modular `nbl-*` skills (6 executable scripts + 6 playbooks), and `skills/nibble-ui` overview pack
 - `apps/web` — Bilingual EN/VI showcase, docs, `/world` living pixel showcase, `/docs/icons` JSX/SVG/PNG exporter, `/skills` & `/docs/skills` Pixel Agent Skills Hub, Connected Data-Flow Studio, and Theme Studio (Vite 6 + React 19 + Tailwind CSS v4)

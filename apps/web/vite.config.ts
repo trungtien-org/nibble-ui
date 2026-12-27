@@ -54,6 +54,28 @@ export default defineConfig({
           ) {
             return "nibble-creative";
           }
+          if (id.includes("/packages/ui/src/blocks/pixel-palette-picker") ||
+              id.includes("/packages/ui/src/blocks/pixel-export-panel") ||
+              id.includes("/packages/ui/src/blocks/pixel-project-checklist") ||
+              id.includes("/packages/ui/src/blocks/pixel-prompt-library")) {
+            return "nibble-phase12-studio";
+          }
+          if (id.includes("/packages/ui/src/blocks/pixel-speech-bubble") ||
+              id.includes("/packages/ui/src/blocks/pixel-questionnaire") ||
+              id.includes("/packages/ui/src/blocks/pixel-execution-trace") ||
+              id.includes("/packages/ui/src/blocks/pixel-full-chat")) {
+            return "nibble-phase12-chat";
+          }
+          if (id.includes("/packages/ui/src/components/resizable") ||
+              id.includes("/packages/ui/src/components/carousel") ||
+              id.includes("/packages/ui/src/components/drawer") ||
+              id.includes("/packages/ui/src/components/hover-card") ||
+              id.includes("/packages/ui/src/components/scroll-area") ||
+              id.includes("/packages/ui/src/components/collapsible") ||
+              id.includes("/packages/ui/src/components/input-group") ||
+              id.includes("/packages/ui/src/components/layout-primitives")) {
+            return "nibble-phase12-ui";
+          }
           if (
             id.includes("/packages/ui/src/blocks/pixel-vfx") ||
             id.includes("/packages/ui/src/blocks/pixel-isometric") ||
