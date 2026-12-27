@@ -273,3 +273,15 @@ export {
   type UploadedFileStatus,
   type FileRejection,
 } from "./file-dropzone";
+export {
+  PixelSprite,
+  PixelDither,
+  PixelFrame,
+  type PixelSpriteProps,
+  type PixelDitherProps,
+  type PixelDitherTone,
+  type PixelDitherFade,
+  type PixelFrameProps,
+  type PixelFrameVariant,
+  type PixelFramePadding,
+} from "./pixel-art";

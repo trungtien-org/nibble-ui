@@ -8,9 +8,11 @@ export {
 export {
   NIBBLE_THEMES,
   NIBBLE_MODES,
+  NIBBLE_DENSITIES,
   NIBBLE_SOUND_KINDS,
   type NibbleTheme,
   type NibbleMode,
+  type NibbleDensity,
   type NibbleSoundKind,
   type ChiptuneNote,
   type ChiptuneTrack,
@@ -19,6 +21,23 @@ export {
   type ChiptunePlayer,
   type RegistryMeta,
 } from "./lib/types";
+export {
+  BAYER_2X2,
+  BAYER_4X4,
+  ditherMatrixAt,
+  parsePixelGrid,
+  mergePixelLayers,
+  pixelsToSvgPaths,
+  generateDitherSvgDataUri,
+  type PixelPalette,
+  type PixelGrid,
+  type PixelRun,
+  type PixelLayer,
+  type PixelPathGroup,
+  type ParsedPixelGrid,
+  type MergedPixelSprite,
+  type PixelDitherPattern,
+} from "./lib/pixel-engine";
 
 export {
   NibbleProvider,
