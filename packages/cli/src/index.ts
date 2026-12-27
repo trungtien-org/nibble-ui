@@ -1,5 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
+import { runMcpServer } from "./commands/mcp";
+import { handleSkillCommand } from "./commands/skill";
 
 const DEFAULT_REGISTRY_URL = "https://trungtien-org.github.io/nibble-ui/r";
 const COMPONENTS_CONFIG_FILE = "components.json";
@@ -39,7 +41,11 @@ interface ParsedArgs {
   overwrite: boolean;
   dryRun: boolean;
   out?: string;
+  target?: string;
   install: boolean;
+  claude: boolean;
+  print: boolean;
+  list: boolean;
   format: "skill" | "llms";
 }
 
@@ -90,7 +96,11 @@ function parseArgs(argv: string[]): ParsedArgs {
   let overwrite = false;
   let dryRun = false;
   let out: string | undefined;
+  let target: string | undefined;
   let install = false;
+  let claude = false;
+  let print = false;
+  let list = false;
   let format: "skill" | "llms" = "skill";
 
   for (let i = 0; i < argv.length; i++) {
@@ -101,6 +111,8 @@ function parseArgs(argv: string[]): ParsedArgs {
       cwd = path.resolve(argv[++i]);
     } else if (arg === "--out" && argv[i + 1]) {
       out = argv[++i];
+    } else if (arg === "--target" && argv[i + 1]) {
+      target = argv[++i];
     } else if (arg === "--format" && argv[i + 1]) {
       const value = argv[++i].toLowerCase();
       format = value === "llms" || value === "llms.txt" ? "llms" : "skill";
@@ -112,6 +124,12 @@ function parseArgs(argv: string[]): ParsedArgs {
       dryRun = true;
     } else if (arg === "--install") {
       install = true;
+    } else if (arg === "--claude") {
+      claude = true;
+    } else if (arg === "--print") {
+      print = true;
+    } else if (arg === "--list") {
+      list = true;
     } else if (arg === "--help" || arg === "-h") {
       return {
         command: "help",
@@ -122,7 +140,11 @@ function parseArgs(argv: string[]): ParsedArgs {
         overwrite,
         dryRun,
         out,
+        target,
         install,
+        claude,
+        print,
+        list,
         format,
       };
     } else if (arg === "--version" || arg === "-v") {
@@ -135,7 +157,11 @@ function parseArgs(argv: string[]): ParsedArgs {
         overwrite,
         dryRun,
         out,
+        target,
         install,
+        claude,
+        print,
+        list,
         format,
       };
     } else if (!arg.startsWith("-")) {
@@ -155,7 +181,11 @@ function parseArgs(argv: string[]): ParsedArgs {
     overwrite,
     dryRun,
     out,
+    target,
     install,
+    claude,
+    print,
+    list,
     format,
   };
 }
@@ -235,65 +265,6 @@ async function fetchJson<T>(registry: string, filename: string): Promise<T> {
   return (await response.json()) as T;
 }
 
-async function fetchTextIfAvailable(
-  registry: string,
-  filename: string,
-): Promise<string | null> {
-  try {
-    if (!isRemoteRegistry(registry)) {
-      const candidate = path.resolve(registry, filename);
-      if (fs.existsSync(candidate)) {
-        return fs.readFileSync(candidate, "utf8");
-      }
-      return null;
-    }
-    const url = `${registry.replace(/\/+$/, "")}/${filename}`;
-    const response = await fetch(url);
-    if (!response.ok) return null;
-    return await response.text();
-  } catch {
-    return null;
-  }
-}
-
-function buildSkillMarkdown(registry: string): string {
-  return `---
-name: nibble-ui
-description: Multi-era pixel component library for React 19 and Tailwind CSS v4 (8bit, gameboy, rpg, win98, neo) in Light & Dark modes.
----
-
-# Nibble UI — AI Agent Guide
-
-Use **Nibble UI** to build React 19 + Tailwind CSS v4 interfaces that switch seamlessly across 5 pixel eras (\`8bit\`, \`gameboy\`, \`rpg\`, \`win98\`, \`neo\`) in both Light and Dark modes.
-
-## Quick Setup
-\`\`\`bash
-npm install nibble-ui
-\`\`\`
-Or install registry items with the CLI:
-\`\`\`bash
-npx @nibble-ui/cli init
-npx @nibble-ui/cli add nibble-styles nibble-provider pixel-icons
-\`\`\`
-
-## Provider & Styles
-- Import \`"nibble-ui/styles.css"\` once at app root (standalone CSS, no extra Tailwind setup required).
-- Wrap your app in \`<NibbleProvider defaultTheme="8bit" defaultMode="light">\`.
-- Use \`target="self"\` on nested \`<NibbleProvider>\` instances for isolated theme preview stages.
-- Control themes via \`data-nibble-theme\`, \`data-nibble-mode\`, and \`data-nibble-crt="true"\`.
-
-## Core Tokens & Primitive Classes
-- Tokens: \`--nb-unit\`, \`--nb-bg\`, \`--nb-surface\`, \`--nb-surface-alt\`, \`--nb-fg\`, \`--nb-muted\`, \`--nb-border\`, \`--nb-accent\`, \`--nb-accent-fg\`, \`--nb-bevel-light\`, \`--nb-bevel-dark\`, \`--nb-shadow-color\`, \`--nb-danger\`, \`--nb-success\`, \`--nb-warning\`, \`--nb-info\`, \`--nb-font-display\`, \`--nb-font-body\`, \`--nb-font-mono\`.
-- Primitives: \`.nb-surface\`, \`.nb-frame\`, \`.nb-inset\`, \`.nb-interactive\`, \`.nb-titlebar\`.
-- Icons: 32 crisp 16x16 pixel SVG icons exported from \`nibble-ui\` and \`nibble-ui/icons\` (do not use \`lucide-react\`).
-
-## Registry
-- Index: \`${registry}/registry.json\`
-- Items: \`${registry}/{name}.json\`
-- Signature blocks: \`pixel-window\`, \`rpg-dialog\`, \`stat-bar\`, \`retro-terminal\`
-`;
-}
-
 function printHelp(): void {
   console.log(`nibble-ui CLI v0.1.0
 
@@ -301,14 +272,16 @@ Usage:
   nibble-ui init [--cwd <dir>] [--registry <url|path>] [-y] [-o]
   nibble-ui add <name...> [--cwd <dir>] [--registry <url|path>] [--dry-run] [-y] [-o]
   nibble-ui list [--cwd <dir>] [--registry <url|path>]
-  nibble-ui skill [--install | --out <file>] [--format skill|llms] [--cwd <dir>] [--registry <url|path>] [-o]
+  nibble-ui skill [--install [--target <dir> | --claude] | --print | --list | --out <file>] [--format skill|llms] [--cwd <dir>] [--registry <url|path>] [-o]
+  nibble-ui mcp [--registry <url|path>] [--cwd <dir>]
   nibble-ui --version | --help
 
 Commands:
   init      Create or update shadcn-compatible components.json with @nibble-ui registry
   add       Install registry items and resolve registryDependencies recursively
   list      List available registry items grouped by base, ui, and block
-  skill     Print or install AI-agent instructions (SKILL.md / llms.txt)
+  skill     Print, list, or install the open-source AI skill pack (SKILL.md + references/*.md)
+  mcp       Run the built-in zero-dependency stdio MCP server (JSON-RPC 2.0)
 
 Flags:
   -r, --registry <url|path>  Override registry URL or local directory
@@ -317,7 +290,11 @@ Flags:
   -o, --overwrite            Overwrite existing files
   --dry-run                  Preview files and dependencies for add without writing to disk
   --out <file>               Output file path for skill command
-  --install                  Install SKILL.md to .agents/skills/nibble-ui/SKILL.md
+  --install                  Install full skill pack (default: .agents/skills/nibble-ui)
+  --target <dir>             Custom install directory for skill --install
+  --claude                   Install skill pack to .claude/skills/nibble-ui
+  --print                    Print SKILL.md to stdout
+  --list                     List available skill and reference files
   --format <skill|llms>      Output format for skill command (default: skill)
 `);
 }
@@ -511,42 +488,18 @@ async function handleAdd(args: ParsedArgs): Promise<void> {
 
 async function handleSkill(args: ParsedArgs): Promise<void> {
   const registry = resolveRegistry(args);
-  let content: string;
-
-  if (args.format === "llms") {
-    const fetched = await fetchTextIfAvailable(registry, "../llms.txt");
-    content = fetched ?? buildSkillMarkdown(registry);
-  } else {
-    content = buildSkillMarkdown(registry);
-  }
-
-  const targetRel =
-    args.out ??
-    (args.install
-      ? args.format === "llms"
-        ? "llms.txt"
-        : ".agents/skills/nibble-ui/SKILL.md"
-      : undefined);
-
-  if (!targetRel) {
-    process.stdout.write(content.endsWith("\n") ? content : `${content}\n`);
-    return;
-  }
-
-  const outPath = resolveSafeOutputPath(args.cwd, targetRel);
-  const exists = fs.existsSync(outPath);
-  if (exists && !args.overwrite) {
-    console.log(
-      `[nibble-ui] Skipped existing ${targetRel} (use --overwrite / -o to replace)`,
-    );
-    return;
-  }
-
-  fs.mkdirSync(path.dirname(outPath), { recursive: true });
-  fs.writeFileSync(outPath, content, "utf8");
-  console.log(
-    `[nibble-ui] ${exists ? "Updated" : "Installed"} AI guide at ${targetRel}`,
-  );
+  await handleSkillCommand({
+    registry,
+    cwd: args.cwd,
+    out: args.out,
+    target: args.target,
+    install: args.install,
+    claude: args.claude,
+    print: args.print,
+    list: args.list,
+    overwrite: args.overwrite,
+    format: args.format,
+  });
 }
 
 async function main(): Promise<void> {
@@ -564,6 +517,9 @@ async function main(): Promise<void> {
       break;
     case "skill":
       await handleSkill(args);
+      break;
+    case "mcp":
+      await runMcpServer({ registry: args.registry, cwd: args.cwd });
       break;
     case "version":
       console.log("0.1.0");
