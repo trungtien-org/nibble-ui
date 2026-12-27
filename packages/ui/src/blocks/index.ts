@@ -209,3 +209,33 @@ export {
   type PixelLivingSeason,
   type PixelLivingLocale,
 } from "./pixel-living-card";
+export {
+  PixelVfxStudio,
+  PixelVfxCanvas,
+  renderPixelVfxFrame,
+  type PixelVfxEffect,
+  type PixelVfxPalette,
+  type PixelVfxFrameSize,
+  type PixelVfxFrameCount,
+  type PixelVfxFps,
+  type PixelVfxExportFormat,
+  type PixelVfxExportMeta,
+  type PixelVfxPipelineStage,
+  type PixelVfxStageFlags,
+  type PixelVfxFrameBuffer,
+  type RenderPixelVfxOptions,
+  type PixelVfxCanvasProps,
+  type PixelVfxStudioProps,
+} from "./pixel-vfx";
+export {
+  PixelIsometricWeather,
+  type PixelIsometricWeatherProps,
+  type IsometricCondition,
+  type IsometricHourlyPoint,
+  type IsometricForecastDay,
+} from "./pixel-isometric";
+export {
+  PixelPainting,
+  type PixelPaintingProps,
+  type PixelPaintingScene,
+} from "./pixel-paintings";
