@@ -1324,6 +1324,26 @@
       ]
     },
     {
+      "name": "pixel-isometric-weather",
+      "type": "registry:block",
+      "title": "Pixel Isometric Weather",
+      "description": "32-bit floating isometric pixel island weather diorama with cottage, swaying trees, glowing lamp, hourly curve, and 5-day forecast.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-isometric.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "pixel-liquid",
       "type": "registry:block",
       "title": "Pixel Liquid Meter",
@@ -1340,6 +1360,46 @@
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-liquid.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "pixel-living-card",
+      "type": "registry:block",
+      "title": "Pixel Living Card",
+      "description": "Interactive 24-hour living pixel world cards (alpine weather, sacred tree, celestial sun/moon, bloom garden) with real-time Bayer-dithered lighting scrubber.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-living-card.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "pixel-painting",
+      "type": "registry:block",
+      "title": "Pixel Painting",
+      "description": "Museum-framed 32-bit animated pixel art paintings (solar cosmos, sunlit ruins, hex wave orb) rendered with Bayer dithering.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-paintings.tsx",
           "type": "registry:block"
         }
       ]
@@ -1403,6 +1463,26 @@
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-scenic-footer.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "pixel-vfx-studio",
+      "type": "registry:block",
+      "title": "Pixel VFX Studio",
+      "description": "Deterministic seeded pixel VFX sprite-sheet generator (smoke, fire, sparks, magic, water splash, fusion core) with procedural node pipeline and PNG export.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-vfx.tsx",
           "type": "registry:block"
         }
       ]
