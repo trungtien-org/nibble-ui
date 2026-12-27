@@ -1244,7 +1244,7 @@
       "name": "pixel-character",
       "type": "registry:block",
       "title": "Pixel Character",
-      "description": "Six original 16x16 multi-color pixel art game characters (knight, mage, robot, cat, slime, astronaut) with 5 animated actions, speech bubbles, mini HP bars, and accent tinting.",
+      "description": "Six original multi-resolution pixel art game characters (8-bit 16x16, 16-bit 24x24, 32-bit 32x32) with colored outlines, multi-tier shading, 5 animated actions, merged-path crisp SVG rendering, speech bubbles, mini HP bars, and accent tinting.",
       "dependencies": [
         "clsx",
         "tailwind-merge"
@@ -1286,7 +1286,7 @@
       "name": "pixel-flora",
       "type": "registry:block",
       "title": "Pixel Flora & Terrarium",
-      "description": "Reusable library of 25 vibrant multicolor 16x16/24x24 crisp-edge pixel nature & critter sprites (trees, flowers, cottage, campfire, pond, butterfly, bird, bee, firefly, frog, duck) with subtle pixel-stepped living animations plus an interactive PixelTerrarium garden builder.",
+      "description": "Reusable library of 25 vibrant multi-resolution (8-bit 16x16/24x24, 16-bit 24x24, 32-bit 32x32) crisp-edge pixel nature & critter sprites with merged-path SVG rendering, subtle living animations, and an interactive PixelTerrarium garden builder with live bit-depth switcher.",
       "dependencies": [
         "clsx",
         "tailwind-merge"
@@ -1369,7 +1369,7 @@
       "name": "pixel-scene",
       "type": "registry:block",
       "title": "Pixel Scene",
-      "description": "Crisp pixel-art animated HTML5 Canvas 2D landscape scenes (meadow, cottage, castle, cybercity) reacting dynamically to weather and time of day, with SSR/jsdom-safe fallbacks.",
+      "description": "Crisp multi-era pixel-art animated HTML5 Canvas 2D landscape scenes (meadow, cottage, castle, cybercity) supporting 8-bit (160x90), 16-bit (320x180), and 32-bit HD-2D (480x270) resolutions with Bayer 4x4 dithering, dynamic weather, time of day, and SSR/jsdom-safe fallbacks.",
       "dependencies": [
         "clsx",
         "tailwind-merge"
@@ -1387,10 +1387,31 @@
       ]
     },
     {
+      "name": "pixel-scenic-footer",
+      "type": "registry:block",
+      "title": "Pixel Scenic Footer",
+      "description": "Reusable animated 8-bit/16-bit/32-bit pixel-art scenic footer and canvas block with Bayer 4x4 dithering and 60fps Canvas 2D motion across three curated presets (meadow-sky, sakura-pagoda, night-cottage), working newsletter form, bilingual EN/VI labels, and SSR/jsdom-safe fallback.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-scenic-footer.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "pixel-weather",
       "type": "registry:block",
       "title": "Pixel Weather",
-      "description": "Interactive 6-mode pixel weather widget (sunny, rain, storm, snow, night, sakura) with animated 32x32 crisp pixel icons, °C/°F toggle, 5-day forecast, and theme-adaptive pixel framing.",
+      "description": "Interactive 6-mode pixel weather widget (sunny, rain, storm, snow, night, sakura) with bit-depth adaptive crisp pixel icons (16x16 8-bit, 24x24 16-bit, 32x32 32-bit), Bayer sky dithering, °C/°F toggle, and 5-day forecast.",
       "dependencies": [
         "clsx",
         "tailwind-merge"
@@ -1432,7 +1453,7 @@
       "name": "pixel-world",
       "type": "registry:block",
       "title": "Pixel World",
-      "description": "Interactive living pixel diorama combining PixelScene, PixelWeather, and PixelCharacter with live scene/weather/time/character switching, D-Pad & keyboard movement, and EN/VI labels.",
+      "description": "Interactive living pixel diorama combining PixelScene, PixelWeather, and PixelCharacter with live 8-BIT/16-BIT/32-BIT resolution switching, scene/weather/time/character controls, D-Pad & keyboard movement, and EN/VI labels.",
       "dependencies": [
         "clsx",
         "tailwind-merge"

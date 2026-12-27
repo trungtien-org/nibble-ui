@@ -366,6 +366,7 @@ export function PixelWorld({
               character={character}
               action={action}
               facing={facing}
+              bitDepth={bitDepth}
               size={64}
               speech={speechVisible}
               hp={92}
