@@ -1,2 +1,12 @@
-// Signature pixel blocks barrel — populated by lead-nibble-blocks in Wave 2.
-export {};
+export { PixelWindow, type PixelWindowProps } from "./pixel-window";
+export {
+  RpgDialog,
+  type RpgDialogProps,
+  type RpgDialogChoice,
+} from "./rpg-dialog";
+export { StatBar, type StatBarProps, type StatBarKind } from "./stat-bar";
+export {
+  RetroTerminal,
+  type RetroTerminalProps,
+  type RetroTerminalLine,
+} from "./retro-terminal";
