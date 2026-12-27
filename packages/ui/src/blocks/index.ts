@@ -281,6 +281,13 @@ export {
 } from "./template-os-desktop";
 export {
   TemplateRpgPortfolio,
+  TemplateSaturnPortfolio,
+  TemplateWorldTreePortfolio,
+  TemplateSkyIslandPortfolio,
+  TemplateLunarPortfolio,
+  RPG_PORTFOLIO_EDITIONS,
   type TemplateRpgPortfolioProps,
+  type RpgPortfolioPresetProps,
+  type RpgPortfolioEdition,
   type PortfolioDialogNodeId,
 } from "./template-rpg-portfolio";

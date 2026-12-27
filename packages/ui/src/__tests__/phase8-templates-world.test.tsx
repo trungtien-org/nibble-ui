@@ -5,7 +5,14 @@ import { describe, expect, it, vi } from "vitest";
 import { NibbleProvider } from "../provider/NibbleProvider";
 import { PixelWindow } from "../blocks/pixel-window";
 import { TemplateOsDesktop } from "../blocks/template-os-desktop";
-import { TemplateRpgPortfolio } from "../blocks/template-rpg-portfolio";
+import {
+  RPG_PORTFOLIO_EDITIONS,
+  TemplateLunarPortfolio,
+  TemplateRpgPortfolio,
+  TemplateSaturnPortfolio,
+  TemplateSkyIslandPortfolio,
+  TemplateWorldTreePortfolio,
+} from "../blocks/template-rpg-portfolio";
 
 const BLOCKS_DIR = path.resolve(__dirname, "../blocks");
 
@@ -343,5 +350,144 @@ describe("TemplateRpgPortfolio", () => {
     // Switch painting scene using PixelPainting's built-in scene switcher
     fireEvent.click(screen.getByRole("button", { name: "Phế Tích Đón Nắng" }));
     expect(root?.getAttribute("data-painting-scene")).toBe("sunlit-ruins");
+  });
+
+  it("switches across all 5 cosmic & mythic editions in EN & VI and resets dialog + painting", () => {
+    const onEditionChange = vi.fn();
+    const { container, rerender } = renderWithProvider(
+      <TemplateRpgPortfolio locale="en" onEditionChange={onEditionChange} />,
+    );
+
+    const root = container.querySelector(
+      '[data-nibble-block="template-rpg-portfolio"]',
+    )!;
+    const footer = () => container.querySelector('[data-slot="pixel-scenic-footer"]');
+    const painting = () => container.querySelector('[data-slot="pixel-painting"]');
+
+    expect(RPG_PORTFOLIO_EDITIONS).toEqual([
+      "sakura-forge",
+      "saturn-observatory",
+      "world-tree-cosmos",
+      "sky-island-citadel",
+      "lunar-sanctum",
+    ]);
+    expect(root.getAttribute("data-edition")).toBe("sakura-forge");
+    expect(root.getAttribute("data-painting-scene")).toBe("solar-cosmos");
+    expect(painting()?.getAttribute("data-bit-depth")).toBe("64bit");
+    expect(footer()?.getAttribute("data-variant")).toBe("sakura-pagoda");
+
+    // Advance dialog before switching realms to verify reset to "intro"
+    fireEvent.click(screen.getByRole("option", { name: "View Skills & Craft" }));
+    expect(root.getAttribute("data-dialog-node")).toBe("skills");
+
+    // 2. Saturn Observatory
+    fireEvent.click(
+      container.querySelector('[data-edition-option="saturn-observatory"]')!,
+    );
+    expect(onEditionChange).toHaveBeenCalledWith("saturn-observatory");
+    expect(root.getAttribute("data-edition")).toBe("saturn-observatory");
+    expect(root.getAttribute("data-dialog-node")).toBe("intro");
+    expect(root.getAttribute("data-painting-scene")).toBe("saturn-rings");
+    expect(footer()?.getAttribute("data-variant")).toBe("night-cottage");
+    expect(screen.getByText("LV.99 ASTRO CARTOGRAPHER")).toBeTruthy();
+    expect(screen.getByText("ORBITAL MATH")).toBeTruthy();
+    expect(screen.getByText("Cassini Lens")).toBeTruthy();
+
+    // 3. World Tree Cosmos
+    fireEvent.click(
+      container.querySelector('[data-edition-option="world-tree-cosmos"]')!,
+    );
+    expect(root.getAttribute("data-edition")).toBe("world-tree-cosmos");
+    expect(root.getAttribute("data-painting-scene")).toBe("world-tree-star");
+    expect(footer()?.getAttribute("data-variant")).toBe("sakura-pagoda");
+    expect(screen.getByText("LV.99 WORLD TREE KEEPER")).toBeTruthy();
+    expect(screen.getByText("STAR ROOTS")).toBeTruthy();
+    expect(screen.getByText("Star-Embracing Root")).toBeTruthy();
+
+    // 4. Sky Island Citadel
+    fireEvent.click(
+      container.querySelector('[data-edition-option="sky-island-citadel"]')!,
+    );
+    expect(root.getAttribute("data-edition")).toBe("sky-island-citadel");
+    expect(root.getAttribute("data-painting-scene")).toBe("sky-island");
+    expect(footer()?.getAttribute("data-variant")).toBe("meadow-sky");
+    expect(screen.getByText("LV.99 SKY CITADEL NAVIGATOR")).toBeTruthy();
+    expect(screen.getByText("CLOUD LIFT")).toBeTruthy();
+    expect(screen.getByText("Levitation Crystal")).toBeTruthy();
+
+    // 5. Lunar & Eclipse Sanctum
+    fireEvent.click(
+      container.querySelector('[data-edition-option="lunar-sanctum"]')!,
+    );
+    expect(root.getAttribute("data-edition")).toBe("lunar-sanctum");
+    expect(root.getAttribute("data-painting-scene")).toBe("lunar-orbit");
+    expect(footer()?.getAttribute("data-variant")).toBe("night-cottage");
+    expect(screen.getByText("LV.99 LUNAR & ECLIPSE MAGE")).toBeTruthy();
+    expect(screen.getByText("LUNAR PHASE")).toBeTruthy();
+    expect(screen.getByText("Lunar Astrolabe")).toBeTruthy();
+
+    // Switch to Vietnamese and verify Lunar copy + switcher labels
+    rerender(
+      <NibbleProvider defaultTheme="rpg" defaultMode="dark" target="self">
+        <TemplateRpgPortfolio locale="vi" onEditionChange={onEditionChange} />
+      </NibbleProvider>,
+    );
+    expect(screen.getByText("LV.99 PHÁP SƯ TRĂNG & NHẬT THỰC")).toBeTruthy();
+    expect(
+      container.querySelector('[data-edition-option="sky-island-citadel"]')
+        ?.textContent,
+    ).toContain("Đảo Thiên Không");
+
+    // Verify viewer can click straight to Eclipse Citadel inside Lunar Sanctum
+    fireEvent.click(screen.getByRole("button", { name: "Tháp Nhật Thực" }));
+    expect(root.getAttribute("data-painting-scene")).toBe("eclipse-citadel");
+
+    // Verify Vietnamese copy on Saturn Observatory
+    fireEvent.click(
+      container.querySelector('[data-edition-option="saturn-observatory"]')!,
+    );
+    expect(screen.getByText("LV.99 NHÀ THIÊN VĂN PIXEL")).toBeTruthy();
+  });
+
+  it("renders all 4 convenience preset wrappers and respects showEditionSwitcher=false", () => {
+    const { container, rerender } = renderWithProvider(
+      <TemplateSaturnPortfolio
+        key="saturn"
+        locale="en"
+        showEditionSwitcher={false}
+      />,
+    );
+    const root = () =>
+      container.querySelector('[data-nibble-block="template-rpg-portfolio"]');
+    expect(root()?.getAttribute("data-edition")).toBe("saturn-observatory");
+    expect(root()?.getAttribute("data-painting-scene")).toBe("saturn-rings");
+    expect(container.querySelector('[data-slot="rpg-edition-switcher"]')).toBeNull();
+
+    rerender(
+      <NibbleProvider defaultTheme="rpg" defaultMode="dark" target="self">
+        <TemplateWorldTreePortfolio key="world-tree" locale="vi" />
+      </NibbleProvider>,
+    );
+    expect(root()?.getAttribute("data-edition")).toBe("world-tree-cosmos");
+    expect(root()?.getAttribute("data-painting-scene")).toBe("world-tree-star");
+    expect(screen.getByText("LV.99 NGƯỜI GÁC CÂY THẾ GIỚI")).toBeTruthy();
+
+    rerender(
+      <NibbleProvider defaultTheme="win98" defaultMode="light" target="self">
+        <TemplateSkyIslandPortfolio key="sky-island" locale="vi" />
+      </NibbleProvider>,
+    );
+    expect(root()?.getAttribute("data-edition")).toBe("sky-island-citadel");
+    expect(root()?.getAttribute("data-painting-scene")).toBe("sky-island");
+    expect(screen.getByText("LV.99 THỦY THỦ ĐẢO THIÊN KHÔNG")).toBeTruthy();
+
+    rerender(
+      <NibbleProvider defaultTheme="rpg" defaultMode="dark" target="self">
+        <TemplateLunarPortfolio key="lunar" locale="en" />
+      </NibbleProvider>,
+    );
+    expect(root()?.getAttribute("data-edition")).toBe("lunar-sanctum");
+    expect(root()?.getAttribute("data-painting-scene")).toBe("lunar-orbit");
+    expect(screen.getByText("LV.99 LUNAR & ECLIPSE MAGE")).toBeTruthy();
   });
 });
