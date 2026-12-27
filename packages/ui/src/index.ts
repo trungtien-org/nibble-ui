@@ -1,11 +1,22 @@
 export { cn } from "./lib/cn";
-export { playPixelSound, resetPixelSoundContext } from "./lib/sound";
+export {
+  CHIPTUNE_TRACKS,
+  createChiptunePlayer,
+  playPixelSound,
+  resetPixelSoundContext,
+} from "./lib/sound";
 export {
   NIBBLE_THEMES,
   NIBBLE_MODES,
+  NIBBLE_SOUND_KINDS,
   type NibbleTheme,
   type NibbleMode,
   type NibbleSoundKind,
+  type ChiptuneNote,
+  type ChiptuneTrack,
+  type ChiptunePlayerState,
+  type ChiptunePlayerOptions,
+  type ChiptunePlayer,
   type RegistryMeta,
 } from "./lib/types";
 
