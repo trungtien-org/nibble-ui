@@ -239,7 +239,7 @@ describe("PixelIsometricWeather", () => {
 });
 
 describe("PixelPainting", () => {
-  it("switches across all 4 paintings (including lunar-orbit) and bitDepth presets", () => {
+  it("switches across all 8 paintings (including cosmic & mythic additions) and bitDepth presets", () => {
     const onSceneChange = vi.fn();
     const { container } = render(
       <NibbleProvider>
@@ -254,17 +254,44 @@ describe("PixelPainting", () => {
     expect(container.querySelector("canvas")).toHaveAttribute("width", "320");
     expect(container.querySelector("canvas")).toHaveAttribute("height", "200");
 
-    fireEvent.click(screen.getByRole("button", { name: "Sunlit Ruins" }));
-    expect(root).toHaveAttribute("data-scene", "sunlit-ruins");
-    expect(onSceneChange).toHaveBeenCalledWith("sunlit-ruins");
-
-    fireEvent.click(screen.getByRole("button", { name: "Hex Wave Orb" }));
-    expect(root).toHaveAttribute("data-scene", "hex-wave-orb");
-
     fireEvent.click(screen.getByRole("button", { name: "Lunar Phase" }));
     expect(root).toHaveAttribute("data-scene", "lunar-orbit");
     expect(onSceneChange).toHaveBeenCalledWith("lunar-orbit");
+    expect(screen.getByText("NO. 02")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Saturn & Rings" }));
+    expect(root).toHaveAttribute("data-scene", "saturn-rings");
+    expect(onSceneChange).toHaveBeenCalledWith("saturn-rings");
+    expect(screen.getByText("NO. 03")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "World Tree" }));
+    expect(root).toHaveAttribute("data-scene", "world-tree-star");
+    expect(onSceneChange).toHaveBeenCalledWith("world-tree-star");
     expect(screen.getByText("NO. 04")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Sky Island" }));
+    expect(root).toHaveAttribute("data-scene", "sky-island");
+    expect(onSceneChange).toHaveBeenCalledWith("sky-island");
+    expect(screen.getByText("NO. 05")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Eclipse Citadel" }));
+    expect(root).toHaveAttribute("data-scene", "eclipse-citadel");
+    expect(onSceneChange).toHaveBeenCalledWith("eclipse-citadel");
+    expect(screen.getByText("NO. 06")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Sunlit Ruins" }));
+    expect(root).toHaveAttribute("data-scene", "sunlit-ruins");
+    expect(onSceneChange).toHaveBeenCalledWith("sunlit-ruins");
+    expect(screen.getByText("NO. 07")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Hex Wave Orb" }));
+    expect(root).toHaveAttribute("data-scene", "hex-wave-orb");
+    expect(screen.getByText("NO. 08")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "64bit" }));
+    expect(root).toHaveAttribute("data-bit-depth", "64bit");
+    expect(container.querySelector("canvas")).toHaveAttribute("width", "480");
+    expect(container.querySelector("canvas")).toHaveAttribute("height", "300");
 
     fireEvent.click(screen.getByRole("button", { name: "16bit" }));
     expect(root).toHaveAttribute("data-bit-depth", "16bit");
@@ -273,6 +300,90 @@ describe("PixelPainting", () => {
     fireEvent.click(screen.getByRole("button", { name: "8bit" }));
     expect(root).toHaveAttribute("data-bit-depth", "8bit");
     expect(container.querySelector("canvas")).toHaveAttribute("width", "144");
+  });
+
+  it.each([
+    ["saturn-rings", "Sao Thổ & Vành Đai"],
+    ["world-tree-star", "Cây Thế Giới"],
+    ["sky-island", "Đảo Thiên Không"],
+    ["eclipse-citadel", "Tháp Nhật Thực"],
+  ] as const)(
+    "renders %s at 64bit (480x300) with rich non-empty pixel output and Vietnamese label",
+    (scene, expectedTitleVi) => {
+      const mockCtx = {
+        imageSmoothingEnabled: true,
+        createImageData: vi.fn((w: number, h: number) => ({
+          data: new Uint8ClampedArray(w * h * 4),
+        })),
+        putImageData: vi.fn(),
+      };
+      const origGetContext = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = vi.fn(
+        () => mockCtx,
+      ) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+
+      try {
+        const { container } = render(
+          <PixelPainting scene={scene} bitDepth="64bit" locale="vi" animated={false} />,
+        );
+        expect(container.querySelector('[data-slot="pixel-painting"]')).toHaveAttribute(
+          "data-scene",
+          scene,
+        );
+        expect(screen.getAllByText(expectedTitleVi).length).toBeGreaterThanOrEqual(1);
+        expect(mockCtx.putImageData).toHaveBeenCalledTimes(1);
+        const img = mockCtx.putImageData.mock.calls[0][0] as { data: Uint8ClampedArray };
+        expect(img.data.length).toBe(480 * 300 * 4);
+        let warmBright = 0;
+        let darkShadow = 0;
+        for (let i = 0; i < img.data.length; i += 16) {
+          const lum = img.data[i] * 0.299 + img.data[i + 1] * 0.587 + img.data[i + 2] * 0.114;
+          if (lum > 180) warmBright++;
+          if (lum < 45) darkShadow++;
+        }
+        expect(warmBright + darkShadow).toBeGreaterThan(200);
+        expect(warmBright).toBeGreaterThan(40);
+      } finally {
+        HTMLCanvasElement.prototype.getContext = origGetContext;
+      }
+    },
+  );
+
+  it("respects prefers-reduced-motion by skipping the animation loop", () => {
+    const rafSpy = vi.spyOn(window, "requestAnimationFrame");
+    const origMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn(() => ({
+      matches: true,
+      media: "(prefers-reduced-motion: reduce)",
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })) as unknown as typeof window.matchMedia;
+
+    const mockCtx = {
+      imageSmoothingEnabled: true,
+      createImageData: vi.fn((w: number, h: number) => ({
+        data: new Uint8ClampedArray(w * h * 4),
+      })),
+      putImageData: vi.fn(),
+    };
+    const origGetContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = vi.fn(
+      () => mockCtx,
+    ) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+
+    try {
+      render(<PixelPainting scene="saturn-rings" bitDepth="32bit" animated />);
+      expect(mockCtx.putImageData).toHaveBeenCalledTimes(1);
+      expect(rafSpy).not.toHaveBeenCalled();
+    } finally {
+      window.matchMedia = origMatchMedia;
+      HTMLCanvasElement.prototype.getContext = origGetContext;
+      rafSpy.mockRestore();
+    }
   });
 
   it("renders lunar-orbit pixels with distinct lit and earthshine shadow regions in Vietnamese locale", () => {

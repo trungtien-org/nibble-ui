@@ -3,7 +3,7 @@
  * name="pixel-painting"
  * type="block"
  * title="Pixel Painting"
- * description="Museum-framed animated pixel art paintings (solar cosmos, sunlit ruins, hex wave orb, lunar phase) rendered with Bayer 4x4 dithering and 3D lighting."
+ * description="Museum-framed animated pixel art paintings (solar cosmos, lunar phase, saturn & rings, world tree, sky island, eclipse citadel, sunlit ruins, hex wave orb) rendered with Bayer 4x4 dithering and 3D lighting."
  * dependencies="clsx,tailwind-merge"
  * registryDependencies="nibble-styles,nibble-provider"
  */
@@ -20,9 +20,13 @@ import { usePixelSound } from "../provider/NibbleProvider";
 
 export type PixelPaintingScene =
   | "solar-cosmos"
+  | "lunar-orbit"
+  | "saturn-rings"
+  | "world-tree-star"
+  | "sky-island"
+  | "eclipse-citadel"
   | "sunlit-ruins"
-  | "hex-wave-orb"
-  | "lunar-orbit";
+  | "hex-wave-orb";
 
 export interface PixelPaintingProps
   extends Omit<React.HTMLAttributes<HTMLElement>, "onChange"> {
@@ -46,9 +50,13 @@ export interface PixelPaintingProps
 
 const SCENE_ORDER: readonly PixelPaintingScene[] = [
   "solar-cosmos",
+  "lunar-orbit",
+  "saturn-rings",
+  "world-tree-star",
+  "sky-island",
+  "eclipse-citadel",
   "sunlit-ruins",
   "hex-wave-orb",
-  "lunar-orbit",
 ];
 
 const BIT_DEPTH_ORDER: readonly PixelBitDepth[] = ["8bit", "16bit", "32bit", "64bit"];
@@ -78,26 +86,54 @@ const SCENE_META: Record<PixelPaintingScene, SceneMeta> = {
     subtitleVi: "Nhật hoa plasma · Nghiên cứu Bayer 4×4",
     plateNo: "NO. 01",
   },
+  "lunar-orbit": {
+    titleEn: "Lunar Phase",
+    titleVi: "Mặt Trăng Chuyển Pha",
+    subtitleEn: "Rotating 3D sphere · Phase shadow & earthshine",
+    subtitleVi: "Mặt cầu 3D xoay đều · Đổ bóng pha & ánh Trái Đất",
+    plateNo: "NO. 02",
+  },
+  "saturn-rings": {
+    titleEn: "Saturn & Rings",
+    titleVi: "Sao Thổ & Vành Đai",
+    subtitleEn: "Ray-cast gas giant · Cassini gap & twin moons",
+    subtitleVi: "Hành tinh khí 3D · Khe Cassini & hai vệ tinh",
+    plateNo: "NO. 03",
+  },
+  "world-tree-star": {
+    titleEn: "World Tree",
+    titleVi: "Cây Thế Giới",
+    subtitleEn: "Mythic Yggdrasil · Roots cradling a living star",
+    subtitleVi: "Yggdrasil thần thoại · Bộ rễ ôm ngôi sao sống",
+    plateNo: "NO. 04",
+  },
+  "sky-island": {
+    titleEn: "Sky Island",
+    titleVi: "Đảo Thiên Không",
+    subtitleEn: "Floating sanctuary · Twin falls & sea of clouds",
+    subtitleVi: "Đảo bay cổ tích · Thác đôi & biển mây nắng",
+    plateNo: "NO. 05",
+  },
+  "eclipse-citadel": {
+    titleEn: "Eclipse Citadel",
+    titleVi: "Tháp Nhật Thực",
+    subtitleEn: "Total eclipse · Diamond-ring flare & rune spire",
+    subtitleVi: "Nhật thực toàn phần · Nhẫn kim cương & tháp rune",
+    plateNo: "NO. 06",
+  },
   "sunlit-ruins": {
     titleEn: "Sunlit Ruins",
     titleVi: "Phế Tích Đón Nắng",
     subtitleEn: "Ancient archway · Volumetric god-rays & reflection",
     subtitleVi: "Cổng vòm cổ đại · Tia nắng xiên & bóng nước",
-    plateNo: "NO. 02",
+    plateNo: "NO. 07",
   },
   "hex-wave-orb": {
     titleEn: "Hex Wave Orb",
     titleVi: "Cầu Sóng Lục Giác",
     subtitleEn: "Rotating geodesic lattice · Rim-lit dither study",
     subtitleVi: "Mạng lục giác xoay · Hiệu ứng viền sáng dither",
-    plateNo: "NO. 03",
-  },
-  "lunar-orbit": {
-    titleEn: "Lunar Phase",
-    titleVi: "Mặt Trăng Chuyển Pha",
-    subtitleEn: "Rotating 3D sphere · Phase shadow & earthshine",
-    subtitleVi: "Mặt cầu 3D xoay đều · Đổ bóng pha & ánh Trái Đất",
-    plateNo: "NO. 04",
+    plateNo: "NO. 08",
   },
 };
 
@@ -160,6 +196,210 @@ function mixRgb(a: RGB, b: RGB, t: number): RGB {
     Math.round(a[1] + (b[1] - a[1]) * c),
     Math.round(a[2] + (b[2] - a[2]) * c),
   ];
+}
+
+function setPixel(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  x: number,
+  y: number,
+  rgb: RGB,
+): void {
+  const ix = x | 0;
+  const iy = y | 0;
+  if (ix < 0 || ix >= w || iy < 0 || iy >= h) return;
+  const p = (iy * w + ix) * 4;
+  data[p] = rgb[0];
+  data[p + 1] = rgb[1];
+  data[p + 2] = rgb[2];
+  data[p + 3] = 255;
+}
+
+function blendPixel(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  x: number,
+  y: number,
+  rgb: RGB,
+  alpha: number,
+): void {
+  const ix = x | 0;
+  const iy = y | 0;
+  if (ix < 0 || ix >= w || iy < 0 || iy >= h || alpha <= 0) return;
+  const a = clamp01(alpha);
+  const inv = 1 - a;
+  const p = (iy * w + ix) * 4;
+  data[p] = Math.min(255, Math.round(data[p] * inv + rgb[0] * a));
+  data[p + 1] = Math.min(255, Math.round(data[p + 1] * inv + rgb[1] * a));
+  data[p + 2] = Math.min(255, Math.round(data[p + 2] * inv + rgb[2] * a));
+  data[p + 3] = 255;
+}
+
+function drawSparkleStar(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  cx: number,
+  cy: number,
+  radius: number,
+  core: RGB,
+  ray: RGB,
+): void {
+  const ix = Math.round(cx);
+  const iy = Math.round(cy);
+  setPixel(data, w, h, ix, iy, core);
+  for (let k = 1; k <= radius; k++) {
+    const a = (1 - k / (radius + 0.6)) * 0.9;
+    blendPixel(data, w, h, ix - k, iy, ray, a);
+    blendPixel(data, w, h, ix + k, iy, ray, a);
+    blendPixel(data, w, h, ix, iy - k, ray, a);
+    blendPixel(data, w, h, ix, iy + k, ray, a);
+  }
+}
+
+function drawQuadraticTube(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  x0: number,
+  y0: number,
+  cx: number,
+  cy: number,
+  x1: number,
+  y1: number,
+  r0: number,
+  r1: number,
+  ramp: readonly RGB[],
+  lightDirX: number,
+  lightDirY: number,
+  glowTint?: RGB,
+  glowStrength = 0,
+  ditherScale = 1,
+): void {
+  const lenEst = Math.hypot(cx - x0, cy - y0) + Math.hypot(x1 - cx, y1 - cy);
+  const steps = Math.max(8, Math.ceil(lenEst * 1.4));
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const mt = 1 - t;
+    const px = mt * mt * x0 + 2 * mt * t * cx + t * t * x1;
+    const py = mt * mt * y0 + 2 * mt * t * cy + t * t * y1;
+    const rad = r0 + (r1 - r0) * t;
+    const rCeil = Math.ceil(rad + 1);
+    const ipx = Math.floor(px);
+    const ipy = Math.floor(py);
+
+    // Tangent & perpendicular normal for cylindrical shading
+    const tx = 2 * mt * (cx - x0) + 2 * t * (x1 - cx);
+    const ty = 2 * mt * (cy - y0) + 2 * t * (y1 - cy);
+    const tLen = Math.hypot(tx, ty) || 1;
+    const nxBase = -ty / tLen;
+    const nyBase = tx / tLen;
+
+    for (let dy = -rCeil; dy <= rCeil; dy++) {
+      const y = ipy + dy;
+      if (y < 0 || y >= h) continue;
+      for (let dx = -rCeil; dx <= rCeil; dx++) {
+        const x = ipx + dx;
+        if (x < 0 || x >= w) continue;
+        const ddx = x - px;
+        const ddy = y - py;
+        const d = Math.hypot(ddx, ddy);
+        if (d <= rad) {
+          const fracR = rad > 0.2 ? (ddx * nxBase + ddy * nyBase) / rad : 0;
+          const zNorm = Math.sqrt(Math.max(0, 1 - fracR * fracR));
+          const lit = clamp01(
+            0.34 +
+              (nxBase * fracR * lightDirX + nyBase * fracR * lightDirY) * 0.45 +
+              zNorm * 0.28 +
+              (fbm(x * 0.16, y * 0.16, 47) - 0.5) * 0.28 * ditherScale,
+          );
+          let col = samplePaletteDither(ramp, lit, x, y);
+          if (glowTint && glowStrength > 0) {
+            const rim = clamp01((Math.abs(fracR) - 0.45) * 1.9);
+            const vein = Math.pow(Math.max(0, Math.sin(t * 26 + fracR * 2.2)), 4);
+            const gAmt = clamp01((rim * 0.65 + vein * 0.55) * glowStrength);
+            if (gAmt > bayerAt(x, y) * 0.85) {
+              col = mixRgb(col, glowTint, clamp01(gAmt));
+            }
+          }
+          setPixel(data, w, h, x, y, col);
+        }
+      }
+    }
+  }
+}
+
+function drawLeafCluster(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  ramp: readonly RGB[],
+  lightX: number,
+  lightY: number,
+  seed: number,
+  blossomRgb?: RGB,
+  blossomChance = 0,
+): void {
+  const x0 = Math.max(0, Math.floor(cx - rx - 3));
+  const x1 = Math.min(w - 1, Math.ceil(cx + rx + 3));
+  const y0 = Math.max(0, Math.floor(cy - ry - 3));
+  const y1 = Math.min(h - 1, Math.ceil(cy + ry + 3));
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const dx = (x - cx) / rx;
+      const dy = (y - cy) / ry;
+      const n = fbm(x * 0.085 + seed * 1.7, y * 0.085 - seed * 1.1, seed);
+      const edgeNoise = (n - 0.5) * 0.52;
+      const d = Math.hypot(dx, dy) + edgeNoise;
+      if (d <= 1.0) {
+        const nz = Math.sqrt(Math.max(0, 1 - Math.min(1, d * d)));
+        const shade = clamp01(
+          0.32 +
+            (dx * lightX + dy * lightY) * 0.34 +
+            nz * 0.34 +
+            (fbm(x * 0.22, y * 0.22, seed + 29) - 0.5) * 0.32,
+        );
+        let col = samplePaletteDither(ramp, shade, x, y);
+        if (blossomRgb && blossomChance > 0) {
+          const bNoise = hash2(x >> 1, y >> 1, seed + 97);
+          const edgeBoost = d > 0.35 ? 1.25 : 0.7;
+          if (bNoise > 1 - blossomChance * edgeBoost && shade > 0.38) {
+            col = blossomRgb;
+          }
+        }
+        setPixel(data, w, h, x, y, col);
+      }
+    }
+  }
+}
+
+function usePrefersReducedMotion(): boolean {
+  const [reduced, setReduced] = React.useState(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return false;
+    }
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  });
+  React.useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return;
+    }
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReduced(mq.matches);
+    const handler = (e: MediaQueryListEvent) => setReduced(e.matches);
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", handler);
+      return () => mq.removeEventListener("change", handler);
+    }
+    return undefined;
+  }, []);
+  return reduced;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -936,6 +1176,1648 @@ function renderLunarOrbit(w: number, h: number, timeSec: number, data: Uint8Clam
 }
 
 /* -------------------------------------------------------------------------- */
+/* Painting 5: Saturn & Rings (Exact 3D Ray-Sphere, Ring Plane & Shadows)     */
+/* -------------------------------------------------------------------------- */
+
+const SATURN_SPACE_RAMP: readonly RGB[] = [
+  [4, 5, 16],
+  [9, 10, 28],
+  [18, 16, 46],
+  [30, 22, 64],
+  [52, 30, 74],
+  [78, 42, 76],
+];
+
+const SATURN_BODY_RAMP: readonly RGB[] = [
+  [28, 22, 34],
+  [76, 56, 46],
+  [132, 96, 62],
+  [184, 142, 86],
+  [222, 186, 124],
+  [244, 220, 166],
+  [255, 244, 212],
+];
+
+const SATURN_POLAR_RAMP: readonly RGB[] = [
+  [22, 26, 42],
+  [48, 60, 76],
+  [84, 104, 114],
+  [132, 152, 150],
+  [182, 196, 184],
+];
+
+const SATURN_RING_RAMP: readonly RGB[] = [
+  [44, 34, 38],
+  [92, 72, 62],
+  [148, 122, 92],
+  [198, 170, 126],
+  [232, 212, 168],
+  [254, 244, 216],
+];
+
+const TITAN_RAMP: readonly RGB[] = [
+  [28, 18, 24],
+  [82, 52, 34],
+  [148, 96, 48],
+  [208, 154, 72],
+  [246, 208, 124],
+];
+
+const ENCELADUS_RAMP: readonly RGB[] = [
+  [18, 26, 46],
+  [66, 86, 118],
+  [138, 164, 198],
+  [204, 224, 244],
+  [244, 250, 255],
+];
+
+function sampleSaturnRing(rr: number, az: number, timeSec: number): { alpha: number; tone: number } {
+  if (rr < 1.19 || rr > 2.38) return { alpha: 0, tone: 0 };
+
+  const micro =
+    Math.sin(rr * 115) * 0.1 +
+    Math.sin(rr * 245 + 1.2) * 0.055 +
+    Math.sin(rr * 48 - 0.7) * 0.07;
+  const shimmer = 0.045 * Math.sin(az * 9 - timeSec * 1.4 + rr * 22);
+
+  // Inner translucent dusky C-Ring
+  if (rr < 1.46) {
+    const edge = smoothstep01((rr - 1.19) / 0.08);
+    return {
+      alpha: (0.28 + micro * 0.55) * edge,
+      tone: clamp01(0.24 + micro + shimmer),
+    };
+  }
+  // Radiant dense B-Ring
+  if (rr < 1.92) {
+    const core = smoothstep01((rr - 1.46) / 0.06) * (1 - smoothstep01((rr - 1.88) / 0.04) * 0.25);
+    const wave = Math.sin((rr - 1.46) * 28) * 0.08;
+    return {
+      alpha: clamp01((0.86 + micro * 0.4) * Math.max(0.55, core)),
+      tone: clamp01(0.76 + wave + micro + shimmer),
+    };
+  }
+  // Iconic dark Cassini Division!
+  if (rr < 2.025) {
+    const edgeDip = Math.min(Math.abs(rr - 1.92), Math.abs(rr - 2.025));
+    return {
+      alpha: edgeDip < 0.015 ? 0.16 : 0.03,
+      tone: 0.12,
+    };
+  }
+  // Outer A-Ring with razor-sharp Encke Gap
+  if (rr > 2.265 && rr < 2.295) {
+    return { alpha: 0.05, tone: 0.15 };
+  }
+  const outerFade = 1 - smoothstep01((rr - 2.31) / 0.07);
+  const fRing = rr > 2.345 ? 0.35 : 0;
+  return {
+    alpha: clamp01((0.68 + micro * 0.45 + fRing) * outerFade),
+    tone: clamp01(0.58 + micro * 1.1 + shimmer + fRing * 0.2),
+  };
+}
+
+function smoothstep01(t: number): number {
+  const c = clamp01(t);
+  return c * c * (3 - 2 * c);
+}
+
+function renderSaturnRings(w: number, h: number, timeSec: number, data: Uint8ClampedArray): void {
+  const cx = w * 0.5;
+  const cy = h * 0.5;
+  const R = Math.min(w, h) * 0.23;
+
+  // Orthonormal planet frame: rolled -16 deg, pole tilted 22 deg toward camera
+  const roll = -0.28 + Math.sin(timeSec * 0.16) * 0.025;
+  const elev = 0.385;
+  const cR = Math.cos(roll);
+  const sR = Math.sin(roll);
+  const cE = Math.cos(elev);
+  const sE = Math.sin(elev);
+
+  // Local axes in view space (view +Z is toward viewer, +Y is down)
+  // ux = (cR, sR, 0)
+  // vy0 = (-sR, cR, 0) -> pole tilts toward viewer (+Z) when pole.y is negative (upward)
+  const uxX = cR;
+  const uxY = sR;
+  const uxZ = 0;
+
+  const poleX = -sR * cE;
+  const poleY = -cR * cE;
+  const poleZ = sE;
+
+  // Third basis vector wz = ux × pole (points into ring plane toward viewer/away)
+  const wzX = uxY * poleZ - uxZ * poleY;
+  const wzY = uxZ * poleX - uxX * poleZ;
+  const wzZ = uxX * poleY - uxY * poleX;
+
+  // Warm sunlight from upper-left-front
+  const rawLx = -0.62;
+  const rawLy = -0.34;
+  const rawLz = 0.71;
+  const lLen = Math.hypot(rawLx, rawLy, rawLz);
+  const lx = rawLx / lLen;
+  const ly = rawLy / lLen;
+  const lz = rawLz / lLen;
+
+  const spin = timeSec * 0.24;
+  const sDotPole = lx * poleX + ly * poleY + lz * poleZ;
+
+  // Two orbiting 3D moons with exact front/back occlusion!
+  // Hero phase places Titan clearly off-center upper-right & Enceladus gleaming lower-left
+  const moons = [
+    {
+      name: "titan",
+      angle: -0.92 + timeSec * 0.28,
+      orbitR: R * 2.74,
+      incl: 0.14,
+      r: Math.max(4.0, R * 0.115),
+      ramp: TITAN_RAMP,
+    },
+    {
+      name: "enceladus",
+      angle: 2.88 + timeSec * 0.3,
+      orbitR: R * 2.64,
+      incl: -0.06,
+      r: Math.max(3.1, R * 0.082),
+      ramp: ENCELADUS_RAMP,
+    },
+  ].map((m) => {
+    const mlX = Math.cos(m.angle) * m.orbitR;
+    const mlZ = Math.sin(m.angle) * m.orbitR;
+    const mlY = Math.sin(m.angle + 0.55) * m.orbitR * m.incl;
+    return {
+      ...m,
+      wx: cx + uxX * mlX + poleX * mlY + wzX * mlZ,
+      wy: cy + uxY * mlX + poleY * mlY + wzY * mlZ,
+      wz: uxZ * mlX + poleZ * mlY + wzZ * mlZ,
+    };
+  });
+
+  // Render pixel-by-pixel with exact depth sorting between sphere & ring plane
+  const zSphereBuf = new Float32Array(w * h);
+  const zRingBuf = new Float32Array(w * h);
+  zSphereBuf.fill(-1e9);
+  zRingBuf.fill(-1e9);
+
+  for (let y = 0; y < h; y++) {
+    const dy = y - cy;
+    const nyScreen = y / h;
+    for (let x = 0; x < w; x++) {
+      const dx = x - cx;
+      const nxScreen = x / w;
+      const idx = y * w + x;
+      const p = idx * 4;
+
+      // 1. Deep space backdrop with tilted Milky Way dust nebula
+      const neb1 = fbm(nxScreen * 4.2 + 0.6, nyScreen * 3.2 - 0.8, 13);
+      const neb2 = fbm(nxScreen * 9.0 - 2.1, nyScreen * 7.0 + 1.5, 43);
+      const band = Math.exp(-Math.pow((nyScreen - 0.54 + (nxScreen - 0.5) * 0.42) * 3.0, 2));
+      let bgRgb = samplePaletteDither(
+        SATURN_SPACE_RAMP,
+        clamp01(neb1 * 0.46 + neb2 * 0.24 + band * 0.44 - 0.18),
+        x,
+        y,
+      );
+
+      // Subtle atmospheric golden-peach halo directly around Saturn
+      const dist = Math.hypot(dx, dy);
+      const nr = dist / R;
+      if (nr > 1.0 && nr < 2.1) {
+        const halo = Math.exp(-(nr - 1.0) * 3.8) * 0.42;
+        if (halo > bayerAt(x, y) * 1.15) {
+          bgRgb = mixRgb(bgRgb, [212, 168, 112], halo * 0.55);
+        }
+      }
+
+      // 2. Ray-sphere test for Saturn body
+      let hitSphere = false;
+      let zSphere = -1e9;
+      let sphereRgb: RGB = bgRgb;
+
+      if (dist <= R) {
+        hitSphere = true;
+        zSphere = Math.sqrt(Math.max(0, R * R - dist * dist));
+        zSphereBuf[idx] = zSphere;
+
+        const sx = dx / R;
+        const sy = dy / R;
+        const sz = zSphere / R;
+
+        // Transform surface point into Saturn local coords
+        const lPole = sx * poleX + sy * poleY + sz * poleZ;
+        const lUx = sx * uxX + sy * uxY + sz * uxZ;
+        const lWz = sx * wzX + sy * wzY + sz * wzZ;
+
+        const lat = Math.asin(Math.max(-1, Math.min(1, lPole)));
+        const lon = Math.atan2(lWz, lUx) - spin;
+        const warp = fbm(Math.cos(lon) * 2.4 + 1.2, lat * 6.5 + Math.sin(lon) * 1.1, 23);
+        const latW = lat + (warp - 0.5) * 0.085;
+
+        // Iconic creamy-amber equatorial zones and rust-ochre temperate belts
+        const bands =
+          0.56 +
+          Math.sin(latW * 12.5) * 0.2 +
+          Math.sin(latW * 26.0 + 0.7) * 0.09 +
+          Math.cos(latW * 6.2) * 0.14;
+        const storm = fbm(lon * 3.8 + 4.1, lat * 12.0, 61);
+        const albedo = clamp01(bands + (storm - 0.5) * 0.14);
+
+        const ndotl = sx * lx + sy * ly + sz * lz;
+
+        // Soften ring shadow slightly into warm deep umber so bands remain richly visible
+        let shadowMult = 1.0;
+        if (ndotl > 0 && Math.abs(sDotPole) > 0.02) {
+          const tHit = -lPole / sDotPole;
+          if (tHit > 0) {
+            const hx = sx + lx * tHit;
+            const hy = sy + ly * tHit;
+            const hz = sz + lz * tHit;
+            const hr = Math.hypot(hx, hy, hz);
+            const rSample = sampleSaturnRing(hr, 0, timeSec);
+            if (rSample.alpha > 0.02) {
+              shadowMult = 1 - rSample.alpha * 0.72;
+            }
+          }
+        }
+
+        const diff = Math.pow(clamp01(ndotl), 0.72) * shadowMult;
+        const limb = Math.pow(clamp01(sz), 0.35);
+        const rimBounce = Math.pow(1 - sz, 2.5) * 0.24;
+        const litVal = clamp01(0.06 + albedo * (0.14 + diff * 0.86) * limb + rimBounce * (ndotl > -0.2 ? 0.8 : 0.3));
+
+        // Subtle sage-blue polar hexagon tint at the north/south poles
+        const polarMix = smoothstep01((Math.abs(lat) - 1.08) / 0.42);
+        const bodyCol = samplePaletteDither(SATURN_BODY_RAMP, litVal, x, y);
+        const polarCol = samplePaletteDither(SATURN_POLAR_RAMP, clamp01(0.14 + diff * 0.76 + rimBounce), x, y);
+        sphereRgb = polarMix > bayerAt(x, y) ? polarCol : bodyCol;
+
+        // Crisp faint golden-ivory atmospheric rim along sunlit edge
+        if (sz < 0.28 && ndotl > 0.22) {
+          const rimGlow = clamp01((0.28 - sz) / 0.28) * clamp01(ndotl) * 0.65;
+          if (rimGlow > bayerAt(x + 1, y)) {
+            sphereRgb = mixRgb(sphereRgb, [255, 240, 198], rimGlow);
+          }
+        }
+      }
+
+      // 3. Exact ray-ring plane intersection
+      let hitRing = false;
+      let zRing = -1e9;
+      let ringRgb: RGB = bgRgb;
+      let ringAlpha = 0;
+
+      if (Math.abs(poleZ) > 0.001) {
+        const tPlane = -(dx * poleX + dy * poleY) / poleZ;
+        const rx = dx;
+        const ry = dy;
+        const rz = tPlane;
+        const rr = Math.hypot(rx, ry, rz) / R;
+        if (rr >= 1.19 && rr <= 2.38) {
+          const lUx = rx * uxX + ry * uxY + rz * uxZ;
+          const lWz = rx * wzX + ry * wzY + rz * wzZ;
+          const az = Math.atan2(lWz, lUx);
+          const rs = sampleSaturnRing(rr, az, timeSec);
+          if (rs.alpha > 0.02) {
+            hitRing = true;
+            zRing = tPlane;
+            zRingBuf[idx] = zRing;
+
+            // Exact Planet Shadow cast onto the Rings!
+            const pxNorm = rx / R;
+            const pyNorm = ry / R;
+            const pzNorm = rz / R;
+            const bProj = pxNorm * lx + pyNorm * ly + pzNorm * lz;
+            let ringShadow = 1.0;
+            if (bProj < 0) {
+              const cx2 = pxNorm - lx * bProj;
+              const cy2 = pyNorm - ly * bProj;
+              const cz2 = pzNorm - lz * bProj;
+              const perpDist = Math.hypot(cx2, cy2, cz2);
+              if (perpDist < 1.04) {
+                ringShadow = 0.14 + smoothstep01((perpDist - 0.94) / 0.1) * 0.86;
+              }
+            }
+
+            // Slight phase brightening on front-lit half vs back-lit ring curve
+            const phaseLit = 0.84 + 0.18 * (rz / (R * 2.1));
+            const sparkle =
+              hash2(Math.round(rr * 90), Math.round(((az + Math.PI) / (Math.PI * 2)) * 180 + timeSec * 14), 881) > 0.985
+                ? 0.25
+                : 0;
+            const rTone = clamp01(rs.tone * phaseLit * ringShadow + sparkle);
+            ringRgb = samplePaletteDither(SATURN_RING_RAMP, rTone, x, y);
+            ringAlpha = rs.alpha;
+          }
+        }
+      }
+
+      // 4. Composite back-to-front with exact z-order!
+      let out = bgRgb;
+      if (hitRing && hitSphere) {
+        if (zRing > zSphere) {
+          // Ring passes IN FRONT of Saturn!
+          out = ringAlpha > bayerAt(x, y) ? ringRgb : sphereRgb;
+        } else {
+          // Saturn occludes the back arc of the ring!
+          out = sphereRgb;
+        }
+      } else if (hitSphere) {
+        out = sphereRgb;
+      } else if (hitRing) {
+        out = ringAlpha > bayerAt(x, y) ? ringRgb : bgRgb;
+      }
+
+      data[p] = out[0];
+      data[p + 1] = out[1];
+      data[p + 2] = out[2];
+      data[p + 3] = 255;
+    }
+  }
+
+  // Twinkling stars (only where both sphere & ring are clear!)
+  const starCount = Math.round((w * h) / 620);
+  for (let i = 0; i < starCount; i++) {
+    const sx = Math.floor(hash2(i, 3, 503) * w);
+    const sy = Math.floor(hash2(i, 17, 509) * h);
+    const idx = sy * w + sx;
+    if (zSphereBuf[idx] > -1e8 || zRingBuf[idx] > -1e8) continue;
+    const tw = Math.sin(timeSec * (1.1 + (i % 5) * 0.35) + i * 2.9);
+    const warm = i % 4 === 0;
+    const sc: RGB =
+      tw > 0.42
+        ? warm
+          ? [255, 240, 198]
+          : [222, 238, 255]
+        : [134, 150, 206];
+    if (i % 15 === 0 && tw > 0.4) {
+      drawSparkleStar(data, w, h, sx, sy, 2, sc, warm ? [216, 174, 118] : [132, 162, 224]);
+    } else {
+      setPixel(data, w, h, sx, sy, sc);
+    }
+  }
+
+  // Orbiting ice-crystal dust glints swirling along the rings
+  for (let i = 0; i < 42; i++) {
+    const rr = 1.32 + hash2(i, 7, 613) * 1.02;
+    if (rr > 1.92 && rr < 2.025) continue;
+    const az = hash2(i, 11, 617) * Math.PI * 2 + timeSec * (0.28 / Math.sqrt(rr));
+    const lxP = Math.cos(az) * rr * R;
+    const lzP = Math.sin(az) * rr * R;
+    const px = Math.round(cx + uxX * lxP + wzX * lzP);
+    const py = Math.round(cy + uxY * lxP + wzY * lzP);
+    const pz = uxZ * lxP + wzZ * lzP;
+    if (px < 0 || px >= w || py < 0 || py >= h) continue;
+    if (zSphereBuf[py * w + px] > pz + 0.5) continue;
+    const tw = Math.sin(timeSec * 3.8 + i * 2.1);
+    if (tw > 0.2) {
+      setPixel(data, w, h, px, py, tw > 0.72 ? [255, 252, 234] : [234, 218, 178]);
+    }
+  }
+
+  // Render Titan & Enceladus with pixel-exact depth comparison against planet & rings
+  for (const m of moons) {
+    const x0 = Math.max(0, Math.floor(m.wx - m.r - 2));
+    const x1 = Math.min(w - 1, Math.ceil(m.wx + m.r + 2));
+    const y0 = Math.max(0, Math.floor(m.wy - m.r - 2));
+    const y1 = Math.min(h - 1, Math.ceil(m.wy + m.r + 2));
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const dx = x - m.wx;
+        const dy = y - m.wy;
+        const d = Math.hypot(dx, dy);
+        // Soft icy-blue atmospheric shimmer around Enceladus too
+        if (d > m.r) {
+          if (d < m.r * 1.65) {
+            const idx = y * w + x;
+            if (m.wz > zSphereBuf[idx] && m.wz > zRingBuf[idx]) {
+              const glow = (1 - (d - m.r) / (m.r * 0.65)) * (m.name === "titan" ? 0.5 : 0.42);
+              if (glow > bayerAt(x, y)) {
+                const gCol: RGB = m.name === "titan" ? [242, 188, 98] : [184, 224, 255];
+                blendPixel(data, w, h, x, y, gCol, glow * 0.62);
+              }
+            }
+          }
+          continue;
+        }
+        const zLocal = Math.sqrt(Math.max(0, m.r * m.r - d * d));
+        const zWorld = m.wz + zLocal;
+        const idx = y * w + x;
+        if (zWorld < zSphereBuf[idx] || (zRingBuf[idx] > -1e8 && zWorld < zRingBuf[idx])) {
+          continue;
+        }
+        const nx = dx / m.r;
+        const ny = dy / m.r;
+        const nz = zLocal / m.r;
+        const ndotl = clamp01(nx * lx + ny * ly + nz * lz);
+        const lit = clamp01(0.14 + Math.pow(ndotl, 0.72) * 0.84 + Math.pow(1 - nz, 2.2) * 0.14);
+        setPixel(data, w, h, x, y, samplePaletteDither(m.ramp, lit, x, y));
+      }
+    }
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Painting 6: World Tree & Living Star (Yggdrasil Cradling a Cosmic Star)    */
+/* -------------------------------------------------------------------------- */
+
+const YGG_SKY_RAMP: readonly RGB[] = [
+  [5, 8, 22],
+  [10, 16, 38],
+  [16, 28, 56],
+  [24, 44, 72],
+  [44, 34, 76],
+  [76, 46, 94],
+];
+
+const YGG_BARK_RAMP: readonly RGB[] = [
+  [18, 16, 28],
+  [42, 32, 36],
+  [78, 56, 44],
+  [122, 88, 56],
+  [168, 128, 72],
+  [222, 186, 108],
+];
+
+const YGG_CANOPY_RAMP: readonly RGB[] = [
+  [8, 26, 36],
+  [14, 52, 58],
+  [22, 92, 84],
+  [42, 146, 112],
+  [92, 206, 146],
+  [172, 242, 194],
+  [242, 255, 228],
+];
+
+const LIVING_STAR_RAMP: readonly RGB[] = [
+  [14, 34, 78],
+  [26, 86, 148],
+  [44, 162, 186],
+  [118, 222, 166],
+  [248, 174, 68],
+  [255, 222, 118],
+  [255, 250, 212],
+];
+
+function renderWorldTreeStar(w: number, h: number, timeSec: number, data: Uint8ClampedArray): void {
+  const starCx = w * 0.5;
+  const starCy = h * 0.725;
+  const starR = Math.min(w, h) * 0.16;
+  const pulse = 0.92 + Math.sin(timeSec * 1.9) * 0.08;
+
+  // 1. Deep cosmic sky with sweeping emerald-violet aurora curtains + starlight halo
+  for (let y = 0; y < h; y++) {
+    const ny = y / h;
+    for (let x = 0; x < w; x++) {
+      const nx = x / w;
+      const p = (y * w + x) * 4;
+      const neb1 = fbm(nx * 3.8 + timeSec * 0.02, ny * 3.2 - 0.5, 31);
+      const neb2 = fbm(nx * 7.2 - 1.4, ny * 5.8 + 0.9, 53);
+      const aurora1 =
+        Math.exp(-Math.pow((ny - 0.28 + Math.sin(nx * 5.5 + timeSec * 0.22) * 0.11) * 3.8, 2)) *
+        (0.45 + neb1 * 0.65);
+      const aurora2 =
+        Math.exp(-Math.pow((ny - 0.60 - Math.sin(nx * 4.4 - 0.9) * 0.14) * 3.4, 2)) *
+        (0.32 + neb2 * 0.52);
+      const starDist = Math.hypot(x - starCx, y - starCy) / starR;
+      const bgVal = clamp01(neb1 * 0.36 + aurora1 * 0.44 + aurora2 * 0.32 - 0.12);
+      let rgb = samplePaletteDither(YGG_SKY_RAMP, bgVal, x, y);
+
+      if (aurora1 > 0.24 && ny < 0.62) {
+        const aAmt = clamp01((aurora1 - 0.24) * 0.85);
+        if (aAmt > bayerAt(x, y) * 1.18) {
+          rgb = mixRgb(rgb, nx < 0.52 ? [58, 194, 168] : [132, 102, 206], aAmt * 0.42);
+        }
+      }
+
+      // Radiant warm-gold + cyan cosmic bloom pouring off the cradled living star
+      if (starDist < 3.6) {
+        const halo = Math.exp(-(starDist - 0.82) * 1.38) * 0.82 * pulse;
+        if (halo > bayerAt(x, y) * 1.05) {
+          const warmCol: RGB = starDist < 1.65 ? [255, 208, 106] : starDist < 2.4 ? [78, 212, 184] : [64, 134, 198];
+          rgb = mixRgb(rgb, warmCol, clamp01(halo * 0.58));
+        }
+      }
+
+      data[p] = rgb[0];
+      data[p + 1] = rgb[1];
+      data[p + 2] = rgb[2];
+      data[p + 3] = 255;
+    }
+  }
+
+  // Background twinkling stars & mythic celestial astrolabe rings framing the tree!
+  const starCount = Math.round((w * h) / 600);
+  for (let i = 0; i < starCount; i++) {
+    const sx = Math.floor(hash2(i, 7, 907) * w);
+    const sy = Math.floor(hash2(i, 19, 911) * h);
+    const tw = Math.sin(timeSec * (1.2 + (i % 5) * 0.3) + i * 2.4);
+    const sc: RGB = tw > 0.4 ? (i % 3 === 0 ? [255, 240, 192] : [206, 244, 238]) : [126, 154, 198];
+    if (i % 15 === 0 && tw > 0.35) {
+      drawSparkleStar(data, w, h, sx, sy, 2, sc, [132, 214, 196]);
+    } else {
+      setPixel(data, w, h, sx, sy, sc);
+    }
+  }
+
+  // Grand golden astrolabe crescent halo sweeping clearly behind the entire World Tree
+  const scale = Math.min(w, h) / 300;
+  const arcCy = h * 0.42;
+  const arcR = Math.min(w, h) * 0.41;
+  for (let a = 0; a < 360; a++) {
+    const rad = (a * Math.PI) / 180;
+    const ax = starCx + Math.cos(rad) * arcR * 1.18;
+    const ay = arcCy + Math.sin(rad) * arcR * 0.92;
+    const tw = 0.55 + 0.35 * Math.sin(rad * 16 + timeSec * 1.1);
+    if (tw > bayerAt(Math.round(ax), Math.round(ay)) * 0.9) {
+      blendPixel(data, w, h, ax, ay, [248, 220, 134], tw * 0.62);
+      if (a % 30 === 0) {
+        drawSparkleStar(data, w, h, ax, ay, 2, [255, 246, 198], [134, 238, 206]);
+      }
+    }
+  }
+
+  // 2. BACK Roots cradling behind the living star (darker amber-emerald hues)
+  const backRootDefs = [
+    [starCx - 16 * scale, h * 0.54, starCx - 66 * scale, h * 0.68, starCx - 30 * scale, h * 0.88],
+    [starCx + 16 * scale, h * 0.54, starCx + 68 * scale, h * 0.67, starCx + 32 * scale, h * 0.89],
+    [starCx - 6 * scale, h * 0.55, starCx - 18 * scale, h * 0.72, starCx - 2 * scale, h * 0.94],
+    [starCx + 8 * scale, h * 0.55, starCx + 24 * scale, h * 0.73, starCx + 8 * scale, h * 0.93],
+  ];
+  for (const r of backRootDefs) {
+    drawQuadraticTube(
+      data, w, h,
+      r[0], r[1], r[2], r[3], r[4], r[5],
+      7.5 * scale, 2.2 * scale,
+      YGG_BARK_RAMP, 0, -0.8,
+      [96, 224, 178], 0.35,
+    );
+  }
+
+  // 3. Faint tilted energy ring behind the Living Star
+  const sRingRx = starR * 1.62;
+  const sRingRy = starR * 0.39;
+  for (let i = 0; i < 260; i++) {
+    const a = Math.PI + (i / 260) * Math.PI;
+    const rx = Math.cos(a) * sRingRx;
+    const ry = Math.sin(a) * sRingRy;
+    const tilt = -0.18;
+    const wx = starCx + rx * Math.cos(tilt) - ry * Math.sin(tilt);
+    const wy = starCy + rx * Math.sin(tilt) + ry * Math.cos(tilt);
+    blendPixel(data, w, h, wx, wy, [132, 242, 206], 0.68);
+    blendPixel(data, w, h, wx, wy + 1, [255, 224, 132], 0.42);
+  }
+
+  // 4. The Living Star (Rich swirling turquoise-emerald-amber celestial world!)
+  for (let y = Math.floor(starCy - starR - 1); y <= Math.ceil(starCy + starR + 1); y++) {
+    if (y < 0 || y >= h) continue;
+    for (let x = Math.floor(starCx - starR - 1); x <= Math.ceil(starCx + starR + 1); x++) {
+      if (x < 0 || x >= w) continue;
+      const dx = x - starCx;
+      const dy = y - starCy;
+      const nr = Math.hypot(dx, dy) / starR;
+      if (nr <= 1.0) {
+        const nx = dx / starR;
+        const ny = dy / starR;
+        const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+        const rot = timeSec * 0.28;
+        const sx = nx * Math.cos(rot) + nz * Math.sin(rot);
+        const warp = fbm(sx * 3.1 + 1.1, ny * 3.1 - timeSec * 0.14, 59);
+        const swirl = fbm(sx * 5.2 + warp * 2.5, ny * 5.2 - warp * 1.9, 83);
+        const rimBoost = Math.pow(1 - nz, 1.8) * 0.28;
+        const coreGlow = Math.pow(nz, 0.72) * pulse;
+        const val = clamp01(0.06 + swirl * 0.68 + coreGlow * 0.34 - rimBoost * 0.55);
+        let col = samplePaletteDither(LIVING_STAR_RAMP, val, x, y);
+        // Subtle incandescent cyan-gold atmospheric rim right along star edge
+        if (nr > 0.86) {
+          col = mixRgb(col, [186, 252, 232], (nr - 0.86) / 0.14 * 0.55);
+        }
+        setPixel(data, w, h, x, y, col);
+      }
+    }
+  }
+
+  // Front half of delicate energy ring around the Living Star
+  for (let i = 0; i < 260; i++) {
+    const a = (i / 260) * Math.PI;
+    const rx = Math.cos(a) * sRingRx;
+    const ry = Math.sin(a) * sRingRy;
+    const tilt = -0.18;
+    const wx = starCx + rx * Math.cos(tilt) - ry * Math.sin(tilt);
+    const wy = starCy + rx * Math.sin(tilt) + ry * Math.cos(tilt);
+    blendPixel(data, w, h, wx, wy, [255, 240, 178], 0.9);
+    blendPixel(data, w, h, wx, wy + 1, [98, 236, 198], 0.52);
+  }
+
+  // 5. Majestic Yggdrasil Trunk & Sculptural Boughs (lit warmly from below by the star!)
+  const trunkBaseY = h * 0.56;
+  const trunkTopY = h * 0.31;
+  drawQuadraticTube(
+    data, w, h,
+    starCx - 4 * scale, trunkBaseY,
+    starCx + 4 * scale, h * 0.43,
+    starCx - 1 * scale, trunkTopY,
+    18 * scale, 10.5 * scale,
+    YGG_BARK_RAMP, 0.2, 0.85,
+    [255, 214, 112], 0.52 * pulse,
+  );
+  // Twin twisted bark buttresses curving organically into the upper branches
+  drawQuadraticTube(
+    data, w, h,
+    starCx - 16 * scale, h * 0.55,
+    starCx - 11 * scale, h * 0.44,
+    starCx - 10 * scale, h * 0.30,
+    10.5 * scale, 5.2 * scale,
+    YGG_BARK_RAMP, 0.5, 0.65,
+    [138, 242, 196], 0.46,
+  );
+  drawQuadraticTube(
+    data, w, h,
+    starCx + 16 * scale, h * 0.55,
+    starCx + 13 * scale, h * 0.44,
+    starCx + 9 * scale, h * 0.30,
+    10.5 * scale, 5.2 * scale,
+    YGG_BARK_RAMP, -0.5, 0.65,
+    [255, 224, 134], 0.48,
+  );
+
+  // Glowing golden heart-rune vein running up the trunk center from the cradled star!
+  for (let y = Math.floor(h * 0.33); y <= Math.floor(h * 0.55); y++) {
+    const t = (y - h * 0.33) / (h * 0.22);
+    const rx = starCx + Math.sin(t * Math.PI * 2.2) * 3.5 * scale;
+    const glow = 0.65 + 0.3 * Math.sin(t * 14 - timeSec * 3.2);
+    blendPixel(data, w, h, rx, y, [255, 242, 174], glow * 0.82);
+    blendPixel(data, w, h, rx + 1, y, [112, 242, 202], glow * 0.48);
+  }
+
+  // Sweeping upper branches fanning out naturally into the vaulted canopy
+  const branches = [
+    [starCx - 6 * scale, h * 0.36, starCx - 58 * scale, h * 0.28, starCx - 116 * scale, h * 0.30, 8.5, 2.2],
+    [starCx - 5 * scale, h * 0.32, starCx - 48 * scale, h * 0.19, starCx - 86 * scale, h * 0.15, 7.2, 2.0],
+    [starCx + 5 * scale, h * 0.36, starCx + 60 * scale, h * 0.27, starCx + 118 * scale, h * 0.31, 8.5, 2.2],
+    [starCx + 4 * scale, h * 0.31, starCx + 50 * scale, h * 0.19, starCx + 88 * scale, h * 0.15, 7.2, 2.0],
+    [starCx - 1 * scale, h * 0.31, starCx - 16 * scale, h * 0.18, starCx - 28 * scale, h * 0.10, 6.8, 2.0],
+    [starCx + 1 * scale, h * 0.31, starCx + 18 * scale, h * 0.17, starCx + 30 * scale, h * 0.11, 6.8, 2.0],
+  ];
+  for (const b of branches) {
+    drawQuadraticTube(
+      data, w, h,
+      b[0], b[1], b[2], b[3], b[4], b[5],
+      b[6] * scale, b[7] * scale,
+      YGG_BARK_RAMP, 0.1, 0.75,
+      [152, 246, 208], 0.38,
+    );
+  }
+
+  // 6. FRONT Glowing Embracing Roots wrapping organically around the Living Star!
+  const frontRoots: readonly [number, number, number, number, number, number, number, number, RGB][] = [
+    [starCx - 14 * scale, h * 0.54, starCx - 88 * scale, h * 0.67, starCx - 42 * scale, h * 0.87, 10.5, 2.2, [255, 218, 118]],
+    [starCx - 11 * scale, h * 0.55, starCx - 54 * scale, h * 0.68, starCx - 16 * scale, h * 0.84, 7.2, 1.8, [122, 244, 198]],
+    [starCx - 18 * scale, h * 0.56, starCx - 112 * scale, h * 0.73, starCx - 74 * scale, h * 0.94, 6.4, 1.3, [112, 232, 192]],
+    [starCx + 14 * scale, h * 0.54, starCx + 88 * scale, h * 0.68, starCx + 40 * scale, h * 0.88, 10.5, 2.2, [255, 218, 118]],
+    [starCx + 11 * scale, h * 0.55, starCx + 56 * scale, h * 0.70, starCx + 18 * scale, h * 0.85, 7.0, 1.8, [122, 244, 198]],
+    [starCx + 18 * scale, h * 0.56, starCx + 108 * scale, h * 0.74, starCx + 82 * scale, h * 0.92, 6.0, 1.2, [112, 232, 192]],
+    [starCx - 42 * scale, h * 0.87, starCx - 4 * scale, h * 0.93, starCx + 30 * scale, h * 0.89, 3.2, 1.2, [255, 234, 152]],
+    [starCx + 40 * scale, h * 0.88, starCx + 8 * scale, h * 0.95, starCx - 28 * scale, h * 0.91, 2.8, 1.0, [152, 248, 212]],
+  ];
+  for (const r of frontRoots) {
+    drawQuadraticTube(
+      data, w, h,
+      r[0], r[1], r[2], r[3], r[4], r[5],
+      r[6] * scale, r[7] * scale,
+      YGG_BARK_RAMP, 0.0, 0.85,
+      r[8], 0.78 * pulse,
+    );
+  }
+
+  // 7. Towering Vaulted Yggdrasil Canopy with deep shadow depth & jewel blossom clusters!
+  const clusters: readonly [number, number, number, number, number, number][] = [
+    // Deep dark teal underside shadow billows behind branches
+    [0.50, 0.25, 102, 34, 17, 0.0],
+    [0.32, 0.28, 66, 26, 23, 0.0],
+    [0.68, 0.28, 68, 26, 29, 0.0],
+    // Sweeping graceful outer wings
+    [0.23, 0.31, 52, 22, 37, 0.0],
+    [0.77, 0.31, 54, 22, 41, 0.0],
+    // Mid emerald-jade lush billows
+    [0.38, 0.20, 58, 26, 47, 0.0],
+    [0.62, 0.20, 58, 26, 53, 0.0],
+    // Soaring domed royal crown!
+    [0.44, 0.14, 46, 24, 59, 0.0],
+    [0.56, 0.14, 46, 24, 61, 0.0],
+    [0.50, 0.10, 48, 22, 67, 0.0],
+    // Front lower sunlit leaf clusters overlapping trunk top
+    [0.33, 0.34, 34, 15, 71, 0.0],
+    [0.67, 0.34, 34, 15, 73, 0.0],
+    [0.50, 0.24, 48, 20, 79, 0.0],
+  ];
+  for (let i = 0; i < clusters.length; i++) {
+    const c = clusters[i];
+    const swayX = Math.sin(timeSec * 0.7 + i * 0.9) * 1.4 * scale;
+    drawLeafCluster(
+      data, w, h,
+      w * c[0] + swayX, h * c[1],
+      c[2] * scale, c[3] * scale,
+      YGG_CANOPY_RAMP,
+      0.0, -0.78,
+      c[4],
+    );
+  }
+
+  // Deliberate glowing starlight blossom clusters (jewel-like bouquets instead of noisy dots!)
+  const blossoms: readonly [number, number, boolean][] = [
+    [0.50, 0.10, true], [0.43, 0.14, false], [0.57, 0.14, false],
+    [0.35, 0.20, true], [0.65, 0.20, true], [0.47, 0.21, true], [0.54, 0.23, false],
+    [0.24, 0.29, true], [0.76, 0.29, true], [0.31, 0.33, false], [0.69, 0.33, false],
+    [0.40, 0.26, true], [0.60, 0.26, true], [0.20, 0.32, false], [0.80, 0.32, false],
+  ];
+  for (let i = 0; i < blossoms.length; i++) {
+    const [bx, by, isGold] = blossoms[i];
+    const cxB = w * bx + Math.sin(timeSec * 0.8 + i) * 1.2 * scale;
+    const cyB = h * by;
+    const core: RGB = isGold ? [255, 250, 198] : [255, 218, 236];
+    const rim: RGB = isGold ? [255, 212, 108] : [168, 248, 224];
+    drawSparkleStar(data, w, h, cxB, cyB, i % 3 === 0 ? 3 : 2, core, rim);
+    drawSparkleStar(data, w, h, cxB + 7 * scale, cyB + 3 * scale, 1, core, rim);
+    drawSparkleStar(data, w, h, cxB - 6 * scale, cyB - 2 * scale, 1, core, rim);
+  }
+
+  // Hanging luminous star-vines swaying gently from outer canopy tips
+  const vineXs = [0.19, 0.26, 0.33, 0.67, 0.74, 0.81];
+  for (let i = 0; i < vineXs.length; i++) {
+    const vx0 = w * vineXs[i];
+    const vy0 = h * (0.31 + (i === 0 || i === 5 ? 0.02 : 0.05));
+    const vLen = (28 + (i % 3) * 16) * scale;
+    for (let k = 0; k < Math.floor(vLen); k++) {
+      const t = k / vLen;
+      const sway = Math.sin(timeSec * 1.5 + i * 1.7 + t * 2.2) * 3.2 * scale * t;
+      const x = vx0 + sway;
+      const y = vy0 + k;
+      const col: RGB = k % 5 === 0 ? [255, 242, 164] : [116, 238, 198];
+      blendPixel(data, w, h, x, y, col, 0.82 - t * 0.35);
+      if (k === Math.floor(vLen) - 1) {
+        drawSparkleStar(data, w, h, x, y, 2, [255, 248, 206], [116, 238, 198]);
+      }
+    }
+  }
+
+  // Drifting golden embers & mint star-petals rising around the star & canopy
+  const motes = Math.round((w * h) / 1350);
+  for (let i = 0; i < motes; i++) {
+    const driftY = (hash2(i, 3, 941) * h - timeSec * (7 + (i % 5) * 2.2)) % h;
+    const my = (driftY + h) % h;
+    const mx =
+      hash2(i, 9, 947) * w + Math.sin(timeSec * 0.85 + i * 1.9) * 12 * scale;
+    const tw = Math.sin(timeSec * 2.8 + i * 2.3);
+    if (tw > -0.25) {
+      const gold = i % 2 === 0;
+      const col: RGB = gold ? [255, 234, 144] : [168, 255, 224];
+      if (i % 9 === 0 && tw > 0.45) {
+        drawSparkleStar(data, w, h, mx, my, 2, col, gold ? [255, 198, 92] : [76, 212, 178]);
+      } else {
+        setPixel(data, w, h, mx, my, col);
+      }
+    }
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Painting 7: Floating Sky Island (Laputa Sanctuary, Twin Falls & Cloud Sea) */
+/* -------------------------------------------------------------------------- */
+
+const SKY_ISLAND_SKY_RAMP: readonly RGB[] = [
+  [36, 98, 166],
+  [68, 146, 196],
+  [118, 194, 216],
+  [178, 226, 222],
+  [236, 240, 206],
+  [255, 248, 214],
+];
+
+const CLOUD_SEA_RAMP: readonly RGB[] = [
+  [118, 142, 184],
+  [156, 176, 206],
+  [198, 210, 224],
+  [234, 234, 226],
+  [255, 250, 236],
+];
+
+const ISLAND_ROCK_RAMP: readonly RGB[] = [
+  [26, 30, 48],
+  [54, 52, 68],
+  [92, 82, 86],
+  [136, 114, 98],
+  [176, 148, 116],
+  [214, 186, 144],
+];
+
+const ISLAND_GRASS_RAMP: readonly RGB[] = [
+  [16, 48, 42],
+  [28, 86, 56],
+  [52, 134, 68],
+  [92, 178, 80],
+  [154, 214, 98],
+  [216, 238, 136],
+];
+
+const TEMPLE_STONE_RAMP: readonly RGB[] = [
+  [68, 72, 88],
+  [118, 116, 120],
+  [172, 162, 146],
+  [218, 206, 180],
+  [248, 240, 214],
+];
+
+const TEMPLE_DOME_RAMP: readonly RGB[] = [
+  [26, 74, 86],
+  [44, 122, 128],
+  [84, 168, 158],
+  [148, 212, 186],
+  [224, 246, 218],
+];
+
+function drawCloudPuffBank(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  puffs: readonly [number, number, number, number][],
+  baseY: number,
+  ramp: readonly RGB[],
+  driftPx: number,
+  wrapW: number,
+): void {
+  // Compute seamless merged silhouette heightmap across overlapping fluffy cumulus puffs
+  const topY = new Float32Array(w);
+  topY.fill(baseY + 24);
+  for (let x = 0; x < w; x++) {
+    let bestY = baseY + 18;
+    const xWrap = (x + driftPx) % wrapW;
+    for (const [cxFrac, cyOff, rx, ry] of puffs) {
+      const cx = cxFrac * wrapW;
+      let dx = xWrap - cx;
+      if (dx > wrapW * 0.5) dx -= wrapW;
+      if (dx < -wrapW * 0.5) dx += wrapW;
+      const nx = dx / rx;
+      if (Math.abs(nx) < 1.0) {
+        const dome = Math.sqrt(1 - nx * nx) * ry;
+        const puffY = baseY + cyOff - dome;
+        if (puffY < bestY) bestY = puffY;
+      }
+    }
+    // Add scalloped billowing cumulus micro-bumps so puffs merge organically into clouds!
+    const billow =
+      (fbm((x + driftPx) * 0.032, baseY * 0.02, 53) - 0.5) * 14 +
+      (fbm((x + driftPx) * 0.085, 1.7, 71) - 0.5) * 6;
+    topY[x] = bestY + billow;
+  }
+
+  for (let x = 0; x < w; x++) {
+    const ridgeY = Math.floor(topY[x]);
+    for (let y = Math.max(0, ridgeY); y < h; y++) {
+      const depth = y - ridgeY;
+      const globalDepth = clamp01((y - baseY + 34) / Math.max(1, h - baseY + 34));
+      const fuz = (fbm((x + driftPx) * 0.045, y * 0.055, 89) - 0.5) * 0.24;
+      // Sunlit warm cream billowing crests melting smoothly into cool lavender valleys!
+      const crest = Math.exp(-depth * 0.085) * 0.44;
+      const lit = clamp01(0.56 + crest - globalDepth * 0.52 + fuz);
+      // Soft Bayer-dithered feathered cloud top edge
+      if (depth < 4) {
+        const edgeFade = (depth + 1) / 5;
+        if (edgeFade > bayerAt(x, y) * 0.95) {
+          setPixel(data, w, h, x, y, samplePaletteDither(ramp, clamp01(lit + 0.14), x, y));
+        }
+      } else {
+        setPixel(data, w, h, x, y, samplePaletteDither(ramp, lit, x, y));
+      }
+    }
+  }
+}
+
+function drawFloatingIslet(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  cx: number,
+  topY: number,
+  halfW: number,
+  depth: number,
+  seed: number,
+): void {
+  const x0 = Math.max(0, Math.floor(cx - halfW - 4));
+  const x1 = Math.min(w - 1, Math.ceil(cx + halfW + 4));
+  const y0 = Math.max(0, Math.floor(topY - 12));
+  const y1 = Math.min(h - 1, Math.ceil(topY + depth + 6));
+
+  for (let y = y0; y <= y1; y++) {
+    const dy = y - topY;
+    for (let x = x0; x <= x1; x++) {
+      const dx = x - cx;
+      const nx = dx / halfW;
+      if (Math.abs(nx) > 1.06) continue;
+
+      // Sculpted rounded grassy mound top & jagged inverted craggy cliff cone underneath
+      const hillTop =
+        -Math.cos(clamp01(Math.abs(nx)) * Math.PI * 0.5) * (depth * 0.16) -
+        Math.exp(-Math.pow((nx + 0.18) * 3.0, 2)) * (depth * 0.08);
+      const rockTaper = Math.pow(Math.max(0, 1 - Math.abs(nx)), 0.72) * depth;
+      const crag =
+        Math.sin(nx * 11 + seed) * depth * 0.11 +
+        (fbm(x * 0.06 + seed, y * 0.04, seed) - 0.5) * depth * 0.28;
+      const bottom = rockTaper + crag;
+
+      if (dy >= hillTop && dy <= bottom) {
+        const overhang =
+          4 +
+          (1 - Math.abs(nx)) * (depth * 0.14) +
+          Math.sin(x * 0.18 + seed) * 2.8 +
+          Math.cos(x * 0.42 + seed * 2) * 1.4;
+        if (dy < hillTop + overhang) {
+          const lit = clamp01(0.46 - nx * 0.36 + (hillTop + overhang - dy) / overhang * 0.34);
+          setPixel(data, w, h, x, y, samplePaletteDither(ISLAND_GRASS_RAMP, lit, x, y));
+        } else {
+          // Deep vertical rock facet crags catching golden upper-left sunlight vs cool slate shadow
+          const facet = Math.sin(dx * 0.16 + fbm(x * 0.05, y * 0.06, seed + 17) * 4.5);
+          const strata = Math.sin(y * 0.28 + facet * 0.8) * 0.12;
+          const vFade = clamp01(1 - dy / Math.max(1, bottom));
+          const mossDrip =
+            dy < hillTop + overhang + 14 * (depth / 84) &&
+            fbm(x * 0.12 + seed, y * 0.08, seed + 29) > 0.62;
+          if (mossDrip) {
+            setPixel(
+              data, w, h, x, y,
+              samplePaletteDither(ISLAND_GRASS_RAMP, clamp01(0.32 - nx * 0.28 + vFade * 0.2), x, y),
+            );
+          } else {
+            const lit = clamp01(0.24 - nx * 0.34 + facet * 0.18 + vFade * 0.26 + strata);
+            setPixel(data, w, h, x, y, samplePaletteDither(ISLAND_ROCK_RAMP, lit, x, y));
+          }
+        }
+      }
+    }
+  }
+}
+
+function drawWaterfallStream(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  xCenter: number,
+  yStart: number,
+  yEnd: number,
+  streamW: number,
+  timeSec: number,
+  seed: number,
+): void {
+  const halfW = streamW * 0.5;
+  // Rounded mossy lip spilling smoothly over the cliff edge
+  for (let dy = -2; dy <= 3; dy++) {
+    for (let dx = -Math.ceil(halfW * 1.35); dx <= Math.ceil(halfW * 1.35); dx++) {
+      if (Math.hypot(dx / (halfW * 1.35), dy / 3.2) <= 1.0) {
+        const col: RGB = dy <= 0 ? [252, 254, 255] : [178, 234, 248];
+        blendPixel(data, w, h, xCenter + dx, yStart + dy, col, 0.92);
+      }
+    }
+  }
+
+  for (let y = Math.floor(yStart + 1); y <= Math.floor(yEnd); y++) {
+    if (y < 0 || y >= h) continue;
+    const prog = (y - yStart) / Math.max(1, yEnd - yStart);
+    const curHalf = halfW * (0.94 + prog * 0.42);
+    for (let x = Math.floor(xCenter - curHalf - 3); x <= Math.ceil(xCenter + curHalf + 3); x++) {
+      if (x < 0 || x >= w) continue;
+      const dist = Math.abs(x - xCenter);
+      if (dist <= curHalf) {
+        const edgeFoam = dist / curHalf;
+        const streak =
+          Math.sin(x * 0.78 + seed) * 0.34 +
+          Math.sin((y - timeSec * 62) * 0.3 + x * 0.38) * 0.46;
+        const bright = edgeFoam > 0.62 || prog < 0.08 || prog > 0.78 || streak > 0.2;
+        const col: RGB =
+          prog < 0.06 || streak > 0.48
+            ? [252, 254, 255]
+            : bright
+              ? [196, 240, 250]
+              : [86, 184, 218];
+        blendPixel(data, w, h, x, y, col, clamp01(0.92 - prog * 0.16));
+      } else if (dist <= curHalf + 2.2) {
+        // Fine billowing spray mist along waterfall flanks
+        const spray = fbm(x * 0.2, (y - timeSec * 36) * 0.15, seed);
+        if (spray > 0.54) {
+          blendPixel(data, w, h, x, y, [242, 250, 255], (spray - 0.54) * 1.4);
+        }
+      }
+    }
+  }
+
+  // Lush billowing cumulus splash mist clouds where waterfall plunges into the cloud sea
+  const puffOffsets: readonly [number, number, number, number][] = [
+    [0, 0, streamW * 1.5, streamW * 0.95],
+    [-streamW * 0.9, streamW * 0.2, streamW * 1.0, streamW * 0.7],
+    [streamW * 0.95, streamW * 0.18, streamW * 1.05, streamW * 0.72],
+  ];
+  for (const [ox, oy, rx, ry] of puffOffsets) {
+    for (let dy = -Math.ceil(ry); dy <= Math.ceil(ry); dy++) {
+      for (let dx = -Math.ceil(rx); dx <= Math.ceil(rx); dx++) {
+        const px = Math.round(xCenter + ox + dx);
+        const py = Math.round(yEnd + oy + dy + Math.sin(timeSec * 2.8 + dx * 0.15) * 1.2);
+        const d = Math.hypot(dx / rx, dy / ry);
+        if (d < 1.0) {
+          const puff = (1 - d) * (0.72 + fbm(px * 0.12, py * 0.12 - timeSec * 1.3, seed) * 0.42);
+          if (puff > bayerAt(px, py) * 0.95) {
+            blendPixel(data, w, h, px, py, dy < 0 ? [255, 253, 246] : [222, 236, 244], clamp01(puff));
+          }
+        }
+      }
+    }
+  }
+}
+
+function renderSkyIsland(w: number, h: number, timeSec: number, data: Uint8ClampedArray): void {
+  const scale = Math.min(w, h) / 300;
+  const bob = Math.sin(timeSec * 0.85) * 3.0 * scale;
+  const islandCx = w * 0.5;
+  const topY = h * 0.44 + bob;
+  const halfW = w * 0.265;
+  const rockDepth = h * 0.295;
+
+  // 1. Vibrant azure-to-golden-peach sunlit sky + volumetric god-rays
+  for (let y = 0; y < h; y++) {
+    const ny = y / h;
+    for (let x = 0; x < w; x++) {
+      const nx = x / w;
+      const sunDist = Math.hypot((nx - 0.16) * 1.3, ny - 0.12);
+      const skyVal = clamp01(ny * 0.92 + Math.exp(-sunDist * 2.1) * 0.48 - 0.08);
+      let rgb = samplePaletteDither(SKY_ISLAND_SKY_RAMP, skyVal, x, y);
+
+      // Soft sunlit golden orb glow upper-left
+      if (sunDist < 0.24) {
+        const g = Math.pow(1 - sunDist / 0.24, 1.9) * 0.72;
+        rgb = mixRgb(rgb, [255, 252, 224], g);
+      }
+
+      // Soft high-altitude distant cloud puffs framing the sky horizon
+      if (ny < 0.44) {
+        const cirrus = fbm(nx * 4.2 + timeSec * 0.02, ny * 11.0, 17);
+        if (cirrus > 0.66) {
+          const cAmt = clamp01((cirrus - 0.66) * 2.2);
+          if (cAmt > bayerAt(x, y) * 1.1) {
+            rgb = mixRgb(rgb, [255, 248, 226], cAmt * 0.48);
+          }
+        }
+      }
+
+      // Diagonal Bayer-dithered golden sunbeams streaming across the floating island
+      const beamCoord = nx - ny * 0.52;
+      const b1 = Math.exp(-Math.pow((beamCoord - 0.06) * 13, 2));
+      const b2 = Math.exp(-Math.pow((beamCoord - 0.26) * 15, 2)) * 0.9;
+      const b3 = Math.exp(-Math.pow((beamCoord - 0.46) * 12, 2)) * 0.58;
+      const beam = (b1 + b2 + b3) * clamp01(1 - ny * 0.52) * 0.58;
+      if (beam > 0.1 && beam > bayerAt(x, y) * 1.18) {
+        rgb = mixRgb(rgb, [255, 250, 212], beam * 0.42);
+      }
+
+      const p = (y * w + x) * 4;
+      data[p] = rgb[0];
+      data[p + 1] = rgb[1];
+      data[p + 2] = rgb[2];
+      data[p + 3] = 255;
+    }
+  }
+
+  // 2. Lush distant billowing Ghibli cumulus cloud sea behind the islands
+  const farPuffs: readonly [number, number, number, number][] = [
+    [0.06, 6 * scale, 48 * scale, 26 * scale],
+    [0.18, -4 * scale, 56 * scale, 32 * scale],
+    [0.33, 8 * scale, 44 * scale, 24 * scale],
+    [0.48, -8 * scale, 64 * scale, 34 * scale],
+    [0.64, 4 * scale, 50 * scale, 28 * scale],
+    [0.79, -10 * scale, 62 * scale, 36 * scale],
+    [0.93, 2 * scale, 52 * scale, 30 * scale],
+  ];
+  drawCloudPuffBank(data, w, h, farPuffs, h * 0.72, CLOUD_SEA_RAMP, timeSec * 4.5, w * 1.12);
+
+  // 3. Satellite floating mossy rock islets with hanging roots & independent bobbing
+  const islets = [
+    { x: w * 0.15, y: h * 0.45 + Math.sin(timeSec * 1.1 + 1.2) * 4.0 * scale, hw: 26 * scale, d: 34 * scale, s: 101 },
+    { x: w * 0.255, y: h * 0.62 + Math.sin(timeSec * 1.4 + 2.8) * 3.0 * scale, hw: 14 * scale, d: 20 * scale, s: 107 },
+    { x: w * 0.84, y: h * 0.40 + Math.sin(timeSec * 0.95 + 0.6) * 4.5 * scale, hw: 28 * scale, d: 38 * scale, s: 113 },
+  ];
+  for (const isl of islets) {
+    drawFloatingIslet(data, w, h, isl.x, isl.y, isl.hw, isl.d, isl.s);
+    for (let k = 0; k < Math.floor(18 * scale); k++) {
+      const sway = Math.sin(timeSec * 1.5 + isl.s + k * 0.18) * 1.6 * scale;
+      setPixel(data, w, h, isl.x + sway, isl.y + isl.d * 0.8 + k, [44, 126, 68]);
+      if (k < 10 * scale) setPixel(data, w, h, isl.x - 5 * scale + sway * 0.8, isl.y + isl.d * 0.65 + k, [36, 98, 56]);
+    }
+  }
+
+  // 4. Hero Floating Island Rock Body & Lush Emerald Meadow
+  drawFloatingIslet(data, w, h, islandCx, topY, halfW, rockDepth, 211);
+
+  // Thick gnarled roots & swaying emerald vines cascading beneath the cliff edge
+  const vineOffsets = [-0.72, -0.52, -0.22, 0.10, 0.38, 0.62, 0.78];
+  for (let i = 0; i < vineOffsets.length; i++) {
+    const ox = vineOffsets[i];
+    const vx0 = islandCx + ox * halfW;
+    const vy0 = topY + (1 - Math.abs(ox)) * rockDepth * 0.62;
+    const vLen = (20 + (i % 3) * 14) * scale;
+    for (let k = 0; k < Math.floor(vLen); k++) {
+      const t = k / vLen;
+      const sway = Math.sin(timeSec * 1.6 + i * 1.5 + t * 2) * 2.8 * scale * t;
+      const col: RGB = k % 3 === 0 ? [98, 178, 82] : [36, 102, 58];
+      setPixel(data, w, h, vx0 + sway, vy0 + k, col);
+      if (k < vLen * 0.5 && i % 2 === 0) setPixel(data, w, h, vx0 + sway + 1, vy0 + k, [28, 76, 48]);
+    }
+  }
+
+  // 5. Classical Laputa Sanctuary Temple with Stepped Plinth, Fluted Columns & Ribbed Dome
+  const domeCx = islandCx - halfW * 0.18;
+  const baseY = topY - 4 * scale;
+  const bldgW = 54 * scale;
+  const bldgH = 26 * scale;
+
+  // Stepped sandstone foundation plinth
+  for (let y = Math.floor(baseY - 4 * scale); y <= Math.floor(baseY + 2 * scale); y++) {
+    const pad = y > baseY - 1 * scale ? 6 * scale : 3 * scale;
+    for (let x = Math.floor(domeCx - bldgW * 0.5 - pad); x <= Math.ceil(domeCx + bldgW * 0.5 + pad); x++) {
+      const nx = (x - domeCx) / (bldgW * 0.5 + pad);
+      setPixel(data, w, h, x, y, samplePaletteDither(TEMPLE_STONE_RAMP, clamp01(0.62 - nx * 0.34), x, y));
+    }
+  }
+  // Recessed wall & crisp colonnade pillars with shadow grooves
+  for (let y = Math.floor(baseY - bldgH); y <= Math.floor(baseY - 3 * scale); y++) {
+    for (let x = Math.floor(domeCx - bldgW * 0.5); x <= Math.ceil(domeCx + bldgW * 0.5); x++) {
+      const nx = (x - domeCx) / (bldgW * 0.5);
+      const colSlot = ((x - (domeCx - bldgW * 0.5)) / (9 * scale)) % 1;
+      const isPillar = colSlot < 0.38;
+      const isCornice = y <= baseY - bldgH + 3.5 * scale;
+      const baseLit = isCornice ? 0.84 : isPillar ? 0.72 : 0.42;
+      setPixel(data, w, h, x, y, samplePaletteDither(TEMPLE_STONE_RAMP, clamp01(baseLit - nx * 0.32), x, y));
+    }
+  }
+  // Warm amber-glowing arched sanctuary portal & twin flanking lancet windows
+  for (let i = -1; i <= 1; i++) {
+    const wx = domeCx + i * 16 * scale;
+    const archW = i === 0 ? 6.0 * scale : 3.2 * scale;
+    const archH = i === 0 ? 13 * scale : 8 * scale;
+    for (let dy = -Math.floor(archH); dy <= 0; dy++) {
+      for (let dx = -Math.floor(archW); dx <= Math.floor(archW); dx++) {
+        const inside = dy > -archH * 0.45 || Math.hypot(dx / archW, (dy + archH * 0.45) / (archH * 0.55)) <= 1;
+        if (inside) {
+          const glow: RGB = dy < -archH * 0.35 ? [255, 240, 164] : [248, 198, 98];
+          setPixel(data, w, h, wx + dx, baseY - 3 * scale + dy, glow);
+        }
+      }
+    }
+  }
+  // Golden rim cornice band & ribbed patina copper-teal dome
+  const domeR = 22 * scale;
+  const domeCy = baseY - bldgH;
+  for (let x = Math.floor(domeCx - domeR - 2); x <= Math.ceil(domeCx + domeR + 2); x++) {
+    setPixel(data, w, h, x, domeCy, [238, 206, 118]);
+    setPixel(data, w, h, x, domeCy + 1, [168, 134, 68]);
+  }
+  for (let dy = -Math.ceil(domeR); dy <= -1; dy++) {
+    for (let dx = -Math.ceil(domeR); dx <= Math.ceil(domeR); dx++) {
+      const d = Math.hypot(dx, dy) / domeR;
+      if (d <= 1.0) {
+        const nz = Math.sqrt(Math.max(0, 1 - d * d));
+        const rib = Math.abs(Math.sin((dx / domeR) * 7.2)) < 0.14 ? 0.18 : 0;
+        const lit = clamp01(0.42 - (dx / domeR) * 0.4 + nz * 0.36 + rib);
+        setPixel(data, w, h, domeCx + dx, domeCy + dy, samplePaletteDither(TEMPLE_DOME_RAMP, lit, domeCx + dx, domeCy + dy));
+      }
+    }
+  }
+  // Golden spire & fluttering sky pennant
+  const spireH = 20 * scale;
+  for (let k = 0; k <= Math.floor(spireH); k++) {
+    setPixel(data, w, h, domeCx, domeCy - domeR - k, k > spireH - 4 ? [255, 248, 196] : [224, 188, 96]);
+    if (k < 4 * scale) {
+      setPixel(data, w, h, domeCx - 1, domeCy - domeR - k, [202, 162, 76]);
+      setPixel(data, w, h, domeCx + 1, domeCy - domeR - k, [246, 214, 126]);
+    }
+  }
+  const flagLen = Math.floor(16 * scale);
+  for (let k = 1; k <= flagLen; k++) {
+    const wave = Math.sin(timeSec * 4.5 - k * 0.42) * 1.8 * scale * (k / flagLen);
+    const fy = domeCy - domeR - spireH + 2 * scale + wave;
+    setPixel(data, w, h, domeCx + k, fy, [252, 232, 152]);
+    if (k < flagLen * 0.85) setPixel(data, w, h, domeCx + k, fy + 1, [82, 194, 192]);
+  }
+
+  // 6. Colossal Guardian Tree framing the sanctuary on the right terrace
+  const treeCx = islandCx + halfW * 0.30;
+  const treeBaseY = topY - 4 * scale;
+  drawQuadraticTube(
+    data, w, h,
+    treeCx, treeBaseY + 2 * scale,
+    treeCx + 4 * scale, treeBaseY - 18 * scale,
+    treeCx - 2 * scale, treeBaseY - 40 * scale,
+    8.5 * scale, 4.2 * scale,
+    ISLAND_ROCK_RAMP, -0.7, -0.4,
+  );
+  const treeBlobs: readonly [number, number, number, number, number][] = [
+    [-24, -40, 28, 18, 17],
+    [18, -38, 30, 20, 23],
+    [-4, -58, 34, 24, 29],
+    [22, -52, 24, 16, 31],
+  ];
+  for (let i = 0; i < treeBlobs.length; i++) {
+    const b = treeBlobs[i];
+    const sway = Math.sin(timeSec * 0.9 + i * 1.2) * 0.8 * scale;
+    drawLeafCluster(
+      data, w, h,
+      treeCx + b[0] * scale + sway, treeBaseY + b[1] * scale,
+      b[2] * scale, b[3] * scale,
+      ISLAND_GRASS_RAMP, -0.65, -0.65, b[4],
+      [255, 244, 176], 0.04,
+    );
+  }
+  // Small lush foreground bushes along meadow rim
+  drawLeafCluster(data, w, h, islandCx - halfW * 0.65, topY - 4 * scale, 14 * scale, 8 * scale, ISLAND_GRASS_RAMP, -0.6, -0.7, 91);
+  drawLeafCluster(data, w, h, islandCx + halfW * 0.72, topY - 3 * scale, 12 * scale, 7 * scale, ISLAND_GRASS_RAMP, -0.6, -0.7, 97);
+
+  // 7. Twin Animated Waterfalls spilling smoothly over mossy cliffs into splash mist plumes!
+  const wf1X = islandCx - halfW * 0.36;
+  const wf2X = islandCx + halfW * 0.50;
+  drawWaterfallStream(data, w, h, wf1X, topY + 2 * scale, h * 0.83, 14 * scale, timeSec, 41);
+  drawWaterfallStream(data, w, h, wf2X, topY + 3 * scale, h * 0.81, 8.5 * scale, timeSec + 1.3, 67);
+
+  // 8. Foreground lush rolling cumulus cloud sea hugging bottom frame
+  const nearPuffs: readonly [number, number, number, number][] = [
+    [0.05, 8 * scale, 52 * scale, 26 * scale],
+    [0.21, -2 * scale, 60 * scale, 30 * scale],
+    [0.37, 10 * scale, 50 * scale, 24 * scale],
+    [0.54, 4 * scale, 58 * scale, 28 * scale],
+    [0.71, -4 * scale, 62 * scale, 32 * scale],
+    [0.88, 6 * scale, 54 * scale, 28 * scale],
+  ];
+  drawCloudPuffBank(data, w, h, nearPuffs, h * 0.88, CLOUD_SEA_RAMP, timeSec * 10.0, w * 1.14);
+
+  // 9. Crisp soaring white gulls gliding smoothly across the cerulean sky
+  for (let i = 0; i < 6; i++) {
+    const bx = ((w * 0.12 + i * 74 * scale + timeSec * (11 + (i % 3) * 3)) % (w + 28)) - 14;
+    const by = h * (0.14 + (i % 3) * 0.085) + Math.sin(timeSec * 1.8 + i * 1.7) * 5 * scale;
+    const flap = Math.sin(timeSec * 5.2 + i * 2.1) * 3.0 * scale;
+    const span = Math.round((5 + (i % 2) * 2) * scale);
+    setPixel(data, w, h, bx, by, [255, 253, 246]);
+    setPixel(data, w, h, bx, by + 1, [168, 198, 224]);
+    for (let k = 1; k <= span; k++) {
+      const arch = Math.sin((k / span) * Math.PI * 0.78) * flap;
+      setPixel(data, w, h, bx - k, by - arch, [255, 253, 246]);
+      setPixel(data, w, h, bx + k, by - arch, [255, 253, 246]);
+      if (k <= span * 0.65) {
+        setPixel(data, w, h, bx - k, by - arch + 1, [178, 206, 232]);
+        setPixel(data, w, h, bx + k, by - arch + 1, [178, 206, 232]);
+      }
+    }
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Painting 8: Eclipse Citadel (Total Solar Eclipse, Diamond Ring & Spire)    */
+/* -------------------------------------------------------------------------- */
+
+const ECLIPSE_SKY_RAMP: readonly RGB[] = [
+  [5, 4, 16],
+  [14, 9, 34],
+  [30, 14, 56],
+  [58, 20, 74],
+  [104, 34, 78],
+  [162, 62, 72],
+];
+
+const CORONA_RAMP: readonly RGB[] = [
+  [48, 16, 62],
+  [118, 28, 86],
+  [196, 62, 58],
+  [242, 134, 48],
+  [255, 208, 102],
+  [255, 244, 188],
+  [255, 254, 244],
+];
+
+function renderEclipseCitadel(w: number, h: number, timeSec: number, data: Uint8ClampedArray): void {
+  const scale = Math.min(w, h) / 300;
+  const sunCx = w * 0.5;
+  const sunCy = h * 0.34;
+  const sunR = Math.min(w, h) * 0.165;
+
+  // Slowly shimmering diamond-ring glint near upper-left limb of totality
+  const ringAngle = -2.28 + Math.sin(timeSec * 0.42) * 0.24;
+  const drX = sunCx + Math.cos(ringAngle) * (sunR * 1.01);
+  const drY = sunCy + Math.sin(ringAngle) * (sunR * 1.01);
+  const drPulse = 0.88 + Math.sin(timeSec * 3.4) * 0.12;
+
+  // 1. Totality sky + dramatic swirling solar corona + diamond ring starburst
+  for (let y = 0; y < h; y++) {
+    const ny = y / h;
+    for (let x = 0; x < w; x++) {
+      const nx = x / w;
+      const dx = x - sunCx;
+      const dy = y - sunCy;
+      const r = Math.hypot(dx, dy);
+      const nr = r / sunR;
+      const angle = Math.atan2(dy, dx);
+      const p = (y * w + x) * 4;
+
+      // Rich twilight totality gradient intensifying along the lower horizon
+      const neb = fbm(nx * 4.0 + 1.2, ny * 3.5 - 0.6, 23);
+      const horizonGlow = Math.pow(clamp01((ny - 0.38) / 0.58), 1.6) * 0.65;
+      const skyVal = clamp01(neb * 0.28 + horizonGlow - 0.08);
+      let rgb = samplePaletteDither(ECLIPSE_SKY_RAMP, skyVal, x, y);
+
+      if (nr < 0.99) {
+        // Pitch-black velvet lunar disc occluding the sun!
+        const innerFade = clamp01((nr - 0.86) / 0.13);
+        rgb = mixRgb([4, 4, 12], [28, 16, 48], innerFade * 0.38);
+      } else {
+        // Smooth sweeping equatorial solar corona streamers + polar plumes (zero box seams!)
+        const streamerNoise = fbm(
+          Math.cos(angle) * 2.4 + timeSec * 0.16,
+          Math.sin(angle) * 2.4 - timeSec * 0.12 + nr * 0.72,
+          67,
+        );
+        const eqWings = Math.pow(Math.abs(Math.cos(angle + 0.16)), 1.45);
+        const eqStretch = 0.36 + 0.64 * eqWings;
+        const raySpikes =
+          0.42 +
+          0.58 * Math.pow(Math.max(0, Math.sin(angle * 7 + streamerNoise * 3.2 + timeSec * 0.25)), 2);
+        const falloff = 1.65 + (1 - eqStretch) * 0.95 - raySpikes * 0.42;
+        const corona = Math.exp(-(nr - 0.98) * falloff) * (0.82 + streamerNoise * 0.46) * clamp01(1.3 - (nr - 1.0) * 0.32);
+
+        // Tight blazing chromosphere rim hugging the lunar silhouette
+        const rimGlow = Math.exp(-(nr - 0.99) * 26) * 1.18;
+        const totCorona = clamp01(Math.max(corona, rimGlow) * Math.exp(-Math.max(0, nr - 2.35) * 1.8));
+        if (totCorona > 0.03 && totCorona > bayerAt(x, y) * 0.94) {
+          rgb = samplePaletteDither(CORONA_RAMP, clamp01(totCorona * 0.96), x, y);
+        }
+
+        // Dramatic diamond-ring radial diffraction glow
+        const dDx = x - drX;
+        const dDy = y - drY;
+        const dDist = Math.hypot(dDx, dDy) / sunR;
+        if (dDist < 1.35) {
+          const flare = Math.exp(-dDist * 4.4) * 1.25 * drPulse;
+          if (flare > 0.08 && flare > bayerAt(x, y) * 0.85) {
+            const flareCol: RGB = flare > 0.72 ? [255, 254, 240] : [255, 214, 134];
+            rgb = mixRgb(rgb, flareCol, clamp01(flare));
+          }
+        }
+      }
+
+      data[p] = rgb[0];
+      data[p + 1] = rgb[1];
+      data[p + 2] = rgb[2];
+      data[p + 3] = 255;
+    }
+  }
+
+  // Sharp starburst cross-spikes on the Diamond Ring point!
+  const spikeLen = Math.round(sunR * 1.15 * drPulse);
+  for (let k = -spikeLen; k <= spikeLen; k++) {
+    const f = 1 - Math.abs(k) / (spikeLen + 1);
+    const a = Math.pow(f, 1.8) * 0.95;
+    blendPixel(data, w, h, drX + k, drY, [255, 252, 232], a);
+    blendPixel(data, w, h, drX, drY + k, [255, 246, 206], a * 0.88);
+    if (Math.abs(k) < spikeLen * 0.58) {
+      const df = 1 - Math.abs(k) / (spikeLen * 0.58);
+      blendPixel(data, w, h, drX + k * 0.72, drY + k * 0.72, [255, 224, 148], df * 0.62);
+      blendPixel(data, w, h, drX + k * 0.72, drY - k * 0.72, [255, 224, 148], df * 0.62);
+    }
+  }
+
+  // Totality sky stars appearing beyond the inner corona
+  const starCount = Math.round((w * h) / 700);
+  for (let i = 0; i < starCount; i++) {
+    const sx = Math.floor(hash2(i, 5, 811) * w);
+    const sy = Math.floor(hash2(i, 13, 821) * h * 0.74);
+    if (Math.hypot(sx - sunCx, sy - sunCy) < sunR * 1.55) continue;
+    const tw = Math.sin(timeSec * (1.3 + (i % 5) * 0.3) + i * 2.5);
+    const sc: RGB = tw > 0.4 ? [255, 244, 212] : [176, 174, 224];
+    if (i % 15 === 0 && tw > 0.38) {
+      drawSparkleStar(data, w, h, sx, sy, 2, sc, [186, 152, 228]);
+    } else {
+      setPixel(data, w, h, sx, sy, sc);
+    }
+  }
+
+  // 2. Layered dramatic Alpine/Gothic mountain crags with atmospheric violet haze
+  for (let x = 0; x < w; x++) {
+    const nx = x / w;
+    const peakFar =
+      h * 0.72 -
+      Math.max(0, 0.22 - Math.abs(nx - 0.12) * 0.85) * h -
+      Math.max(0, 0.20 - Math.abs(nx - 0.88) * 0.82) * h -
+      Math.max(0, 0.14 - Math.abs(nx - 0.34) * 0.9) * h -
+      Math.max(0, 0.12 - Math.abs(nx - 0.68) * 0.85) * h +
+      (fbm(nx * 13.0, 2.3, 41) - 0.5) * h * 0.06;
+    for (let y = Math.floor(peakFar); y < h; y++) {
+      const dT = clamp01((y - peakFar) / (h * 0.22));
+      const slopeShade = Math.sin(nx * 36 + y * 0.04) > 0.15 ? 0.08 : -0.05;
+      const col = mixRgb([68, 28, 78], [18, 10, 32], clamp01(dT + slopeShade));
+      setPixel(data, w, h, x, y, col);
+    }
+  }
+
+  // 3. Tilted floating golden-cyan Astral Rune Rings (BACK half behind spire)
+  const spireX = w * 0.5;
+  const ringCy = h * 0.63;
+  const runeRings = [
+    { rx: 74 * scale, ry: 18 * scale, tilt: -0.14, speed: 0.55, col: [255, 222, 128] as RGB },
+    { rx: 52 * scale, ry: 13 * scale, tilt: 0.22, speed: -0.78, col: [152, 236, 255] as RGB },
+  ];
+  const drawRuneHalf = (front: boolean) => {
+    for (const rr of runeRings) {
+      const cT = Math.cos(rr.tilt);
+      const sT = Math.sin(rr.tilt);
+      for (let i = 0; i < 280; i++) {
+        const a = (i / 280) * Math.PI * 2;
+        const isFront = Math.sin(a) >= 0;
+        if (isFront !== front) continue;
+        const lx = Math.cos(a) * rr.rx;
+        const ly = Math.sin(a) * rr.ry;
+        const px = spireX + lx * cT - ly * sT;
+        const py = ringCy + lx * sT + ly * cT;
+        const tick = Math.sin((a + timeSec * rr.speed) * 16) > 0.68;
+        blendPixel(data, w, h, px, py, tick ? [255, 252, 226] : rr.col, front ? 0.94 : 0.45);
+        if (tick && front) {
+          drawSparkleStar(data, w, h, px, py, 1, [255, 254, 234], rr.col);
+        }
+      }
+    }
+  };
+  drawRuneHalf(false);
+
+  // 4. Foreground jagged craggy cliffs supporting BOTH citadel & viaduct turret!
+  for (let x = 0; x < w; x++) {
+    const nx = x / w;
+    const cliffY =
+      h * 0.87 -
+      Math.max(0, 0.21 - Math.abs(nx - 0.50) * 1.1) * h -
+      Math.max(0, 0.20 - Math.abs(nx - 0.04) * 0.95) * h -
+      Math.max(0, 0.17 - Math.abs(nx - 0.96) * 0.92) * h -
+      Math.max(0, 0.11 - Math.abs(nx - 0.28) * 1.35) * h +
+      (fbm(nx * 16.0, 4.1, 77) - 0.5) * h * 0.055;
+    for (let y = Math.floor(cliffY); y < h; y++) {
+      if (y === Math.floor(cliffY) || y === Math.floor(cliffY) + 1) {
+        const rimBoost = Math.exp(-Math.pow((nx - 0.5) * 2.2, 2));
+        setPixel(data, w, h, x, y, mixRgb([68, 28, 62], [255, 178, 92], rimBoost * 0.82));
+      } else {
+        const ridgeFacet = fbm(nx * 24, y * 0.09, 93) > 0.58 && (y - cliffY) < 28 * scale;
+        setPixel(data, w, h, x, y, ridgeFacet ? [28, 16, 40] : [10, 7, 20]);
+      }
+    }
+  }
+
+  // 5. Grand Gothic/Astral Observatory Cathedral Silhouette with Flying Buttresses & Twin Pinnacles!
+  const towerTopY = h * 0.50;
+  const towerBaseY = h * 0.94;
+  // Wide stepped base & flying buttress arches with crisp 1px rim highlight
+  for (let y = Math.floor(h * 0.67); y <= Math.floor(towerBaseY); y++) {
+    const t = (y - h * 0.67) / (towerBaseY - h * 0.67);
+    const hw = (15 + t * 26) * scale;
+    for (let x = Math.floor(spireX - hw); x <= Math.ceil(spireX + hw); x++) {
+      const dx = Math.abs(x - spireX);
+      const edge = dx > hw - 1.1;
+      const buttress = dx > hw - 7 * scale && dx < hw - 5 * scale && t > 0.15;
+      setPixel(
+        data, w, h, x, y,
+        edge
+          ? mixRgb([58, 28, 60], [244, 178, 96], clamp01(1 - t * 0.65) * 0.78)
+          : buttress
+            ? [24, 16, 36]
+            : [12, 8, 22],
+      );
+    }
+  }
+  // Twin flanking gothic side pinnacles
+  for (const side of [-1, 1]) {
+    const px = spireX + side * 24 * scale;
+    const pTop = h * 0.64;
+    for (let y = Math.floor(pTop); y <= Math.floor(h * 0.84); y++) {
+      const t = (y - pTop) / (h * 0.20);
+      const hw = Math.min(5.5, 0.8 + t * 7.5) * scale;
+      for (let x = Math.floor(px - hw); x <= Math.ceil(px + hw); x++) {
+        const edge = Math.abs(x - px) > hw - 0.9;
+        setPixel(data, w, h, x, y, edge ? mixRgb([72, 34, 62], [238, 176, 98], clamp01(1 - t * 0.65)) : [14, 10, 24]);
+      }
+    }
+    drawSparkleStar(data, w, h, px, pTop, 1, [255, 236, 172], [238, 152, 84]);
+  }
+  // Upper observatory cylinder & brass-rimmed dome
+  const obsY = h * 0.60;
+  const obsR = 13.5 * scale;
+  for (let y = Math.floor(obsY); y <= Math.floor(h * 0.68); y++) {
+    for (let x = Math.floor(spireX - obsR); x <= Math.ceil(spireX + obsR); x++) {
+      const edge = Math.abs(x - spireX) > obsR - 1.4;
+      setPixel(data, w, h, x, y, edge ? [246, 184, 98] : [14, 10, 26]);
+    }
+  }
+  for (let dy = -Math.ceil(obsR); dy <= 0; dy++) {
+    for (let dx = -Math.ceil(obsR); dx <= Math.ceil(obsR); dx++) {
+      const d = Math.hypot(dx, dy) / obsR;
+      if (d <= 1.0) {
+        const edge = d > 0.86;
+        const rib = Math.abs(Math.sin((dx / obsR) * 6.0)) < 0.14;
+        setPixel(
+          data, w, h,
+          spireX + dx, obsY + dy,
+          edge
+            ? mixRgb([88, 38, 68], [255, 214, 126], clamp01(-dy / obsR))
+            : rib
+              ? [34, 22, 46]
+              : [15, 10, 26],
+        );
+      }
+    }
+  }
+  // Tall razor-sharp astral spire tip reaching toward the eclipsing sun!
+  for (let y = Math.floor(towerTopY); y <= Math.floor(obsY - obsR); y++) {
+    const t = (y - towerTopY) / Math.max(1, obsY - obsR - towerTopY);
+    const hw = t * 3.8 * scale;
+    for (let x = Math.floor(spireX - hw); x <= Math.ceil(spireX + hw); x++) {
+      setPixel(data, w, h, x, y, Math.abs(x - spireX) >= hw - 0.8 ? [255, 220, 134] : [24, 14, 34]);
+    }
+  }
+  drawSparkleStar(data, w, h, spireX, towerTopY, 3, [255, 250, 214], [255, 198, 98]);
+
+  // Glowing narrow Gothic lancet windows with warm amber spill halos!
+  const winFlicker = 0.88 + Math.sin(timeSec * 2.8) * 0.12;
+  const winPositions: readonly [number, number, number, number][] = [
+    [0, 0.628, 2.2, 6.2],
+    [-6.5, 0.638, 1.5, 4.6],
+    [6.5, 0.638, 1.5, 4.6],
+    [0, 0.728, 2.8, 8.2],
+    [-10, 0.752, 1.8, 6.0],
+    [10, 0.752, 1.8, 6.0],
+    [-16, 0.812, 1.6, 5.2],
+    [16, 0.812, 1.6, 5.2],
+    [0, 0.835, 3.0, 7.6],
+  ];
+  for (const wp of winPositions) {
+    const wx = spireX + wp[0] * scale;
+    const wy = h * wp[1];
+    const ww = Math.max(1, Math.round(wp[2] * scale));
+    const wh = Math.max(2, Math.round(wp[3] * scale));
+    for (let dy = -wh; dy <= 0; dy++) {
+      for (let dx = -ww; dx <= ww; dx++) {
+        if (Math.abs(dx) === ww && dy < -wh * 0.65) continue;
+        const winCol: RGB = dy < -wh * 0.5 ? [255, 244, 174] : [246, 172, 68];
+        setPixel(data, w, h, wx + dx, wy + dy, mixRgb([62, 28, 36], winCol, winFlicker));
+      }
+    }
+    blendPixel(data, w, h, wx - ww - 1, wy - wh * 0.4, [242, 148, 58], 0.38 * winFlicker);
+    blendPixel(data, w, h, wx + ww + 1, wy - wh * 0.4, [242, 148, 58], 0.38 * winFlicker);
+  }
+
+  // Grounded stone viaduct bridge with curved arches linking main citadel to cliffside turret!
+  const turretX = spireX - 68 * scale;
+  const bridgeEnd = spireX - 24 * scale;
+  for (let x = Math.floor(turretX); x <= Math.floor(bridgeEnd); x++) {
+    const u = ((x - turretX) / (18 * scale)) % 1;
+    const deckY = h * 0.775;
+    const archH = Math.sin(u * Math.PI) * 9 * scale;
+    setPixel(data, w, h, x, deckY - 1, [224, 162, 98]);
+    setPixel(data, w, h, x, deckY, [18, 12, 30]);
+    for (let y = Math.floor(deckY + 1); y < Math.floor(h * 0.90); y++) {
+      if (y - deckY < 10 * scale - archH || u < 0.14 || u > 0.86) {
+        setPixel(data, w, h, x, y, [12, 9, 24]);
+      }
+    }
+  }
+  // Conical-roofed lookout turret grounded solidly into the left peak
+  for (let y = Math.floor(h * 0.70); y <= Math.floor(h * 0.89); y++) {
+    for (let x = Math.floor(turretX - 6 * scale); x <= Math.ceil(turretX + 6 * scale); x++) {
+      setPixel(data, w, h, x, y, Math.abs(x - turretX) > 4.6 * scale ? [222, 158, 96] : [12, 9, 24]);
+    }
+  }
+  for (let y = Math.floor(h * 0.65); y <= Math.floor(h * 0.70); y++) {
+    const t = (y - h * 0.65) / (h * 0.05);
+    const hw = t * 7.5 * scale;
+    for (let x = Math.floor(turretX - hw); x <= Math.ceil(turretX + hw); x++) {
+      setPixel(data, w, h, x, y, Math.abs(x - turretX) >= hw - 1.1 ? [246, 188, 108] : [20, 12, 32]);
+    }
+  }
+  // Glowing amber turret window & beacon lantern
+  setPixel(data, w, h, turretX, h * 0.735, [255, 232, 146]);
+  setPixel(data, w, h, turretX, h * 0.735 + 1, [246, 178, 74]);
+  drawSparkleStar(data, w, h, turretX, h * 0.648, 2, [255, 246, 194], [248, 168, 72]);
+
+  // 6. FRONT half of tilted floating golden-cyan Astral Rune Rings passing cleanly IN FRONT of spire!
+  drawRuneHalf(true);
+
+  // Ascending golden & violet astral embers rising from the citadel toward the eclipse
+  for (let i = 0; i < 24; i++) {
+    const prog = ((hash2(i, 3, 887) + timeSec * (0.08 + (i % 4) * 0.02)) % 1);
+    const ey = h * (0.78 - prog * 0.44);
+    const ex = spireX + Math.sin(timeSec * 1.4 + i * 2.1 + prog * 6) * (14 + prog * 28) * scale;
+    const col: RGB = i % 2 === 0 ? [255, 224, 126] : [208, 158, 255];
+    blendPixel(data, w, h, ex, ey, col, (1 - prog) * 0.88);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
 /* Tiny Inline Icons                                                          */
 /* -------------------------------------------------------------------------- */
 
@@ -977,11 +2859,12 @@ export function PixelPainting({
   const { playSound } = usePixelSound();
   const [internalScene, setInternalScene] = React.useState<PixelPaintingScene>(defaultScene);
   const [internalBitDepth, setInternalBitDepth] = React.useState<PixelBitDepth>(defaultBitDepth);
-  const [playing, setPlaying] = React.useState<boolean>(animated);
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const [playing, setPlaying] = React.useState<boolean>(animated && !prefersReducedMotion);
 
   React.useEffect(() => {
-    setPlaying(animated);
-  }, [animated]);
+    setPlaying(animated && !prefersReducedMotion);
+  }, [animated, prefersReducedMotion]);
 
   const scene = controlledScene ?? internalScene;
   const bitDepth = controlledBitDepth ?? internalBitDepth;
@@ -1005,14 +2888,31 @@ export function PixelPainting({
         return;
       }
       const img = ctx.createImageData(dims.w, dims.h);
-      if (scene === "solar-cosmos") {
-        renderSolarCosmos(dims.w, dims.h, timeSec, img.data);
-      } else if (scene === "sunlit-ruins") {
-        renderSunlitRuins(dims.w, dims.h, timeSec, img.data);
-      } else if (scene === "hex-wave-orb") {
-        renderHexWaveOrb(dims.w, dims.h, timeSec, img.data);
-      } else {
-        renderLunarOrbit(dims.w, dims.h, timeSec, img.data);
+      switch (scene) {
+        case "solar-cosmos":
+          renderSolarCosmos(dims.w, dims.h, timeSec, img.data);
+          break;
+        case "lunar-orbit":
+          renderLunarOrbit(dims.w, dims.h, timeSec, img.data);
+          break;
+        case "saturn-rings":
+          renderSaturnRings(dims.w, dims.h, timeSec, img.data);
+          break;
+        case "world-tree-star":
+          renderWorldTreeStar(dims.w, dims.h, timeSec, img.data);
+          break;
+        case "sky-island":
+          renderSkyIsland(dims.w, dims.h, timeSec, img.data);
+          break;
+        case "eclipse-citadel":
+          renderEclipseCitadel(dims.w, dims.h, timeSec, img.data);
+          break;
+        case "sunlit-ruins":
+          renderSunlitRuins(dims.w, dims.h, timeSec, img.data);
+          break;
+        case "hex-wave-orb":
+          renderHexWaveOrb(dims.w, dims.h, timeSec, img.data);
+          break;
       }
       ctx.putImageData(img, 0, 0);
     };
@@ -1025,7 +2925,7 @@ export function PixelPainting({
     let lastMs = -Infinity;
 
     const loop = (now: number) => {
-      if (now - lastMs >= 42) {
+      if (now - lastMs >= 16) {
         lastMs = now;
         render((now - startMs) / 1000 + 2.4);
       }
@@ -1128,8 +3028,8 @@ export function PixelPainting({
         </div>
 
         {interactiveSwitcher && (
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[var(--nb-border)]/30">
-            <div className="flex flex-wrap gap-1">
+          <div className="flex flex-col gap-1.5 pt-1.5 border-t border-[var(--nb-border)]/30">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1">
               {SCENE_ORDER.map((item) => {
                 const active = scene === item;
                 const sMeta = SCENE_META[item];
@@ -1140,7 +3040,7 @@ export function PixelPainting({
                     onClick={() => handleSceneSelect(item)}
                     aria-pressed={active}
                     className={cn(
-                      "px-2 py-0.5 text-[10px] font-bold uppercase border cursor-pointer",
+                      "px-1.5 py-1 text-[9.5px] leading-tight font-bold uppercase border cursor-pointer truncate text-center",
                       active
                         ? "bg-[var(--nb-accent)] text-[var(--nb-accent-fg)] border-[var(--nb-border)]"
                         : "bg-[var(--nb-bg)] border-[var(--nb-border)]/40 hover:border-[var(--nb-border)]",
@@ -1152,31 +3052,38 @@ export function PixelPainting({
               })}
             </div>
 
-            <div className="flex gap-1">
-              {BIT_DEPTH_ORDER.map((bd) => {
-                const active = bitDepth === bd;
-                return (
-                  <button
-                    key={bd}
-                    type="button"
-                    onClick={() => {
-                      playSound("blip");
-                      if (controlledBitDepth === undefined) {
-                        setInternalBitDepth(bd);
-                      }
-                    }}
-                    aria-pressed={active}
-                    className={cn(
-                      "px-1.5 py-0.5 nb-font-mono text-[10px] font-bold border cursor-pointer",
-                      active
-                        ? "bg-[var(--nb-fg)] text-[var(--nb-surface)] border-[var(--nb-fg)]"
-                        : "bg-[var(--nb-bg)] border-[var(--nb-border)]/40 hover:border-[var(--nb-border)]",
-                    )}
-                  >
-                    {bd}
-                  </button>
-                );
-              })}
+            <div className="flex items-center justify-between gap-2">
+              <span className="nb-font-mono text-[9px] uppercase text-[var(--nb-muted)]">
+                {isVi
+                  ? `${SCENE_ORDER.indexOf(scene) + 1}/${SCENE_ORDER.length} · Độ phân giải`
+                  : `${SCENE_ORDER.indexOf(scene) + 1}/${SCENE_ORDER.length} · Resolution`}
+              </span>
+              <div className="flex gap-1">
+                {BIT_DEPTH_ORDER.map((bd) => {
+                  const active = bitDepth === bd;
+                  return (
+                    <button
+                      key={bd}
+                      type="button"
+                      onClick={() => {
+                        playSound("blip");
+                        if (controlledBitDepth === undefined) {
+                          setInternalBitDepth(bd);
+                        }
+                      }}
+                      aria-pressed={active}
+                      className={cn(
+                        "px-1.5 py-0.5 nb-font-mono text-[10px] font-bold border cursor-pointer",
+                        active
+                          ? "bg-[var(--nb-fg)] text-[var(--nb-surface)] border-[var(--nb-fg)]"
+                          : "bg-[var(--nb-bg)] border-[var(--nb-border)]/40 hover:border-[var(--nb-border)]",
+                      )}
+                    >
+                      {bd}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         )}
