@@ -86,7 +86,7 @@ export function CrtOverlay({
       data-scope={scope}
       className={cn(
         "nb-crt-flicker pointer-events-none select-none",
-        scope === "fullscreen" ? "fixed inset-0 z-[9999]" : "absolute inset-0 z-40",
+        scope === "fullscreen" ? "fixed inset-0 z-[9999]" : "absolute inset-0 z-10",
         className,
       )}
       style={{

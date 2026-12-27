@@ -694,7 +694,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                 <CardDescription>{t.home.crtHint}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-3 pt-0 pb-5">
-                <div className="nb-frame relative overflow-hidden bg-[var(--nb-bg)] p-5">
+                <div className="nb-frame relative isolate overflow-hidden bg-[var(--nb-bg)] p-5">
                   <div className="relative z-10 space-y-2.5 text-center">
                     <Badge variant="outline">{t.home.crtSampleTitle}</Badge>
                     <p className="mx-auto max-w-sm text-xs leading-relaxed text-[var(--nb-muted)]">

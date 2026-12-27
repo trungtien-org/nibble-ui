@@ -18,6 +18,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
   AlertTitle,
+  CrtOverlay,
   DraggableFrame,
   FileDropzone,
   KanbanBoard,
@@ -402,6 +403,95 @@ describe("NotificationCenter", () => {
     expect(screen.getByRole("region", { name: "Notifications" })).toBeInTheDocument();
     expect(screen.getByText("All quiet.")).toBeInTheDocument();
     expect(screen.queryByTestId("nibble-notification-badge")).not.toBeInTheDocument();
+  });
+
+  it("clamps popup within viewport bounds when trigger sits near left or right edge on 390px mobile", () => {
+    const originalInnerWidth = window.innerWidth;
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      writable: true,
+      value: 390,
+    });
+
+    try {
+      // Case 1: align="right" near left edge (x = 16, trigger width = 40 -> right = 56)
+      const { container, unmount } = renderWithProvider(
+        <NotificationCenter notifications={sampleNotifications} align="right" />,
+      );
+      const rootLeft = container.querySelector(
+        '[data-nibble-block="notification-center"]',
+      ) as HTMLElement;
+      vi.spyOn(rootLeft, "getBoundingClientRect").mockReturnValue({
+        x: 16,
+        y: 100,
+        top: 100,
+        left: 16,
+        right: 56,
+        bottom: 140,
+        width: 40,
+        height: 40,
+        toJSON: () => ({}),
+      });
+
+      fireEvent.click(screen.getByRole("button", { name: /notifications/i }));
+      const popoverLeft = container.querySelector(
+        '[data-slot="notification-popover"]',
+      ) as HTMLElement;
+      const computedLeftOffset = parseFloat(popoverLeft.style.left);
+      // 352px panel clamped to margin 8px -> left = 8, offset = 8 - 16 = -8
+      expect(popoverLeft.style.right).toBe("auto");
+      expect(16 + computedLeftOffset).toBeGreaterThanOrEqual(8);
+      expect(16 + computedLeftOffset + 352).toBeLessThanOrEqual(390 - 8);
+      expect(computedLeftOffset).toBe(-8);
+      unmount();
+
+      // Case 2: align="left" near right edge (x = 350, trigger width = 40 -> right = 390)
+      const rightRender = renderWithProvider(
+        <NotificationCenter notifications={sampleNotifications} align="left" />,
+      );
+      const rootRight = rightRender.container.querySelector(
+        '[data-nibble-block="notification-center"]',
+      ) as HTMLElement;
+      vi.spyOn(rootRight, "getBoundingClientRect").mockReturnValue({
+        x: 350,
+        y: 100,
+        top: 100,
+        left: 350,
+        right: 390,
+        bottom: 140,
+        width: 40,
+        height: 40,
+        toJSON: () => ({}),
+      });
+
+      fireEvent.click(screen.getByRole("button", { name: /notifications/i }));
+      const popoverRight = rightRender.container.querySelector(
+        '[data-slot="notification-popover"]',
+      ) as HTMLElement;
+      const computedRightOffset = parseFloat(popoverRight.style.left);
+      // 352px panel clamped to 390 - 352 - 8 = 30 -> offset = 30 - 350 = -320
+      expect(popoverRight.style.right).toBe("auto");
+      expect(350 + computedRightOffset).toBeGreaterThanOrEqual(8);
+      expect(350 + computedRightOffset + 352).toBeLessThanOrEqual(390 - 8);
+      expect(computedRightOffset).toBe(-320);
+      rightRender.unmount();
+    } finally {
+      Object.defineProperty(window, "innerWidth", {
+        configurable: true,
+        writable: true,
+        value: originalInnerWidth,
+      });
+    }
+  });
+
+  it("keeps container-scoped CrtOverlay at z-10 so it does not cover sticky z-40 Header", () => {
+    const { container } = renderWithProvider(
+      <CrtOverlay enabled scope="container" />,
+    );
+    const overlay = container.querySelector('[data-nibble-block="crt-overlay"]') as HTMLElement;
+    expect(overlay).toBeInTheDocument();
+    expect(overlay.className).toContain("z-10");
+    expect(overlay.className).not.toContain("z-40");
   });
 });
 

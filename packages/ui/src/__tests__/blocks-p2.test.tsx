@@ -455,6 +455,8 @@ describe("CrtOverlay", () => {
     expect(overlay).toHaveAttribute("data-scope", "container");
     expect(overlay.className).toContain("pointer-events-none");
     expect(overlay.className).toContain("absolute");
+    expect(overlay.className).toContain("z-10");
+    expect(overlay.className).not.toContain("z-40");
 
     rerender(
       <CrtOverlay enabled intensity="subtle" phosphor="amber" vignette={false} scope="fullscreen" />,

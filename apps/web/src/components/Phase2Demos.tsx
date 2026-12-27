@@ -816,7 +816,7 @@ export function usePhase2Demo(name: string): Phase2DemoResult | null {
     case "crt-overlay":
       return {
         stage: (
-          <div className="nb-frame relative w-full max-w-md overflow-hidden bg-[var(--nb-surface)] p-6">
+          <div className="nb-frame relative isolate w-full max-w-md overflow-hidden bg-[var(--nb-surface)] p-6">
             <div className="relative z-10 space-y-3 text-center">
               <Badge variant="accent">CRT_DISPLAY.SYS</Badge>
               <div className="nb-font-display text-xl font-bold">

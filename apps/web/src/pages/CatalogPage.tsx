@@ -289,7 +289,7 @@ function renderThumbnail(name: string): React.ReactNode {
       );
     case "crt-overlay":
       return (
-        <div className="nb-frame relative w-48 overflow-hidden bg-[var(--nb-surface)] px-3 py-4 text-center text-[11px] font-bold">
+        <div className="nb-frame relative isolate w-48 overflow-hidden bg-[var(--nb-surface)] px-3 py-4 text-center text-[11px] font-bold">
           <span className="relative z-10">CRT PHOSPHOR</span>
           <CrtOverlay enabled intensity="heavy" phosphor="green" scope="container" />
         </div>

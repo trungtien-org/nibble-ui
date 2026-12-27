@@ -115,6 +115,12 @@ function renderKindIcon(kind: NotificationKind): React.ReactNode {
   }
 }
 
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
+
+const VIEWPORT_MARGIN = 8;
+const POPUP_MAX_WIDTH = 352; // 22rem
+
 export function NotificationCenter({
   notifications,
   onMarkRead,
@@ -141,12 +147,14 @@ export function NotificationCenter({
 }: NotificationCenterProps) {
   const { playSound } = usePixelSound();
   const rootRef = React.useRef<HTMLDivElement>(null);
+  const panelRef = React.useRef<HTMLDivElement>(null);
 
   const isControlled = controlledOpen !== undefined;
   const [internalOpen, setInternalOpen] = React.useState(defaultOpen);
   const isOpen = inline ? true : isControlled ? controlledOpen : internalOpen;
 
   const [filter, setFilter] = React.useState<"all" | "unread">("all");
+  const [panelOffset, setPanelOffset] = React.useState<number | null>(null);
 
   const setOpen = React.useCallback(
     (next: boolean) => {
@@ -157,6 +165,46 @@ export function NotificationCenter({
     },
     [isControlled, onOpenChange],
   );
+
+  // Clamp popup horizontally inside viewport when open
+  useIsomorphicLayoutEffect(() => {
+    if (inline || !isOpen) {
+      setPanelOffset(null);
+      return;
+    }
+
+    const updatePosition = () => {
+      const rootEl = rootRef.current;
+      if (!rootEl || typeof window === "undefined") return;
+
+      const viewportWidth = window.innerWidth;
+      const triggerRect = rootEl.getBoundingClientRect();
+      const measuredWidth =
+        panelRef.current?.getBoundingClientRect().width ||
+        panelRef.current?.offsetWidth ||
+        0;
+      const panelWidth =
+        measuredWidth > 0
+          ? measuredWidth
+          : Math.min(POPUP_MAX_WIDTH, Math.max(0, viewportWidth - VIEWPORT_MARGIN * 2));
+
+      const desiredLeft =
+        align === "left" ? triggerRect.left : triggerRect.right - panelWidth;
+      const maxLeft = Math.max(VIEWPORT_MARGIN, viewportWidth - panelWidth - VIEWPORT_MARGIN);
+      const clampedLeft = Math.max(VIEWPORT_MARGIN, Math.min(desiredLeft, maxLeft));
+      const nextOffset = Math.round(clampedLeft - triggerRect.left);
+
+      setPanelOffset((prev) => (prev === nextOffset ? prev : nextOffset));
+    };
+
+    updatePosition();
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
+    return () => {
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
+    };
+  }, [inline, isOpen, align]);
 
   // Close popup on outside click or Escape key
   React.useEffect(() => {
@@ -197,12 +245,13 @@ export function NotificationCenter({
 
   const panelContent = (
     <div
+      ref={panelRef}
       role={inline ? "region" : "dialog"}
       aria-label={title}
       data-slot="notification-panel"
       className={cn(
         "nb-frame flex w-full flex-col overflow-hidden bg-[var(--nb-surface)] text-[var(--nb-fg)]",
-        !inline && "w-[min(22rem,calc(100vw-1.5rem))]",
+        !inline && "w-[min(22rem,calc(100vw-1rem))]",
       )}
     >
       <div className="nb-titlebar min-h-[2.25rem]">
@@ -461,9 +510,15 @@ export function NotificationCenter({
 
       {isOpen && (
         <div
+          data-slot="notification-popover"
+          style={
+            panelOffset !== null
+              ? { left: `${panelOffset}px`, right: "auto" }
+              : undefined
+          }
           className={cn(
             "absolute top-full z-50 mt-2",
-            align === "left" ? "left-0" : "right-0",
+            panelOffset === null && (align === "left" ? "left-0" : "right-0"),
           )}
         >
           {panelContent}
