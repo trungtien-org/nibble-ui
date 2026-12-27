@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "Pure pixel loading spinner with dots, blocks, and orbit variants and full status ARIA semantics.",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "registryDependencies": [
+    "nibble-styles"
+  ],
+  "files": [
+    {
+      "path": "nibble-ui/components/spinner.tsx",
+      "type": "registry:ui",
+      "content": "/**\n * @registry\n * name=\"spinner\"\n * type=\"ui\"\n * title=\"Spinner\"\n * description=\"Pure pixel loading spinner with dots, blocks, and orbit variants and full status ARIA semantics.\"\n * dependencies=\"clsx,tailwind-merge\"\n * registryDependencies=\"nibble-styles\"\n */\n\nimport * as React from \"react\";\nimport { cn } from \"../lib/cn\";\n\nexport type SpinnerVariant = \"dots\" | \"blocks\" | \"orbit\";\nexport type SpinnerSize = \"sm\" | \"md\" | \"lg\";\n\nexport interface SpinnerProps\n  extends Omit<React.ComponentPropsWithRef<\"span\">, \"children\"> {\n  /** Animation style preset. Defaults to \"blocks\". */\n  variant?: SpinnerVariant;\n  /** Size preset. Defaults to \"md\". */\n  size?: SpinnerSize;\n  /** Accessible status label announced to screen readers. */\n  label?: string;\n}\n\nconst DOT_PX: Record<SpinnerSize, string> = {\n  sm: \"h-1.5 w-1.5\",\n  md: \"h-2 w-2\",\n  lg: \"h-2.5 w-2.5\",\n};\n\nconst BLOCK_PX: Record<SpinnerSize, { w: string; h: string }> = {\n  sm: { w: \"w-1\", h: \"h-3.5\" },\n  md: { w: \"w-1.5\", h: \"h-5\" },\n  lg: { w: \"w-2\", h: \"h-6\" },\n};\n\nconst ORBIT_CELL_PX: Record<SpinnerSize, string> = {\n  sm: \"h-1.5 w-1.5\",\n  md: \"h-2 w-2\",\n  lg: \"h-2.5 w-2.5\",\n};\n\n// Perimeter indices in clockwise order around a 3x3 grid (center index 4 is empty).\nconst ORBIT_DELAYS: Array<number | null> = [0, 110, 220, 770, null, 330, 660, 550, 440];\n\nexport function Spinner({\n  className,\n  variant = \"blocks\",\n  size = \"md\",\n  label = \"Loading...\",\n  ref,\n  ...props\n}: SpinnerProps) {\n  return (\n    <span\n      ref={ref}\n      role=\"status\"\n      aria-label={label}\n      data-variant={variant}\n      data-size={size}\n      className={cn(\n        \"inline-flex items-center justify-center text-[var(--nb-accent)]\",\n        className,\n      )}\n      {...props}\n    >\n      {variant === \"dots\" && (\n        <span aria-hidden=\"true\" className=\"inline-flex items-center gap-1\">\n          {[0, 1, 2].map((index) => (\n            <span\n              key={index}\n              className={cn(\"nb-blink-cursor inline-block bg-current\", DOT_PX[size])}\n              style={{ animationDelay: `${index * 180}ms` }}\n            />\n          ))}\n        </span>\n      )}\n\n      {variant === \"blocks\" && (\n        <span aria-hidden=\"true\" className=\"inline-flex items-end gap-1\">\n          {[0, 1, 2, 3].map((index) => (\n            <span\n              key={index}\n              className={cn(\n                \"nb-blink-low inline-block bg-current\",\n                BLOCK_PX[size].w,\n                BLOCK_PX[size].h,\n              )}\n              style={{ animationDelay: `${index * 140}ms` }}\n            />\n          ))}\n        </span>\n      )}\n\n      {variant === \"orbit\" && (\n        <span aria-hidden=\"true\" className=\"inline-grid grid-cols-3 gap-[2px]\">\n          {ORBIT_DELAYS.map((delay, index) => (\n            <span\n              key={index}\n              className={cn(\n                ORBIT_CELL_PX[size],\n                delay === null ? \"bg-transparent\" : \"nb-blink-cursor bg-current\",\n              )}\n              style={delay === null ? undefined : { animationDelay: `${delay}ms` }}\n            />\n          ))}\n        </span>\n      )}\n\n      <span className=\"sr-only\">{label}</span>\n    </span>\n  );\n}\n"
+    }
+  ]
+}

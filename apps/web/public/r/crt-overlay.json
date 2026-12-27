@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "crt-overlay",
+  "type": "registry:block",
+  "title": "CRT Overlay",
+  "description": "Non-interactive CRT scanline overlay with configurable intensity (subtle, medium, heavy), phosphor tint (none, green, amber, cyan), optional vignette, and container/fullscreen scope.",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "registryDependencies": [
+    "nibble-styles"
+  ],
+  "files": [
+    {
+      "path": "nibble-ui/blocks/crt-overlay.tsx",
+      "type": "registry:block",
+      "content": "/**\n * @registry\n * name=\"crt-overlay\"\n * type=\"block\"\n * title=\"CRT Overlay\"\n * description=\"Non-interactive CRT scanline overlay with configurable intensity (subtle, medium, heavy), phosphor tint (none, green, amber, cyan), optional vignette, and container/fullscreen scope.\"\n * dependencies=\"clsx,tailwind-merge\"\n * registryDependencies=\"nibble-styles\"\n */\n\nimport * as React from \"react\";\nimport { cn } from \"../lib/cn\";\n\nexport type CrtIntensity = \"subtle\" | \"medium\" | \"heavy\";\nexport type CrtPhosphor = \"none\" | \"green\" | \"amber\" | \"cyan\";\nexport type CrtScope = \"container\" | \"fullscreen\";\n\nexport interface CrtOverlayProps\n  extends Omit<React.HTMLAttributes<HTMLDivElement>, \"children\"> {\n  enabled?: boolean;\n  intensity?: CrtIntensity;\n  phosphor?: CrtPhosphor;\n  vignette?: boolean;\n  scope?: CrtScope;\n  className?: string;\n}\n\nconst INTENSITY_CONFIG: Record<\n  CrtIntensity,\n  { lineAlpha: number; vignetteAlpha: number; phosphorAlpha: number }\n> = {\n  subtle: { lineAlpha: 0.08, vignetteAlpha: 0.16, phosphorAlpha: 0.05 },\n  medium: { lineAlpha: 0.16, vignetteAlpha: 0.28, phosphorAlpha: 0.09 },\n  heavy: { lineAlpha: 0.28, vignetteAlpha: 0.44, phosphorAlpha: 0.14 },\n};\n\nconst PHOSPHOR_RGB: Record<Exclude<CrtPhosphor, \"none\">, string> = {\n  green: \"34, 197, 94\",\n  amber: \"245, 158, 11\",\n  cyan: \"6, 182, 212\",\n};\n\n/**\n * Pure visual CRT scanline, phosphor glow, and vignette overlay (strictly pointer-events-none).\n */\nexport function CrtOverlay({\n  enabled = true,\n  intensity = \"medium\",\n  phosphor = \"none\",\n  vignette = true,\n  scope = \"container\",\n  className,\n  style,\n  ...rest\n}: CrtOverlayProps) {\n  if (!enabled) {\n    return null;\n  }\n\n  const cfg = INTENSITY_CONFIG[intensity];\n  const layers: string[] = [\n    `repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 2px, rgba(0, 0, 0, ${cfg.lineAlpha}) 3px, rgba(0, 0, 0, ${cfg.lineAlpha}) 4px)`,\n  ];\n\n  if (vignette) {\n    layers.push(\n      `radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, ${cfg.vignetteAlpha}) 100%)`,\n    );\n  }\n\n  let backgroundColor: string | undefined;\n  let boxShadow: string | undefined;\n  if (phosphor !== \"none\") {\n    const rgb = PHOSPHOR_RGB[phosphor];\n    backgroundColor = `rgba(${rgb}, ${cfg.phosphorAlpha})`;\n    boxShadow = `inset 0 0 36px rgba(${rgb}, ${Math.min(0.32, cfg.phosphorAlpha * 2.2)})`;\n  }\n\n  return (\n    <div\n      aria-hidden=\"true\"\n      data-nibble-block=\"crt-overlay\"\n      data-intensity={intensity}\n      data-phosphor={phosphor}\n      data-vignette={vignette ? \"true\" : \"false\"}\n      data-scope={scope}\n      className={cn(\n        \"nb-crt-flicker pointer-events-none select-none\",\n        scope === \"fullscreen\" ? \"fixed inset-0 z-[9999]\" : \"absolute inset-0 z-40\",\n        className,\n      )}\n      style={{\n        backgroundImage: layers.join(\", \"),\n        backgroundColor,\n        boxShadow,\n        ...style,\n      }}\n      {...rest}\n    />\n  );\n}\n"
+    }
+  ]
+}

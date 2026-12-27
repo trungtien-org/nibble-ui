@@ -98,6 +98,47 @@
       ]
     },
     {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "Accessible collapsible pixel accordion powered by Base UI with rotating ChevronDownIcon and themed frames.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/accordion.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "Sharp square pixel avatar powered by Base UI with fallback initials and optional online/busy/offline status dot.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/avatar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
@@ -174,6 +215,27 @@
       "files": [
         {
           "path": "nibble-ui/components/checkbox.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "command-menu",
+      "type": "registry:ui",
+      "title": "Command Menu",
+      "description": "Keyboard-first pixel command palette built on Base UI Dialog with live filtering, Arrow/Enter/Escape navigation, and optional Cmd/Ctrl+K shortcut.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/command-menu.tsx",
           "type": "registry:ui"
         }
       ]
@@ -259,6 +321,66 @@
       ]
     },
     {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "Accessible pixel dropdown select powered by Base UI with stepped frames, grouped options, and crisp pixel icons.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/select.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "Accessible pixel slider powered by Base UI with sharp square thumb, optional segmented track, and live value readout.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/slider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "Pure pixel loading spinner with dots, blocks, and orbit variants and full status ARIA semantics.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/spinner.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
@@ -314,6 +436,148 @@
         {
           "path": "nibble-ui/components/textarea.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "Accessible pixel toast notifications powered by Base UI with semantic variants, close button, and optional 8-bit sound FX.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/toast.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toggle-group",
+      "type": "registry:ui",
+      "title": "Toggle Group",
+      "description": "Accessible single or multi-select pixel toggle group powered by Base UI with optional 8-bit toggle FX.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/toggle-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "Crisp pixel tooltip powered by Base UI with composable primitives and a SimpleTooltip convenience wrapper.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/tooltip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "arcade-dock",
+      "type": "registry:block",
+      "title": "Arcade Dock",
+      "description": "Pixel icon launcher dock with stepped magnification (1x / 1.15x / 1.35x), crisp pixel tooltip labels, active dot indicator, keyboard navigation, and inline/bottom placement.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/arcade-dock.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "crt-overlay",
+      "type": "registry:block",
+      "title": "CRT Overlay",
+      "description": "Non-interactive CRT scanline overlay with configurable intensity (subtle, medium, heavy), phosphor tint (none, green, amber, cyan), optional vignette, and container/fullscreen scope.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/crt-overlay.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "inventory-grid",
+      "type": "registry:block",
+      "title": "Inventory Grid",
+      "description": "RPG equipment inventory grid with 4 rarity tiers (common, rare, epic, legendary), rarity filter bar, empty pixel slots, item detail inspector panel, and equip SFX.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/inventory-grid.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "pixel-player",
+      "type": "registry:block",
+      "title": "Pixel Player",
+      "description": "Winamp-inspired 8-bit chiptune mini player with LED/LCD readout, animated pixel bar visualizer, seek/volume controls, track list, and real Web Audio synthesis.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-player.tsx",
+          "type": "registry:block"
         }
       ]
     },
