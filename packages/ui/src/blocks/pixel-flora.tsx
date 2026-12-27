@@ -3,7 +3,7 @@
  * name="pixel-flora"
  * type="block"
  * title="Pixel Flora & Terrarium"
- * description="Reusable library of 25 vibrant multicolor 16x16/24x24 crisp-edge pixel nature & critter sprites (trees, flowers, cottage, campfire, pond, butterfly, bird, bee, firefly, frog, duck) with subtle pixel-stepped living animations plus an interactive PixelTerrarium garden builder."
+ * description="Reusable library of 25 vibrant multi-resolution (8-bit 16x16/24x24, 16-bit 24x24, 32-bit 32x32) crisp-edge pixel nature & critter sprites with merged-path SVG rendering, subtle living animations, and an interactive PixelTerrarium garden builder with live bit-depth switcher."
  * dependencies="clsx,tailwind-merge"
  * registryDependencies="nibble-styles,nibble-provider"
  */
@@ -62,6 +62,8 @@ export type PixelFloraAnimation =
   | "twinkle"
   | "hop"
   | "waddle";
+
+export type PixelBitDepth = "8bit" | "16bit" | "32bit";
 
 export interface PixelFloraMeta {
   label: string;
@@ -280,7 +282,7 @@ export const PIXEL_FLORA_META: Record<PixelFloraName, PixelFloraMeta> = {
 /* -------------------------------------------------------------------------- */
 
 interface SpriteSpec {
-  size: 16 | 24;
+  size: 16 | 24 | 32;
   palette: Record<string, string>;
   rows: readonly string[];
 }
@@ -291,7 +293,7 @@ interface CompiledLayer {
 }
 
 interface CompiledSprite {
-  size: 16 | 24;
+  size: 16 | 24 | 32;
   layers: CompiledLayer[];
 }
 
@@ -1150,13 +1152,283 @@ const COMPILED_SPRITES: Record<PixelFloraName, CompiledSprite> = {
   duck: compileSprite(RAW_SPRITES.duck),
 };
 
+const RAW_SPRITES_24: Record<PixelFloraName, SpriteSpec> = {
+  "pine-tree": {
+    size: 24,
+    palette: { o: "#112a17", s: "#183c20", d: "#215a2e", m: "#2e7d47", l: "#52b768", h: "#95d5b2", k: "#3d2415", t: "#633d24", T: "#8d5b34" },
+    rows: "........................|..........o.o...........|.........oholo..........|..........oldo..........|.........olmddo.........|........omlmmddo........|........ommmmsso........|.......osmmsmssso.......|.......olmlmmdddo.......|......ommmmmmsssso......|.....ommsmmsmmsssso.....|......oolmlmmdddoo......|......omlmlmmmdddo......|.....ommmmmmmmsssso.....|....ommsmmsmmsssssso....|.....ommmmmmmmdddodo....|....oolmlmlmmmssssoo....|...osmmsmmsmmssssssso...|..osmmsmmsmmsmmsssssso..|...omomomomtmododododo..|....o.o.ooTtkoo.o.o.o...|........ottttto.........|.........ooooo..........|........................".split("|"),
+  },
+  "oak-tree": {
+    size: 24,
+    palette: { o: "#182d15", s: "#1e4d1e", d: "#2d7326", m: "#47a13b", l: "#76cc4f", h: "#b8eb7f", k: "#3f2414", t: "#613a21", T: "#916039", a: "#d97706" },
+    rows: "........................|..........oooo..........|........oohhhhoo........|......oohhhhhllloo......|.....ohhhhhlllmmmlo.....|....ohhhhlllllmmmlmo....|...ohhhhlllmmmmdddmmo...|...ohllllmhmmmdddmddo...|...ollmldmmmddmaddddo...|...ohmmmmmdldddddddmmo..|..ohhlmladddddddddmmdo..|..olllhhmhllllmmmmdddo..|...olmhhllllmmmmmddddo..|...ommlllmdmmmdsddddo...|....oodmmsmmsdddddoo....|......oommdddddddo......|........oTTdddooo.......|........oTTttko.........|........oTTttko.........|........oTTttko.........|........oTTttko.........|........oTTttko.........|.........ooooo..........|........................".split("|"),
+  },
+  "sakura-tree": {
+    size: 24,
+    palette: { o: "#471d31", s: "#c25582", d: "#e075a1", m: "#f497b6", l: "#ffc2d4", h: "#fff0f5", k: "#361f1b", t: "#52332c", T: "#7d5349", p: "#ffdae8" },
+    rows: "........................|.........oooooo.........|........ohhhhhlo........|......oohhhhlllmooo.....|.....ohhhhlllllmmllo....|....ohhhhlllmmmmddmmo...|...ohhllldmmmmmdddmmo...|...ohllllmmmmddddmddo...|...ollmmmmhdddddddddo...|..ohhmmmdmddddddddddmo..|..ohhldddddhlmddddmmdo..|..olllmhhhhllmmmsmdddo..|..olmmhllllmmmmddddddl..|...ommdldmmmmdsdddddo...|...looodmmmsddddddoo....|.......oooddddoooo......|.........oTTtto.....h...|.........oTTtto.........|.........oTTTto.........|.........oTTTto.........|....m....oTTtto....p....|.........oTTttko........|..........ooooo.........|........................".split("|"),
+  },
+  "palm-tree": {
+    size: 24,
+    palette: { o: "#1b2e14", s: "#1f5e24", d: "#2e7d32", m: "#4caf50", l: "#9ccc65", h: "#d4e157", c: "#5d4037", C: "#8d6e63", k: "#4a3022", t: "#8c674e", T: "#c29568" },
+    rows: "........................|........................|........................|.........oo.............|........ollo.oo.........|.....ooooddhollooooo....|....ollllsmmhmhlllllo...|....odddmmccmcchhlldo...|...olsmsmdCccCchmmmllo..|..olddsodhmcCcmmlosddlo.|..odsooolmdkcodomllosdo.|...oo.olmoTTtooodmdloo..|.....olddkkko...oosdlo..|.....olooTTto.....oodo..|.....odookkko......oso..|......ooTTTto.......o...|.......okkkko...........|.......oTTtto...........|.......okkkko...........|.......oTTttooo.........|.......okkmmmmmo........|.......oTttttttto.......|........oooooooo........|........................".split("|"),
+  },
+  tulip: {
+    size: 24,
+    palette: { o: "#3b1020", d: "#9b1237", r: "#e11d48", l: "#fb7185", h: "#fecdd3", s: "#1e4d37", g: "#2d6a4f", G: "#52b788", b: "#95d5b2" },
+    rows: "........................|........................|............o...........|........o..ohoo.........|.......ohoohholo........|.......ohholrollo.......|.......olrllrrrdo.......|......ollrdlrdrddo......|......ollrdlrdrddo......|......orlldlddddro......|......orlldlddddro......|.......orlllddddo.......|........orrrGddo........|......oo.oggggo.........|.....obGo.ooGgo..oo.....|......ogGo.oGgo.ogGo....|......obgo.oGgoogGso....|.......ogGooGgogGso.....|........ogGoGggGso......|.........ogGGggso.......|.........oGgggsso.......|..........ooggso........|............ooo.........|........................".split("|"),
+  },
+  sunflower: {
+    size: 24,
+    palette: { o: "#3b2314", a: "#d97706", y: "#facc15", Y: "#fef08a", b: "#5c3317", B: "#8b5a2b", c: "#3e200d", g: "#2d6a4f", G: "#52b788" },
+    rows: "........................|..........oooo..........|........ooaYYaoo........|......ooYYYYYYYYoo......|.....oaaYYYYYYYYaao.....|.....oYYYYaoooYYYYo.....|....oYYYYobbcboYYYYo....|....oaYYobbcbbcoYYao....|....oyyybbcbBcbbyyyo....|....oyyybcbbcBbbyyyo....|....oyyybbbcbbcbyyyo....|....oayyobcbbcboyyao....|....oyyyyobbcboyyyyo....|.....oyyyyoogayyyyo.....|.....oaayyyyyyyyaao.....|......ooyyyyyyyyoo......|......ooooayyaoo........|.....oGGGGGogooooo......|....oGgggggoggGgggo.....|.....oGGGGGogggggggo....|......oooooogoggggo.....|...........ogooooo......|............o...........|........................".split("|"),
+  },
+  rose: {
+    size: 24,
+    palette: { o: "#360b18", s: "#6f0606", d: "#a4161a", r: "#e5383b", l: "#ff6b8b", h: "#ffc2d1", k: "#183c2b", g: "#2d6a4f", G: "#52b788", b: "#95d5b2" },
+    rows: "........................|........................|........................|..........oooo..........|........oohhhhoo........|.......ohhhhlllro.......|......ohhhhdddrrro......|......ohhlhlrrdrdo......|......ohllsrsrdddo......|......oldrsssddddo......|.......odddrddddo.......|.......orrddddddo.......|.......okgddddkgo.......|........ooggggoo........|.......oo.ooGgo.........|.....ooGGokoGgo.........|....oGbGGGGoGgoooo......|....oGGGGGGoGgGgggo.....|.....ooGGoooGggggggo....|.......oo..oGgggggo.....|...........oGgoooo......|...........oGgo.........|............oo..........|........................".split("|"),
+  },
+  daisy: {
+    size: 24,
+    palette: { o: "#334155", s: "#cbd5e1", w: "#f8fafc", W: "#ffffff", y: "#facc15", a: "#f59e0b", h: "#fef9c3", g: "#2d6a4f", G: "#52b788" },
+    rows: "........................|...........oo...........|..........oWWo..........|.......oooWsWWooo.......|......oWWoWWWWoWWo......|.....oWsWWowwoWWsWo.....|......oWwwowwowwWo......|.....ooowwhhyywwooo.....|....oWWWwhhyyyywWWWo....|....osWwwhyyyyawwWso....|....oWWWwyyyaaawWWWo....|.....ooowwyaaawwooo.....|......owwwowwowwwo......|.....owwwwowwowwwwo.....|......oswowwwwowso......|.......ooowwwwooo.......|.......oooowso..........|......oGGGoogooooo......|.....oGGGGGoggggggo.....|......oGGGooggggggo.....|.......ooo.ogooggo......|...........ogo.oo.......|............o...........|........................".split("|"),
+  },
+  mushroom: {
+    size: 24,
+    palette: { o: "#381518", s: "#8d1b24", r: "#e63946", l: "#ff758f", w: "#fffdf7", c: "#e8dcc4", C: "#c2b294", m: "#52b788", g: "#2d6a4f" },
+    rows: "........................|........................|........................|..........oooo..........|.......ooorrrrooo.......|......olllrrrwwsso......|.....ollllrrwwwwsso.....|....ollwwwrrrwwsssso....|...olllwwwrrrrrssssso...|...orrrrrrrrrrrswwsso...|...orrwrrrrwwrrswwsso...|...orrwrrrrwrrrssssso...|...osssssssssssssssso...|....ooooCCCCCCCooooo....|.......owwwccCCo........|.......owwwccCCo........|.......owwwccCCo........|.......owwwcccCo........|......owwwwcccCCo.......|......owwwwcccCCo.......|......owmwwcccCgo.......|.......ooooooooo........|........................|........................".split("|"),
+  },
+  "grass-tuft": {
+    size: 24,
+    palette: { o: "#132a13", s: "#1e4d2b", d: "#2d6a4f", m: "#40916c", l: "#74c69d", h: "#b7e4c7", w: "#e9fcef" },
+    rows: "........................|........................|........................|........................|........................|...........o............|..........ohoo..........|.......oo.ohoho.........|......ohhoohoho.o.......|.......owoolohooho......|.......ohlololohho......|....o...olololoho.......|...ohoo.ololololo.oo....|....ohhoolmmlolo.ohho...|.....ooloommmomooloo....|.......olommmmoolo......|.......ommdddmmlo.......|.......oomdddsmoo.......|......ommmddddmddo......|.....odmmmdmsmmdddo.....|......odddmmdddddo......|.......ooddddddoo.......|.........oooooo.........|........................".split("|"),
+  },
+  bush: {
+    size: 24,
+    palette: { o: "#132a13", s: "#1b4332", d: "#2d6a4f", m: "#40916c", l: "#74c69d", h: "#b7e4c7", r: "#e11d48", w: "#ffffff" },
+    rows: "........................|........................|........................|........................|........................|........................|.........oooooo.........|........ohhhhhlo........|.......ohhhhlllmo.......|......ohhhhlwlmmmo......|....ooohhlllrwmmmhoo....|...ohhhhlllmmrrdddllo...|...ohhwrhhhhhhhlllwmmo..|..ohhlrrwrhhhlllwrrmmdo.|..ohlhhlrrhlllmmrrdmddo.|..ollhlllmwrlmmmmddddo..|...ommlmmmrrmmmddddddo..|....oddmmddmmdddddddo...|....osssssssssssssso....|.....oooooooooooooo.....|........................|........................|........................|........................".split("|"),
+  },
+  cloud: {
+    size: 24,
+    palette: { o: "#64748b", s: "#cbd5e1", l: "#e2e8f0", w: "#f8fafc", W: "#ffffff", b: "#bae6fd" },
+    rows: "........................|........................|........................|........................|........................|..........oooo..........|........ooWWWWoo........|.......oWWWWWWWWo.......|.......oWWWWWWWWWo......|......oWWbWWWWWWWooo....|.....oWWWWWWWWbWWWWWo...|....oWWWWWWWWWWWWWWWWo..|...oWWWWWWWWWWWWWWWWWo..|...owwWWWWWWWWWwwwwwwo..|...olllllllllllllllllo..|...osssssssssssssssso...|....oossssssssssssoo....|......ooooossooooo......|...........oo...........|........................|........................|........................|........................|........................".split("|"),
+  },
+  sun: {
+    size: 24,
+    palette: { o: "#c2410c", a: "#f59e0b", y: "#facc15", l: "#fef08a", w: "#fefce8", r: "#fb923c" },
+    rows: "........................|...........a............|...........y............|...........yy...........|...........yy...........|.....a.a...yy...r.a.....|......la.oowwoo.rl......|.....rrlowwwwllolaa.....|.......owwwwlllyo.......|......owwwwlllyyyo......|......owwllllyyyyo......|...yyywwlllyyyyyaayyy...|.ayyyywlllyyyyyaaayyyya.|......ollyyyyaaaao......|......oyyyyyaaaaao......|.......oyyyaaaaao.......|.....aaloaaaaaaolrr.....|......lr.ooaaoo.al......|.....a.r...yy...a.a.....|...........yy...........|...........yy...........|............y...........|............a...........|........................".split("|"),
+  },
+  moon: {
+    size: 24,
+    palette: { o: "#64748b", c: "#e2e8f0", y: "#fde047", l: "#fef08a", w: "#fefce8", W: "#ffffff" },
+    rows: "........................|........................|........................|................c.......|........oooo...cWc......|......oollllo...c.......|.....olllllo......l.....|....olllllo.....clWlc...|...olllwwo........l.....|...olllwwo..............|...ollcwwo..............|..olllwwwo..............|..olllwwwo..........c...|..olllwwwlo........cWc..|...ollwywllo........c...|...olllwwllloooooo......|...olllwwlllllllllo.....|....oyyyyyyyyyyyyo......|.....oyyyyyyyyyyo.......|......ooyyyyyyoo........|........oooooo..........|........................|........................|........................".split("|"),
+  },
+  campfire: {
+    size: 24,
+    palette: { o: "#26150e", r: "#dc2626", a: "#f97316", y: "#facc15", w: "#fef9c3", k: "#451a03", t: "#78350f", T: "#a16207", s: "#475569", S: "#94a3b8", l: "#cbd5e1" },
+    rows: "........................|........................|........................|..........yo............|..........orooa.........|.........oraaao.........|........orraaaao........|........araaaaaao.......|.......orayyyyyyyo......|......orrayyyyyyaro.....|......oraaywwwyyaro.....|.....orraywwwwyaao......|.....orraywwwwyaro......|.....orraywwwyaro.......|.....orraywwwarooo......|.....olrrywwyroolSo.....|....oSTTToooooTTTTSo....|...oSltttTTTTTttttlSo...|...oSSkkTTTtttTTSSsSo...|....ooTTtttkktttTToo....|.....ottSoSSskkktto.....|......ooo.ooooookko.....|................oo......|........................".split("|"),
+  },
+  lantern: {
+    size: 24,
+    palette: { o: "#1e293b", d: "#334155", m: "#64748b", l: "#94a3b8", g: "#b45309", a: "#f59e0b", y: "#fde047", W: "#ffffff" },
+    rows: "........................|...........oo...........|..........ommo..........|.........omoomo.........|.........ommmmo.........|.........ollddo.........|.......oollmmddoo.......|......ollllmmddddoo.....|.....odddddddddddddo....|......oodaaagaaadoo.....|.......odaaygaaado......|.......odayygyaado......|.......odyyWgyyado......|.......odyyWgyyado......|.......odyyWgyyado......|.......odayygyaado......|......oodaaygaaado......|.....ommmmmmmmmmmmo.....|......oddddddddddo......|.......ommmmmmmmo.......|........oooooooo........|........................|........................|........................".split("|"),
+  },
+  cottage: {
+    size: 24,
+    palette: { o: "#2d1a14", d: "#7c2d12", r: "#c2410c", R: "#ea580c", l: "#fb923c", w: "#fef3c7", W: "#fde68a", c: "#d6c7a1", k: "#64748b", K: "#94a3b8", s: "#cbd5e1", t: "#78350f", T: "#a16207", y: "#fef08a", b: "#38bdf8", g: "#40916c", G: "#74c69d", f: "#f472b6" },
+    rows: "........................|...................s....|...............oosso....|..........ooo.ossssso...|.........oRRdo.oKkko....|........oRRRRdooKkko....|.......oRRlRrrdoKkko....|......oRRRRRrrddKkko....|....ooRRllRrRRrrdkko....|...oRRRRRRrrRRrrddro....|..olRRllRRRRrrRRrrddo...|.odddddddddddddddddddo..|..ootwwwwwwwwwwwwwtoo...|...otwwwwwwwwwwwwwto....|...otwwttttwwttttwto....|...occctbttcctTTtcco....|...otwwttttwwtTTtwto....|...otwwttttwwtTTtwtoo...|...ogwTfTGfTwtTTywtogo..|..oGgggWWWWWWtTTtWgGggo.|..oggggWWWWWWtTTtWggggo.|.okkkkkkkkkkkkkkkkkkkko.|..oooooooooooooooooooo..|........................".split("|"),
+  },
+  pond: {
+    size: 24,
+    palette: { o: "#1e3a5f", d: "#1d4ed8", b: "#2563eb", m: "#3b82f6", l: "#7dd3fc", w: "#e0f2fe", g: "#2d6a4f", G: "#52b788", s: "#d6c7a1", S: "#b5a47d", p: "#f472b6", P: "#fbcfe8", y: "#facc15" },
+    rows: "........................|........................|........................|........................|........................|........oooooooo........|......oossssssssoo......|....oosssSSmmSSSssoo....|...ossSmmmmmmmmmmSSso...|..ossmmmmbbbbbmmmmmSso..|..osGmmllllbbbbPbmmmSso.|.osSgmbbwwdddbpyPGmmSSo.|.osSggbdddddddGGGbbmmSo.|.osSmwwwdddddddGGbbmmSo.|.osSmbbdddddgGgbbbmmSSo.|..oSSmbbllllgggbbmmmSSo.|...oSSmmbbbbbbbbmmSSSo..|....oSSSmmmmmmmmmSSSo...|.....oSSSSSSSSSSSSSo....|......oooSSSSSSSooo.....|.........ooooooo........|........................|........................|........................".split("|"),
+  },
+  rock: {
+    size: 24,
+    palette: { o: "#1e293b", s: "#334155", d: "#475569", m: "#64748b", l: "#94a3b8", h: "#cbd5e1", w: "#e2e8f0", g: "#2d6a4f", G: "#52b788", b: "#95d5b2" },
+    rows: "........................|........................|........................|........................|........................|........................|.......oooooooooo.......|......owGGGhhhddso......|.....oGGbGbGGhddsso.....|....olgggGGGGdddssso....|...ollgggGGGmdddsssso...|..olllggglmmmdsdssssso..|..olllllllmmmdsdssssso..|.ollllllllmmmddssssssso.|.ollllllllmmmddssssssso.|ommmmmmmmmmmmdddsssssso.|ommmmmmmmmmmmdddsssssso.|.osssGsssssssssssssssso.|.osGGGGssssssssssssssso.|.osssGssssssssssssssso..|..ooooooooooooooooooo...|........................|........................|........................".split("|"),
+  },
+  butterfly: {
+    size: 24,
+    palette: { o: "#1c192b", b: "#334155", d: "#c2410c", a: "#f97316", l: "#fbbf24", c: "#38bdf8", C: "#bae6fd" },
+    rows: "........................|........................|........................|........................|........oo....oo........|.....oooobo..oboooo.....|...ooaaaabo..obaaaaoo...|..oaallllabooballllaao..|..oaoooollabballooooao..|..oalllloooboooollllao..|..oaooooooobboooooooao..|..oaaallaaabbaaallaaao..|...oaaaaaaobooaaaaaao...|....oodccdobbodccdoo....|....odccCcdbbdcCccdo....|....odccccdbbdccccdo....|....oddccddbbddccddo....|.....oddddooooddddo.....|......oooo....oooo......|........................|........................|........................|........................|........................".split("|"),
+  },
+  bird: {
+    size: 24,
+    palette: { o: "#172536", d: "#0369a1", b: "#0ea5e9", m: "#38bdf8", l: "#bae6fd", w: "#fefce8", a: "#f97316", y: "#facc15" },
+    rows: "........................|........................|........................|........................|........................|.............ooooo......|............olllmmo.....|...........olllmwbbo....|...........olmmbbbdooo..|.........oolmmbbbdyyyao.|.......oollllbbdddoooo..|....o.ollldmmmdddo......|...odooldlmdddbbbo......|...oodddddddddwdddo.....|..obbbomdddddwwwwo......|...ooobmbbwwwwwwwo......|......oobbdwwwwwwo......|........ooaddwaoo.......|.........oaoooao........|.........oaoooao........|.........oaaaoaao.......|..........ooo.oo........|........................|........................".split("|"),
+  },
+  bee: {
+    size: 24,
+    palette: { o: "#1c1917", y: "#facc15", l: "#fef08a", w: "#f0f9ff", c: "#bae6fd", W: "#ffffff", p: "#fb7185" },
+    rows: "........................|........................|........................|........................|.......oooo...oo........|......owwwwo.owwo.......|......owWwwwowWwwo......|......owwcwwowwwwwo.....|......owcccwocccwwo.....|......owcccwocccwo......|.......owooooollwo......|.......oooooooyyyo......|......oyooooooyWyyo.....|.....ooyooooooyyyyo.....|......oyooooooypyyo.....|......oyooooooyyyyo.....|.......oooooooyyyo......|..........ooooooo.......|........................|........................|........................|........................|........................|........................".split("|"),
+  },
+  firefly: {
+    size: 24,
+    palette: { o: "#1e1b4b", b: "#3730a3", m: "#6366f1", w: "#e0e7ff", c: "#a5b4fc", l: "#bef264", y: "#fef08a", W: "#ffffff" },
+    rows: "........................|........................|........o......o........|.......omo....omo.......|........omo..omo........|........omoooomo........|....oooooombbmoooooo....|..oowwwwwobmbbowwwwwoo..|.owwwWwwwwbbbbwwwwWwwwo.|.owwwwwwwwbbbbwwwwwwwwo.|..occccccwllllccccccco..|...oooooollyylloooooo...|.......ollyWyyllo.......|.......olyWWWyylo.......|.......olyWWWyylo.......|.......olyyWWyylo.......|.......olyyyyyylo.......|.......ollyyyyllo.......|........ollllllo........|.........oooooo.........|........................|........................|........................|........................".split("|"),
+  },
+  frog: {
+    size: 24,
+    palette: { o: "#122914", s: "#1e5631", d: "#2d7a47", m: "#48b35e", l: "#78d67f", h: "#b7efc0", w: "#fef9c3", c: "#e6dca8", p: "#ff8fab" },
+    rows: "........................|........................|........................|........................|........................|.......ooo....ooo.......|......ohmmo..ohmmo......|.....omwwmmoommwwmo.....|.....omwwwmoomwwwmo.....|.....omwwwmoomwwwmo.....|......ommmdhhdmmmo......|......ohhhhhllllmo......|.....ohppsllllsppmo.....|....oohhlssssssmmdoo....|...oddhlwwwwwwwwddddo...|...oddllwwwwwwwwddddo...|..oddddmwwwwwwwwdddddo..|..oddddmmccccccddddddo..|..ommmmmodwwwwdommmmmo..|...ooooo.oooooo.ooooo...|........................|........................|........................|........................".split("|"),
+  },
+  duck: {
+    size: 24,
+    palette: { o: "#1c2738", s: "#cbd5e1", c: "#e2e8f0", w: "#f8fafc", W: "#ffffff", b: "#0ea5e9", d: "#0369a1", a: "#f97316", y: "#fbbf24" },
+    rows: "........................|........................|........................|........................|..............ooo.......|.............oWWWo......|............oWWwwco.....|...........oWWwwWcco....|...........owwwccssooo..|...........owcccssyyyyo.|.....o...ooooccsssoaao..|...oowoooWWWWwssso.oo...|..owwwwWWWWwwwwco.......|..owwwWcccccccccco......|...owwWcbWbbbccsso......|....oowcccdcccssso......|.....owcccccssssso......|......occcsssssso.......|.......oosasssao........|.........oaoooao........|........oaaaoaaao.......|.........ooo.ooo........|........................|........................".split("|"),
+  },
+};
+
+const RAW_SPRITES_32: Record<PixelFloraName, SpriteSpec> = {
+  "pine-tree": {
+    size: 32,
+    palette: { o: "#112a17", s: "#183c20", d: "#215a2e", m: "#2e7d47", l: "#52b768", h: "#95d5b2", k: "#3d2415", t: "#633d24", T: "#8d5b34" },
+    rows: "................................|..............o.o...............|.............oholo..............|..............oldo..............|.............ollddo.............|.............olmmdo.............|............omlmmddo............|...........olmlmmssso...........|...........omsmmsssso...........|..........omsmmsmmssso..........|...........ommmmmddodo..........|..........oolmlmmddddo..........|.........olmlmlmmmsssoo.........|........oomsmmsmmsssssso........|.......ommsmmsmmsmssssso........|........ooomlmlmmmdddoo.........|.........olmlmlmmmddddo.........|.......oommmmmmmmmsssssoo.......|......ommsmmsmmsmmssssssso......|.....ommsmmsmmsmmsmssssssso.....|......ooomlmlmmmmmdddddooo......|.......olmlmlmmmmmmdddddo.......|......ommmmmmmmmmmmsssssso......|....oomsmmsmmsmmsmmssssssso.....|...ommsmmsmmsmmsmmsmssssssso....|....ooooooooooTTtkooooooooo.....|.............oTTtko.............|.............oTTtko.............|............ooTTtko.............|...........ottttttto............|............ooooooo.............|................................".split("|"),
+  },
+  "oak-tree": {
+    size: 32,
+    palette: { o: "#182d15", s: "#1e4d1e", d: "#2d7326", m: "#47a13b", l: "#76cc4f", h: "#b8eb7f", k: "#3f2414", t: "#613a21", T: "#916039", a: "#d97706" },
+    rows: "................................|................................|.............oooooo.............|...........oohhhhhhoo...........|.........oohhhhhhlllloo.........|.......oohhhhhhllllmmmhoo.......|......ohhhhhhlllllmmmmmllo......|.....ohhhhhhllllmlmmmmdmmmo.....|.....ohhhhllllmmmmmmdddmmmo.....|.....ohllllllmhmmmmddddmmdo.....|.....olllllmmmmmmdddadddddo.....|....ohllmmmdmmmddddmddddddmo....|....ohmmmmmmmddlddddddddddmo....|...ohhhmmldddddddddddddddmmdo...|...ohllllddaddhllddddddmmdddo...|...ollllhhhmhllllmmmmmmmddddo...|....olmmhhlllllmmmmmmmdddddo....|....ommmlllllmdmmmmmsddddddo....|.....oomlllmsmmmmmdddddddoo.....|.......oommmmmmdsddddddoo.......|.........ommmdddddddddo.........|..........ooddddddddoo..........|............oTTttkoo............|............oTTttko.............|............oTTttko.............|............oTTttko.............|...........oTTTttkko............|...........oTTTttkko............|..........oTTTTttkkko...........|..........oTTTTttkkko...........|...........ooooooooo............|................................".split("|"),
+  },
+  "sakura-tree": {
+    size: 32,
+    palette: { o: "#471d31", s: "#c25582", d: "#e075a1", m: "#f497b6", l: "#ffc2d4", h: "#fff0f5", k: "#361f1b", t: "#52332c", T: "#7d5349", p: "#ffdae8" },
+    rows: "................................|...............oo...............|............ooohhooo............|..........oohhhhhhlloo..........|........oohhhhhhllllmmoo........|.......ohhhhhhlllllmmmmloo......|......ohhhhhhllllmmlmmmllmo.....|.....ohhhhhllllmmmmmmddmmmo.....|.....ohhlllldlmmmmmddddmmmdo....|.....ohlllllmmmmmmdddddmmddo....|.....ollllmmmmmmdddddddddddo....|....ohlmmmmmmhdddddddddddddo....|...ohhhmmmmdmdddddddddddddmmo...|...ohhhlmdddddddlmmddddddmmdo...|...ohllllhdddhlllllddddmmmddo...|...olllmmhhhllhllmmmmmsmddddo...|...olmmmhhllllmmmmmmddddddddl...|....ommmmldlmmmmmmsddddddddo....|.....ooddlmmmmmsdddddddddoo.....|....l..ooommmmddddddddooo.......|..........oooddddddooo..........|.............oTTTtko.......h....|.............oTTTtko............|.............oTTTtko............|.............oTTTtko............|.............oTTTtko............|......m......oTTttko............|............oTTTtkko.....p......|...........oTTTTtkko............|..........oTTTTTtkko............|...........oooooooo.............|................................".split("|"),
+  },
+  "palm-tree": {
+    size: 32,
+    palette: { o: "#1b2e14", s: "#1f5e24", d: "#2e7d32", m: "#4caf50", l: "#9ccc65", h: "#d4e157", c: "#5d4037", C: "#8d6e63", k: "#4a3022", t: "#8c674e", T: "#c29568" },
+    rows: "................................|................................|................................|................................|...................o............|............ooo...olo...........|........oooolllo.oldo...........|.......ollllddmhohmsoooooo......|......olddmmssmmomshllllllo.....|......odssldmmcchcchhhldddo.....|....ooolllmmmcCccCccmmmllloo....|...ollldmmdodccccccchodmmdllo...|...odddosooohmccCccmmllosoddlo..|...ososoo.olmTTcccoodmmloosodo..|....o.o..olmdkkkko..oodmloooso..|.........olooTTtto....oodlloo...|........oldokkkko......osddlo...|.......oldooTTTto.......oosdo...|.......odsookkkko.........oo....|........oo.oTTtto...............|..........okkkkko...............|..........oTTTtto...............|..........okkkkko...............|..........oTTTto................|..........okkkko................|..........oTTTto................|..........okkkko................|.........oTTTTttooo.............|.........okkkmmmmmmoo...........|.........oTTttttttttto..........|..........ooooooooooo...........|................................".split("|"),
+  },
+  tulip: {
+    size: 32,
+    palette: { o: "#3b1020", d: "#9b1237", r: "#e11d48", l: "#fb7185", h: "#fecdd3", s: "#1e4d37", g: "#2d6a4f", G: "#52b788", b: "#95d5b2" },
+    rows: "................................|................................|................................|................o...............|...............oho..............|............o.ohho..o...........|...........ohoolro.olo..........|..........ohhollrrollo..........|..........olrlllrrrrdo..........|.........ollrrllrrrrddo.........|.........ollrldlrrdrddo.........|........olllrldlrrdrdddo........|.........orllldddddddro.........|.........orllldddddddro.........|.........orrlldldddddro.........|..........orrllldddddo..........|...........orrrrGddro...........|............oggggggo............|.............oooGgo.............|.........oo....oGgo.............|........obGo...oGgo...oo........|........obgo...oGgo..ogGo.......|.........ogGo..oGgo..ogso.......|..........ogGo.oGgo.ogGso.......|..........oGgoooGgoogsso........|...........ogGGoGgogGso.........|............oggoGggGso..........|.............ogGGgGso...........|.............oGgggsso...........|..............ooggso............|................ooo.............|................................".split("|"),
+  },
+  sunflower: {
+    size: 32,
+    palette: { o: "#3b2314", a: "#d97706", y: "#facc15", Y: "#fef08a", b: "#5c3317", B: "#8b5a2b", c: "#3e200d", g: "#2d6a4f", G: "#52b788" },
+    rows: "................................|................................|............oooooooo............|...........oaaYYYYaao...........|.........ooYYYYYYYYYYoo.........|........oaYYYYYYYYYYYYao........|.......oaaYYYYaYYaYYYYaao.......|.......oYYYYYYobboYYYYYYo.......|......oYYYYYobbbcbboYYYYYo......|.....oaYYYYobBbcbBcboYYYYao.....|.....oaaYYabbbcbbcBbbaYYaao.....|......oyyyobbcbBcbbcboyyyo......|.....oyyyyybcbbcBbcbboyyyyo.....|......oyyyobbbcbbcbbboyyyo......|.....oaayyabbcbbcbbcbayyaao.....|.....oayyyyobbbcbbcboyyyyao.....|......oyyyyyobcbbcboyyyyyo......|.......oyyyyyyobboyyyyyyo.......|.......oaayyyyayyayyyyaao.......|........oayyyyyyyyyyyyao........|.........ooyyyyyyyyyyoo.........|.........oooaayyyyaao...........|.......ooGGGGooogooooo..........|......oGGGGGGGGogoooggooo.......|......oGgggggggoggggGggggo......|......oGGGGGGGGogggggggggo......|.......ooGGGGooogggggggggo......|.........oooo..ogoooggooo.......|...............ogo..oo..........|...............ogo..............|................o...............|................................".split("|"),
+  },
+  rose: {
+    size: 32,
+    palette: { o: "#360b18", s: "#6f0606", d: "#a4161a", r: "#e5383b", l: "#ff6b8b", h: "#ffc2d1", k: "#183c2b", g: "#2d6a4f", G: "#52b788", b: "#95d5b2" },
+    rows: "................................|................................|................................|................................|..............oooo..............|............oohhhhoo............|...........ohhhhhlllo...........|..........ohhhhhllllro..........|.........ohhhhhddddrrro.........|........ohhhhhdllrddrrdo........|........ohhllslrsrrdrddo........|........ohdllssrsrrddddo........|........olldrrsssrdddddo........|.........olddrrrddddddo.........|..........orrddddddddo..........|..........ogrdddddddgo..........|..........ogkgddddggko..........|...........ooggggggoo...........|.............oooGgo.............|..........oo..ooGgo.............|.......oooGGookoGgo.............|......oGbGGGGGooGgo.oo..........|......oGGGGGGGGooGgoggooo.......|......oGGGGGGGo.oGggGggggo......|.......oooGGoo..oggggggggo......|..........oo....oGgggggggo......|...............oGgooggooo.......|...............oGgo.oo..........|...............oGgo.............|...............oGgo.............|................oo..............|................................".split("|"),
+  },
+  daisy: {
+    size: 32,
+    palette: { o: "#334155", s: "#cbd5e1", w: "#f8fafc", W: "#ffffff", y: "#facc15", a: "#f59e0b", h: "#fef9c3", g: "#2d6a4f", G: "#52b788" },
+    rows: "................................|................................|..............oooo..............|.............oWWWWo.............|.........ooo.oWsWWo.ooo.........|........oWWWooWWWWooWWWo........|.......oWWsWWoWwwWoWWsWWo.......|.......oWWWWWoowwooWWWWWo.......|........oWWwwwowwowwwWWo........|.......oooowwhhhhyywwoooo.......|......oWWWoowhhyyyywooWWWo......|.....oWWWWwwhhyyyyyywwWWWWo.....|.....oWsWWwwhyyyyyaawwWWsWo.....|.....oWWWWwwyyyyyaaawwWWWWo.....|......oWWWoowyyyaaawooWWWo......|.......oooowwyaaaaawwoooo.......|........owwwwwowwowwwwwo........|.......owwwwwoowwoowwwwwo.......|.......owwswwowwwwowwswwo.......|........owwwoowwwwoowwwo........|.........ooo.owwwwo.ooo.........|.............owwswo.............|........oooooooogo..............|.......oGGGGGGoogooooooo........|.......oGGGGGGGogoggggggo.......|.......oGGGGGGooggggggggo.......|........oooooo.ogoggggggo.......|...............ogooooooo........|...............ogo..............|...............ogo..............|................o...............|................................".split("|"),
+  },
+  mushroom: {
+    size: 32,
+    palette: { o: "#381518", s: "#8d1b24", r: "#e63946", l: "#ff758f", w: "#fffdf7", c: "#e8dcc4", C: "#c2b294", m: "#52b788", g: "#2d6a4f" },
+    rows: "................................|................................|................................|................................|..............oooo..............|...........ooorrrrooo...........|.........oolllrrrrrrsoo.........|........olllllrrrwwwssso........|.......ollllllrrwwwwwssso.......|......olllwwwlrrrwwwssssso......|.....olllwwwwwrrrrrrsssssso.....|.....ollllwwwlrrrrrrsssssso.....|....orrrrrrrrrrrrrrrswwwssso....|....orrrwrrrrrwwwrrrswwwssso....|....orrwwwrrrrwwwrrrswwwssso....|....orrrwrrrrrrrrrrrssssssso....|....osssssssssssssssssssssso....|.....ooooooCCCCCCCCCooooooo.....|..........owwwwcccCCo...........|..........owwwwcccCCo...........|..........owwwwcccCCo...........|..........owwwwcccCCo...........|..........owwwwcccCCo...........|.........owwwwwcccCCCo..........|.........owwwwwcccCCCo..........|.........owwwwwcccCCCo..........|.........owwwwwcccCCCo..........|.........owwwwwcccCCCo..........|.........omwwwwcccCCgo..........|..........ooooooooooo...........|................................|................................".split("|"),
+  },
+  "grass-tuft": {
+    size: 32,
+    palette: { o: "#132a13", s: "#1e4d2b", d: "#2d6a4f", m: "#40916c", l: "#74c69d", h: "#b7e4c7", w: "#e9fcef" },
+    rows: "................................|................................|................................|................................|................................|................................|................................|..............o.................|.............oho..o.............|..........o..oho.oho............|.........oho.ohhooho............|.........ohho.ohooho..o.........|.........owho.olooho.oho........|..........oho.oloho.oho.........|..........ohloololo.oho.........|......o....oloololooho..........|.....oho...oloololoolo...o......|......oho...ololololo..ooho.....|.......oho..olmmmlolo.ohho......|........olo.ommmmmlo..oho.......|.........olommmmmmmooolo........|..........olommmmmmollo.........|...........ommmmmmmomo..........|...........omdddmmmmo...........|..........oommdddmmmoo..........|.........ommmdddddsdddo.........|........ommmmmddddsmdddo........|.......oddmmmmdmsmsdddddo.......|........odddmmmmmddddddo........|.........oddddddddddddo.........|..........oooooooooooo..........|................................".split("|"),
+  },
+  bush: {
+    size: 32,
+    palette: { o: "#132a13", s: "#1b4332", d: "#2d6a4f", m: "#40916c", l: "#74c69d", h: "#b7e4c7", r: "#e11d48", w: "#ffffff" },
+    rows: "................................|................................|................................|................................|................................|................................|................................|................................|.............oooooo.............|...........oohhhhhloo...........|..........ohhhhhhllllo..........|.........ohhhhhlllllmmo.........|........ohhhhhllwlmmmmmo........|.......oohhhlllrrrmmmmdooo......|.....oohhhhllllmrrwrmddhllo.....|....ohhhhllhhhhhmrrrhddllllo....|....ohhhwrhhhhlhhhhhllllwmmmo...|...ohhhlrrrrhhhhhhllllrrrrmmo...|...ohhlhhrwrrhhhllllmrwrrmmddo..|...olllhhllrlhhlllmmmmrmdddddo..|...ollmllllmmlwllmmmmmddddddo...|....ommllmmmmrrrmmmmddddddddo...|....ommmmmmmmmrmmmdddddddddo....|.....ooddmmddddmmdddddddddo.....|......osssssssssssssssssso......|.......oooooooooooooooooo.......|................................|................................|................................|................................|................................|................................".split("|"),
+  },
+  cloud: {
+    size: 32,
+    palette: { o: "#64748b", s: "#cbd5e1", l: "#e2e8f0", W: "#ffffff", b: "#bae6fd" },
+    rows: "................................|................................|................................|................................|................................|................................|................................|.............oooooo.............|............oWWWWWWo............|..........ooWWWWWWWWoo..........|.........oWWWWWWWWWWWWo.........|.........oWWWWWWWWWWWWo.........|........oWWWbWWWWWWWWWWooo......|.......ooWWWWWWWWWWWWWWWWWo.....|......oWWWWWWWWWWWWbWWWWWWWo....|.....oWWWWWWWWWWWWWWWWWWWWWWo...|....oWWWWWWWWWWWWWWWWWWWWWWWo...|....oWWWWWWWWWWWWWWWWWWWWWWWo...|....olllllllllllllllllllllllo...|....olllllllllllllllllllllllo...|.....ossssssssssssssssssssso....|......ossssssssssssssssssoo.....|.......ooosssssssssssoooo.......|..........ooooooooooo...........|................................|................................|................................|................................|................................|................................|................................|................................".split("|"),
+  },
+  sun: {
+    size: 32,
+    palette: { o: "#c2410c", a: "#f59e0b", y: "#facc15", l: "#fef08a", w: "#fefce8", r: "#fb923c" },
+    rows: "................................|...............a................|...............a................|...............y................|...............yy...............|...............yy...............|......a........yy........a......|.......a.a.....oo.....r.a.......|........yaa.ooowwooo.rry........|.......rrl.owwwwwwllo.laa.......|........r.owwwwwwllllo.a........|.........owwwwwwllllyyo.........|........owwwwwlllllyyyyo........|........owwwwlllllyyyyyo........|........owwwllllyyyyyyao........|....yyyowwlllllyyyyyyaaaoyyy....|.aayyyyowlllllyyyyyyaaaaoyyyyaa.|........olllyyyyyyaaaaao........|........ollyyyyyyaaaaaao........|........olyyyyyyaaaaaaao........|.........oyyyyyaaaaaaao.........|........a.oyyaaaaaaaao.r........|.......aal.oaaaaaaaao.lrr.......|........yrr.oooaaooo.aay........|.......a.r.....oo.....a.a.......|......a........yy........a......|...............yy...............|...............yy...............|................y...............|................a...............|................a...............|................................".split("|"),
+  },
+  moon: {
+    size: 32,
+    palette: { o: "#64748b", c: "#e2e8f0", y: "#fde047", l: "#fef08a", w: "#fefce8", W: "#ffffff" },
+    rows: "................................|................................|................................|................................|.....................c..........|............ooooo...cWc.........|..........oolllllo...c..........|........oollllloo...............|.......ollllllo.........l.......|......ollllllo........clWlc.....|.....olllllwlo..........l.......|.....olllwwwo...................|....ollllwwwo...................|....olllwwwwo...................|...ollllcwwwo...................|...olllwwwwwo...................|...olllwwwwwo.............c.....|...olllwwwwwlo...........cWc....|...ollllwwywlo............c.....|....olllwwwwlloo................|....ollllwwwlllloo...oo.........|.....olllwwwllllllooollo........|.....oyyyyywyyyyyyyyyyyo........|......oyyyyyyyyyyyyyyyo.........|.......oyyyyyyyyyyyyyo..........|........ooyyyyyyyyyoo...........|..........ooyyyyyoo.............|............ooooo...............|................................|................................|................................|................................".split("|"),
+  },
+  campfire: {
+    size: 32,
+    palette: { o: "#26150e", r: "#dc2626", a: "#f97316", y: "#facc15", w: "#fef9c3", k: "#451a03", t: "#78350f", T: "#a16207", s: "#475569", S: "#94a3b8", l: "#cbd5e1" },
+    rows: "................................|................................|................................|................................|.............y.o................|..............oroo..............|.............oraaroa............|.............oraaaao............|............oraaaaaaoo..........|...........arraaaaaaaro.........|..........orrayyyyyyyayo........|..........oraayyyyyyyaro........|.........orrayyyyyyyyaaro.......|........orraayywwwwyyaaro.......|........orrayywwwwwyyaro........|........orrayywwwwwyaaro........|.......orraayywwwwyyaro.........|.......orraaywwwwwyaaro.........|........oraaywwwwyyaro..........|........orraywwwwyaroooo........|.......olSraywwwyaoooSlSo.......|......oSTSTraywwaoooSSTSSo......|.....olStSToToToooToTStSlSo.....|....oSSSkStotoToTototoSSSSSo....|.....oSSsSTSTototoTSTSoSsSo.....|......ooTStStokSkotStSTooo......|.......otStSoSlSsSkSkSto........|........oooo.oSSSoooooko........|..............ooo.....o.........|................................|................................|................................".split("|"),
+  },
+  lantern: {
+    size: 32,
+    palette: { o: "#1e293b", d: "#334155", m: "#64748b", l: "#94a3b8", g: "#b45309", a: "#f59e0b", y: "#fde047", W: "#ffffff" },
+    rows: "................................|................................|..............oooo..............|.............ommmmo.............|.............omoomo.............|.............omoomo.............|.............ommmmo.............|............oollmdo.............|...........olllmmddoo...........|..........ollllmmmdddoo.........|........oollllmmmmdddddoo.......|.......odddddddddddddddddo......|........oodaaaaagaaaaadoo.......|.........odaaaaagaaaaado........|.........odaaayygyaaaado........|.........odaayyWgyyaaado........|.........odayyWWgWyyaado........|.........odayyWWgWyyaado........|.........odayyWWgWyyaado........|.........odayyyWgyyyaado........|.........odaayyygyyaaado........|.........odaaayygyaaaado........|........oodaaaaagaaaaado........|.......ommmmmmmmmmmmmmmo........|........oodddddddddddddo........|..........ommmmmmmmmmoo.........|...........oooooooooo...........|................................|................................|................................|................................|................................".split("|"),
+  },
+  cottage: {
+    size: 32,
+    palette: { o: "#2d1a14", d: "#7c2d12", r: "#c2410c", R: "#ea580c", l: "#fb923c", w: "#fef3c7", W: "#fde68a", c: "#d6c7a1", k: "#64748b", K: "#94a3b8", s: "#cbd5e1", t: "#78350f", T: "#a16207", y: "#fef08a", b: "#38bdf8", g: "#40916c", G: "#74c69d", f: "#f472b6" },
+    rows: "................................|................................|.......................sss......|....................ooosso......|...................osssssso.....|..............oooo..oKKkko......|............oollrro.oKKkko......|...........oRRRRrrdooKKkko......|..........oRllRrRRrroKKkko......|.........oRRRRRrRRrrdKKkko......|.......ooRllRRRRrrRdrrKkko......|......oRRRRRRRRRrrRdrrddko......|.....oRRllRRllrrRRrrddrrdo......|....oRRRRRRRRRrrRRrrRdrrddo.....|...oRRllRRllRrRRrrRRrrddrrdo....|..odddddddddddddddddddddddddo...|...oootwwwwwwwwwwwwwwwwwwtoo....|.....otwwwwwwwwwwwwwwwwwwto.....|.....otwwtttttwwwwwwwwwwwto.....|.....otwwtbtytwwwwttttttwto.....|.....otwwtttttwwwwtTTTTtwto.....|.....occctytytcccctTTTTtcco.....|.....otwwtttttwwwwtTTTTtwto.....|.....otwTfTGTfTwwwtTTTytwtoo....|....oggwTTTTTTTwwwtTTTTtwtggo...|...oGgggWWWWWWWWWWtTTTTtWgGggo..|..oggggggWWWWWWWWWtTTTTtggggggo.|...oggggWWWWWWWWWWtTTTTtWggggo..|...okkkkkkkkkkkkkkkkkkkkkkkkko..|....ooooooooooooooooooooooooo...|................................|................................".split("|"),
+  },
+  pond: {
+    size: 32,
+    palette: { o: "#1e3a5f", d: "#1d4ed8", b: "#2563eb", m: "#3b82f6", l: "#7dd3fc", w: "#e0f2fe", g: "#2d6a4f", G: "#52b788", h: "#95d5b2", s: "#d6c7a1", S: "#b5a47d", p: "#f472b6", P: "#fbcfe8", y: "#facc15" },
+    rows: "................................|................................|................................|................................|................................|................................|................................|...........oooooooooo...........|........ooossssssssssooo........|......oosssssSSSSSSSssssoo......|.....ossssSmmmmmmmmmmSSssso.....|....osssSmmmmmmmmmmmmmmSSsso....|...ossSmmmmmbbbbbbbmmmmmmSSso...|...osSGmmbbbbbbbbbbbbbmmmmSSo...|..osSmmmblwwwllbbbbGPhPmmmmSSo..|..osSggbbbbdddddddGpyppGmmmSSo..|..osSggbbbddddddddGGGGGbbmmSSo..|..osSmbwwwdddddddddGGGGbbmmSSo..|..osSmbbbdddddddgGggbbbbbmmSSo..|..osSmmbbbddddddggggbbbbmmmSSo..|...oSSmmbbblllllggggbbbmmmSSSo..|...osSSmmbbbbbbbbbbbbbmmmSSSo...|....osSSSmmmbbbbbbbmmmmSSSSo....|.....osSSSSmmmmmmmmmmSSSSSo.....|......ooSSSSSSSSSSSSSSSSSo......|........oooSSSSSSSSSSSooo.......|...........ooooooooooo..........|................................|................................|................................|................................|................................".split("|"),
+  },
+  rock: {
+    size: 32,
+    palette: { o: "#1e293b", s: "#334155", d: "#475569", m: "#64748b", l: "#94a3b8", h: "#cbd5e1", w: "#e2e8f0", g: "#2d6a4f", G: "#52b788", b: "#95d5b2" },
+    rows: "................................|................................|................................|................................|................................|................................|................................|................................|..........oooooooooooo..........|.........owwGwhhhhddddo.........|........oGGbGbGGhhddddso........|.......oGGGGGGGGGhddddsso.......|......olggggGGGGGmddddssso......|.....ollggggGGGGmmddddsssso.....|....olllggggGmmmmmddddssssso....|...ollllgggglmmmmmsdddssssso....|...olllllllllmmmmmsdddsssssso...|..ollllllllllmmmmmdsddssssssso..|..ollllllllllmmmmmdsddssssssso..|.olllllllllllmmmmmddsdssssssso..|.ommmmmmmmmmmmmmmmddsdsssssssso.|.ommmmmmmmmmmmmmmmdddssssssssso.|.ommmmmmmmmmmmmmmmdddssssssssso.|.osssGGGGsssssssssssssssssssso..|..osGGGGGGssssssssssssssssssso..|..ossGGGGsssssssssssssssssssso..|...oooooooooooooooooooooooooo...|................................|................................|................................|................................|................................".split("|"),
+  },
+  butterfly: {
+    size: 32,
+    palette: { o: "#1c192b", b: "#334155", d: "#c2410c", a: "#f97316", l: "#fbbf24", y: "#fef08a", c: "#38bdf8", C: "#bae6fd", w: "#ffffff" },
+    rows: "................................|................................|................................|................................|................................|...........o........o...........|..........obo......obo..........|......oooooobo....oboooooo......|.....oaaaaaabo....obaaaaaao.....|....oaaallllabo..oballllaaao....|...oaawwlllllabooballlllwwaao...|...oaooooolllaabbaallloooooao...|..oaaalllloooooboooooollllaaao..|..oaaallyllllabbbballllyllaaao..|...oaooooooooobbbboooooooooao...|...oaaaaaaaaaabbbbaaaaaaaaaao...|....oaaaaaaaaobboboaaaaaaaao....|.....ooodddddobbbbodddddooo.....|......oddccccdbbbbdccccddo......|......odcccCcdbbbbdcCcccdo......|......odcccccddbbddcccccdo......|......oddccccddbbddccccddo......|......odddddddoooodddddddo......|.......odddddo....odddddo.......|........ooooo......ooooo........|................................|................................|................................|................................|................................|................................|................................".split("|"),
+  },
+  bird: {
+    size: 32,
+    palette: { o: "#172536", d: "#0369a1", b: "#0ea5e9", m: "#38bdf8", l: "#bae6fd", w: "#fefce8", a: "#f97316", y: "#facc15", e: "#0f172a" },
+    rows: "................................|................................|................................|................................|................................|................................|....................o...........|..................ooloo.........|.................olllmmo........|................olllmmmbo.......|...............ollmmmbwebo......|...............olmmmbbeedoooo...|............ooolmmbbbbddyyyaao..|..........oollllmbbbbddddoooo...|.........ollllllmbbdddddo.......|.....oo..ollddddmmmdddoo........|....oddoolddldmdddbbbbbo........|....oooddlddddddddbbbddo........|...obbooomddddddddwwwddo........|....oobbbmmddddddwwwwwdo........|......oooobbbwwwwwwwwwwo........|.........obbbbwwwwwwwwo.........|..........oobddwwwwwwo..........|............ooaddoaoo...........|.............oaoooao............|.............oaoooaoo...........|.............oaaaoaaao..........|..............ooo.ooo...........|................................|................................|................................|................................".split("|"),
+  },
+  bee: {
+    size: 32,
+    palette: { o: "#1c1917", y: "#facc15", l: "#fef08a", w: "#f0f9ff", c: "#bae6fd", W: "#ffffff", p: "#fb7185" },
+    rows: "................................|................................|................................|................................|................................|...........ooo..................|.........oowwwo..ooooo..........|........owwwwwwoowwwwwo.........|........owwWwwwwowWwwwwo........|........owwwwwwwowwwwwwo........|........owwcccwwowcccwwo........|........owwccccwoccccwwo........|........owwcccwwowcccwwo........|.........owwwwyoooywwwo.........|..........oyollooolllyo.........|.........ooyoyyoooyyyyyo........|........oyoyoyyoooyyWoyyo.......|........oyoyoyyoooyyooyyo.......|......oooyoyoyyoooyyyyyyo.......|........oyoyoyyoooyypyyyo.......|.........ooyoyyoooyyyyyo........|..........oyoyyoooyyyyo.........|...........ooyyoooyyyo..........|.............oo.o.ooo...........|................................|................................|................................|................................|................................|................................|................................|................................".split("|"),
+  },
+  firefly: {
+    size: 32,
+    palette: { o: "#1e1b4b", b: "#3730a3", m: "#6366f1", w: "#e0e7ff", c: "#a5b4fc", l: "#bef264", y: "#fef08a", W: "#ffffff" },
+    rows: "................................|................................|................................|...........o........o...........|..........omo......omo..........|...........omo....omo...........|...........omo....omo...........|............omoooomo............|......ooooo..ombbmo..ooooo......|....oowwwwwoobbbbbboowwwwwoo....|...owwwwwwwwwbmbbbbwwwwwwwwwo...|..owwwWwwwwwwbbbbbbwwwwwWwwwwo..|..owwwwwwwwwwbbbbbbwwwwwwwwwwo..|...occcccccccoolloowcccccccwo...|....oowwwwwoolllllloowwwwwoo....|......oooooollyyyylloooooo......|..........ollyyWyyyllo..........|..........olyyWWWyyylo..........|.........ollyWWWWWyyllo.........|.........ollyWWWWWyyllo.........|.........ollyyWWWyyyllo.........|..........olyyyyyyyylo..........|..........ollyyyyyyllo..........|...........ollyyyyllo...........|............ollllllo............|.............oolloo.............|...............oo...............|................................|................................|................................|................................|................................".split("|"),
+  },
+  frog: {
+    size: 32,
+    palette: { o: "#122914", s: "#1e5631", d: "#2d7a47", m: "#48b35e", l: "#78d67f", h: "#b7efc0", w: "#fef9c3", c: "#e6dca8", p: "#ff8fab", e: "#0f172a" },
+    rows: "................................|................................|................................|................................|................................|................................|................................|.........oooo......oooo.........|........omhmmo....ohmmmo........|.......ommmwmmo..ommwmmmo.......|.......omwwwwmo..omwwwwmo.......|.......omwewwmo..omwewwmo.......|.......ommwwwmoooomwwwmmo.......|........ommmmhhhhhhmmmmo........|.........ohhhhdhhldlllo.........|........ohphhhhlllllmpmo........|.......ohpppshlllllspppmo.......|.......ohhhhssssssssmmmdo.......|.....oodhhllwwwwwwwwmmdddoo.....|....odddlllwwwwwwwwwwddddddo....|....odddlllwwwwwwwwwwddddddo....|...oddddllmwwwwwwwwwwdddddddo...|...odddddmmwwwwwwwwwwdddddddo...|....odddddmmccccccccdddddddo....|...ommmmmmmoddwwwwddodmmmmmo....|....oooddoo.oooooooo.ooddoo.....|.......oo..............oo.......|................................|................................|................................|................................|................................".split("|"),
+  },
+  duck: {
+    size: 32,
+    palette: { o: "#1c2738", s: "#cbd5e1", c: "#e2e8f0", w: "#f8fafc", W: "#ffffff", b: "#0ea5e9", d: "#0369a1", a: "#f97316", y: "#fbbf24", e: "#0f172a" },
+    rows: "................................|................................|................................|................................|................................|....................o...........|.................oooWooo........|................oWWWWwwwo.......|................oWWWwwwco.......|...............oWWWwwWecco......|...............oWwwwceecsooo....|...............owwwccccssaaao...|...............owccccsssyyyyyo..|................occcssssaaaaao..|.....oooo..oooooocssssssooooo...|....owwwwooWWWWWWwwosooo........|...owwwwwWWWWWWwwwwcco..........|...owwwwWWcccccccwcccco.........|...owwwwWcccWccccccccco.........|....oooWWccbbbbbbcccssso........|......owwcccccdcccssssso........|.......owwccccccsssssso.........|........occcccssssssso..........|.........occsssssssso...........|..........oosassssao............|............oaooooaoo...........|...........oaaaaoaaaao..........|............oooo.oooo...........|................................|................................|................................|................................".split("|"),
+  },
+};
+
+const COMPILED_SPRITES_24 = Object.fromEntries(
+  PIXEL_FLORA_NAMES.map((name) => [name, compileSprite(RAW_SPRITES_24[name])]),
+) as Record<PixelFloraName, CompiledSprite>;
+
+const COMPILED_SPRITES_32 = Object.fromEntries(
+  PIXEL_FLORA_NAMES.map((name) => [name, compileSprite(RAW_SPRITES_32[name])]),
+) as Record<PixelFloraName, CompiledSprite>;
+
+function getCompiledFlora(name: PixelFloraName, bitDepth: PixelBitDepth): CompiledSprite {
+  if (bitDepth === "8bit") return COMPILED_SPRITES[name];
+  if (bitDepth === "16bit") return COMPILED_SPRITES_24[name];
+  return COMPILED_SPRITES_32[name];
+}
+
 /* Exported solely for tests verifying sprite grid geometry */
 export const PIXEL_FLORA_GRIDS: Readonly<
   Record<PixelFloraName, { size: 16 | 24; rows: readonly string[] }>
 > = Object.fromEntries(
   PIXEL_FLORA_NAMES.map((name) => [
     name,
-    { size: RAW_SPRITES[name].size, rows: RAW_SPRITES[name].rows },
+    { size: RAW_SPRITES[name].size as 16 | 24, rows: RAW_SPRITES[name].rows },
   ]),
 ) as Record<PixelFloraName, { size: 16 | 24; rows: readonly string[] }>;
 
@@ -1354,6 +1626,8 @@ export interface PixelFloraProps extends React.SVGProps<SVGSVGElement> {
   name: PixelFloraName;
   /** Rendered width/height in pixels. Defaults to 32. */
   size?: number;
+  /** Pixel resolution tier: 8bit (16/24), 16bit (24), or 32bit (32, default). */
+  bitDepth?: PixelBitDepth;
   /** Enables subtle pixel animation matching the sprite kind. */
   animated?: boolean;
   /** Accessible label for screen readers. Defaults to metadata label. */
@@ -1361,18 +1635,19 @@ export interface PixelFloraProps extends React.SVGProps<SVGSVGElement> {
 }
 
 /**
- * Crisp multicolor 16x16 / 24x24 pixel art nature & prop illustration.
+ * Crisp multicolor multi-resolution (8-bit / 16-bit / 32-bit) pixel art nature & critter sprite.
  */
 export function PixelFlora({
   name,
   size = 32,
+  bitDepth = "32bit",
   animated = false,
   title,
   className,
   style,
   ...props
 }: PixelFloraProps) {
-  const sprite = COMPILED_SPRITES[name];
+  const sprite = getCompiledFlora(name, bitDepth);
   const meta = PIXEL_FLORA_META[name];
   const animClass = animated ? `nb-flora-anim-${meta.animation}` : undefined;
 
@@ -1388,6 +1663,7 @@ export function PixelFlora({
       role={isHidden ? undefined : "img"}
       aria-label={isHidden ? undefined : (title ?? meta.label)}
       data-nibble-flora={name}
+      data-bit-depth={bitDepth}
       data-grid-size={sprite.size}
       className={cn("inline-block shrink-0", animClass, className)}
       style={{ imageRendering: "pixelated", ...style }}
@@ -1429,6 +1705,9 @@ export interface PixelTerrariumProps
   raining?: boolean;
   defaultRaining?: boolean;
   onRainingChange?: (raining: boolean) => void;
+  bitDepth?: PixelBitDepth;
+  defaultBitDepth?: PixelBitDepth;
+  onBitDepthChange?: (bitDepth: PixelBitDepth) => void;
   defaultSelectedFlora?: PixelFloraName;
   maxItems?: number;
 }
@@ -1588,6 +1867,7 @@ const TEXT = {
     eraseHint: "Click any planted item to remove it",
     empty: "Empty meadow — pick a sprite below and click to plant!",
     stageLabel: "Interactive pixel garden lawn",
+    bitDepthLabel: "Pixel sprite resolution",
   },
   vi: {
     defaultTitle: "Hồ Cạn Pixel",
@@ -1602,8 +1882,15 @@ const TEXT = {
     eraseHint: "Bấm vào vật phẩm đã trồng để gỡ bỏ",
     empty: "Bãi cỏ trống — chọn hoa lá bên dưới rồi bấm để trồng!",
     stageLabel: "Bãi cỏ khu vườn pixel tương tác",
+    bitDepthLabel: "Độ phân giải pixel",
   },
 } as const;
+
+const BIT_DEPTH_OPTIONS: ReadonlyArray<{ value: PixelBitDepth; label: string }> = [
+  { value: "8bit", label: "8-BIT" },
+  { value: "16bit", label: "16-BIT" },
+  { value: "32bit", label: "32-BIT" },
+];
 
 const NIGHT_STARS: ReadonlyArray<{ x: number; y: number; size: number }> = [
   { x: 9, y: 18, size: 2 },
@@ -1634,6 +1921,9 @@ export function PixelTerrarium({
   raining: controlledRaining,
   defaultRaining = false,
   onRainingChange,
+  bitDepth: controlledBitDepth,
+  defaultBitDepth = "32bit",
+  onBitDepthChange,
   defaultSelectedFlora = "tulip",
   maxItems = 60,
   className,
@@ -1649,6 +1939,8 @@ export function PixelTerrarium({
   );
   const [internalRaining, setInternalRaining] =
     React.useState<boolean>(defaultRaining);
+  const [internalBitDepth, setInternalBitDepth] =
+    React.useState<PixelBitDepth>(defaultBitDepth);
   const [selectedFlora, setSelectedFlora] =
     React.useState<PixelFloraName>(defaultSelectedFlora);
   const [eraseMode, setEraseMode] = React.useState<boolean>(false);
@@ -1661,7 +1953,16 @@ export function PixelTerrarium({
   const items = controlledItems ?? internalItems;
   const timeOfDay = controlledTime ?? internalTime;
   const raining = controlledRaining ?? internalRaining;
+  const bitDepth = controlledBitDepth ?? internalBitDepth;
   const isNight = timeOfDay === "night";
+
+  const handleBitDepthSelect = (next: PixelBitDepth) => {
+    if (controlledBitDepth === undefined) {
+      setInternalBitDepth(next);
+    }
+    onBitDepthChange?.(next);
+    playSound("blip");
+  };
 
   const commitItems = React.useCallback(
     (next: TerrariumItem[]) => {
@@ -1753,6 +2054,7 @@ export function PixelTerrarium({
       data-nibble-block="pixel-terrarium"
       data-time-of-day={timeOfDay}
       data-raining={raining ? "true" : "false"}
+      data-bit-depth={bitDepth}
       className={cn(
         "nb-frame w-full max-w-full overflow-hidden bg-[var(--nb-surface)] text-[var(--nb-fg)]",
         className,
@@ -1764,7 +2066,7 @@ export function PixelTerrarium({
       {/* Titlebar & Controls */}
       <div className="nb-titlebar flex-wrap gap-2">
         <div className="flex min-w-0 items-center gap-2">
-          <PixelFlora name="tulip" size={18} aria-hidden="true" />
+          <PixelFlora name="tulip" size={18} bitDepth={bitDepth} aria-hidden="true" />
           <span className="truncate text-sm font-bold">
             {title ?? copy.defaultTitle}
           </span>
@@ -1777,6 +2079,29 @@ export function PixelTerrarium({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
+          <div
+            role="group"
+            aria-label={copy.bitDepthLabel}
+            data-testid="terrarium-bit-depth"
+            className="inline-flex border-2 border-[var(--nb-border)] bg-[var(--nb-surface-alt)]"
+          >
+            {BIT_DEPTH_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                aria-pressed={bitDepth === opt.value}
+                onClick={() => handleBitDepthSelect(opt.value)}
+                className={cn(
+                  "nb-font-display cursor-pointer px-1.5 py-1 text-[10px] font-bold leading-none transition-colors",
+                  bitDepth === opt.value
+                    ? "bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
+                    : "bg-transparent text-[var(--nb-fg)] hover:bg-[var(--nb-surface)]",
+                )}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
           <button
             type="button"
             onClick={toggleTime}
@@ -1786,6 +2111,7 @@ export function PixelTerrarium({
             <PixelFlora
               name={isNight ? "moon" : "sun"}
               size={14}
+              bitDepth={bitDepth}
               aria-hidden="true"
             />
             {isNight ? copy.night : copy.day}
@@ -1801,7 +2127,7 @@ export function PixelTerrarium({
                 : "bg-[var(--nb-surface)] text-[var(--nb-fg)]",
             )}
           >
-            <PixelFlora name="cloud" size={14} aria-hidden="true" />
+            <PixelFlora name="cloud" size={14} bitDepth={bitDepth} aria-hidden="true" />
             {copy.rain}
           </button>
           <button
@@ -1845,8 +2171,14 @@ export function PixelTerrarium({
                   style={{
                     left: `${star.x}%`,
                     top: `${star.y}%`,
-                    width: star.size,
-                    height: star.size,
+                    width: bitDepth === "32bit" ? star.size + 1 : star.size,
+                    height: bitDepth === "32bit" ? star.size + 1 : star.size,
+                    boxShadow:
+                      bitDepth === "32bit"
+                        ? "0 0 6px rgba(254,249,195,0.85)"
+                        : bitDepth === "16bit"
+                          ? "0 0 3px rgba(254,249,195,0.55)"
+                          : undefined,
                   }}
                 />
               ))
@@ -1856,6 +2188,7 @@ export function PixelTerrarium({
             <PixelFlora
               name={isNight ? "moon" : "sun"}
               size={34}
+              bitDepth={bitDepth}
               animated={animated}
               aria-hidden="true"
             />
@@ -1864,6 +2197,7 @@ export function PixelTerrarium({
             <PixelFlora
               name="cloud"
               size={38}
+              bitDepth={bitDepth}
               animated={animated}
               aria-hidden="true"
             />
@@ -1872,6 +2206,7 @@ export function PixelTerrarium({
             <PixelFlora
               name="cloud"
               size={44}
+              bitDepth={bitDepth}
               animated={animated}
               aria-hidden="true"
             />
@@ -1891,9 +2226,22 @@ export function PixelTerrarium({
           style={{
             backgroundColor: isNight ? "#1b4332" : "#52b768",
             backgroundImage: isNight
-              ? "linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(180deg, #1b4332 0%, #132a13 100%)"
-              : "linear-gradient(to right, rgba(19,42,19,0.10) 1px, transparent 1px), linear-gradient(to bottom, rgba(19,42,19,0.10) 1px, transparent 1px), linear-gradient(180deg, #65c466 0%, #3b9c4f 100%)",
-            backgroundSize: "24px 24px, 24px 24px, 100% 100%",
+              ? bitDepth === "32bit"
+                ? "radial-gradient(rgba(134,239,172,0.14) 1px, transparent 1px), linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(180deg, #1f4f3a 0%, #132a13 100%)"
+                : bitDepth === "16bit"
+                  ? "linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(180deg, #1b4332 0%, #132a13 100%)"
+                  : "linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(180deg, #1b4332 0%, #132a13 100%)"
+              : bitDepth === "32bit"
+                ? "radial-gradient(rgba(254,249,195,0.22) 1px, transparent 1px), linear-gradient(to right, rgba(19,42,19,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(19,42,19,0.08) 1px, transparent 1px), linear-gradient(180deg, #74d16c 0%, #37994c 100%)"
+                : bitDepth === "16bit"
+                  ? "linear-gradient(to right, rgba(19,42,19,0.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(19,42,19,0.09) 1px, transparent 1px), linear-gradient(180deg, #6bc96a 0%, #3b9c4f 100%)"
+                  : "linear-gradient(to right, rgba(19,42,19,0.10) 1px, transparent 1px), linear-gradient(to bottom, rgba(19,42,19,0.10) 1px, transparent 1px), linear-gradient(180deg, #65c466 0%, #3b9c4f 100%)",
+            backgroundSize:
+              bitDepth === "32bit"
+                ? "16px 16px, 8px 8px, 8px 8px, 100% 100%"
+                : bitDepth === "16bit"
+                  ? "12px 12px, 12px 12px, 100% 100%"
+                  : "24px 24px, 24px 24px, 100% 100%",
           }}
         >
           {/* Horizon pixel grass trim */}
@@ -1902,8 +2250,16 @@ export function PixelTerrarium({
             className="pointer-events-none h-2 w-full"
             style={{
               background: isNight
-                ? "repeating-linear-gradient(90deg, #2d6a4f 0px, #2d6a4f 12px, #1e4d2b 12px, #1e4d2b 24px)"
-                : "repeating-linear-gradient(90deg, #86efac 0px, #86efac 12px, #4ade80 12px, #4ade80 24px)",
+                ? bitDepth === "32bit"
+                  ? "repeating-linear-gradient(90deg, #3b8a64 0px, #3b8a64 4px, #2d6a4f 4px, #2d6a4f 8px, #1e4d2b 8px, #1e4d2b 12px)"
+                  : bitDepth === "16bit"
+                    ? "repeating-linear-gradient(90deg, #2d6a4f 0px, #2d6a4f 6px, #1e4d2b 6px, #1e4d2b 12px)"
+                    : "repeating-linear-gradient(90deg, #2d6a4f 0px, #2d6a4f 12px, #1e4d2b 12px, #1e4d2b 24px)"
+                : bitDepth === "32bit"
+                  ? "repeating-linear-gradient(90deg, #bbf7d0 0px, #bbf7d0 4px, #86efac 4px, #86efac 8px, #4ade80 8px, #4ade80 12px)"
+                  : bitDepth === "16bit"
+                    ? "repeating-linear-gradient(90deg, #86efac 0px, #86efac 6px, #4ade80 6px, #4ade80 12px)"
+                    : "repeating-linear-gradient(90deg, #86efac 0px, #86efac 12px, #4ade80 12px, #4ade80 24px)",
             }}
           />
 
@@ -1962,6 +2318,7 @@ export function PixelTerrarium({
                   <PixelFlora
                     name={item.flora}
                     size={pxSize}
+                    bitDepth={bitDepth}
                     animated={animated}
                     style={{
                       animationDelay: animated ? `${delay}s` : undefined,
@@ -2121,7 +2478,7 @@ export function PixelTerrarium({
                     : "border-[var(--nb-border)]/45 bg-[var(--nb-bg)] hover:border-[var(--nb-border)]",
                 )}
               >
-                <PixelFlora name={name} size={26} aria-hidden="true" />
+                <PixelFlora name={name} size={26} bitDepth={bitDepth} aria-hidden="true" />
                 <span className="w-full truncate text-[9px] leading-tight text-[var(--nb-muted)]">
                   {locale === "vi" ? SHORT_LABELS[name].vi : SHORT_LABELS[name].en}
                 </span>
