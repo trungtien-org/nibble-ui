@@ -3,7 +3,7 @@
  * name="pixel-flora"
  * type="block"
  * title="Pixel Flora & Terrarium"
- * description="Reusable library of 20 vibrant multicolor 16x16/24x24 crisp-edge pixel nature sprites (trees, flowers, cottage, campfire, pond, butterfly) plus an interactive PixelTerrarium garden builder with day/night, rain, randomize, and clear controls."
+ * description="Reusable library of 25 vibrant multicolor 16x16/24x24 crisp-edge pixel nature & critter sprites (trees, flowers, cottage, campfire, pond, butterfly, bird, bee, firefly, frog, duck) with subtle pixel-stepped living animations plus an interactive PixelTerrarium garden builder."
  * dependencies="clsx,tailwind-merge"
  * registryDependencies="nibble-styles,nibble-provider"
  */
@@ -37,18 +37,31 @@ export const PIXEL_FLORA_NAMES = [
   "pond",
   "rock",
   "butterfly",
+  "bird",
+  "bee",
+  "firefly",
+  "frog",
+  "duck",
 ] as const;
 
 export type PixelFloraName = (typeof PIXEL_FLORA_NAMES)[number];
 
-export type PixelFloraCategory = "trees" | "flowers" | "nature" | "props";
+export type PixelFloraCategory =
+  | "trees"
+  | "flowers"
+  | "nature"
+  | "critters"
+  | "props";
 
 export type PixelFloraAnimation =
   | "sway"
   | "flicker"
   | "float"
   | "flutter"
-  | "ripple";
+  | "ripple"
+  | "twinkle"
+  | "hop"
+  | "waddle";
 
 export interface PixelFloraMeta {
   label: string;
@@ -215,10 +228,50 @@ export const PIXEL_FLORA_META: Record<PixelFloraName, PixelFloraMeta> = {
   butterfly: {
     label: "Butterfly",
     labelVi: "Con bướm",
-    category: "nature",
+    category: "critters",
     gridSize: 16,
     defaultScale: 0.85,
     animation: "flutter",
+  },
+  bird: {
+    label: "Bird",
+    labelVi: "Chim xanh",
+    category: "critters",
+    gridSize: 16,
+    defaultScale: 0.88,
+    animation: "flutter",
+  },
+  bee: {
+    label: "Bee",
+    labelVi: "Ong mật",
+    category: "critters",
+    gridSize: 16,
+    defaultScale: 0.72,
+    animation: "flutter",
+  },
+  firefly: {
+    label: "Firefly",
+    labelVi: "Đom đóm",
+    category: "critters",
+    gridSize: 16,
+    defaultScale: 0.68,
+    animation: "twinkle",
+  },
+  frog: {
+    label: "Frog",
+    labelVi: "Chú ếch",
+    category: "critters",
+    gridSize: 16,
+    defaultScale: 0.82,
+    animation: "hop",
+  },
+  duck: {
+    label: "Duck",
+    labelVi: "Chú vịt",
+    category: "critters",
+    gridSize: 16,
+    defaultScale: 0.88,
+    animation: "waddle",
   },
 };
 
@@ -885,6 +938,152 @@ const RAW_SPRITES: Record<PixelFloraName, SpriteSpec> = {
       "................",
     ],
   },
+  bird: {
+    size: 16,
+    palette: {
+      o: "#1e293b",
+      b: "#38bdf8",
+      d: "#0284c7",
+      l: "#bae6fd",
+      w: "#fefce8",
+      a: "#f97316",
+    },
+    rows: [
+      "................",
+      "................",
+      ".......oooo.....",
+      "......ollbbo....",
+      ".....olbbbobo...",
+      ".....obbbbbbboo.",
+      "....obbbbbbbaa..",
+      ".oo.obdbbbbbo...",
+      "oddoodddbbbwo...",
+      ".odddddbbwwwo...",
+      "..ooobbbwwwwo...",
+      "....oobbwwwwo...",
+      ".....ooooooo....",
+      "......ao..ao....",
+      ".....aao.aao....",
+      "................",
+    ],
+  },
+  bee: {
+    size: 16,
+    palette: {
+      o: "#1c1917",
+      y: "#facc15",
+      Y: "#eab308",
+      w: "#f0f9ff",
+      c: "#bae6fd",
+      p: "#fda4af",
+    },
+    rows: [
+      "................",
+      ".....ooo..ooo...",
+      "....owwwoowwwo..",
+      "....owwcwwcwwo..",
+      "....owwccwcwwo..",
+      ".....oooooooo...",
+      "...ooyyooyyooo..",
+      "..oyyooyyooyoyo.",
+      ".ooyyooyyooyyoyo",
+      ".ooYYooYYoopYYo.",
+      "..oYYooYYooYYo..",
+      "...oooooooooo...",
+      ".....o....o.....",
+      "................",
+      "................",
+      "................",
+    ],
+  },
+  firefly: {
+    size: 16,
+    palette: {
+      o: "#1e1b4b",
+      b: "#4338ca",
+      w: "#e0e7ff",
+      g: "#bef264",
+      y: "#fef08a",
+      h: "#ffffff",
+    },
+    rows: [
+      "................",
+      "....o......o....",
+      ".....o....o.....",
+      "..ooo.oooo.ooo..",
+      ".owwwobbbowwwwo.",
+      ".owwwwobbwwwwwo.",
+      "..oooobbbboooo..",
+      "......oooo......",
+      ".....oggggo.....",
+      "....ogyyyygo....",
+      "....ogyhhygo....",
+      "....ogyyyygo....",
+      ".....oggggo.....",
+      "......oooo......",
+      "................",
+      "................",
+    ],
+  },
+  frog: {
+    size: 16,
+    palette: {
+      o: "#132a13",
+      d: "#2d6a4f",
+      m: "#40916c",
+      l: "#74c69d",
+      h: "#b7e4c7",
+      w: "#fef9c3",
+      p: "#ff8fab",
+    },
+    rows: [
+      "................",
+      "................",
+      "...ooo....ooo...",
+      "..omwmo..omwmo..",
+      "..omomo..omomo..",
+      "..ollllooolllo..",
+      ".olmmmmmmmmmmlo.",
+      ".ompmmmhhmmmpmo.",
+      ".ommmooddoommm..",
+      ".ommmmmwwmmmmmo.",
+      "oomdmmwwwwmmdmoo",
+      "odmdmwwwwwwmmdmo",
+      "oddodmwwwwmoddmo",
+      ".oo.ooooddo..oo.",
+      "................",
+      "................",
+    ],
+  },
+  duck: {
+    size: 16,
+    palette: {
+      o: "#1e293b",
+      w: "#ffffff",
+      s: "#e2e8f0",
+      y: "#fde047",
+      a: "#f97316",
+      b: "#0ea5e9",
+    },
+    rows: [
+      "................",
+      ".......oooo.....",
+      "......owwwwo....",
+      ".....owwwwooo...",
+      ".....owwobwwo...",
+      ".....owwwwwwooo.",
+      "......owwwwyaao.",
+      ".oo...oswwwooo..",
+      "owwwoossssswo...",
+      "owwwsssssssswo..",
+      ".owswwssbbsswo..",
+      "..ossssssssswo..",
+      "...oooooooooo...",
+      ".....ao...ao....",
+      "....aao..aao....",
+      "................",
+    ],
+  },
 };
 
 function compileSprite(spec: SpriteSpec): CompiledSprite {
@@ -944,6 +1143,11 @@ const COMPILED_SPRITES: Record<PixelFloraName, CompiledSprite> = {
   pond: compileSprite(RAW_SPRITES.pond),
   rock: compileSprite(RAW_SPRITES.rock),
   butterfly: compileSprite(RAW_SPRITES.butterfly),
+  bird: compileSprite(RAW_SPRITES.bird),
+  bee: compileSprite(RAW_SPRITES.bee),
+  firefly: compileSprite(RAW_SPRITES.firefly),
+  frog: compileSprite(RAW_SPRITES.frog),
+  duck: compileSprite(RAW_SPRITES.duck),
 };
 
 /* Exported solely for tests verifying sprite grid geometry */
@@ -959,25 +1163,81 @@ export const PIXEL_FLORA_GRIDS: Readonly<
 const FLORA_KEYFRAMES = `
 @keyframes nb-flora-sway {
   0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(2.5deg); }
+  25% { transform: rotate(2.5deg); }
+  50% { transform: rotate(0deg); }
+  75% { transform: rotate(-2deg); }
 }
 @keyframes nb-flora-flicker {
   0%, 100% { transform: scaleY(1); filter: brightness(1); }
-  50% { transform: scaleY(1.06); filter: brightness(1.18); }
+  33% { transform: scaleY(1.08); filter: brightness(1.2); }
+  66% { transform: scaleY(0.96); filter: brightness(1.08); }
 }
 @keyframes nb-flora-float {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-3px); }
+  50% { transform: translateY(-4px); }
 }
 @keyframes nb-flora-flutter {
   0%, 100% { transform: translate(0px, 0px) scaleX(1); }
-  25% { transform: translate(2px, -3px) scaleX(0.88); }
+  25% { transform: translate(2px, -3px) scaleX(0.84); }
   50% { transform: translate(4px, -1px) scaleX(1); }
-  75% { transform: translate(2px, -4px) scaleX(0.88); }
+  75% { transform: translate(2px, -4px) scaleX(0.84); }
 }
 @keyframes nb-flora-ripple {
   0%, 100% { filter: brightness(1); }
-  50% { filter: brightness(1.12); }
+  50% { filter: brightness(1.14); }
+}
+@keyframes nb-flora-twinkle {
+  0%, 100% { opacity: 1; filter: brightness(1.15) drop-shadow(0 0 4px rgba(254, 240, 138, 0.9)); }
+  50% { opacity: 0.45; filter: brightness(0.85) drop-shadow(0 0 1px rgba(190, 242, 100, 0.4)); }
+}
+@keyframes nb-flora-hop {
+  0%, 72%, 100% { transform: translateY(0px); }
+  82% { transform: translateY(-6px); }
+  92% { transform: translateY(0px); }
+}
+@keyframes nb-flora-waddle {
+  0%, 100% { transform: rotate(0deg) translateX(0px); }
+  25% { transform: rotate(-4deg) translateX(-2px); }
+  50% { transform: rotate(0deg) translateX(0px); }
+  75% { transform: rotate(4deg) translateX(2px); }
+}
+@keyframes nb-flora-fly-patrol-a {
+  0% { transform: translate(0px, 0px) scaleX(1); }
+  22% { transform: translate(34px, -10px) scaleX(1); }
+  45% { transform: translate(62px, -2px) scaleX(1); }
+  50% { transform: translate(62px, -2px) scaleX(-1); }
+  74% { transform: translate(28px, 6px) scaleX(-1); }
+  96% { transform: translate(0px, 0px) scaleX(-1); }
+  100% { transform: translate(0px, 0px) scaleX(1); }
+}
+@keyframes nb-flora-fly-patrol-b {
+  0% { transform: translate(0px, 0px) scaleX(-1); }
+  25% { transform: translate(-42px, -8px) scaleX(-1); }
+  48% { transform: translate(-76px, 4px) scaleX(-1); }
+  52% { transform: translate(-76px, 4px) scaleX(1); }
+  78% { transform: translate(-32px, -12px) scaleX(1); }
+  98% { transform: translate(0px, 0px) scaleX(1); }
+  100% { transform: translate(0px, 0px) scaleX(-1); }
+}
+@keyframes nb-flora-fly-patrol-c {
+  0% { transform: translate(0px, 0px); }
+  20% { transform: translate(18px, -12px); }
+  40% { transform: translate(34px, 4px); }
+  60% { transform: translate(12px, 12px); }
+  80% { transform: translate(-18px, -4px); }
+  100% { transform: translate(0px, 0px); }
+}
+@keyframes nb-flora-petal-fall {
+  0% { transform: translate(0px, 0px); opacity: 0; }
+  12% { opacity: 1; }
+  50% { transform: translate(10px, 24px); opacity: 0.95; }
+  88% { transform: translate(-4px, 48px); opacity: 0.7; }
+  100% { transform: translate(4px, 56px); opacity: 0; }
+}
+@keyframes nb-flora-spark-rise {
+  0% { transform: translate(0px, 0px); opacity: 1; }
+  50% { transform: translate(4px, -14px); opacity: 0.85; }
+  100% { transform: translate(-3px, -28px); opacity: 0; }
 }
 @keyframes nb-flora-rain {
   0% { transform: translateY(-100%); }
@@ -985,20 +1245,57 @@ const FLORA_KEYFRAMES = `
 }
 .nb-flora-anim-sway {
   transform-origin: bottom center;
-  animation: nb-flora-sway 2.8s steps(2, end) infinite;
+  animation: nb-flora-sway 3.2s steps(4, end) infinite;
 }
 .nb-flora-anim-flicker {
   transform-origin: bottom center;
-  animation: nb-flora-flicker 0.65s steps(2, end) infinite;
+  animation: nb-flora-flicker 0.65s steps(3, end) infinite;
 }
 .nb-flora-anim-float {
   animation: nb-flora-float 3.6s steps(3, end) infinite;
 }
 .nb-flora-anim-flutter {
-  animation: nb-flora-flutter 2.4s steps(4, end) infinite;
+  animation: nb-flora-flutter 1.6s steps(4, end) infinite;
 }
 .nb-flora-anim-ripple {
   animation: nb-flora-ripple 2.2s steps(2, end) infinite;
+}
+.nb-flora-anim-twinkle {
+  animation: nb-flora-twinkle 1.4s steps(3, end) infinite;
+}
+.nb-flora-anim-hop {
+  transform-origin: bottom center;
+  animation: nb-flora-hop 2.6s steps(4, end) infinite;
+}
+.nb-flora-anim-waddle {
+  transform-origin: bottom center;
+  animation: nb-flora-waddle 2.2s steps(4, end) infinite;
+}
+.nb-flora-patrol-a {
+  animation: nb-flora-fly-patrol-a 7.5s steps(14, end) infinite;
+}
+.nb-flora-patrol-b {
+  animation: nb-flora-fly-patrol-b 9s steps(16, end) infinite;
+}
+.nb-flora-patrol-c {
+  animation: nb-flora-fly-patrol-c 6.2s steps(12, end) infinite;
+}
+.nb-flora-petal {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  pointer-events: none;
+  animation: nb-flora-petal-fall 4.2s steps(10, end) infinite;
+}
+.nb-flora-spark {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  pointer-events: none;
+  animation: nb-flora-spark-rise 1.4s steps(6, end) infinite;
+}
+.nb-flora-night-glow {
+  filter: drop-shadow(0 0 8px rgba(254, 240, 138, 0.92)) drop-shadow(0 0 16px rgba(190, 242, 100, 0.55));
 }
 .nb-flora-rain-layer {
   background-image: repeating-linear-gradient(
@@ -1030,6 +1327,14 @@ const FLORA_KEYFRAMES = `
   .nb-flora-anim-float,
   .nb-flora-anim-flutter,
   .nb-flora-anim-ripple,
+  .nb-flora-anim-twinkle,
+  .nb-flora-anim-hop,
+  .nb-flora-anim-waddle,
+  .nb-flora-patrol-a,
+  .nb-flora-patrol-b,
+  .nb-flora-patrol-c,
+  .nb-flora-petal,
+  .nb-flora-spark,
   .nb-flora-rain-layer {
     animation: none;
   }
@@ -1113,6 +1418,8 @@ export interface PixelTerrariumProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   title?: React.ReactNode;
   locale?: "en" | "vi";
+  /** Enables living pixel animations (swaying, falling leaves, flying critters, sparks, rain). Defaults to true. */
+  animated?: boolean;
   items?: TerrariumItem[];
   defaultItems?: TerrariumItem[];
   onItemsChange?: (items: TerrariumItem[]) => void;
@@ -1127,22 +1434,28 @@ export interface PixelTerrariumProps
 }
 
 const DEFAULT_GARDEN: TerrariumItem[] = [
-  { id: "init-pine-1", flora: "pine-tree", x: 12, y: 34 },
-  { id: "init-cottage", flora: "cottage", x: 48, y: 36 },
-  { id: "init-sakura", flora: "sakura-tree", x: 84, y: 38 },
+  { id: "init-pine-1", flora: "pine-tree", x: 11, y: 36 },
+  { id: "init-oak", flora: "oak-tree", x: 24, y: 32 },
+  { id: "init-cottage", flora: "cottage", x: 48, y: 38 },
+  { id: "init-sakura", flora: "sakura-tree", x: 84, y: 40 },
   { id: "init-pond", flora: "pond", x: 74, y: 74 },
+  { id: "init-duck", flora: "duck", x: 72, y: 76 },
+  { id: "init-frog", flora: "frog", x: 82, y: 80 },
   { id: "init-campfire", flora: "campfire", x: 30, y: 66 },
   { id: "init-lantern", flora: "lantern", x: 60, y: 54 },
-  { id: "init-oak", flora: "oak-tree", x: 24, y: 30 },
-  { id: "init-bush-1", flora: "bush", x: 16, y: 72 },
-  { id: "init-rock-1", flora: "rock", x: 88, y: 68 },
+  { id: "init-bush-1", flora: "bush", x: 15, y: 72 },
+  { id: "init-rock-1", flora: "rock", x: 90, y: 68 },
   { id: "init-tulip-1", flora: "tulip", x: 39, y: 78 },
-  { id: "init-sunflower", flora: "sunflower", x: 56, y: 76 },
-  { id: "init-rose", flora: "rose", x: 45, y: 84 },
+  { id: "init-sunflower", flora: "sunflower", x: 56, y: 78 },
+  { id: "init-rose", flora: "rose", x: 45, y: 86 },
   { id: "init-daisy", flora: "daisy", x: 22, y: 84 },
-  { id: "init-mushroom", flora: "mushroom", x: 10, y: 58 },
-  { id: "init-grass", flora: "grass-tuft", x: 64, y: 84 },
-  { id: "init-butterfly", flora: "butterfly", x: 52, y: 26 },
+  { id: "init-mushroom", flora: "mushroom", x: 9, y: 58 },
+  { id: "init-grass", flora: "grass-tuft", x: 64, y: 86 },
+  { id: "init-butterfly", flora: "butterfly", x: 36, y: 28 },
+  { id: "init-bird", flora: "bird", x: 62, y: 22 },
+  { id: "init-bee", flora: "bee", x: 50, y: 62 },
+  { id: "init-firefly-1", flora: "firefly", x: 22, y: 52 },
+  { id: "init-firefly-2", flora: "firefly", x: 76, y: 48 },
 ];
 
 const RANDOM_POOL: readonly PixelFloraName[] = [
@@ -1163,6 +1476,11 @@ const RANDOM_POOL: readonly PixelFloraName[] = [
   "pond",
   "rock",
   "butterfly",
+  "bird",
+  "bee",
+  "firefly",
+  "frog",
+  "duck",
 ];
 
 function generateRandomGarden(seedCounter: number): TerrariumItem[] {
@@ -1202,8 +1520,31 @@ const CATEGORY_OPTIONS: ReadonlyArray<{
   { key: "trees", en: "Trees", vi: "Cây" },
   { key: "flowers", en: "Flowers", vi: "Hoa" },
   { key: "nature", en: "Nature", vi: "Thiên nhiên" },
+  { key: "critters", en: "Critters", vi: "Sinh vật" },
   { key: "props", en: "Props", vi: "Đồ vật" },
 ];
+
+const FLYING_FLORA = new Set<PixelFloraName>([
+  "butterfly",
+  "bird",
+  "bee",
+  "firefly",
+]);
+
+const TREE_LEAF_COLORS: Partial<Record<PixelFloraName, readonly string[]>> = {
+  "sakura-tree": ["#ffc2d4", "#f497b6"],
+  "oak-tree": ["#73c94c", "#429b38"],
+  "pine-tree": ["#52b768", "#2d7a47"],
+  "palm-tree": ["#9ccc65", "#4caf50"],
+};
+
+function hashSeed(value: string): number {
+  let hash = 0;
+  for (let i = 0; i < value.length; i++) {
+    hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
+  }
+  return hash;
+}
 
 const SHORT_LABELS: Record<PixelFloraName, { en: string; vi: string }> = {
   "pine-tree": { en: "Pine", vi: "Thông" },
@@ -1226,6 +1567,11 @@ const SHORT_LABELS: Record<PixelFloraName, { en: string; vi: string }> = {
   pond: { en: "Pond", vi: "Hồ nước" },
   rock: { en: "Rock", vi: "Đá rêu" },
   butterfly: { en: "Butterfly", vi: "Bướm" },
+  bird: { en: "Bird", vi: "Chim xanh" },
+  bee: { en: "Bee", vi: "Ong mật" },
+  firefly: { en: "Firefly", vi: "Đom đóm" },
+  frog: { en: "Frog", vi: "Chú ếch" },
+  duck: { en: "Duck", vi: "Chú vịt" },
 };
 
 const TEXT = {
@@ -1278,6 +1624,7 @@ const NIGHT_STARS: ReadonlyArray<{ x: number; y: number; size: number }> = [
 export function PixelTerrarium({
   title,
   locale = "en",
+  animated = true,
   items: controlledItems,
   defaultItems = DEFAULT_GARDEN,
   onItemsChange,
@@ -1506,13 +1853,28 @@ export function PixelTerrarium({
             : null}
 
           <div className="absolute left-6 top-3">
-            <PixelFlora name={isNight ? "moon" : "sun"} size={34} animated />
+            <PixelFlora
+              name={isNight ? "moon" : "sun"}
+              size={34}
+              animated={animated}
+              aria-hidden="true"
+            />
           </div>
           <div className="absolute left-[32%] top-6 opacity-90">
-            <PixelFlora name="cloud" size={38} animated />
+            <PixelFlora
+              name="cloud"
+              size={38}
+              animated={animated}
+              aria-hidden="true"
+            />
           </div>
           <div className="absolute right-[14%] top-4 opacity-85">
-            <PixelFlora name="cloud" size={44} animated />
+            <PixelFlora
+              name="cloud"
+              size={44}
+              animated={animated}
+              aria-hidden="true"
+            />
           </div>
         </div>
 
@@ -1555,6 +1917,19 @@ export function PixelTerrarium({
             sortedItems.map((item) => {
               const meta = PIXEL_FLORA_META[item.flora];
               const pxSize = Math.round(32 * meta.defaultScale);
+              const seed = hashSeed(item.id);
+              const delay = -((seed % 40) / 10);
+              const isFlying = FLYING_FLORA.has(item.flora);
+              const leafColors = TREE_LEAF_COLORS[item.flora];
+              const patrolClass =
+                animated && isFlying
+                  ? item.flora === "bird"
+                    ? "nb-flora-patrol-a"
+                    : item.flora === "butterfly"
+                      ? "nb-flora-patrol-b"
+                      : "nb-flora-patrol-c"
+                  : undefined;
+
               return (
                 <button
                   key={item.id}
@@ -1568,19 +1943,85 @@ export function PixelTerrarium({
                     eraseMode
                       ? "cursor-pointer hover:brightness-125 hover:outline hover:outline-2 hover:outline-[var(--nb-danger)]"
                       : "cursor-crosshair",
+                    patrolClass,
+                    isNight &&
+                      item.flora === "firefly" &&
+                      "nb-flora-night-glow",
                   )}
                   style={{
                     left: `${item.x}%`,
                     top: `${item.y}%`,
-                    zIndex: Math.round(item.y),
+                    zIndex: isFlying
+                      ? 95
+                      : item.flora === "pond"
+                        ? Math.max(1, Math.round(item.y) - 20)
+                        : Math.round(item.y),
+                    animationDelay: animated && isFlying ? `${delay}s` : undefined,
                   }}
                 >
                   <PixelFlora
                     name={item.flora}
                     size={pxSize}
-                    animated
+                    animated={animated}
+                    style={{
+                      animationDelay: animated ? `${delay}s` : undefined,
+                    }}
                     aria-hidden="true"
                   />
+
+                  {animated && leafColors ? (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        data-testid="terrarium-petal"
+                        className="nb-flora-petal"
+                        style={{
+                          left: "30%",
+                          top: "28%",
+                          backgroundColor: leafColors[0],
+                          animationDelay: `${delay}s`,
+                        }}
+                      />
+                      <span
+                        aria-hidden="true"
+                        data-testid="terrarium-petal"
+                        className="nb-flora-petal"
+                        style={{
+                          left: "66%",
+                          top: "38%",
+                          backgroundColor: leafColors[1],
+                          animationDelay: `${delay - 1.9}s`,
+                        }}
+                      />
+                    </>
+                  ) : null}
+
+                  {animated && item.flora === "campfire" ? (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        data-testid="terrarium-spark"
+                        className="nb-flora-spark"
+                        style={{
+                          left: "45%",
+                          top: "14%",
+                          backgroundColor: "#fef08a",
+                          animationDelay: `${delay}s`,
+                        }}
+                      />
+                      <span
+                        aria-hidden="true"
+                        data-testid="terrarium-spark"
+                        className="nb-flora-spark"
+                        style={{
+                          left: "56%",
+                          top: "18%",
+                          backgroundColor: "#f97316",
+                          animationDelay: `${delay - 0.7}s`,
+                        }}
+                      />
+                    </>
+                  ) : null}
                 </button>
               );
             })
@@ -1594,7 +2035,12 @@ export function PixelTerrarium({
             data-testid="terrarium-rain"
             className="pointer-events-none absolute inset-0 overflow-hidden"
           >
-            <div className="nb-flora-rain-layer h-[200%] w-full opacity-75" />
+            <div
+              className={cn(
+                "nb-flora-rain-layer h-[200%] w-full opacity-75",
+                !animated && "[animation:none]",
+              )}
+            />
           </div>
         ) : null}
       </div>
@@ -1651,7 +2097,7 @@ export function PixelTerrarium({
           role="group"
           aria-label={locale === "vi" ? "Bộ chọn cây và hoa" : "Flora palette"}
           data-testid="terrarium-palette"
-          className="grid grid-cols-5 gap-1.5 sm:grid-cols-10"
+          className="grid grid-cols-5 gap-1.5 sm:grid-cols-[repeat(auto-fill,minmax(78px,1fr))]"
         >
           {filteredFlora.map((name) => {
             const meta = PIXEL_FLORA_META[name];
@@ -1669,7 +2115,7 @@ export function PixelTerrarium({
                   playSound("blip");
                 }}
                 className={cn(
-                  "nb-interactive flex flex-col items-center justify-center gap-0.5 border-2 p-1.5 text-center",
+                  "nb-interactive flex flex-col items-center justify-center gap-0.5 border-2 px-1 py-1.5 text-center",
                   isSelected
                     ? "border-[var(--nb-accent)] bg-[var(--nb-surface-alt)] shadow-[inset_0_0_0_1px_var(--nb-accent)]"
                     : "border-[var(--nb-border)]/45 bg-[var(--nb-bg)] hover:border-[var(--nb-border)]",

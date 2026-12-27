@@ -61,6 +61,11 @@ const REQUIRED_FLORA_NAMES = [
   "pond",
   "rock",
   "butterfly",
+  "bird",
+  "bee",
+  "firefly",
+  "frog",
+  "duck",
 ] as const;
 
 function parseRegistryPragma(source: string): Record<string, string> | null {
@@ -250,8 +255,8 @@ describe("Menubar", () => {
 });
 
 describe("PixelFlora", () => {
-  it("exports all 20 required multicolor pixel sprites with exact rectangular grids", () => {
-    expect(PIXEL_FLORA_NAMES).toHaveLength(20);
+  it("exports all 25 required multicolor pixel flora & critter sprites with exact rectangular grids", () => {
+    expect(PIXEL_FLORA_NAMES).toHaveLength(25);
     for (const name of REQUIRED_FLORA_NAMES) {
       expect(PIXEL_FLORA_NAMES).toContain(name);
       expect(PIXEL_FLORA_META[name]).toBeDefined();
@@ -350,6 +355,51 @@ describe("PixelTerrarium", () => {
     // Randomize repopulates the garden
     fireEvent.click(screen.getByRole("button", { name: "Randomize" }));
     expect(screen.getAllByTestId("terrarium-item").length).toBeGreaterThan(5);
+  });
+
+  it("renders living particles, flying patrol classes, night firefly glow, and respects animated=false", () => {
+    const { rerender } = render(
+      <NibbleProvider>
+        <PixelTerrarium defaultTimeOfDay="night" animated />
+      </NibbleProvider>,
+    );
+
+    expect(screen.getAllByTestId("terrarium-petal").length).toBeGreaterThan(0);
+    expect(screen.getAllByTestId("terrarium-spark").length).toBeGreaterThan(0);
+
+    const birdBtn = screen
+      .getAllByTestId("terrarium-item")
+      .find((el) => el.getAttribute("data-flora") === "bird");
+    expect(birdBtn?.className).toContain("nb-flora-patrol-a");
+
+    const butterflyBtn = screen
+      .getAllByTestId("terrarium-item")
+      .find((el) => el.getAttribute("data-flora") === "butterfly");
+    expect(butterflyBtn?.className).toContain("nb-flora-patrol-b");
+
+    const fireflyBtn = screen
+      .getAllByTestId("terrarium-item")
+      .find((el) => el.getAttribute("data-flora") === "firefly");
+    expect(fireflyBtn?.className).toContain("nb-flora-patrol-c");
+    expect(fireflyBtn?.className).toContain("nb-flora-night-glow");
+
+    // Critters category filter shows all 6 critters
+    fireEvent.click(screen.getByRole("button", { name: "Critters" }));
+    const palette = screen.getByTestId("terrarium-palette");
+    expect(within(palette).getAllByRole("button")).toHaveLength(6);
+
+    // Turning animated=false disables patrol classes and ambient particles
+    rerender(
+      <NibbleProvider>
+        <PixelTerrarium defaultTimeOfDay="night" animated={false} />
+      </NibbleProvider>,
+    );
+    expect(screen.queryAllByTestId("terrarium-petal")).toHaveLength(0);
+    expect(screen.queryAllByTestId("terrarium-spark")).toHaveLength(0);
+    const staticBird = screen
+      .getAllByTestId("terrarium-item")
+      .find((el) => el.getAttribute("data-flora") === "bird");
+    expect(staticBird?.className).not.toContain("nb-flora-patrol-");
   });
 
   it("renders Vietnamese labels cleanly when locale='vi'", () => {
