@@ -399,7 +399,7 @@ function renderThumbnail(name: string): React.ReactNode {
     case "alert":
       return (
         <div className="nb-frame w-48 border-l-4 border-l-[var(--nb-success)] bg-[var(--nb-surface)] px-2.5 py-2 text-[10px] font-bold">
-          ✓ Synced 73 items!
+          ✓ Synced 78 items!
         </div>
       );
     case "alert-dialog":
@@ -575,7 +575,7 @@ function renderThumbnail(name: string): React.ReactNode {
     case "announcement-bar":
       return (
         <div className="nb-frame w-48 bg-[var(--nb-accent)]! px-2.5 py-1.5 text-[10px] font-bold text-[var(--nb-accent-fg)]!">
-          ★ v0.5.0 is live!
+          ★ v0.6.0 is live!
         </div>
       );
     case "context-menu":
@@ -684,6 +684,41 @@ function renderThumbnail(name: string): React.ReactNode {
         <div className="nb-frame flex items-center gap-2 bg-[#c7e8b5] px-3 py-2 text-[10px] font-bold text-[#1f3b1f]">
           <span>25 FLORA</span>
           <span className="text-[9px] opacity-80">TERRARIUM</span>
+        </div>
+      );
+    case "pixel-living-card":
+      return (
+        <div className="nb-frame flex items-center gap-2 bg-gradient-to-b from-[#fdd2c7] via-[#fca3a4] to-[#4c3a6e] px-3.5 py-2.5 text-[10px] font-bold text-white">
+          <span>24H</span>
+          <span className="border border-white/50 bg-black/25 px-1.5 py-0.5 text-[9px]">4 WORLDS</span>
+        </div>
+      );
+    case "pixel-scenic-footer":
+      return (
+        <div className="nb-frame flex items-center gap-2 bg-gradient-to-b from-[#b7e3fb] via-[#d7f0fb] to-[#4f8f45] px-3.5 py-2.5 text-[10px] font-bold text-[#132215]">
+          <span>32-BIT</span>
+          <span className="border border-[#132215]/30 bg-white/70 px-1.5 py-0.5 text-[9px]">SCENIC FOOTER</span>
+        </div>
+      );
+    case "pixel-vfx-studio":
+      return (
+        <div className="nb-frame flex items-center gap-2 bg-[#131838] px-3.5 py-2.5 text-[10px] font-bold text-[#67e8f9]">
+          <span>VFX</span>
+          <span className="border border-[#67e8f9]/40 bg-[#1d4ed8]/40 px-1.5 py-0.5 text-[9px] text-[#fef08a]">6 STAGES</span>
+        </div>
+      );
+    case "pixel-isometric-weather":
+      return (
+        <div className="nb-frame flex items-center gap-2 bg-gradient-to-b from-[#60aeee] to-[#bae4fa] px-3.5 py-2.5 text-[10px] font-bold text-[#0f2942]">
+          <span>ISO</span>
+          <span className="border border-[#0f2942]/30 bg-white/70 px-1.5 py-0.5 text-[9px]">SKY ISLAND</span>
+        </div>
+      );
+    case "pixel-painting":
+      return (
+        <div className="nb-frame flex items-center gap-2 bg-[#2a183b] px-3.5 py-2.5 text-[10px] font-bold text-[#fde68a]">
+          <span>GALLERY</span>
+          <span className="border border-[#fde68a]/40 bg-black/30 px-1.5 py-0.5 text-[9px]">3 STUDIES</span>
         </div>
       );
     default:

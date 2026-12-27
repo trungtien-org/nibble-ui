@@ -22,6 +22,9 @@ const ComponentDetailPage = React.lazy(() =>
 const IconsPage = React.lazy(() =>
   import("./pages/IconsPage").then((m) => ({ default: m.IconsPage })),
 );
+const SkillsPage = React.lazy(() =>
+  import("./pages/SkillsPage").then((m) => ({ default: m.SkillsPage })),
+);
 const WorldPage = React.lazy(() =>
   import("./pages/WorldPage").then((m) => ({ default: m.WorldPage })),
 );
@@ -72,6 +75,8 @@ function AppShell() {
         return <CatalogPage mode="blocks" />;
       case "icons":
         return <IconsPage />;
+      case "skills":
+        return <SkillsPage />;
       case "world":
         return <WorldPage />;
       case "detail":

@@ -41,6 +41,9 @@ export function Footer() {
             <Link to="/docs/icons" className="hover:text-[var(--nb-fg)]">
               {t.sidebar.pixelIcons}
             </Link>
+            <Link to="/docs/skills" className="hover:text-[var(--nb-fg)]">
+              AI Skills &amp; MCP
+            </Link>
             <Link to="/themes" className="hover:text-[var(--nb-fg)]">
               {t.nav.themeStudio}
             </Link>

@@ -31,6 +31,8 @@ export function Header({ onOpenSearch }: HeaderProps) {
     setTheme,
     mode,
     toggleMode,
+    cursor,
+    setCursor,
     soundEnabled,
     setSoundEnabled,
     playSound,
@@ -72,6 +74,12 @@ export function Header({ onOpenSearch }: HeaderProps) {
       shortLabel: "Themes",
       active: pathname === "/themes",
     },
+    {
+      to: "/docs/skills",
+      label: locale === "vi" ? "AI & MCP" : "Skills",
+      shortLabel: "Skills",
+      active: pathname === "/docs/skills",
+    },
   ];
 
   const handleToggleMode = () => {
@@ -91,6 +99,12 @@ export function Header({ onOpenSearch }: HeaderProps) {
   const handleToggleLocale = () => {
     toggleLocale();
     playSound("blip");
+  };
+
+  const handleToggleCursor = () => {
+    const next = cursor === "pixel" ? "native" : "pixel";
+    setCursor(next);
+    playSound("toggle");
   };
 
   return (
@@ -223,6 +237,24 @@ export function Header({ onOpenSearch }: HeaderProps) {
             <span>{locale.toUpperCase()}</span>
           </button>
 
+          {/* Pixel Cursor toggle */}
+          <button
+            type="button"
+            onClick={handleToggleCursor}
+            className={`nb-surface nb-interactive nb-font-display hidden h-8 items-center gap-1 px-2 text-[10px] font-bold uppercase sm:inline-flex ${
+              cursor === "pixel" ? "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!" : ""
+            }`}
+            aria-label={cursor === "pixel" ? "Switch to native cursor" : "Enable pixel cursor"}
+            aria-pressed={cursor === "pixel"}
+            title={
+              locale === "vi"
+                ? `Con trỏ Pixel: ${cursor === "pixel" ? "BẬT" : "TẮT"}`
+                : `Pixel Cursor: ${cursor === "pixel" ? "ON" : "OFF"}`
+            }
+          >
+            <span>PTR</span>
+          </button>
+
           {/* 8-bit SFX toggle */}
           <button
             type="button"
@@ -313,7 +345,17 @@ export function Header({ onOpenSearch }: HeaderProps) {
             </div>
           </div>
 
-          <div className="mt-3 flex items-center gap-2 border-t-2 border-[var(--nb-border)] pt-3">
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t-2 border-[var(--nb-border)] pt-3">
+            <button
+              type="button"
+              onClick={handleToggleCursor}
+              aria-pressed={cursor === "pixel"}
+              className={`nb-surface nb-interactive inline-flex flex-1 items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold ${
+                cursor === "pixel" ? "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!" : ""
+              }`}
+            >
+              <span>{locale === "vi" ? "Con trỏ" : "Cursor"}: {cursor === "pixel" ? "PIXEL" : "OS"}</span>
+            </button>
             <button
               type="button"
               onClick={handleToggleSound}

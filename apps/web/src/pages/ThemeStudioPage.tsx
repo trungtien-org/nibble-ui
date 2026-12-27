@@ -6,7 +6,9 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  CheckIcon,
   Checkbox,
+  CopyIcon,
   Input,
   NIBBLE_DENSITIES,
   NibbleProvider,
@@ -29,12 +31,15 @@ import { HeroPortraitSvg } from "../components/BrandMark";
 import { CodeBlock } from "../components/CodeBlock";
 import {
   ACCENT_PRESETS,
+  CURATED_SKY_PALETTES,
   THEME_ERAS,
   THEME_MAP,
   getContrastText,
   pickText,
+  type CuratedSkyPalette,
 } from "../data/themes";
 import { useI18n } from "../i18n";
+import { copyToClipboard } from "../lib/copy";
 
 const DENSITY_SPEC: Record<NibbleDensity, { unit: number; px: number; border: number; label: string }> = {
   micro: { unit: 1, px: 1, border: 1, label: "micro" },
@@ -48,12 +53,15 @@ export function ThemeStudioPage() {
     theme: pageTheme,
     mode: pageMode,
     density: pageDensity,
+    cursor: pageCursor,
     setTheme: setPageTheme,
     setMode: setPageMode,
     setDensity: setPageDensity,
+    setCursor: setPageCursor,
     playSound,
   } = useNibble();
   const { locale, t } = useI18n();
+  const isVi = locale === "vi";
 
   const [baseTheme, setBaseTheme] = React.useState<NibbleTheme>(pageTheme);
   const [studioMode, setStudioMode] = React.useState<NibbleMode>(pageMode);
@@ -61,6 +69,8 @@ export function ThemeStudioPage() {
   const [accentHex, setAccentHex] = React.useState<string>(
     THEME_MAP[pageTheme].swatches[pageMode][3],
   );
+  const [selectedSky, setSelectedSky] = React.useState<CuratedSkyPalette["id"] | null>(null);
+  const [copiedSky, setCopiedSky] = React.useState<CuratedSkyPalette["id"] | null>(null);
   const [crt, setCrt] = React.useState(false);
 
   const spec = DENSITY_SPEC[studioDensity];
@@ -81,8 +91,30 @@ export function ThemeStudioPage() {
   const handleReset = () => {
     setAccentHex(THEME_MAP[baseTheme].swatches[studioMode][3]);
     setStudioDensity(baseTheme === "win98" || baseTheme === "neo" ? "crisp" : "classic");
+    setSelectedSky(null);
     setCrt(false);
     playSound("blip");
+  };
+
+  const handleApplySky = (palette: CuratedSkyPalette) => {
+    setSelectedSky(palette.id);
+    setAccentHex(palette.accentHex);
+    playSound("confirm");
+  };
+
+  const handleCopySkyTokens = async (palette: CuratedSkyPalette) => {
+    const css = [
+      `/* Nibble UI Sky Palette: ${palette.name.en} */`,
+      `:root {`,
+      ...palette.swatches.map((hex, i) => `  --nb-sky-${palette.id}-${i + 1}: ${hex};`),
+      `  --nb-accent: ${palette.accentHex};`,
+      `  --nb-accent-fg: ${getContrastText(palette.accentHex)};`,
+      `}`,
+    ].join("\n");
+    await copyToClipboard(css);
+    setCopiedSky(palette.id);
+    playSound("confirm");
+    window.setTimeout(() => setCopiedSky((cur) => (cur === palette.id ? null : cur)), 1800);
   };
 
   const cssOverride = React.useMemo(() => {
@@ -96,15 +128,27 @@ export function ThemeStudioPage() {
       `  --nb-accent-fg: ${accentFg};`,
       `}`,
     ];
-    if (crt) {
+    if (selectedSky) {
+      const sky = CURATED_SKY_PALETTES.find((p) => p.id === selectedSky);
+      if (sky) {
+        lines.push(
+          ``,
+          `/* Curated Sky Palette: ${sky.name.en} */`,
+          `:root {`,
+          ...sky.swatches.map((hex, i) => `  --nb-sky-${sky.id}-${i + 1}: ${hex};`),
+          `}`,
+        );
+      }
+    }
+    if (crt || pageCursor === "pixel") {
       lines.push(
         ``,
-        `/* Enable CRT scanlines via attribute */`,
-        `/* <NibbleProvider defaultTheme="${baseTheme}" defaultMode="${studioMode}" defaultDensity="${studioDensity}" defaultCrtEnabled> */`,
+        `/* Provider options */`,
+        `/* <NibbleProvider defaultTheme="${baseTheme}" defaultMode="${studioMode}" defaultDensity="${studioDensity}" defaultCursor="${pageCursor}"${crt ? " defaultCrtEnabled" : ""}> */`,
       );
     }
     return lines.join("\n");
-  }, [baseTheme, studioMode, studioDensity, spec, accentHex, accentFg, crt]);
+  }, [baseTheme, studioMode, studioDensity, spec, accentHex, accentFg, crt, selectedSky, pageCursor]);
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:py-10">
@@ -244,6 +288,102 @@ export function ThemeStudioPage() {
                         }`}
                       >
                         {ds.unit}px {ds.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Curated Sky Palettes: Dawn & Morning Haze */}
+              <div className="space-y-2.5 border-t-2 border-[var(--nb-border)]/30 pt-4">
+                <div className="nb-font-display text-xs font-bold uppercase tracking-wider text-[var(--nb-muted)]">
+                  {isVi ? "Bảng Màu Bầu Trời (Curated Sky Palettes)" : "Curated Sky Palettes"}
+                </div>
+                <div className="space-y-2.5">
+                  {CURATED_SKY_PALETTES.map((palette) => {
+                    const active = selectedSky === palette.id;
+                    const copied = copiedSky === palette.id;
+                    return (
+                      <div
+                        key={palette.id}
+                        className={`nb-surface space-y-2 p-2.5 ${
+                          active ? "border-[var(--nb-accent)]!" : ""
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="nb-font-display text-xs font-bold">
+                            {pickText(palette.name, locale)}
+                          </span>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => handleApplySky(palette)}
+                              className={`nb-surface nb-interactive cursor-pointer px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                                active ? "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!" : ""
+                              }`}
+                            >
+                              {active ? (isVi ? "Đang dùng" : "Applied") : isVi ? "Áp dụng" : "Apply"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleCopySkyTokens(palette)}
+                              title={isVi ? "Chép CSS tokens" : "Copy CSS tokens"}
+                              className="nb-surface nb-interactive inline-flex cursor-pointer items-center gap-1 px-1.5 py-0.5 text-[10px] font-bold uppercase"
+                            >
+                              {copied ? <CheckIcon size={10} /> : <CopyIcon size={10} />}
+                              CSS
+                            </button>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleApplySky(palette)}
+                          className="grid w-full cursor-pointer grid-cols-4 overflow-hidden border-2 border-[var(--nb-border)]"
+                          title={`${palette.name.en}: ${palette.swatches.join(", ")}`}
+                        >
+                          {palette.swatches.map((hex) => (
+                            <span
+                              key={hex}
+                              className="block h-7 w-full"
+                              style={{ backgroundColor: hex }}
+                            />
+                          ))}
+                        </button>
+                        <div className="grid grid-cols-4 gap-1 text-center font-mono text-[9px] text-[var(--nb-muted)]">
+                          {palette.swatches.map((hex) => (
+                            <span key={hex}>{hex}</span>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Pixel Cursor Toggle */}
+              <div className="space-y-2 border-t-2 border-[var(--nb-border)]/30 pt-4">
+                <div className="nb-font-display text-xs font-bold uppercase tracking-wider text-[var(--nb-muted)]">
+                  {isVi ? "Con trỏ chuột (PixelCursor)" : "Pointer Mode (PixelCursor)"}
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {(["native", "pixel"] as const).map((c) => {
+                    const active = pageCursor === c;
+                    return (
+                      <button
+                        key={c}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          setPageCursor(c);
+                          playSound("toggle");
+                        }}
+                        className={`nb-surface nb-interactive nb-font-display cursor-pointer px-2.5 py-2 text-xs font-bold uppercase ${
+                          active ? "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!" : ""
+                        }`}
+                      >
+                        {c === "pixel"
+                          ? isVi ? "Pixel 16×16" : "Pixel 16×16"
+                          : isVi ? "Mặc định" : "Native OS"}
                       </button>
                     );
                   })}

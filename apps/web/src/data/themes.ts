@@ -149,6 +149,37 @@ export const ACCENT_PRESETS: readonly AccentPreset[] = [
   { name: "Berry Magenta", hex: "#c026d3", fg: "#ffffff" },
 ];
 
+export interface CuratedSkyPalette {
+  id: "dawn" | "morning-haze";
+  name: LocalizedText;
+  description: LocalizedText;
+  swatches: [string, string, string, string];
+  accentHex: string;
+}
+
+export const CURATED_SKY_PALETTES: readonly CuratedSkyPalette[] = [
+  {
+    id: "dawn",
+    name: { en: "Dawn", vi: "Bình Minh (Dawn)" },
+    description: {
+      en: "Warm peach-to-rose sky gradient for soft morning scenes and gentle highlights.",
+      vi: "Dải màu trời đào hồng ấm áp cho cảnh bình minh dịu nhẹ.",
+    },
+    swatches: ["#FEE2CE", "#FDD2C7", "#FCA3A4", "#E78DA5"],
+    accentHex: "#E78DA5",
+  },
+  {
+    id: "morning-haze",
+    name: { en: "Morning Haze", vi: "Sương Mai (Morning Haze)" },
+    description: {
+      en: "Airy sky-blue to pastel-lavender haze suited for crisp calm interfaces.",
+      vi: "Dải xanh trời pha oải hương dịu mắt cho giao diện thoáng và tinh tế.",
+    },
+    swatches: ["#B7E3FB", "#ABE0FD", "#B7CAFA", "#E4C3EA"],
+    accentHex: "#B7CAFA",
+  },
+];
+
 export interface TokenDoc {
   token: string;
   purpose: LocalizedText;

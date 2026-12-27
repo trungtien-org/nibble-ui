@@ -16,7 +16,9 @@ import {
   InventoryGrid,
   Kbd,
   NibbleProvider,
+  PixelLivingCard,
   PixelPlayer,
+  PixelScenicFooter,
   PixelWindow,
   Progress,
   RetroTerminal,
@@ -98,8 +100,8 @@ const RPG_SCRIPT: Record<string, RpgNode> = {
     speaker: { en: "ARCHIVE MAGE", vi: "PHÁP SƯ LƯU TRỮ" },
     portrait: "wizard",
     text: {
-      en: "All 73 items compile into /r/*.json and /llms.txt automatically — ready for CLI copy-paste or AI coding agents!",
-      vi: "Toàn bộ 73 mục tự động xuất ra /r/*.json và /llms.txt — sẵn sàng cài qua CLI hoặc nạp thẳng cho trợ lý AI!",
+      en: "All 78 items compile into /r/*.json and /llms.txt automatically — ready for CLI, built-in MCP server, or AI coding agents!",
+      vi: "Toàn bộ 78 mục tự động xuất ra /r/*.json và /llms.txt — sẵn sàng cài qua CLI, MCP server tích hợp hoặc trợ lý AI!",
     },
     choices: [
       {
@@ -163,7 +165,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
   const [termPresetLines, setTermPresetLines] = React.useState<
     Array<{ id: string; type: "input" | "output" | "error" | "system"; text: string }>
   >([
-    { id: "b1", type: "system", text: "Nibble OS v0.5.0 — Connected." },
+    { id: "b1", type: "system", text: "Nibble OS v0.6.0 — Connected." },
     {
       id: "b2",
       type: "system",
@@ -842,24 +844,42 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
         </div>
       </section>
 
-      {/* PIXEL WORLD & TACTILE DELIGHT TEASER */}
+      {/* PIXEL WORLD & PHASE 6 LIVING SHOWCASE TEASER */}
       <section className="nb-frame overflow-hidden bg-[var(--nb-surface)]">
-        <div className="grid items-center gap-6 p-6 sm:p-8 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-7">
+        <div className="grid items-center gap-8 p-6 sm:p-8 lg:grid-cols-12">
+          <div className="space-y-5 lg:col-span-7">
             <Badge variant="accent">
               <SparklesIcon size={12} />
-              <span>{locale === "vi" ? "MỚI TRONG v0.5 · THẾ GIỚI PIXEL" : "NEW IN v0.5 · PIXEL WORLD"}</span>
+              <span>{locale === "vi" ? "MỚI TRONG v0.6 · 8/16/32-BIT & AI MCP" : "NEW IN v0.6 · 8/16/32-BIT & AI MCP"}</span>
             </Badge>
             <h2 className="nb-font-display text-2xl font-bold tracking-tight sm:text-3xl">
               {locale === "vi"
-                ? "Khám phá Thế giới Pixel & Phòng thí nghiệm Tactile"
-                : "Explore Pixel World & Tactile Delight Lab"}
+                ? "Thế giới Pixel Sống 24h, VFX Studio & MCP"
+                : "Living 24h Worlds, VFX Studio & Built-in MCP"}
             </h2>
             <p className="max-w-xl text-sm leading-relaxed text-[var(--nb-muted)]">
               {locale === "vi"
-                ? "4 cảnh PixelWorld sống động, vườn sinh vật PixelTerrarium với 25 loài cây & thú cưng, 4 mật độ Micro-Pixel (1px–4px), DotMatrix LED, bình rót nước dither, thư mục mở bung và Control Center."
-                : "4 interactive PixelWorld dioramas, living PixelTerrarium with 25 flora & critter sprites, 4 micro-pixel densities (1px–4px), DotMatrix LED cards, pouring liquid meter, fanning folders, and Control Center."}
+                ? "Bốn thế giới PixelLivingCard kéo 24 giờ, PixelVfxStudio xuất sprite-sheet PNG, đảo nổi Isometric 32-bit, 3 tranh bảo tàng PixelPainting, PixelScenicFooter, con trỏ PixelCursor, cùng bộ Skills Pack & MCP server mã nguồn mở."
+                : "Four scrubbable 24-hour PixelLivingCard worlds, deterministic PixelVfxStudio with PNG export, 32-bit floating isometric island, 3 museum PixelPaintings, PixelScenicFooter, PixelCursor, plus open-source Skills & built-in MCP server."}
             </p>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="nb-surface space-y-0.5 p-2.5">
+                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">43</div>
+                <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">UI Components</div>
+              </div>
+              <div className="nb-surface space-y-0.5 p-2.5">
+                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">32</div>
+                <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">Blocks</div>
+              </div>
+              <div className="nb-surface space-y-0.5 p-2.5">
+                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">113</div>
+                <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">Pixel Icons</div>
+              </div>
+              <div className="nb-surface space-y-0.5 p-2.5">
+                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">78</div>
+                <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">Registry Items</div>
+              </div>
+            </div>
             <div className="flex flex-wrap gap-2.5 pt-1">
               <Link to="/world" className="no-underline">
                 <Button size="sm">
@@ -867,33 +887,42 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                   <ChevronRightIcon size={14} />
                 </Button>
               </Link>
-              <Link to="/docs/components/pixel-flora" className="no-underline">
+              <Link to="/docs/skills" className="no-underline">
                 <Button size="sm" variant="outline">
-                  {locale === "vi" ? "Xem 25 Flora Sprites" : "Browse 25 Flora"}
+                  {locale === "vi" ? "AI Skills & MCP" : "AI Skills & MCP"}
+                </Button>
+              </Link>
+              <Link to="/docs/icons" className="no-underline">
+                <Button size="sm" variant="secondary">
+                  {locale === "vi" ? "Xuất Icon JSX/SVG/PNG" : "Icon Exporter"}
                 </Button>
               </Link>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 lg:col-span-5">
-            <div className="nb-surface space-y-1 p-3">
-              <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">43</div>
-              <div className="text-[11px] font-bold uppercase text-[var(--nb-muted)]">Base Components</div>
-            </div>
-            <div className="nb-surface space-y-1 p-3">
-              <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">27</div>
-              <div className="text-[11px] font-bold uppercase text-[var(--nb-muted)]">Signature Blocks</div>
-            </div>
-            <div className="nb-surface space-y-1 p-3">
-              <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">25</div>
-              <div className="text-[11px] font-bold uppercase text-[var(--nb-muted)]">Living Flora</div>
-            </div>
-            <div className="nb-surface space-y-1 p-3">
-              <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">73</div>
-              <div className="text-[11px] font-bold uppercase text-[var(--nb-muted)]">Registry Items</div>
-            </div>
+          <div className="mx-auto w-full max-w-[300px] lg:col-span-5 lg:max-w-[320px]">
+            <PixelLivingCard
+              defaultWorld="alpine-weather"
+              defaultHour={9.5}
+              bitDepth="32bit"
+              locale={locale === "vi" ? "vi" : "en"}
+              location={locale === "vi" ? "Đỉnh Núi · 24H" : "Alpine Ridge · 24H"}
+              showWorldSwitcher
+              showScrubber
+            />
           </div>
         </div>
+      </section>
+
+      {/* SCENIC FOOTER PREVIEW */}
+      <section className="nb-frame overflow-hidden">
+        <PixelScenicFooter
+          variant="meadow-sky"
+          bitDepth="32bit"
+          interactiveSwitcher
+          locale={locale === "vi" ? "vi" : "en"}
+          onSubscribe={() => playSound("confirm")}
+        />
       </section>
 
       {/* DUAL DISTRIBUTION */}

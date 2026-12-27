@@ -96,6 +96,14 @@ const PHASE5_NAMES = new Set([
   "pixel-flora",
 ]);
 
+const PHASE6_NAMES = new Set([
+  "pixel-living-card",
+  "pixel-scenic-footer",
+  "pixel-vfx-studio",
+  "pixel-isometric-weather",
+  "pixel-painting",
+]);
+
 const DENSITY_PX: Record<NibbleDensity, string> = {
   micro: "1px",
   crisp: "2px",
@@ -116,6 +124,15 @@ const LazyPhase5Stage = React.lazy(() =>
   import("./Phase5Demos").then((m) => ({
     default: function Phase5StageInner({ name }: { name: string }) {
       const demo = m.usePhase5Demo(name);
+      return <ManagedStageView demo={demo} name={name} />;
+    },
+  })),
+);
+
+const LazyPhase6Stage = React.lazy(() =>
+  import("./Phase6Demos").then((m) => ({
+    default: function Phase6StageInner({ name }: { name: string }) {
+      const demo = m.usePhase6Demo(name);
       return <ManagedStageView demo={demo} name={name} />;
     },
   })),
@@ -194,6 +211,19 @@ export interface DemoRenderResult {
 }
 
 export function PreviewStage({ name }: { name: string }) {
+  if (PHASE6_NAMES.has(name)) {
+    return (
+      <React.Suspense
+        fallback={
+          <div className="nb-frame flex min-h-[260px] items-center justify-center p-8 text-xs font-bold text-[var(--nb-muted)]">
+            Loading demo...
+          </div>
+        }
+      >
+        <LazyPhase6Stage name={name} />
+      </React.Suspense>
+    );
+  }
   if (PHASE5_NAMES.has(name)) {
     return (
       <React.Suspense

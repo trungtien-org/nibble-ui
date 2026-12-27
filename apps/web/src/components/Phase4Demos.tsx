@@ -180,7 +180,7 @@ function makeNotifications(isVi: boolean): NotificationItem[] {
   return [
     {
       id: "n1",
-      title: isVi ? "Build thành công (73 items)" : "Registry build passed (73 items)",
+      title: isVi ? "Build thành công (78 items)" : "Registry build passed (78 items)",
       message: isVi ? "Đã xuất đầy đủ JSON & llms.txt." : "All JSON schemas and llms.txt generated.",
       timestamp: "2m",
       kind: "success",
@@ -256,7 +256,7 @@ function makeChartData(isVi: boolean): PixelChartPoint[] {
 
 function makeFeedItems(isVi: boolean): ActivityFeedItem[] {
   return [
-    { id: "a1", title: isVi ? "Đã xuất bản 73 registry JSON" : "Published 73 registry JSON items", description: "apps/web/public/r/registry.json", timestamp: "09:12", actor: "bot", kind: "success", meta: "v0.5" },
+    { id: "a1", title: isVi ? "Đã xuất bản 78 registry JSON" : "Published 78 registry JSON items", description: "apps/web/public/r/registry.json", timestamp: "09:12", actor: "bot", kind: "success", meta: "v0.6" },
     { id: "a2", title: isVi ? "Chạy luồng kiểm tra dữ liệu" : "Executed validation pipeline", description: isVi ? "4/4 node phản hồi OK trong 100ms" : "4/4 nodes returned OK in 100ms", timestamp: "09:05", actor: "khoa", kind: "info", meta: "100ms" },
     { id: "a3", title: isVi ? "Phát hiện chunk JS gần 500 kB" : "Chunk nearing 500 kB limit", description: isVi ? "Đã tách riêng chunk icons." : "Split icons into a dedicated chunk.", timestamp: "08:50", actor: "lan", kind: "warning" },
     { id: "a4", title: isVi ? "Tệp ảnh vượt 5 MB bị từ chối" : "Oversized upload rejected", description: "banner-8k.png (7.4 MB)", timestamp: "08:22", actor: "trang", kind: "error" },

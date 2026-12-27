@@ -2,6 +2,7 @@ import type { LocalizedText } from "./themes";
 import { PHASE2_BLOCKS, PHASE2_COMPONENTS } from "./catalog-phase2";
 import { PHASE4_BLOCKS, PHASE4_COMPONENTS } from "./catalog-phase4";
 import { PHASE5_BLOCKS, PHASE5_COMPONENTS } from "./catalog-phase5";
+import { PHASE6_BLOCKS } from "./catalog-phase6";
 
 export type CatalogKind = "component" | "block";
 
@@ -1149,14 +1150,15 @@ export const BASE_COMPONENTS: readonly CatalogItem[] = [
   ...PHASE1_ITEMS.filter((item) => item.kind === "component"),
   ...PHASE2_COMPONENTS.map((item) => ({ ...item, isNew: false })),
   ...PHASE4_COMPONENTS.map((item) => ({ ...item, isNew: false })),
-  ...PHASE5_COMPONENTS,
+  ...PHASE5_COMPONENTS.map((item) => ({ ...item, isNew: false })),
 ];
 
 export const SIGNATURE_BLOCKS: readonly CatalogItem[] = [
   ...PHASE1_ITEMS.filter((item) => item.kind === "block"),
   ...PHASE2_BLOCKS.map((item) => ({ ...item, isNew: false })),
   ...PHASE4_BLOCKS.map((item) => ({ ...item, isNew: false })),
-  ...PHASE5_BLOCKS,
+  ...PHASE5_BLOCKS.map((item) => ({ ...item, isNew: false })),
+  ...PHASE6_BLOCKS,
 ];
 
 export const CATALOG_ITEMS: readonly CatalogItem[] = [

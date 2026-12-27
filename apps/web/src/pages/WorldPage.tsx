@@ -5,21 +5,35 @@ import {
   Button,
   CheckIcon,
   ChevronRightIcon,
+  CodeIcon,
+  CopyIcon,
   DecodeText,
   DotMatrixCard,
+  DownloadIcon,
   NIBBLE_DENSITIES,
   PIXEL_FLORA_META,
   PIXEL_FLORA_NAMES,
   PixelCardDeck,
+  PixelCelestialCard,
+  PixelCharacter,
   PixelControlCenter,
   PixelFlora,
   PixelFolder,
+  PixelGardenCard,
+  PixelIsometricWeather,
   PixelLiquidMeter,
+  PixelPainting,
+  PixelScenicFooter,
   PixelTerrarium,
+  PixelTreeCard,
+  PixelVfxStudio,
   PixelWeather,
+  PixelWeatherWorld,
   PixelWorld,
   SparklesIcon,
   type NibbleDensity,
+  type PixelBitDepth,
+  type PixelCharacterKind,
   type PixelFloraCategory,
   type PixelFloraName,
   type PixelLiquidTone,
@@ -28,6 +42,7 @@ import {
 } from "nibble-ui";
 import { useI18n } from "../i18n";
 import { copyToClipboard } from "../lib/copy";
+import { downloadSvgAsPng, serializeSvgElement, slugifyFilename } from "../lib/export-svg";
 import { Link } from "../lib/router";
 
 const DENSITY_LABELS: Record<NibbleDensity, { px: string; en: string; vi: string }> = {
@@ -36,6 +51,8 @@ const DENSITY_LABELS: Record<NibbleDensity, { px: string; en: string; vi: string
   classic: { px: "3px", en: "Classic", vi: "Cổ điển" },
   chunky: { px: "4px", en: "Chunky", vi: "Đậm nét" },
 };
+
+const BIT_DEPTHS: readonly PixelBitDepth[] = ["8bit", "16bit", "32bit"];
 
 const FLORA_CATEGORIES: Array<{ id: "all" | PixelFloraCategory; en: string; vi: string }> = [
   { id: "all", en: "All (25)", vi: "Tất cả (25)" },
@@ -46,17 +63,41 @@ const FLORA_CATEGORIES: Array<{ id: "all" | PixelFloraCategory; en: string; vi: 
   { id: "props", en: "Props", vi: "Tiểu cảnh" },
 ];
 
+const CHARACTER_ITEMS: Array<{ kind: PixelCharacterKind; en: string; vi: string }> = [
+  { kind: "knight", en: "Knight", vi: "Hiệp sĩ" },
+  { kind: "mage", en: "Mage", vi: "Pháp sư" },
+  { kind: "robot", en: "Robot", vi: "Người máy" },
+  { kind: "cat", en: "Cat", vi: "Mèo pixel" },
+  { kind: "slime", en: "Slime", vi: "Slime" },
+  { kind: "astronaut", en: "Astronaut", vi: "Phi hành gia" },
+];
+
 export function WorldPage() {
   const { density, setDensity, playSound } = useNibble();
   const { locale, t } = useI18n();
   const isVi = locale === "vi";
 
+  const [livingBitDepth, setLivingBitDepth] = React.useState<PixelBitDepth>("32bit");
   const [floraCategory, setFloraCategory] = React.useState<"all" | PixelFloraCategory>("all");
-  const [copiedFlora, setCopiedFlora] = React.useState<PixelFloraName | null>(null);
+  const [spriteFeedback, setSpriteFeedback] = React.useState<string | null>(null);
   const [glasses, setGlasses] = React.useState(5);
   const [liquidTone, setLiquidTone] = React.useState<PixelLiquidTone>("cyan");
   const [weatherKind, setWeatherKind] = React.useState<PixelWeatherKind>("sakura");
   const [inviteClicks, setInviteClicks] = React.useState(0);
+
+  const feedbackTimer = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (feedbackTimer.current !== null) window.clearTimeout(feedbackTimer.current);
+    };
+  }, []);
+
+  const flashFeedback = (msg: string) => {
+    setSpriteFeedback(msg);
+    if (feedbackTimer.current !== null) window.clearTimeout(feedbackTimer.current);
+    feedbackTimer.current = window.setTimeout(() => setSpriteFeedback(null), 2200);
+  };
 
   const visibleFlora = React.useMemo(() => {
     if (floraCategory === "all") return PIXEL_FLORA_NAMES;
@@ -77,9 +118,9 @@ export function WorldPage() {
 
   const folderCards = React.useMemo(
     () => [
-      { id: "n1", title: isVi ? "Hệ Micro-Pixel" : "Micro-Pixel Engine", subtitle: "1px / 2px / 3px / 4px" },
-      { id: "n2", title: isVi ? "25 Sprites Thiên nhiên" : "25 Living Sprites", subtitle: "PixelFlora & Terrarium" },
-      { id: "n3", title: isVi ? "73 mục Registry" : "73 Registry Items", subtitle: "npm + shadcn JSON" },
+      { id: "n1", title: isVi ? "Hệ 8/16/32-BIT" : "8/16/32-BIT Engine", subtitle: "HD Bayer 4x4 Dither" },
+      { id: "n2", title: isVi ? "25 Flora + 6 Char" : "25 Flora + 6 Chars", subtitle: "JSX · SVG · PNG Export" },
+      { id: "n3", title: isVi ? "78 mục Registry" : "78 Registry Items", subtitle: "MCP + AI Skills Pack" },
     ],
     [isVi],
   );
@@ -88,40 +129,40 @@ export function WorldPage() {
     () => [
       {
         id: "d1",
-        title: "PIXEL WORLD",
+        title: "LIVING 24H",
         badge: "01/03",
-        subtitle: isVi ? "4 cảnh · 6 thời tiết" : "4 scenes · 6 weather",
+        subtitle: isVi ? "4 thế giới kéo 24h" : "4 scrubbable worlds",
         content: (
           <p className="text-xs leading-relaxed text-[var(--nb-muted)]">
             {isVi
-              ? "Kết hợp đồng cỏ, ngôi nhà, lâu đài và thành phố cùng 6 nhân vật pixel chạy nhảy theo thời gian thực."
-              : "Switch seamlessly between meadow, cottage, castle, and cybercity with 6 animated companions."}
+              ? "Bốn thẻ thế giới sống Alpine Weather, Sacred Tree, Celestial Sky và Bloom Garden chuyển ánh sáng theo thời gian thực."
+              : "Alpine Weather, Sacred Tree, Celestial Sky, and Bloom Garden shift lighting continuously across 24 hours."}
           </p>
         ),
       },
       {
         id: "d2",
-        title: "TERRARIUM",
+        title: "VFX & ART",
         badge: "02/03",
-        subtitle: isVi ? "25 loài cây & sinh vật" : "25 flora & critters",
+        subtitle: isVi ? "6 bước VFX + 3 tranh" : "6-stage VFX + 3 paintings",
         content: (
           <p className="text-xs leading-relaxed text-[var(--nb-muted)]">
             {isVi
-              ? "Tự tay đặt cây hoa, ong, bướm, đom đóm, vịt và ếch lên bãi cỏ — bật tắt mưa và ngày/đêm tức thì."
-              : "Plant trees, flowers, bees, fireflies, frogs, and ducks onto a living lawn with day/night and rain."}
+              ? "Xuất sprite-sheet PNG từ PixelVfxStudio, xoay đảo nổi Isometric và thưởng thức tranh bảo tàng Bayer 4x4."
+              : "Export deterministic sprite sheets from PixelVfxStudio, toggle floating islands, and enjoy museum paintings."}
           </p>
         ),
       },
       {
         id: "d3",
-        title: "TACTILE LAB",
+        title: "SCENIC 32-BIT",
         badge: "03/03",
-        subtitle: isVi ? "Đồ chơi cảm giác thực" : "Playful micro-interactions",
+        subtitle: isVi ? "3 phong cảnh động" : "3 animated footers",
         content: (
           <p className="text-xs leading-relaxed text-[var(--nb-muted)]">
             {isVi
-              ? "DotMatrixCard, bình rót nước PixelLiquidMeter, thư mục mở bung và thanh trượt dọc Control Center."
-              : "DotMatrixCard LEDs, dithered PixelLiquidMeter pouring, fanning folders, and Control Center sliders."}
+              ? "Đồng Cỏ Mây, Chùa Anh Đào và Nhà Gỗ Đêm chuyển mượt giữa 8-bit, 16-bit và 32-bit ngay dưới cuối trang."
+              : "Meadow Sky, Sakura Pagoda, and Night Cottage switch smoothly across 8-bit, 16-bit, and 32-bit."}
           </p>
         ),
       },
@@ -129,23 +170,43 @@ export function WorldPage() {
     [isVi],
   );
 
-  const handleCopyFlora = (name: PixelFloraName) => {
-    void copyToClipboard(`<PixelFlora name="${name}" size={32} />`);
-    setCopiedFlora(name);
+  const exportSpriteSvg = async (containerId: string, label: string) => {
+    const host = document.getElementById(containerId);
+    const svg = host?.querySelector("svg");
+    if (!svg) return;
+    const svgString = serializeSvgElement(svg);
+    await copyToClipboard(svgString);
     playSound("confirm");
+    flashFeedback(isVi ? `Đã chép SVG: ${label}` : `Copied SVG: ${label}`);
+  };
+
+  const exportSpritePng = async (containerId: string, fileBase: string, label: string) => {
+    const host = document.getElementById(containerId);
+    const svg = host?.querySelector("svg");
+    if (!svg) return;
+    await downloadSvgAsPng(svg, `${slugifyFilename(fileBase)}.png`, { size: 128 });
+    playSound("confirm");
+    flashFeedback(isVi ? `Đã tải PNG: ${label}` : `Downloaded PNG: ${label}`);
+  };
+
+  const handleCopyJsx = async (snippet: string, label: string) => {
+    await copyToClipboard(snippet);
+    playSound("confirm");
+    flashFeedback(isVi ? `Đã chép JSX: ${label}` : `Copied JSX: ${label}`);
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-14 px-4 py-8 sm:px-6 lg:py-12">
+    <div className="mx-auto max-w-7xl space-y-16 px-4 py-8 sm:px-6 lg:py-12">
       {/* 1. HERO + DENSITY SWITCHER */}
       <section className="space-y-6 border-b-2 border-[var(--nb-border)]/40 pb-8">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="accent">
-            <SparklesIcon size={12} />
+          <Badge variant="accent" className="max-w-full whitespace-normal text-left">
+            <SparklesIcon size={12} className="shrink-0" />
             <span>{t.world.badge}</span>
           </Badge>
           <Badge variant="outline">
-            {DENSITY_LABELS[density].px} · {isVi ? DENSITY_LABELS[density].vi : DENSITY_LABELS[density].en}
+            {DENSITY_LABELS[density].px} ·{" "}
+            {isVi ? DENSITY_LABELS[density].vi : DENSITY_LABELS[density].en}
           </Badge>
         </div>
 
@@ -195,11 +256,107 @@ export function WorldPage() {
         </div>
       </section>
 
-      {/* 2. PIXEL WORLD STAGE */}
+      {/* 2. LIVING 24-HOUR PIXEL WORLDS (4x PixelLivingCard) */}
+      <section id="living-worlds" className="scroll-mt-20 space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1">
+            <Badge variant="accent">24-HOUR SCRUBBABLE WORLDS</Badge>
+            <h2 className="nb-font-display text-2xl font-bold leading-snug">
+              {isVi
+                ? "1. Bốn Thế Giới Pixel Sống 24 Giờ (PixelLivingCard)"
+                : "1. Living 24-Hour Pixel Worlds (PixelLivingCard)"}
+            </h2>
+            <p className="max-w-2xl text-xs text-[var(--nb-muted)] sm:text-sm">
+              {isVi
+                ? "Kéo thanh thời gian 0–24h ngay trên từng thẻ hoặc đổi độ sâu pixel 8-BIT / 16-BIT / 32-BIT để xem bầu trời dither Bayer, đèn lồng và đom đóm chuyển đổi trực tiếp."
+                : "Drag the 0–24h scrubber on any card or switch between 8-BIT, 16-BIT, and 32-BIT to watch Bayer-dithered skies, lanterns, and fireflies evolve in real time."}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex border-2 border-[var(--nb-border)] bg-[var(--nb-surface-alt)] p-0.5">
+              {BIT_DEPTHS.map((depth) => (
+                <button
+                  key={depth}
+                  type="button"
+                  aria-pressed={livingBitDepth === depth}
+                  onClick={() => {
+                    setLivingBitDepth(depth);
+                    playSound("click");
+                  }}
+                  className={`nb-font-mono cursor-pointer px-2 py-1 text-[10px] font-bold uppercase ${
+                    livingBitDepth === depth
+                      ? "bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
+                      : "text-[var(--nb-fg)] hover:bg-[var(--nb-surface)]"
+                  }`}
+                >
+                  {depth.replace("bit", "-BIT")}
+                </button>
+              ))}
+            </div>
+            <Link to="/docs/components/pixel-living-card" className="no-underline">
+              <Button size="sm" variant="outline">
+                Docs <ChevronRightIcon size={13} />
+              </Button>
+            </Link>
+          </div>
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="min-w-0">
+            <PixelWeatherWorld
+              defaultHour={8.5}
+              weather="sunny"
+              bitDepth={livingBitDepth}
+              locale={isVi ? "vi" : "en"}
+              location={isVi ? "Sa Pa · Bình Minh" : "Alpine Morning"}
+              showWorldSwitcher={false}
+              showScrubber
+            />
+          </div>
+          <div className="min-w-0">
+            <PixelTreeCard
+              defaultHour={17.5}
+              season="autumn"
+              bitDepth={livingBitDepth}
+              locale={isVi ? "vi" : "en"}
+              location={isVi ? "Cây Thần · Hoàng Hôn" : "Sacred Dusk"}
+              showWorldSwitcher={false}
+              showScrubber
+            />
+          </div>
+          <div className="min-w-0">
+            <PixelCelestialCard
+              defaultHour={22.5}
+              bitDepth={livingBitDepth}
+              locale={isVi ? "vi" : "en"}
+              location={isVi ? "Đêm Sao Thiên Văn" : "Celestial Night"}
+              showWorldSwitcher={false}
+              showScrubber
+            />
+          </div>
+          <div className="min-w-0">
+            <PixelGardenCard
+              defaultHour={12.5}
+              season="spring"
+              bitDepth={livingBitDepth}
+              locale={isVi ? "vi" : "en"}
+              location={isVi ? "Vườn Hoa Nở" : "Bloom Garden"}
+              showWorldSwitcher={false}
+              showScrubber
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* 3. PIXEL WORLD STAGE */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1">
-            <h2 className="nb-font-display text-2xl font-bold leading-snug">{t.world.worldTitle}</h2>
+            <h2 className="nb-font-display text-2xl font-bold leading-snug">
+              {isVi
+                ? "2. PixelWorld — Sân Khấu Sa Bàn Sống"
+                : "2. PixelWorld — Living Diorama Stage"}
+            </h2>
             <p className="text-xs text-[var(--nb-muted)] sm:text-sm">{t.world.worldSubtitle}</p>
           </div>
           <Link to="/docs/components/pixel-world" className="no-underline">
@@ -214,6 +371,7 @@ export function WorldPage() {
           defaultWeather="rain"
           defaultTimeOfDay="night"
           defaultCharacter="mage"
+          defaultBitDepth="32bit"
           locale={isVi ? "vi" : "en"}
           location={isVi ? "Làng Pixel · Đà Lạt" : "Pixel Village · Kyoto"}
           interactive
@@ -221,11 +379,15 @@ export function WorldPage() {
         />
       </section>
 
-      {/* 3. PIXEL TERRARIUM + 25 PIXEL FLORA SPRITES */}
-      <section id="terrarium" className="space-y-6">
+      {/* 4. PIXEL TERRARIUM + SPRITE & CRITTER EXPORTER GALLERY */}
+      <section id="terrarium" className="scroll-mt-20 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1">
-            <h2 className="nb-font-display text-2xl font-bold">{t.world.terrariumTitle}</h2>
+            <h2 className="nb-font-display text-2xl font-bold">
+              {isVi
+                ? "3. PixelTerrarium — Khu Vườn Tương Tác"
+                : "3. PixelTerrarium — Interactive Garden"}
+            </h2>
             <p className="text-xs text-[var(--nb-muted)] sm:text-sm">{t.world.terrariumSubtitle}</p>
           </div>
           <Link to="/docs/components/pixel-flora" className="no-underline">
@@ -239,84 +401,298 @@ export function WorldPage() {
           title={isVi ? "KHU VƯỜN SINH VẬT SỐNG" : "LIVING PIXEL TERRARIUM"}
           locale={isVi ? "vi" : "en"}
           defaultTimeOfDay="day"
+          defaultBitDepth="32bit"
           animated
         />
 
-        {/* 25 Flora Sprites Quick Copy Grid */}
-        <div className="nb-frame space-y-4 p-4 sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 className="nb-font-display text-lg font-bold">{t.world.floraGridTitle}</h3>
-              <p className="text-xs text-[var(--nb-muted)]">{t.world.floraGridHint}</p>
+        {/* Sprite & Critter Gallery with 1-click Copy JSX / Copy SVG / Download PNG */}
+        <div className="nb-frame space-y-6 p-4 sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="space-y-1">
+              <h3 className="nb-font-display text-lg font-bold">
+                {isVi
+                  ? "Thư Viện Sprite & Sinh Vật — Xuất 1-Click JSX / SVG / PNG"
+                  : "Sprite & Critter Gallery — 1-Click JSX / SVG / PNG"}
+              </h3>
+              <p className="text-xs text-[var(--nb-muted)]">
+                {isVi
+                  ? "Bao gồm đủ 25 loài PixelFlora và 6 nhân vật PixelCharacter — sao chép mã JSX, SVG sắc nét hoặc tải ảnh PNG 128×128 tức thì."
+                  : "All 25 PixelFlora sprites and 6 PixelCharacter companions — copy JSX, crisp SVG markup, or download 128×128 PNGs in one click."}
+              </p>
             </div>
-            {copiedFlora && (
+            {spriteFeedback && (
               <Badge variant="success">
                 <CheckIcon size={12} />
-                <span>
-                  {t.common.copied} &lt;PixelFlora name=&quot;{copiedFlora}&quot; size=&#123;32&#125; /&gt;
-                </span>
+                <span>{spriteFeedback}</span>
               </Badge>
             )}
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
-            {FLORA_CATEGORIES.map((cat) => {
-              const active = floraCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => {
-                    setFloraCategory(cat.id);
-                    playSound("blip");
-                  }}
-                  className={`nb-surface nb-interactive nb-font-display cursor-pointer px-2.5 py-1 text-[11px] font-bold uppercase ${
-                    active ? "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!" : ""
-                  }`}
-                >
-                  {isVi ? cat.vi : cat.en}
-                </button>
-              );
-            })}
+          {/* 6 PixelCharacter Companions */}
+          <div className="space-y-3">
+            <div className="nb-font-display text-xs font-bold uppercase tracking-wider text-[var(--nb-muted)]">
+              {isVi ? "6 Nhân vật PixelCharacter" : "6 PixelCharacter Companions"}
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+              {CHARACTER_ITEMS.map((ch) => {
+                const domId = `sprite-char-${ch.kind}`;
+                const jsx = `<PixelCharacter character="${ch.kind}" action="idle" size={48} bitDepth="32bit" />`;
+                return (
+                  <div
+                    key={ch.kind}
+                    className="nb-surface flex min-w-0 flex-col items-center gap-2 p-3 text-center"
+                  >
+                    <div
+                      id={domId}
+                      className="flex h-14 items-center justify-center"
+                    >
+                      <PixelCharacter character={ch.kind} action="idle" size={48} bitDepth="32bit" />
+                    </div>
+                    <div className="w-full">
+                      <div className="truncate text-[11px] font-bold">
+                        {isVi ? ch.vi : ch.en}
+                      </div>
+                      <div className="truncate font-mono text-[9px] text-[var(--nb-muted)]">
+                        {ch.kind}
+                      </div>
+                    </div>
+                    <div className="grid w-full grid-cols-3 gap-1 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => void handleCopyJsx(jsx, ch.kind)}
+                        title={isVi ? "Chép JSX" : "Copy JSX"}
+                        className="nb-surface nb-interactive flex cursor-pointer items-center justify-center gap-0.5 px-1 py-1 font-mono text-[9px] font-bold"
+                      >
+                        <CodeIcon size={10} />
+                        JSX
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void exportSpriteSvg(domId, ch.kind)}
+                        title={isVi ? "Chép SVG" : "Copy SVG"}
+                        className="nb-surface nb-interactive flex cursor-pointer items-center justify-center gap-0.5 px-1 py-1 font-mono text-[9px] font-bold"
+                      >
+                        <CopyIcon size={10} />
+                        SVG
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void exportSpritePng(domId, `nibble-${ch.kind}`, ch.kind)}
+                        title={isVi ? "Tải PNG" : "Download PNG"}
+                        className="nb-surface nb-interactive flex cursor-pointer items-center justify-center gap-0.5 px-1 py-1 font-mono text-[9px] font-bold"
+                      >
+                        <DownloadIcon size={10} />
+                        PNG
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-9">
-            {visibleFlora.map((name) => {
-              const meta = PIXEL_FLORA_META[name];
-              const isCopied = copiedFlora === name;
-              return (
-                <button
-                  key={name}
-                  type="button"
-                  onClick={() => handleCopyFlora(name)}
-                  className={`nb-surface nb-interactive flex cursor-pointer flex-col items-center justify-center gap-1.5 p-2.5 text-center ${
-                    isCopied ? "border-[var(--nb-success)]!" : ""
-                  }`}
-                  title={`<PixelFlora name="${name}" size={32} />`}
-                >
-                  <PixelFlora name={name} size={32} />
-                  <span className="w-full truncate text-[10px] font-bold">
-                    {isVi ? meta.labelVi : meta.label}
-                  </span>
-                  <span className="w-full truncate font-mono text-[9px] text-[var(--nb-muted)]">
-                    {name}
-                  </span>
-                </button>
-              );
-            })}
+          {/* 25 PixelFlora Sprites */}
+          <div className="space-y-3 border-t-2 border-[var(--nb-border)]/30 pt-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="nb-font-display text-xs font-bold uppercase tracking-wider text-[var(--nb-muted)]">
+                {t.world.floraGridTitle}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {FLORA_CATEGORIES.map((cat) => {
+                  const active = floraCategory === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => {
+                        setFloraCategory(cat.id);
+                        playSound("blip");
+                      }}
+                      className={`nb-surface nb-interactive nb-font-display cursor-pointer px-2.5 py-1 text-[10px] font-bold uppercase ${
+                        active ? "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!" : ""
+                      }`}
+                    >
+                      {isVi ? cat.vi : cat.en}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-5">
+              {visibleFlora.map((name: PixelFloraName) => {
+                const meta = PIXEL_FLORA_META[name];
+                const domId = `sprite-flora-${name}`;
+                const jsx = `<PixelFlora name="${name}" size={36} />`;
+                return (
+                  <div
+                    key={name}
+                    className="nb-surface flex min-w-0 flex-col items-center gap-1.5 p-2.5 text-center"
+                  >
+                    <div
+                      id={domId}
+                      className="flex h-11 items-center justify-center"
+                    >
+                      <PixelFlora name={name} size={36} />
+                    </div>
+                    <div className="w-full">
+                      <div className="truncate text-[11px] font-bold">
+                        {isVi ? meta.labelVi : meta.label}
+                      </div>
+                      <div className="truncate font-mono text-[9px] text-[var(--nb-muted)]">
+                        {name}
+                      </div>
+                    </div>
+                    <div className="grid w-full grid-cols-3 gap-1 pt-0.5">
+                      <button
+                        type="button"
+                        onClick={() => void handleCopyJsx(jsx, name)}
+                        title={isVi ? "Chép JSX" : "Copy JSX"}
+                        className="nb-surface nb-interactive flex cursor-pointer items-center justify-center px-1 py-1 font-mono text-[9px] font-bold"
+                      >
+                        JSX
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void exportSpriteSvg(domId, name)}
+                        title={isVi ? "Chép SVG" : "Copy SVG"}
+                        className="nb-surface nb-interactive flex cursor-pointer items-center justify-center px-1 py-1 font-mono text-[9px] font-bold"
+                      >
+                        SVG
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void exportSpritePng(domId, `nibble-flora-${name}`, name)}
+                        title={isVi ? "Tải PNG" : "Download PNG"}
+                        className="nb-surface nb-interactive flex cursor-pointer items-center justify-center px-1 py-1 font-mono text-[9px] font-bold"
+                      >
+                        PNG
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 4. TACTILE PIXEL DELIGHT LAB */}
-      <section id="tactile" className="space-y-6">
+      {/* 5. ANIMATED PIXEL PAINTING GALLERY */}
+      <section id="paintings" className="scroll-mt-20 space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1">
+            <Badge variant="outline">MUSEUM PIXEL GALLERY</Badge>
+            <h2 className="nb-font-display text-2xl font-bold leading-snug">
+              {isVi
+                ? "4. Triển Lãm Tranh Pixel Động (PixelPainting)"
+                : "4. Animated Pixel Painting Gallery (PixelPainting)"}
+            </h2>
+            <p className="max-w-2xl text-xs text-[var(--nb-muted)] sm:text-sm">
+              {isVi
+                ? "Ba tác phẩm nghệ thuật 32-bit chuyển động được vẽ bằng thuật toán Bayer 4×4: Vũ Trụ Mặt Trời, Phế Tích Đón Nắng và Cầu Sóng Lục Giác."
+                : "Three museum-framed 32-bit procedural animations painted with Bayer 4×4 dithering: Solar Cosmos, Sunlit Ruins, and Hex Wave Orb."}
+            </p>
+          </div>
+          <Link to="/docs/components/pixel-painting" className="no-underline">
+            <Button size="sm" variant="outline">
+              Docs <ChevronRightIcon size={13} />
+            </Button>
+          </Link>
+        </div>
+
+        <div className="grid gap-5 md:grid-cols-3">
+          <div className="min-w-0">
+            <PixelPainting
+              scene="solar-cosmos"
+              bitDepth="32bit"
+              framed
+              interactiveSwitcher={false}
+              locale={isVi ? "vi" : "en"}
+            />
+          </div>
+          <div className="min-w-0">
+            <PixelPainting
+              scene="sunlit-ruins"
+              bitDepth="32bit"
+              framed
+              interactiveSwitcher={false}
+              locale={isVi ? "vi" : "en"}
+            />
+          </div>
+          <div className="min-w-0">
+            <PixelPainting
+              scene="hex-wave-orb"
+              bitDepth="32bit"
+              framed
+              interactiveSwitcher={false}
+              locale={isVi ? "vi" : "en"}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* 6. PROCEDURAL PIXEL VFX STUDIO & FLOATING ISOMETRIC WEATHER */}
+      <section id="vfx-iso" className="scroll-mt-20 space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1">
+            <Badge variant="accent">VFX PIPELINE & ISOMETRIC DIORAMA</Badge>
+            <h2 className="nb-font-display text-2xl font-bold leading-snug">
+              {isVi
+                ? "5. Pixel VFX Studio & Đảo Nổi Isometric"
+                : "5. Procedural VFX Studio & Floating Isometric Island"}
+            </h2>
+            <p className="max-w-2xl text-xs text-[var(--nb-muted)] sm:text-sm">
+              {isVi
+                ? "Thử nghiệm 6 hiệu ứng VFX hạt với pipeline 6 bước và xuất sprite-sheet PNG trực tiếp — cạnh bên là sa bàn thời tiết đảo nổi isometric 32-bit."
+                : "Tweak 6 deterministic seeded VFX effects across a 6-stage pipeline with instant PNG sprite-sheet export beside a 32-bit floating isometric island."}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/docs/components/pixel-vfx-studio" className="no-underline">
+              <Button size="sm" variant="outline">
+                VFX Docs <ChevronRightIcon size={13} />
+              </Button>
+            </Link>
+            <Link to="/docs/components/pixel-isometric-weather" className="no-underline">
+              <Button size="sm" variant="outline">
+                Isometric Docs <ChevronRightIcon size={13} />
+              </Button>
+            </Link>
+          </div>
+        </div>
+
+        <div className="grid items-start gap-6 xl:grid-cols-12">
+          <div className="min-w-0 xl:col-span-7">
+            <PixelVfxStudio
+              defaultEffect="fusion-core"
+              defaultPalette="plasma"
+              showPipeline
+              locale={isVi ? "vi" : "en"}
+            />
+          </div>
+          <div className="min-w-0 xl:col-span-5">
+            <PixelIsometricWeather
+              defaultCondition="rain"
+              bitDepth="32bit"
+              location={isVi ? "Đảo Nổi · Sa Pa" : "Sky Island · Kyoto"}
+              locale={isVi ? "vi" : "en"}
+              interactive
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* 7. TACTILE PIXEL DELIGHT LAB */}
+      <section id="tactile" className="scroll-mt-20 space-y-6">
         <div className="space-y-1">
           <Badge variant="outline">TACTILE PIXEL DELIGHT</Badge>
-          <h2 className="nb-font-display text-2xl font-bold">{t.world.tactileTitle}</h2>
+          <h2 className="nb-font-display text-2xl font-bold">
+            {isVi ? "6. Phòng Thí Nghiệm Tactile Pixel" : "6. Tactile Pixel Delight Lab"}
+          </h2>
           <p className="text-xs text-[var(--nb-muted)] sm:text-sm">{t.world.tactileSubtitle}</p>
         </div>
 
-        {/* DotMatrixCard row (Teenage Engineering inspired) */}
+        {/* DotMatrixCard row */}
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <DotMatrixCard
             title={isVi ? "ĐỒNG HỒ ĐÊM" : "STUDIO CLOCK"}
@@ -350,14 +726,14 @@ export function WorldPage() {
           />
           <DotMatrixCard
             title={isVi ? "MỤC REGISTRY" : "REGISTRY"}
-            subtitle="v0.5.0"
-            value="73"
+            subtitle="v0.6.0"
+            value="78"
             unit="ITEMS"
             chartType="bars"
             bars={[2, 3, 4, 5, 6, 7, 8, 9, 10, 10]}
             accent
             footerLeft="43 UI"
-            footerRight="27 BLK"
+            footerRight="32 BLK"
           />
         </div>
 
@@ -401,7 +777,7 @@ export function WorldPage() {
                 PixelFolder
               </div>
               <PixelFolder
-                title={isVi ? "Ghi chú v0.5" : "Release Notes"}
+                title={isVi ? "Ghi chú v0.6" : "Release Notes"}
                 subtitle="nibble-ui"
                 itemCount={folderCards.length}
                 cards={folderCards}
@@ -464,10 +840,46 @@ export function WorldPage() {
               onWeatherChange={setWeatherKind}
               location={isVi ? "Đà Nẵng" : "Shibuya"}
               temperatureC={weatherKind === "snow" ? 2 : weatherKind === "sakura" ? 21 : 27}
+              bitDepth="32bit"
               locale={isVi ? "vi" : "en"}
               interactive
             />
           </div>
+        </div>
+      </section>
+
+      {/* 8. ANIMATED 32-BIT PIXEL SCENIC FOOTER SHOWCASE */}
+      <section id="scenic-footer" className="scroll-mt-20 space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1">
+            <Badge variant="accent">ANIMATED 32-BIT SCENIC FOOTER</Badge>
+            <h2 className="nb-font-display text-2xl font-bold leading-snug">
+              {isVi
+                ? "7. Footer Phong Cảnh Pixel Động (PixelScenicFooter)"
+                : "7. Animated Scenic Footer (PixelScenicFooter)"}
+            </h2>
+            <p className="max-w-2xl text-xs text-[var(--nb-muted)] sm:text-sm">
+              {isVi
+                ? "Chuyển đổi trực tiếp giữa Đồng Cỏ Mây, Chùa Anh Đào, Nhà Gỗ Đêm và 3 mức độ phân giải 8-bit / 16-bit / 32-bit ngay ở thanh điều khiển bên dưới chân trang."
+                : "Use the built-in switcher bar below to toggle Meadow Sky, Sakura Pagoda, Night Cottage, and 8-bit / 16-bit / 32-bit pixel densities live."}
+            </p>
+          </div>
+
+          <Link to="/docs/components/pixel-scenic-footer" className="no-underline">
+            <Button size="sm" variant="outline">
+              Docs <ChevronRightIcon size={13} />
+            </Button>
+          </Link>
+        </div>
+
+        <div className="nb-frame overflow-hidden">
+          <PixelScenicFooter
+            variant="sakura-pagoda"
+            bitDepth="32bit"
+            interactiveSwitcher
+            locale={isVi ? "vi" : "en"}
+            onSubscribe={() => playSound("confirm")}
+          />
         </div>
       </section>
     </div>

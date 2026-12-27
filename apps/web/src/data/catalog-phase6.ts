@@ -1,0 +1,351 @@
+import type { CatalogItem } from "./catalog";
+
+export const PHASE6_BLOCKS: readonly CatalogItem[] = [
+  {
+    name: "pixel-living-card",
+    title: "Pixel Living Card",
+    kind: "block",
+    isNew: true,
+    exportsList: [
+      "PixelLivingCard",
+      "PixelWeatherWorld",
+      "PixelTreeCard",
+      "PixelCelestialCard",
+      "PixelGardenCard",
+    ],
+    summary: {
+      en: "Interactive 24-hour living pixel world cards (Alpine Weather, Sacred Tree, Celestial Sky, Bloom Garden) with real-time Bayer-dithered lighting scrubber and 8/16/32-bit modes.",
+      vi: "Thẻ thế giới pixel sống 24 giờ (Thời tiết Núi, Cây Thần, Bầu Trời Thiên Văn, Vườn Hoa Nở) với thanh kéo thời gian thực phủ dither Bayer và hỗ trợ 8/16/32-bit.",
+    },
+    dependencies: ["clsx", "tailwind-merge"],
+    registryDependencies: ["nibble-styles", "nibble-provider"],
+    tokens: ["--nb-surface", "--nb-fg", "--nb-muted", "--nb-border", "--nb-accent"],
+    props: [
+      {
+        name: "world / defaultWorld",
+        type: '"alpine-weather" | "sacred-tree" | "celestial-sky" | "bloom-garden"',
+        defaultValue: '"alpine-weather"',
+        description: {
+          en: "Selects which living 24-hour pixel diorama is rendered inside the card.",
+          vi: "Chọn thế giới pixel 24 giờ được trình diễn bên trong thẻ.",
+        },
+      },
+      {
+        name: "hour / defaultHour",
+        type: "number (0–24)",
+        defaultValue: "9.5",
+        description: {
+          en: "Controls the sun/moon arc, sky palette, clouds, lanterns, and firefly lighting across 24 hours.",
+          vi: "Điều khiển góc mặt trời/mặt trăng, màu bầu trời, mây, đèn lồng và đom đóm theo 24 giờ.",
+        },
+      },
+      {
+        name: "weather",
+        type: '"sunny" | "cloudy" | "rain" | "snow" | "storm"',
+        defaultValue: '"sunny"',
+        description: {
+          en: "Atmospheric weather overlay rendered across the alpine scene.",
+          vi: "Hiệu ứng thời tiết khí quyển phủ lên cảnh sắc.",
+        },
+      },
+      {
+        name: "season",
+        type: '"spring" | "summer" | "autumn" | "winter"',
+        defaultValue: '"spring"',
+        description: {
+          en: "Seasonal foliage palette for Sacred Tree and Bloom Garden worlds.",
+          vi: "Bảng màu tán lá theo mùa cho thế giới Cây Thần và Vườn Hoa.",
+        },
+      },
+      {
+        name: "bitDepth",
+        type: '"8bit" | "16bit" | "32bit"',
+        defaultValue: '"32bit"',
+        description: {
+          en: "Logical pixel canvas resolution (120×160, 180×240, or 240×320).",
+          vi: "Độ phân giải canvas pixel logic (120×160, 180×240 hoặc 240×320).",
+        },
+      },
+      {
+        name: "showWorldSwitcher / showScrubber",
+        type: "boolean",
+        defaultValue: "true / true",
+        description: {
+          en: "Displays built-in world selector pills and the interactive 24-hour play/scrub bar.",
+          vi: "Hiển thị thanh chuyển thế giới và thanh kéo/chạy tự động 24 giờ.",
+        },
+      },
+      {
+        name: "autoPlay / locale",
+        type: 'boolean / "en" | "vi"',
+        defaultValue: 'false / "en"',
+        description: {
+          en: "Continuously advances the 24-hour cycle and switches EN/VI labels.",
+          vi: "Tự động tua chu kỳ 24 giờ và chuyển đổi nhãn song ngữ EN/VI.",
+        },
+      },
+    ],
+  },
+  {
+    name: "pixel-scenic-footer",
+    title: "Pixel Scenic Footer",
+    kind: "block",
+    isNew: true,
+    exportsList: ["PixelScenicFooter", "PixelScenicCanvas"],
+    summary: {
+      en: "Animated 8/16/32-bit pixel-art scenic footer and canvas banner featuring Meadow Sky, Sakura Pagoda, and Night Cottage presets with Bayer 4×4 dithering and newsletter signup.",
+      vi: "Footer phong cảnh pixel động 8/16/32-bit gồm 3 preset Đồng Cỏ Mây, Chùa Anh Đào và Nhà Gỗ Đêm với phủ dither Bayer 4×4, form đăng ký bản tin và nút đổi cảnh trực tiếp.",
+    },
+    dependencies: ["clsx", "tailwind-merge"],
+    registryDependencies: ["nibble-styles", "nibble-provider", "pixel-icons"],
+    tokens: ["--nb-surface", "--nb-fg", "--nb-muted", "--nb-border", "--nb-accent"],
+    props: [
+      {
+        name: "variant",
+        type: '"meadow-sky" | "sakura-pagoda" | "night-cottage"',
+        defaultValue: '"meadow-sky"',
+        description: {
+          en: "Curated animated pixel landscape preset.",
+          vi: "Bối cảnh phong cảnh pixel động được tuyển chọn.",
+        },
+      },
+      {
+        name: "bitDepth",
+        type: '"8bit" | "16bit" | "32bit"',
+        defaultValue: '"32bit"',
+        description: {
+          en: "Switches canvas pixel density between 160×90, 288×162, and 480×270.",
+          vi: "Chuyển độ sâu pixel canvas giữa 160×90, 288×162 và 480×270.",
+        },
+      },
+      {
+        name: "interactiveSwitcher",
+        type: "boolean",
+        defaultValue: "false",
+        description: {
+          en: "Renders bottom controls to switch scenes and bit-depth presets live.",
+          vi: "Hiển thị thanh nút đổi bối cảnh và bit-depth ngay trên footer.",
+        },
+      },
+      {
+        name: "showNewsletter / onSubscribe",
+        type: "boolean / (email: string) => void",
+        defaultValue: "true / undefined",
+        description: {
+          en: "Enables the validated newsletter email signup bar and callback.",
+          vi: "Bật/tắt ô đăng ký bản tin có kiểm tra email hợp lệ.",
+        },
+      },
+      {
+        name: "columns / navLinks / socialLinks",
+        type: "FooterColumn[] / Link[] / SocialLink[]",
+        defaultValue: "curated defaults",
+        description: {
+          en: "Customizable navigation columns, quick links, and crisp pixel social icons.",
+          vi: "Tùy chỉnh các cột liên kết, điều hướng nhanh và icon mạng xã hội pixel.",
+        },
+      },
+      {
+        name: "animated / locale",
+        type: 'boolean / "en" | "vi"',
+        defaultValue: 'true / "en"',
+        description: {
+          en: "Controls 60fps Canvas 2D motion (honors reduced motion) and EN/VI copy.",
+          vi: "Bật/tắt hoạt ảnh Canvas 2D 60fps (tự tôn trọng reduced motion) và ngôn ngữ EN/VI.",
+        },
+      },
+    ],
+  },
+  {
+    name: "pixel-vfx-studio",
+    title: "Pixel VFX Studio",
+    kind: "block",
+    isNew: true,
+    exportsList: ["PixelVfxStudio", "PixelVfxCanvas", "renderPixelVfxFrame"],
+    summary: {
+      en: "Deterministic seeded pixel VFX sprite-sheet studio (Fusion Core, Fire, Smoke, Sparks, Magic, Water Splash) with a 6-stage procedural pipeline and strip/grid PNG export.",
+      vi: "Studio tạo hiệu ứng VFX pixel theo seed (Lõi Hợp Nhất, Lửa, Khói, Tia Lửa, Phép Thuật, Nước Bắn) kèm pipeline xử lý 6 bước và xuất sprite-sheet PNG dạng strip/grid.",
+    },
+    dependencies: ["clsx", "tailwind-merge"],
+    registryDependencies: ["nibble-styles", "nibble-provider"],
+    tokens: ["--nb-surface", "--nb-surface-alt", "--nb-fg", "--nb-muted", "--nb-border", "--nb-accent"],
+    props: [
+      {
+        name: "defaultEffect",
+        type: '"fusion-core" | "fire" | "smoke" | "sparks" | "magic" | "water-splash"',
+        defaultValue: '"fusion-core"',
+        description: {
+          en: "Initial procedural VFX simulation preset.",
+          vi: "Hiệu ứng mô phỏng VFX khởi tạo mặc định.",
+        },
+      },
+      {
+        name: "defaultPalette",
+        type: '"plasma" | "amber" | "cyan" | "magenta" | "emerald" | "ash"',
+        defaultValue: '"plasma"',
+        description: {
+          en: "Hue-shifted color ramp used in the Colorize pipeline stage.",
+          vi: "Bảng dải màu chuyển sắc dùng trong bước Colorize.",
+        },
+      },
+      {
+        name: "defaultSeed",
+        type: "number",
+        defaultValue: "42",
+        description: {
+          en: "Deterministic RNG seed so identical settings always yield identical sprite sheets.",
+          vi: "Seed ngẫu nhiên xác định giúp cùng tham số luôn tạo đúng sprite sheet giống nhau.",
+        },
+      },
+      {
+        name: "defaultFrameSize / defaultFrames / defaultFps",
+        type: "24|32|48|64 / 6|8|12|16 / 8|12|24",
+        defaultValue: "32 / 8 / 12",
+        description: {
+          en: "Controls per-frame resolution, animation loop frame count, and playback rate.",
+          vi: "Điều khiển kích thước mỗi frame, số lượng frame lặp và tốc độ phát FPS.",
+        },
+      },
+      {
+        name: "showPipeline",
+        type: "boolean",
+        defaultValue: "true",
+        description: {
+          en: "Shows the 6-stage visual node breakdown (Source → Distort → Colorize → Bloom → Outline → Posterize).",
+          vi: "Hiện sơ đồ 6 bước xử lý (Source → Distort → Colorize → Bloom → Outline → Posterize).",
+        },
+      },
+      {
+        name: "onExport / locale",
+        type: 'callback / "en" | "vi"',
+        defaultValue: 'undefined / "en"',
+        description: {
+          en: "Receives exported PNG dataUrl, layout format, and metadata; switches EN/VI UI copy.",
+          vi: "Nhận dataUrl ảnh PNG đã xuất kèm metadata; hỗ trợ giao diện song ngữ EN/VI.",
+        },
+      },
+    ],
+  },
+  {
+    name: "pixel-isometric-weather",
+    title: "Pixel Isometric Weather",
+    kind: "block",
+    isNew: true,
+    exportsList: ["PixelIsometricWeather"],
+    summary: {
+      en: "32-bit floating isometric pixel island weather diorama with cottage, swaying trees, glowing lamp, hourly temperature curve, and 5-day forecast.",
+      vi: "Sa bàn thời tiết đảo nổi isometric 32-bit gồm nhà gỗ, cây đung đưa, đèn đường phát sáng, biểu đồ nhiệt độ theo giờ và dự báo 5 ngày.",
+    },
+    dependencies: ["clsx", "tailwind-merge"],
+    registryDependencies: ["nibble-styles", "nibble-provider"],
+    tokens: ["--nb-surface", "--nb-fg", "--nb-muted", "--nb-border", "--nb-accent"],
+    props: [
+      {
+        name: "condition / defaultCondition",
+        type: '"sunny" | "cloudy" | "rain" | "snow" | "night"',
+        defaultValue: '"sunny"',
+        description: {
+          en: "Active weather atmosphere rendered on the floating isometric island.",
+          vi: "Điều kiện thời tiết hiển thị trên hòn đảo nổi isometric.",
+        },
+      },
+      {
+        name: "bitDepth",
+        type: '"8bit" | "16bit" | "32bit"',
+        defaultValue: '"32bit"',
+        description: {
+          en: "Logical pixel rendering resolution (160×120, 224×168, or 320×240).",
+          vi: "Độ phân giải pixel logic (160×120, 224×168 hoặc 320×240).",
+        },
+      },
+      {
+        name: "location / temperatureC / humidity / windKmh",
+        type: "string / number",
+        defaultValue: "condition preset",
+        description: {
+          en: "Optional overrides for city label and live telemetry stats.",
+          vi: "Tùy chỉnh tên địa điểm, nhiệt độ, độ ẩm và tốc độ gió.",
+        },
+      },
+      {
+        name: "hourly / forecast",
+        type: "HourlyPoint[] / ForecastDay[]",
+        defaultValue: "preset data",
+        description: {
+          en: "Custom hourly curve series and 5-day forecast entries.",
+          vi: "Dữ liệu tùy biến cho biểu đồ giờ và dự báo 5 ngày.",
+        },
+      },
+      {
+        name: "interactive / animated / locale",
+        type: 'boolean / boolean / "en" | "vi"',
+        defaultValue: 'true / true / "en"',
+        description: {
+          en: "Enables weather condition chips, live Canvas motion, and EN/VI copy.",
+          vi: "Bật nút chuyển thời tiết, hoạt ảnh đảo nổi và nhãn song ngữ EN/VI.",
+        },
+      },
+    ],
+  },
+  {
+    name: "pixel-painting",
+    title: "Pixel Painting",
+    kind: "block",
+    isNew: true,
+    exportsList: ["PixelPainting"],
+    summary: {
+      en: "Museum-framed 32-bit animated pixel art paintings (Solar Cosmos, Sunlit Ruins, Hex Wave Orb) painted procedurally with Bayer 4×4 dithering.",
+      vi: "Tranh pixel nghệ thuật đóng khung bảo tàng 32-bit chuyển động (Vũ Trụ Mặt Trời, Phế Tích Đón Nắng, Cầu Sóng Lục Giác) vẽ bằng Bayer 4×4 dithering.",
+    },
+    dependencies: ["clsx", "tailwind-merge"],
+    registryDependencies: ["nibble-styles", "nibble-provider"],
+    tokens: ["--nb-surface", "--nb-surface-alt", "--nb-fg", "--nb-muted", "--nb-border", "--nb-accent"],
+    props: [
+      {
+        name: "scene / defaultScene",
+        type: '"solar-cosmos" | "sunlit-ruins" | "hex-wave-orb"',
+        defaultValue: '"solar-cosmos"',
+        description: {
+          en: "Selects which museum study canvas is displayed.",
+          vi: "Chọn tác phẩm tranh pixel động được trưng bày.",
+        },
+      },
+      {
+        name: "bitDepth / defaultBitDepth",
+        type: '"8bit" | "16bit" | "32bit"',
+        defaultValue: '"32bit"',
+        description: {
+          en: "Pixel granularity of the painting canvas (144×90, 224×140, or 320×200).",
+          vi: "Độ mịn pixel của bức tranh (144×90, 224×140 hoặc 320×200).",
+        },
+      },
+      {
+        name: "framed",
+        type: "boolean",
+        defaultValue: "true",
+        description: {
+          en: "Wraps the painting in a beveled museum mat frame with title plaque.",
+          vi: "Bọc bức tranh trong khung viền bảo tàng kèm biển tên tác phẩm.",
+        },
+      },
+      {
+        name: "interactiveSwitcher",
+        type: "boolean",
+        defaultValue: "true",
+        description: {
+          en: "Shows built-in controls to cycle scenes and bit-depth resolutions.",
+          vi: "Hiển thị thanh nút đổi tranh và độ phân giải 8/16/32-bit.",
+        },
+      },
+      {
+        name: "animated / locale",
+        type: 'boolean / "en" | "vi"',
+        defaultValue: 'true / "en"',
+        description: {
+          en: "Toggles continuous animation (respects reduced motion) and EN/VI plaque copy.",
+          vi: "Bật/tắt chuyển động tranh và nội dung biển tên song ngữ EN/VI.",
+        },
+      },
+    ],
+  },
+];

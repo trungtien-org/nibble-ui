@@ -32,6 +32,19 @@ export default defineConfig({
           if (id.includes("/packages/ui/src/icons/")) {
             return "nibble-icons";
           }
+          if (id.includes("/packages/ui/src/blocks/pixel-living-card")) {
+            return "nibble-living";
+          }
+          if (id.includes("/packages/ui/src/blocks/pixel-scenic-footer")) {
+            return "nibble-scenic";
+          }
+          if (
+            id.includes("/packages/ui/src/blocks/pixel-vfx") ||
+            id.includes("/packages/ui/src/blocks/pixel-isometric") ||
+            id.includes("/packages/ui/src/blocks/pixel-paintings")
+          ) {
+            return "nibble-phase6-art";
+          }
           if (
             id.includes("/packages/ui/src/blocks/pixel-flora") ||
             id.includes("/packages/ui/src/blocks/pixel-scene") ||
