@@ -82,6 +82,10 @@
           "type": "registry:lib"
         },
         {
+          "path": "nibble-ui/lib/use-viewport-animation.ts",
+          "type": "registry:lib"
+        },
+        {
           "path": "nibble-ui/provider/NibbleProvider.tsx",
           "type": "registry:ui"
         }
