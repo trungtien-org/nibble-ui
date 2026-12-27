@@ -32,6 +32,15 @@ export default defineConfig({
           if (id.includes("/packages/ui/src/icons/")) {
             return "nibble-icons";
           }
+          if (
+            id.includes("/packages/ui/src/lib/pixel-stamps") ||
+            id.includes("/packages/ui/src/blocks/pixel-stamp")
+          ) {
+            return "nibble-stamps";
+          }
+          if (id.includes("/packages/ui/src/blocks/pixel-scene-composer")) {
+            return "nibble-composer";
+          }
           if (id.includes("/packages/ui/src/blocks/pixel-living-card")) {
             return "nibble-living";
           }

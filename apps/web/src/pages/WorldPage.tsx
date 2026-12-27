@@ -23,7 +23,9 @@ import {
   PixelIsometricWeather,
   PixelLiquidMeter,
   PixelPainting,
+  PixelSceneComposer,
   PixelScenicFooter,
+  PixelStampGallery,
   PixelTerrarium,
   PixelTreeCard,
   PixelVfxStudio,
@@ -118,9 +120,9 @@ export function WorldPage() {
 
   const folderCards = React.useMemo(
     () => [
-      { id: "n1", title: isVi ? "Hệ 8/16/32-BIT" : "8/16/32-BIT Engine", subtitle: "HD Bayer 4x4 Dither" },
-      { id: "n2", title: isVi ? "25 Flora + 6 Char" : "25 Flora + 6 Chars", subtitle: "JSX · SVG · PNG Export" },
-      { id: "n3", title: isVi ? "78 mục Registry" : "78 Registry Items", subtitle: "MCP + AI Skills Pack" },
+      { id: "n1", title: isVi ? "Hệ 8/16/32/64-BIT" : "8/16/32/64-BIT Engine", subtitle: "HD Bayer 4x4 Dither" },
+      { id: "n2", title: isVi ? "36 Stamps + 25 Flora" : "36 Stamps + 25 Flora", subtitle: "Composer · PNG · JSX" },
+      { id: "n3", title: isVi ? "80 mục Registry" : "80 Registry Items", subtitle: "MCP + AI Skills Pack" },
     ],
     [isVi],
   );
@@ -348,14 +350,45 @@ export function WorldPage() {
         </div>
       </section>
 
+      {/* 2B. PIXEL SCENE COMPOSER (DRAG-AND-DROP LIVING STUDIO) */}
+      <section id="composer" className="scroll-mt-20 space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1">
+            <Badge variant="accent">NEW · 64-BIT LIVING STUDIO</Badge>
+            <h2 className="nb-font-display text-2xl font-bold leading-snug">
+              {isVi
+                ? "2. Xưởng Ghép Tranh Pixel Sống (PixelSceneComposer)"
+                : "2. Living Scene Composer Studio (PixelSceneComposer)"}
+            </h2>
+            <p className="max-w-2xl text-xs text-[var(--nb-muted)] sm:text-sm">
+              {isVi
+                ? "Kéo-thả 36 mảnh ghép 32px/64px lên 4 nền tranh dither Bayer 24h, đổi 5 thời tiết, sắp xếp lớp trước/sau, nạp 4 preset mẫu và xuất ảnh PNG HD hoặc mã React JSX tức thì."
+                : "Drag and drop 36 animated 32px/64px stamps onto 4 Bayer-dithered 24h backdrops, layer depths, toggle 5 weather overlays, load 4 presets, and export HD PNG or React JSX in one click."}
+            </p>
+          </div>
+          <Link to="/docs/components/pixel-scene-composer" className="no-underline">
+            <Button size="sm" variant="outline">
+              Docs <ChevronRightIcon size={13} />
+            </Button>
+          </Link>
+        </div>
+
+        <PixelSceneComposer
+          defaultPreset="alpine-cabin"
+          defaultResolution={64}
+          locale={isVi ? "vi" : "en"}
+          animated
+        />
+      </section>
+
       {/* 3. PIXEL WORLD STAGE */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1">
             <h2 className="nb-font-display text-2xl font-bold leading-snug">
               {isVi
-                ? "2. PixelWorld — Sân Khấu Sa Bàn Sống"
-                : "2. PixelWorld — Living Diorama Stage"}
+                ? "3. PixelWorld — Sân Khấu Sa Bàn Sống 64-BIT"
+                : "3. PixelWorld — 64-BIT Living Diorama Stage"}
             </h2>
             <p className="text-xs text-[var(--nb-muted)] sm:text-sm">{t.world.worldSubtitle}</p>
           </div>
@@ -371,7 +404,7 @@ export function WorldPage() {
           defaultWeather="rain"
           defaultTimeOfDay="night"
           defaultCharacter="mage"
-          defaultBitDepth="32bit"
+          defaultBitDepth="64bit"
           locale={isVi ? "vi" : "en"}
           location={isVi ? "Làng Pixel · Đà Lạt" : "Pixel Village · Kyoto"}
           interactive
@@ -385,8 +418,8 @@ export function WorldPage() {
           <div className="space-y-1">
             <h2 className="nb-font-display text-2xl font-bold">
               {isVi
-                ? "3. PixelTerrarium — Khu Vườn Tương Tác"
-                : "3. PixelTerrarium — Interactive Garden"}
+                ? "4. PixelTerrarium — Khu Vườn Tương Tác"
+                : "4. PixelTerrarium — Interactive Garden"}
             </h2>
             <p className="text-xs text-[var(--nb-muted)] sm:text-sm">{t.world.terrariumSubtitle}</p>
           </div>
@@ -401,7 +434,7 @@ export function WorldPage() {
           title={isVi ? "KHU VƯỜN SINH VẬT SỐNG" : "LIVING PIXEL TERRARIUM"}
           locale={isVi ? "vi" : "en"}
           defaultTimeOfDay="day"
-          defaultBitDepth="32bit"
+          defaultBitDepth="64bit"
           animated
         />
 
@@ -577,6 +610,37 @@ export function WorldPage() {
         </div>
       </section>
 
+      {/* 4B. 36 PIXEL STAMP GALLERY (32px / 64px) */}
+      <section id="stamps" className="scroll-mt-20 space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1">
+            <Badge variant="accent">NEW · 36 STAMPS · 32PX / 64PX</Badge>
+            <h2 className="nb-font-display text-2xl font-bold leading-snug">
+              {isVi
+                ? "5. Kho 36 Mảnh Pixel 32px/64px (PixelStampGallery)"
+                : "5. 36 Pixel Stamp Library 32px/64px (PixelStampGallery)"}
+            </h2>
+            <p className="max-w-2xl text-xs text-[var(--nb-muted)] sm:text-sm">
+              {isVi
+                ? "Kho 36 asset pixel art Bayer-dither tách rời theo 7 danh mục (trời, cây, hoa, nhà, địa hình, sinh vật, khí quyển) — kéo thanh ánh sáng 24h, lật ngang, chép JSX và tải PNG trong suốt."
+                : "36 standalone Bayer-dithered pixel art stamps across 7 categories with 24-hour lighting preview, night glow emissions, flip X, JSX copy, and transparent PNG download."}
+            </p>
+          </div>
+          <Link to="/docs/components/pixel-stamp" className="no-underline">
+            <Button size="sm" variant="outline">
+              Docs <ChevronRightIcon size={13} />
+            </Button>
+          </Link>
+        </div>
+
+        <PixelStampGallery
+          locale={isVi ? "vi" : "en"}
+          defaultResolution={64}
+          defaultHour={17.5}
+          animated
+        />
+      </section>
+
       {/* 5. ANIMATED PIXEL PAINTING GALLERY */}
       <section id="paintings" className="scroll-mt-20 space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -584,8 +648,8 @@ export function WorldPage() {
             <Badge variant="outline">MUSEUM PIXEL GALLERY</Badge>
             <h2 className="nb-font-display text-2xl font-bold leading-snug">
               {isVi
-                ? "4. Triển Lãm Tranh Pixel Động (PixelPainting)"
-                : "4. Animated Pixel Painting Gallery (PixelPainting)"}
+                ? "6. Triển Lãm Tranh Pixel Động (PixelPainting)"
+                : "6. Animated Pixel Painting Gallery (PixelPainting)"}
             </h2>
             <p className="max-w-2xl text-xs text-[var(--nb-muted)] sm:text-sm">
               {isVi
@@ -638,8 +702,8 @@ export function WorldPage() {
             <Badge variant="accent">VFX PIPELINE & ISOMETRIC DIORAMA</Badge>
             <h2 className="nb-font-display text-2xl font-bold leading-snug">
               {isVi
-                ? "5. Pixel VFX Studio & Đảo Nổi Isometric"
-                : "5. Procedural VFX Studio & Floating Isometric Island"}
+                ? "7. Pixel VFX Studio & Đảo Nổi Isometric"
+                : "7. Procedural VFX Studio & Floating Isometric Island"}
             </h2>
             <p className="max-w-2xl text-xs text-[var(--nb-muted)] sm:text-sm">
               {isVi
@@ -687,7 +751,7 @@ export function WorldPage() {
         <div className="space-y-1">
           <Badge variant="outline">TACTILE PIXEL DELIGHT</Badge>
           <h2 className="nb-font-display text-2xl font-bold">
-            {isVi ? "6. Phòng Thí Nghiệm Tactile Pixel" : "6. Tactile Pixel Delight Lab"}
+            {isVi ? "8. Phòng Thí Nghiệm Tactile Pixel" : "8. Tactile Pixel Delight Lab"}
           </h2>
           <p className="text-xs text-[var(--nb-muted)] sm:text-sm">{t.world.tactileSubtitle}</p>
         </div>
@@ -726,14 +790,14 @@ export function WorldPage() {
           />
           <DotMatrixCard
             title={isVi ? "MỤC REGISTRY" : "REGISTRY"}
-            subtitle="v0.6.0"
-            value="78"
+            subtitle="v0.7.0"
+            value="80"
             unit="ITEMS"
             chartType="bars"
             bars={[2, 3, 4, 5, 6, 7, 8, 9, 10, 10]}
             accent
             footerLeft="43 UI"
-            footerRight="32 BLK"
+            footerRight="34 BLK"
           />
         </div>
 
@@ -777,7 +841,7 @@ export function WorldPage() {
                 PixelFolder
               </div>
               <PixelFolder
-                title={isVi ? "Ghi chú v0.6" : "Release Notes"}
+                title={isVi ? "Ghi chú v0.7" : "Release Notes"}
                 subtitle="nibble-ui"
                 itemCount={folderCards.length}
                 cards={folderCards}
@@ -840,7 +904,7 @@ export function WorldPage() {
               onWeatherChange={setWeatherKind}
               location={isVi ? "Đà Nẵng" : "Shibuya"}
               temperatureC={weatherKind === "snow" ? 2 : weatherKind === "sakura" ? 21 : 27}
-              bitDepth="32bit"
+              bitDepth="64bit"
               locale={isVi ? "vi" : "en"}
               interactive
             />
@@ -855,8 +919,8 @@ export function WorldPage() {
             <Badge variant="accent">ANIMATED 32-BIT SCENIC FOOTER</Badge>
             <h2 className="nb-font-display text-2xl font-bold leading-snug">
               {isVi
-                ? "7. Footer Phong Cảnh Pixel Động (PixelScenicFooter)"
-                : "7. Animated Scenic Footer (PixelScenicFooter)"}
+                ? "9. Footer Phong Cảnh Pixel Động (PixelScenicFooter)"
+                : "9. Animated Scenic Footer (PixelScenicFooter)"}
             </h2>
             <p className="max-w-2xl text-xs text-[var(--nb-muted)] sm:text-sm">
               {isVi

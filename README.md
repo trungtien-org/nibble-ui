@@ -1,8 +1,8 @@
 # Nibble UI
 
-Multi-era pixel component library for React 19 & Tailwind CSS v4 — one unified API that transforms across **5 iconic pixel eras** (`8bit`, `gameboy`, `rpg`, `win98`, `neo`) × **4 micro-pixel densities** (`micro` 1px, `crisp` 2px, `classic` 3px, `chunky` 4px) × **8/16/32-BIT HD pixel art**, in both Light and Dark modes, with optional `PixelCursor`, CRT scanlines, 8-bit Web Audio synthesis, **43 base components**, **32 signature blocks**, **113 crisp 16×16 pixel SVG icons** across **9 categories**, **25 living flora/critter sprites**, **built-in stdio MCP server**, and an **open-source AI Skills Pack** (**78 registry items**).
+Multi-era pixel component library for React 19 & Tailwind CSS v4 — one unified API that transforms across **5 iconic pixel eras** (`8bit`, `gameboy`, `rpg`, `win98`, `neo`) × **4 micro-pixel densities** (`micro` 1px, `crisp` 2px, `classic` 3px, `chunky` 4px) × **8/16/32/64-BIT HD pixel art**, in both Light and Dark modes, with optional `PixelCursor`, CRT scanlines, 8-bit Web Audio synthesis, **43 base components**, **34 signature blocks**, **113 crisp 16×16 pixel SVG icons** across **9 categories**, **36 animated 32px/64px pixel stamps**, **25 living flora/critter sprites**, **built-in stdio MCP server**, and an **open-source AI Skills Pack** (**80 registry items**).
 
-Thư viện component pixel đa thời đại cho React 19 & Tailwind CSS v4 — một API duy nhất biến hình qua **5 phong cách pixel kinh điển** (`8bit`, `gameboy`, `rpg`, `win98`, `neo`) × **4 mật độ micro-pixel** (`micro` 1px, `crisp` 2px, `classic` 3px, `chunky` 4px) × **nghệ thuật pixel 8/16/32-BIT** ở cả chế độ Sáng/Tối, hỗ trợ `PixelCursor`, CRT scanlines, âm thanh Web Audio 8-bit, **43 base components**, **32 signature blocks**, **113 pixel SVG icons (16×16)** chia làm **9 danh mục**, **25 sprite thiên nhiên/sinh vật sống động**, **máy chủ MCP stdio tích hợp** và **bộ AI Skills Pack mã nguồn mở** (**78 registry items**) tối ưu typography tiếng Việt.
+Thư viện component pixel đa thời đại cho React 19 & Tailwind CSS v4 — một API duy nhất biến hình qua **5 phong cách pixel kinh điển** (`8bit`, `gameboy`, `rpg`, `win98`, `neo`) × **4 mật độ micro-pixel** (`micro` 1px, `crisp` 2px, `classic` 3px, `chunky` 4px) × **nghệ thuật pixel 8/16/32/64-BIT** ở cả chế độ Sáng/Tối, hỗ trợ `PixelCursor`, CRT scanlines, âm thanh Web Audio 8-bit, **43 base components**, **34 signature blocks**, **113 pixel SVG icons (16×16)** chia làm **9 danh mục**, **36 mảnh pixel art 32px/64px**, **25 sprite thiên nhiên/sinh vật sống động**, **máy chủ MCP stdio tích hợp** và **bộ AI Skills Pack mã nguồn mở** (**80 registry items**) tối ưu typography tiếng Việt.
 
 - **Docs & Theme Studio:** https://trungtien-org.github.io/nibble-ui/
 - **Registry Index:** https://trungtien-org.github.io/nibble-ui/r/registry.json
@@ -118,14 +118,14 @@ Override registry URL or local folder with `--registry <url|path>`, `NIBBLE_REGI
 
 ### Option 3: shadcn CLI Registry JSON
 
-All **78 items** (3 foundation + 43 base components + 32 signature blocks) are published as shadcn-compatible JSON at `https://trungtien-org.github.io/nibble-ui/r/{name}.json`:
+All **80 items** (3 foundation + 43 base components + 34 signature blocks) are published as shadcn-compatible JSON at `https://trungtien-org.github.io/nibble-ui/r/{name}.json`:
 
 ```bash
 npx shadcn@latest add https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json
 npx shadcn@latest add https://trungtien-org.github.io/nibble-ui/r/data-flow.json
 ```
 
-## Components & Blocks Catalog (78 Registry Items)
+## Components & Blocks Catalog (80 Registry Items)
 
 ### Foundation (3 registry items)
 - `nibble-styles` — Core `--nb-*` tokens, 4 micro-pixel densities (`micro`, `crisp`, `classic`, `chunky`), `PixelCursor`, primitive classes (`.nb-surface`, `.nb-frame`, `.nb-inset`, `.nb-interactive`, `.nb-titlebar`), CRT overlay, and all 5 themes
@@ -179,7 +179,7 @@ npx shadcn@latest add https://trungtien-org.github.io/nibble-ui/r/data-flow.json
 | `toggle-group` | `ToggleGroup` | Single or multi-select pixel toggle group |
 | `tooltip` | `Tooltip` | Composable tooltip & `SimpleTooltip` wrapper |
 
-### 32 Signature Blocks
+### 34 Signature Blocks
 | Registry name | Export(s) | Description |
 |---|---|---|
 | `ai-agent` | `ChatComposer`, `ToolCallCard`, `ApprovalPrompt`, `ContextWindow` | Complete retro AI chat, tool trace, risk approval & context bar kit |
@@ -203,12 +203,14 @@ npx shadcn@latest add https://trungtien-org.github.io/nibble-ui/r/data-flow.json
 | `pixel-living-card` | `PixelLivingCard`, `PixelWeatherWorld`, `PixelTreeCard`, `PixelCelestialCard`, `PixelGardenCard` | 4 interactive 24-hour living pixel worlds with Bayer-dithered lighting scrubber |
 | `pixel-painting` | `PixelPainting` | Museum-framed 32-bit animated pixel art paintings (`solar-cosmos`, `sunlit-ruins`, `hex-wave-orb`) |
 | `pixel-player` | `PixelPlayer` | Winamp-inspired 8-bit chiptune player with visualizer & real Web Audio synth |
-| `pixel-scene` | `PixelScene` | Layered 8/16/32-bit pixel dioramas (meadow, cottage, castle, cybercity) × 4 times × 6 weather |
+| `pixel-scene` | `PixelScene` | Layered 8/16/32/64-bit pixel dioramas (meadow, cottage, castle, cybercity) × 4 times × 6 weather |
+| `pixel-scene-composer` | `PixelSceneComposer`, `PixelComposedScene`, `exportComposedScenePng`, `buildComposedSceneJsx` | Drag-and-drop 64-BIT living scene studio with 36 stamps, 24h lighting, 4 backdrops, 5 weather overlays, 4 presets, HD PNG & React JSX export |
 | `pixel-scenic-footer` | `PixelScenicFooter`, `PixelScenicCanvas` | Animated 8/16/32-bit scenic footers (`meadow-sky`, `sakura-pagoda`, `night-cottage`) + newsletter |
+| `pixel-stamp` | `PixelStamp`, `PixelStampGallery`, `exportStampPng` | **36** animated 32px/64px Bayer-dithered pixel stamps across 7 categories with 24h lighting & transparent PNG export |
 | `pixel-vfx-studio` | `PixelVfxStudio`, `PixelVfxCanvas`, `renderPixelVfxFrame` | Seeded 6-stage procedural VFX studio (fire, smoke, sparks, magic, water splash, fusion core) + PNG export |
-| `pixel-weather` | `PixelWeather` | Animated 6-state weather widget with °C/°F toggle & EN/VI forecast |
+| `pixel-weather` | `PixelWeather` | Animated 6-state weather widget (`8/16/32/64-bit`) with °C/°F toggle & EN/VI forecast |
 | `pixel-window` | `PixelWindow` | Retro OS window frame with minimize/maximize/close, `menuBar` & `statusBar` |
-| `pixel-world` | `PixelWorld` | Interactive living world uniting scenes, characters & weather in EN/VI |
+| `pixel-world` | `PixelWorld` | Interactive 8/16/32/64-bit living world uniting scenes, characters & weather in EN/VI |
 | `retro-terminal` | `RetroTerminal` | Interactive CRT terminal with command history, blinking cursor & built-in commands |
 | `rpg-dialog` | `RpgDialog` | 16-bit JRPG dialogue box with typewriter reveal, portrait & keyboard choices |
 | `stat-bar` | `StatBar` | Segmented HP/MP/XP/custom meter with low-threshold warning blink |
@@ -222,7 +224,7 @@ Import from `"nibble-ui"` or tree-shake from `"nibble-ui/icons"`:
 
 ## Theme Studio, Built-in MCP & Open-Source AI Skills
 
-- **Theme Studio & Pixel World (`apps/web`):** Preview and toggle all 5 themes × 4 micro-pixel densities × Light/Dark + `PixelCursor` + `Dawn` / `Morning Haze` sky palettes + CRT + sound live. Explore `/world` (4 scrubbable 24h `PixelLivingCard` worlds, 32-bit `PixelWorld`, `PixelTerrarium`, 25 `PixelFlora` + 6 `PixelCharacter` with 1-click JSX/SVG/PNG export, `PixelPainting` gallery, `PixelVfxStudio`, `PixelIsometricWeather`, and `PixelScenicFooter`).
+- **Theme Studio & Pixel World (`apps/web`):** Preview and toggle all 5 themes × 4 micro-pixel densities × Light/Dark + `PixelCursor` + `Dawn` / `Morning Haze` sky palettes + CRT + sound live. Explore `/world` (4 scrubbable 24h `PixelLivingCard` worlds, `PixelSceneComposer` drag-and-drop 64-BIT studio, 64-BIT `PixelWorld`, `PixelTerrarium`, 36 `PixelStamp` library, 25 `PixelFlora` + 6 `PixelCharacter` with 1-click JSX/SVG/PNG export, `PixelPainting` gallery, `PixelVfxStudio`, `PixelIsometricWeather`, and `PixelScenicFooter`).
 - **1-Click Icon Exporter (`/docs/icons`):** Browse and filter all 113 icons with live `Copy JSX`, crisp `Copy SVG`, and 128×128 `Download PNG`.
 - **Built-in stdio MCP Server & AI Skills Pack (`/docs/skills`):**
   - Install skill: `npx skills add trungtien-org/nibble-ui` or `npx @nibble-ui/cli skill --install` (`--claude` for `.claude/skills/nibble-ui`).
@@ -241,7 +243,7 @@ npm run build           # Full build: packages/ui -> packages/cli -> registry ->
 
 ## Structure / Cấu trúc
 
-- `packages/ui` — Core npm package (`nibble-ui`): tokens, 5 themes, 4 micro-pixel densities, `PixelCursor`, `NibbleProvider`, Web Audio synth, 113 pixel icons, 43 components, 32 blocks (8/16/32-bit HD art), 25 flora sprites
+- `packages/ui` — Core npm package (`nibble-ui`): tokens, 5 themes, 4 micro-pixel densities, `PixelCursor`, `NibbleProvider`, Web Audio synth, 113 pixel icons, 43 components, 34 blocks (8/16/32/64-bit HD art), 36 pixel stamps (32/64px), 25 flora sprites
 - `packages/cli` — CLI (`@nibble-ui/cli`: `init | add | list | skill | mcp`) with zero-dependency stdio MCP server
 - `skills/nibble-ui` — Open-source AI Skills Pack (`SKILL.md` + 5 reference guides)
 - `apps/web` — Bilingual EN/VI showcase, docs, `/world` living pixel showcase, `/docs/icons` JSX/SVG/PNG exporter, `/docs/skills` AI & MCP hub, Connected Data-Flow Studio, and Theme Studio (Vite 6 + React 19 + Tailwind CSS v4)

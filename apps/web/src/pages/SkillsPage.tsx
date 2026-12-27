@@ -84,8 +84,8 @@ const MCP_TOOLS = [
   {
     name: "list_components",
     params: 'type?: "all" | "base" | "ui" | "block"',
-    descEn: "Lists all 78 registry items grouped by foundation, UI primitives, and signature blocks.",
-    descVi: "Liệt kê toàn bộ 78 mục registry theo nhóm base, UI primitives và signature blocks.",
+    descEn: "Lists all 80 registry items grouped by foundation, UI primitives, and signature blocks.",
+    descVi: "Liệt kê toàn bộ 80 mục registry theo nhóm base, UI primitives và signature blocks.",
   },
   {
     name: "search_components",
@@ -188,8 +188,8 @@ export function SkillsPage() {
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-[var(--nb-muted)]">
             {isVi
-              ? "Trang bị trọn bộ tri thức pixel art 8/16/32-bit, hệ token 5 thời đại và máy chủ MCP stdio không phụ thuộc ngoài ngay trong @nibble-ui/cli cho trợ lý AI yêu thích của bạn."
-              : "Equip your coding agent with open-source 8/16/32-bit pixel art guidelines, 5-era theme tokens, and a zero-dependency stdio MCP server built directly into @nibble-ui/cli."}
+              ? "Trang bị trọn bộ tri thức pixel art 8/16/32/64-bit, hệ token 5 thời đại và máy chủ MCP stdio không phụ thuộc ngoài ngay trong @nibble-ui/cli cho trợ lý AI yêu thích của bạn."
+              : "Equip your coding agent with open-source 8/16/32/64-bit pixel art guidelines, 5-era theme tokens, and a zero-dependency stdio MCP server built directly into @nibble-ui/cli."}
           </p>
         </header>
 

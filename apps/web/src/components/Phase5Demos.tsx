@@ -136,13 +136,14 @@ export function Garden() {
 
 const SAMPLE_JSON = {
   library: "nibble-ui",
-  version: "0.5.0",
+  version: "0.7.0",
   stats: {
     baseComponents: 43,
-    signatureBlocks: 27,
+    signatureBlocks: 34,
     pixelIcons: 113,
     floraSprites: 25,
-    registryItems: 78,
+    pixelStamps: 36,
+    registryItems: 80,
   },
   themes: ["8bit", "gameboy", "rpg", "win98", "neo"],
   densities: ["micro", "crisp", "classic", "chunky"],
@@ -238,10 +239,12 @@ export function usePhase5Demo(name: string): DemoRenderResult {
   const [decodeKey, setDecodeKey] = React.useState(0);
   // 16. pixel-weather
   const [weatherKind, setWeatherKind] = React.useState<PixelWeatherKind>("sakura");
+  const [weatherBitDepth, setWeatherBitDepth] = React.useState<"8bit" | "16bit" | "32bit" | "64bit">("64bit");
   // 17. pixel-scene
   const [sceneKind, setSceneKind] = React.useState<PixelSceneKind>("cottage");
   const [sceneTime, setSceneTime] = React.useState<PixelTimeOfDay>("night");
   const [sceneWeather, setSceneWeather] = React.useState<PixelWeatherKind>("rain");
+  const [sceneBitDepth, setSceneBitDepth] = React.useState<"8bit" | "16bit" | "32bit" | "64bit">("64bit");
   // 18. pixel-character
   const [charKind, setCharKind] = React.useState<PixelCharacterKind>("knight");
   const [charAction, setCharAction] = React.useState<PixelCharacterAction>("walk");
@@ -358,7 +361,7 @@ export function usePhase5Demo(name: string): DemoRenderResult {
               className="grid gap-3 sm:grid-cols-3"
             >
               <RadioGroupItem value="free" variant="card" label="Starter" description={isVi ? "Miễn phí" : "Free forever"} badge="0$" />
-              <RadioGroupItem value="pro" variant="card" label="Arcade Pro" description={isVi ? "78 mục registry" : "78 registry items"} badge="★" />
+              <RadioGroupItem value="pro" variant="card" label="Arcade Pro" description={isVi ? "80 mục registry" : "80 registry items"} badge="★" />
               <RadioGroupItem value="guild" variant="card" label="Guild" description={isVi ? "Đội ngũ lớn" : "Team workspace"} badge="∞" />
             </RadioGroup>
             <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-[var(--nb-border)]/30 pt-4">
@@ -595,8 +598,8 @@ export function usePhase5Demo(name: string): DemoRenderResult {
               icon={<SparklesIcon size={14} />}
               message={
                 isVi
-                  ? "Nibble UI v0.6 đã ra mắt — 43 Components, 32 Blocks, 8/16/32-BIT & MCP!"
-                  : "Nibble UI v0.6 is live — 43 Components, 32 Blocks, 8/16/32-BIT & MCP!"
+                  ? "Nibble UI v0.7 đã ra mắt — 43 Components, 34 Blocks, 36 Stamps, 8/16/32/64-BIT & MCP!"
+                  : "Nibble UI v0.7 is live — 43 Components, 34 Blocks, 36 Stamps, 8/16/32/64-BIT & MCP!"
               }
               countdownSec={1800}
               actionLabel={isVi ? "Khám phá" : "Explore"}
@@ -737,7 +740,7 @@ export function usePhase5Demo(name: string): DemoRenderResult {
                   ],
                 },
               ]}
-              sidebarFooter={<span className="nb-font-mono text-[10px] text-[var(--nb-muted)]">v0.6.0 · 78 items</span>}
+              sidebarFooter={<span className="nb-font-mono text-[10px] text-[var(--nb-muted)]">v0.7.0 · 80 items</span>}
             >
               <div className="space-y-3 p-4">
                 <div className="nb-font-display text-base font-bold uppercase">
@@ -819,14 +822,14 @@ export function usePhase5Demo(name: string): DemoRenderResult {
                 toolName="build_registry"
                 status="success"
                 durationMs={412}
-                summary={isVi ? "Đã sinh 78 mục JSON" : "Emitted 78 JSON items"}
+                summary={isVi ? "Đã sinh 80 mục JSON" : "Emitted 80 JSON items"}
                 input={{ source: "packages/ui/src" }}
-                output={{ items: 78, llmsTxt: true }}
+                output={{ items: 80, llmsTxt: true }}
                 defaultOpen
               />
               <ApprovalPrompt
                 title={isVi ? "Cập nhật apps/web/public/r/" : "Update apps/web/public/r/"}
-                description={isVi ? "Ghi đè 78 tệp registry JSON đã biên dịch." : "Overwrite 78 compiled registry JSON artifacts."}
+                description={isVi ? "Ghi đè 80 tệp registry JSON đã biên dịch." : "Overwrite 80 compiled registry JSON artifacts."}
                 command="npm run build:registry"
                 risk="medium"
                 status={approvalStatus}
@@ -892,7 +895,7 @@ export function usePhase5Demo(name: string): DemoRenderResult {
             />
             <DecodeText
               playKey={decodeKey}
-              text="NIBBLE_UI :: v0.6.0 :: 78_REGISTRY_ITEMS"
+              text="NIBBLE_UI :: v0.7.0 :: 80_REGISTRY_ITEMS"
               speedMs={24}
               className="nb-font-mono text-xs text-[var(--nb-accent)]"
             />
@@ -913,6 +916,7 @@ export function usePhase5Demo(name: string): DemoRenderResult {
             <PixelWeather
               weather={weatherKind}
               onWeatherChange={setWeatherKind}
+              bitDepth={weatherBitDepth}
               location={isVi ? "Hà Nội" : "Tokyo"}
               temperatureC={weatherKind === "snow" ? 1 : weatherKind === "sakura" ? 19 : 25}
               locale={isVi ? "vi" : "en"}
@@ -921,16 +925,31 @@ export function usePhase5Demo(name: string): DemoRenderResult {
           </div>
         ),
         controls: (
-          <span className="nb-font-mono text-xs text-[var(--nb-muted)]">weather={weatherKind}</span>
+          <>
+            <select value={weatherBitDepth} onChange={(e) => setWeatherBitDepth(e.target.value as "8bit" | "16bit" | "32bit" | "64bit")} className="nb-inset px-1.5 py-0.5 text-[11px]">
+              <option value="8bit">8-BIT</option>
+              <option value="16bit">16-BIT</option>
+              <option value="32bit">32-BIT</option>
+              <option value="64bit">64-BIT</option>
+            </select>
+            <span className="nb-font-mono text-xs text-[var(--nb-muted)]">weather={weatherKind}</span>
+          </>
         ),
-        code: `import { PixelWeather } from "nibble-ui";\n\n<PixelWeather weather="${weatherKind}" location="${isVi ? "Hà Nội" : "Tokyo"}" locale="${isVi ? "vi" : "en"}" interactive />`,
+        code: `import { PixelWeather } from "nibble-ui";\n\n<PixelWeather weather="${weatherKind}" bitDepth="${weatherBitDepth}" location="${isVi ? "Hà Nội" : "Tokyo"}" locale="${isVi ? "vi" : "en"}" interactive />`,
       };
 
     case "pixel-scene":
       return {
         stage: (
           <div className="w-full max-w-2xl overflow-hidden border-2 border-[var(--nb-border)]">
-            <PixelScene scene={sceneKind} timeOfDay={sceneTime} weather={sceneWeather} width={480} height={220} />
+            <PixelScene
+              scene={sceneKind}
+              timeOfDay={sceneTime}
+              weather={sceneWeather}
+              bitDepth={sceneBitDepth}
+              width={640}
+              height={320}
+            />
           </div>
         ),
         controls: (
@@ -955,9 +974,15 @@ export function usePhase5Demo(name: string): DemoRenderResult {
               <option value="night">night</option>
               <option value="sakura">sakura</option>
             </select>
+            <select value={sceneBitDepth} onChange={(e) => setSceneBitDepth(e.target.value as "8bit" | "16bit" | "32bit" | "64bit")} className="nb-inset px-1.5 py-0.5 text-[11px]">
+              <option value="8bit">8-BIT</option>
+              <option value="16bit">16-BIT</option>
+              <option value="32bit">32-BIT</option>
+              <option value="64bit">64-BIT</option>
+            </select>
           </>
         ),
-        code: `import { PixelScene } from "nibble-ui";\n\n<PixelScene scene="${sceneKind}" timeOfDay="${sceneTime}" weather="${sceneWeather}" width={480} height={220} />`,
+        code: `import { PixelScene } from "nibble-ui";\n\n<PixelScene scene="${sceneKind}" timeOfDay="${sceneTime}" weather="${sceneWeather}" bitDepth="${sceneBitDepth}" width={640} height={320} />`,
       };
 
     case "pixel-character":
@@ -1005,6 +1030,7 @@ export function usePhase5Demo(name: string): DemoRenderResult {
               defaultWeather="rain"
               defaultTimeOfDay="night"
               defaultCharacter="mage"
+              defaultBitDepth="64bit"
               locale={isVi ? "vi" : "en"}
               location={isVi ? "Làng Pixel" : "Pixel Village"}
               interactive
@@ -1014,10 +1040,10 @@ export function usePhase5Demo(name: string): DemoRenderResult {
         ),
         controls: (
           <span className="nb-font-mono text-xs text-[var(--nb-muted)]">
-            4 scenes × 6 weather × 4 times × 6 characters
+            4 scenes × 6 weather × 4 times × 6 characters · 8/16/32/64-BIT
           </span>
         ),
-        code: `import { PixelWorld } from "nibble-ui";\n\n<PixelWorld defaultScene="cottage" defaultWeather="rain" defaultTimeOfDay="night" locale="${isVi ? "vi" : "en"}" />`,
+        code: `import { PixelWorld } from "nibble-ui";\n\n<PixelWorld defaultScene="cottage" defaultWeather="rain" defaultTimeOfDay="night" defaultBitDepth="64bit" locale="${isVi ? "vi" : "en"}" />`,
       };
 
     case "dot-matrix":
@@ -1106,7 +1132,7 @@ export function usePhase5Demo(name: string): DemoRenderResult {
               cards={[
                 { id: "f1", title: "Micro-Pixel", subtitle: "1px/2px/3px/4px" },
                 { id: "f2", title: "25 Flora", subtitle: "Living garden" },
-                { id: "f3", title: "Registry", subtitle: "78 JSON items" },
+                { id: "f3", title: "Registry", subtitle: "80 JSON items" },
               ]}
             />
             <PixelCardDeck
@@ -1178,7 +1204,7 @@ export function usePhase5Demo(name: string): DemoRenderResult {
       return {
         stage: (
           <div className="w-full space-y-5">
-            <PixelTerrarium locale={isVi ? "vi" : "en"} defaultTimeOfDay="day" animated />
+            <PixelTerrarium locale={isVi ? "vi" : "en"} defaultTimeOfDay="day" defaultBitDepth="64bit" animated />
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="nb-font-display font-bold uppercase text-[var(--nb-muted)]">

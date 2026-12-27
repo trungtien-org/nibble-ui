@@ -100,8 +100,8 @@ const RPG_SCRIPT: Record<string, RpgNode> = {
     speaker: { en: "ARCHIVE MAGE", vi: "PHÁP SƯ LƯU TRỮ" },
     portrait: "wizard",
     text: {
-      en: "All 78 items compile into /r/*.json and /llms.txt automatically — ready for CLI, built-in MCP server, or AI coding agents!",
-      vi: "Toàn bộ 78 mục tự động xuất ra /r/*.json và /llms.txt — sẵn sàng cài qua CLI, MCP server tích hợp hoặc trợ lý AI!",
+      en: "All 80 items compile into /r/*.json and /llms.txt automatically — ready for CLI, built-in MCP server, or AI coding agents!",
+      vi: "Toàn bộ 80 mục tự động xuất ra /r/*.json và /llms.txt — sẵn sàng cài qua CLI, MCP server tích hợp hoặc trợ lý AI!",
     },
     choices: [
       {
@@ -165,7 +165,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
   const [termPresetLines, setTermPresetLines] = React.useState<
     Array<{ id: string; type: "input" | "output" | "error" | "system"; text: string }>
   >([
-    { id: "b1", type: "system", text: "Nibble OS v0.6.0 — Connected." },
+    { id: "b1", type: "system", text: "Nibble OS v0.7.0 — Connected." },
     {
       id: "b2",
       type: "system",
@@ -262,9 +262,14 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                 {t.home.ctaComponents}
               </Button>
             </Link>
+            <Link to="/world" className="no-underline">
+              <Button variant="secondary" size="lg">
+                <SparklesIcon size={16} />
+                {locale === "vi" ? "Xưởng Ghép Tranh" : "Scene Composer"}
+              </Button>
+            </Link>
             <Link to="/themes" className="no-underline">
               <Button variant="outline" size="lg">
-                <SparklesIcon size={16} />
                 {t.home.ctaStudio}
               </Button>
             </Link>
@@ -850,25 +855,25 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
           <div className="space-y-5 lg:col-span-7">
             <Badge variant="accent">
               <SparklesIcon size={12} />
-              <span>{locale === "vi" ? "MỚI TRONG v0.6 · 8/16/32-BIT & AI MCP" : "NEW IN v0.6 · 8/16/32-BIT & AI MCP"}</span>
+              <span>{locale === "vi" ? "MỚI TRONG v0.7 · 64-BIT, COMPOSER & 36 STAMPS" : "NEW IN v0.7 · 64-BIT, COMPOSER & 36 STAMPS"}</span>
             </Badge>
             <h2 className="nb-font-display text-2xl font-bold tracking-tight sm:text-3xl">
               {locale === "vi"
-                ? "Thế giới Pixel Sống 24h, VFX Studio & MCP"
-                : "Living 24h Worlds, VFX Studio & Built-in MCP"}
+                ? "Xưởng Ghép Tranh 64-BIT, 36 Stamps & MCP"
+                : "64-BIT Scene Composer, 36 Stamps & MCP"}
             </h2>
             <p className="max-w-xl text-sm leading-relaxed text-[var(--nb-muted)]">
               {locale === "vi"
-                ? "Bốn thế giới PixelLivingCard kéo 24 giờ, PixelVfxStudio xuất sprite-sheet PNG, đảo nổi Isometric 32-bit, 3 tranh bảo tàng PixelPainting, PixelScenicFooter, con trỏ PixelCursor, cùng bộ Skills Pack & MCP server mã nguồn mở."
-                : "Four scrubbable 24-hour PixelLivingCard worlds, deterministic PixelVfxStudio with PNG export, 32-bit floating isometric island, 3 museum PixelPaintings, PixelScenicFooter, PixelCursor, plus open-source Skills & built-in MCP server."}
+                ? "Kéo-thả 36 mảnh ghép 32px/64px trên PixelSceneComposer xuất ảnh PNG HD & React JSX, 4 thế giới PixelLivingCard kéo 24h, đại tu 64-BIT Bayer dithering cho PixelWorld/Scene/Weather, PixelVfxStudio, PixelScenicFooter cùng Skills Pack & MCP mã nguồn mở."
+                : "Drag and drop 36 animated 32px/64px stamps inside PixelSceneComposer with HD PNG & JSX export, four 24h PixelLivingCard worlds, overhauled 64-BIT Bayer-dithered scenes, PixelVfxStudio, PixelScenicFooter, plus open-source Skills & MCP server."}
             </p>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
               <div className="nb-surface space-y-0.5 p-2.5">
                 <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">43</div>
                 <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">UI Components</div>
               </div>
               <div className="nb-surface space-y-0.5 p-2.5">
-                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">32</div>
+                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">34</div>
                 <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">Blocks</div>
               </div>
               <div className="nb-surface space-y-0.5 p-2.5">
@@ -876,15 +881,24 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                 <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">Pixel Icons</div>
               </div>
               <div className="nb-surface space-y-0.5 p-2.5">
-                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">78</div>
+                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">36</div>
+                <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">64px Stamps</div>
+              </div>
+              <div className="nb-surface space-y-0.5 p-2.5">
+                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">80</div>
                 <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">Registry Items</div>
               </div>
             </div>
             <div className="flex flex-wrap gap-2.5 pt-1">
               <Link to="/world" className="no-underline">
                 <Button size="sm">
-                  {locale === "vi" ? "Mở Thế giới Pixel" : "Open Pixel World"}
+                  {locale === "vi" ? "Mở Xưởng Ghép Tranh" : "Open Scene Composer"}
                   <ChevronRightIcon size={14} />
+                </Button>
+              </Link>
+              <Link to="/docs/components/pixel-scene-composer" className="no-underline">
+                <Button size="sm" variant="secondary">
+                  {locale === "vi" ? "Docs Composer" : "Composer Docs"}
                 </Button>
               </Link>
               <Link to="/docs/skills" className="no-underline">
@@ -893,7 +907,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                 </Button>
               </Link>
               <Link to="/docs/icons" className="no-underline">
-                <Button size="sm" variant="secondary">
+                <Button size="sm" variant="outline">
                   {locale === "vi" ? "Xuất Icon JSX/SVG/PNG" : "Icon Exporter"}
                 </Button>
               </Link>

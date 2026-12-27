@@ -399,7 +399,7 @@ function renderThumbnail(name: string): React.ReactNode {
     case "alert":
       return (
         <div className="nb-frame w-48 border-l-4 border-l-[var(--nb-success)] bg-[var(--nb-surface)] px-2.5 py-2 text-[10px] font-bold">
-          ✓ Synced 78 items!
+          ✓ Synced 80 items!
         </div>
       );
     case "alert-dialog":
@@ -575,7 +575,7 @@ function renderThumbnail(name: string): React.ReactNode {
     case "announcement-bar":
       return (
         <div className="nb-frame w-48 bg-[var(--nb-accent)]! px-2.5 py-1.5 text-[10px] font-bold text-[var(--nb-accent-fg)]!">
-          ★ v0.6.0 is live!
+          ★ v0.7.0 is live!
         </div>
       );
     case "context-menu":
@@ -719,6 +719,20 @@ function renderThumbnail(name: string): React.ReactNode {
         <div className="nb-frame flex items-center gap-2 bg-[#2a183b] px-3.5 py-2.5 text-[10px] font-bold text-[#fde68a]">
           <span>GALLERY</span>
           <span className="border border-[#fde68a]/40 bg-black/30 px-1.5 py-0.5 text-[9px]">3 STUDIES</span>
+        </div>
+      );
+    case "pixel-scene-composer":
+      return (
+        <div className="nb-frame flex items-center gap-2 bg-gradient-to-b from-[#4b316b] via-[#c85866] to-[#ffc074] px-3.5 py-2.5 text-[10px] font-bold text-white">
+          <span>64-BIT</span>
+          <span className="border border-white/50 bg-black/30 px-1.5 py-0.5 text-[9px]">STUDIO</span>
+        </div>
+      );
+    case "pixel-stamp":
+      return (
+        <div className="nb-frame flex items-center gap-2 bg-gradient-to-b from-[#173668] to-[#5aa6ee] px-3.5 py-2.5 text-[10px] font-bold text-white">
+          <span>36 STAMPS</span>
+          <span className="border border-white/50 bg-black/30 px-1.5 py-0.5 text-[9px]">32/64PX</span>
         </div>
       );
     default:

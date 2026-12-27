@@ -104,6 +104,11 @@ const PHASE6_NAMES = new Set([
   "pixel-painting",
 ]);
 
+const PHASE7_NAMES = new Set([
+  "pixel-scene-composer",
+  "pixel-stamp",
+]);
+
 const DENSITY_PX: Record<NibbleDensity, string> = {
   micro: "1px",
   crisp: "2px",
@@ -133,6 +138,15 @@ const LazyPhase6Stage = React.lazy(() =>
   import("./Phase6Demos").then((m) => ({
     default: function Phase6StageInner({ name }: { name: string }) {
       const demo = m.usePhase6Demo(name);
+      return <ManagedStageView demo={demo} name={name} />;
+    },
+  })),
+);
+
+const LazyPhase7Stage = React.lazy(() =>
+  import("./Phase7Demos").then((m) => ({
+    default: function Phase7StageInner({ name }: { name: string }) {
+      const demo = m.usePhase7Demo(name);
       return <ManagedStageView demo={demo} name={name} />;
     },
   })),
@@ -211,6 +225,19 @@ export interface DemoRenderResult {
 }
 
 export function PreviewStage({ name }: { name: string }) {
+  if (PHASE7_NAMES.has(name)) {
+    return (
+      <React.Suspense
+        fallback={
+          <div className="nb-frame flex min-h-[260px] items-center justify-center p-8 text-xs font-bold text-[var(--nb-muted)]">
+            Loading demo...
+          </div>
+        }
+      >
+        <LazyPhase7Stage name={name} />
+      </React.Suspense>
+    );
+  }
   if (PHASE6_NAMES.has(name)) {
     return (
       <React.Suspense
