@@ -63,7 +63,7 @@ export type PixelFloraAnimation =
   | "hop"
   | "waddle";
 
-export type PixelBitDepth = "8bit" | "16bit" | "32bit";
+export type PixelBitDepth = "8bit" | "16bit" | "32bit" | "64bit";
 
 export interface PixelFloraMeta {
   label: string;
@@ -1890,7 +1890,259 @@ const BIT_DEPTH_OPTIONS: ReadonlyArray<{ value: PixelBitDepth; label: string }> 
   { value: "8bit", label: "8-BIT" },
   { value: "16bit", label: "16-BIT" },
   { value: "32bit", label: "32-BIT" },
+  { value: "64bit", label: "64-BIT" },
 ];
+
+const TERRARIUM_BAYER_4X4: readonly (readonly number[])[] = [
+  [0, 8, 2, 10],
+  [12, 4, 14, 6],
+  [3, 11, 1, 9],
+  [15, 7, 13, 5],
+];
+
+function terrariumBayerAt(x: number, y: number): number {
+  return (TERRARIUM_BAYER_4X4[y & 3][x & 3] + 0.5) / 16;
+}
+
+function terrariumHash(x: number, y: number, seed = 0): number {
+  let n =
+    Math.imul(x, 374761393) +
+    Math.imul(y, 668265263) +
+    Math.imul(seed, 1442695041);
+  n = (n ^ (n >>> 13)) >>> 0;
+  n = Math.imul(n, 1274126177) >>> 0;
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+}
+
+function TerrariumBackdropCanvas({
+  isNight,
+  raining,
+  bitDepth,
+  animated,
+}: {
+  isNight: boolean;
+  raining: boolean;
+  bitDepth: PixelBitDepth;
+  animated: boolean;
+}) {
+  const ref = React.useRef<HTMLCanvasElement | null>(null);
+  const w = bitDepth === "8bit" ? 160 : bitDepth === "16bit" ? 240 : bitDepth === "64bit" ? 480 : 320;
+  const h = bitDepth === "8bit" ? 110 : bitDepth === "16bit" ? 165 : bitDepth === "64bit" ? 330 : 220;
+
+  React.useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas || typeof window === "undefined") return;
+    let ctx: CanvasRenderingContext2D | null = null;
+    try {
+      ctx = canvas.getContext("2d");
+    } catch {
+      return;
+    }
+    if (!ctx || typeof ctx.createImageData !== "function" || typeof ctx.putImageData !== "function") {
+      return;
+    }
+    ctx.imageSmoothingEnabled = false;
+    const img = ctx.createImageData(w, h);
+    const data = img.data;
+
+    type RGB = readonly [number, number, number];
+    const dpick = (a: RGB, b: RGB, t: number, x: number, y: number): RGB =>
+      t <= 0 ? a : t >= 1 ? b : t > terrariumBayerAt(x, y) ? b : a;
+    const sample = (stops: readonly RGB[], t: number, x: number, y: number): RGB => {
+      const last = stops.length - 1;
+      const sc = Math.max(0, Math.min(1, t)) * last;
+      const idx = Math.min(last - 1, Math.floor(sc));
+      return dpick(stops[idx], stops[idx + 1], sc - idx, x, y);
+    };
+    const set = (x: number, y: number, c: RGB) => {
+      const ix = x | 0;
+      const iy = y | 0;
+      if (ix < 0 || ix >= w || iy < 0 || iy >= h) return;
+      const i = (iy * w + ix) * 4;
+      data[i] = c[0];
+      data[i + 1] = c[1];
+      data[i + 2] = c[2];
+      data[i + 3] = 255;
+    };
+    const blend = (x: number, y: number, c: RGB, a: number) => {
+      const ix = x | 0;
+      const iy = y | 0;
+      if (ix < 0 || ix >= w || iy < 0 || iy >= h || a <= 0.01) return;
+      const i = (iy * w + ix) * 4;
+      const inv = 1 - Math.max(0, Math.min(1, a));
+      data[i] = (data[i] * inv + c[0] * a) | 0;
+      data[i + 1] = (data[i + 1] * inv + c[1] * a) | 0;
+      data[i + 2] = (data[i + 2] * inv + c[2] * a) | 0;
+      data[i + 3] = 255;
+    };
+
+    const draw = (timeSec: number) => {
+      const skyH = Math.round(h * 0.34);
+      const stops: readonly RGB[] = isNight
+        ? raining
+          ? [[10, 16, 36], [22, 34, 62], [38, 52, 86], [56, 72, 108]]
+          : [[11, 18, 40], [20, 32, 68], [34, 52, 100], [56, 76, 128]]
+        : raining
+          ? [[56, 76, 104], [88, 110, 138], [134, 154, 178], [180, 198, 214]]
+          : [[74, 143, 214], [130, 194, 244], [183, 227, 251], [232, 244, 250]];
+      const mist: RGB = isNight ? [42, 58, 104] : raining ? [146, 164, 188] : [220, 238, 250];
+
+      // Sky gradient
+      for (let y = 0; y < skyH; y++) {
+        const t = y / Math.max(1, skyH - 1);
+        for (let x = 0; x < w; x++) set(x, y, sample(stops, t, x, y));
+      }
+
+      // Milky Way & stars at night
+      if (isNight && !raining) {
+        for (let y = 0; y < skyH; y++) {
+          const bandC = w * 0.3 + y * 1.4;
+          for (let x = 0; x < w; x++) {
+            const dist = Math.abs(x - bandC) / (w * 0.24);
+            if (dist < 1 && (1 - dist * dist) * 0.34 > terrariumBayerAt(x, y)) {
+              blend(x, y, [148, 166, 240], 0.32);
+            }
+          }
+        }
+        const sCount = Math.floor((w * skyH) / 180);
+        for (let i = 0; i < sCount; i++) {
+          const sx = Math.floor(terrariumHash(i, 1, 13) * w);
+          const sy = Math.floor(terrariumHash(i, 2, 13) * (skyH - 4));
+          const tw = 0.45 + 0.55 * Math.sin(timeSec * (1.8 + (i % 5) * 0.4) + i * 2);
+          blend(sx, sy, i % 4 === 0 ? [255, 246, 198] : [224, 238, 255], tw);
+        }
+      }
+
+      // Soft sunbeam rays during bright day
+      if (!isNight && !raining) {
+        for (let i = 0; i < 3; i++) {
+          const rx0 = w * (0.08 + i * 0.14);
+          for (let y = 0; y < h; y++) {
+            const cx = rx0 + y * 0.55;
+            const half = (12 + i * 6) * (w / 320);
+            const fade = Math.max(0, 1 - y / (h * 0.92)) * 0.11;
+            for (let dx = -half; dx <= half; dx++) {
+              const px = Math.round(cx + dx);
+              const f = fade * (1 - Math.abs(dx) / half);
+              if (f * 1.4 > terrariumBayerAt(px, y)) {
+                blend(px, y, [255, 248, 214], f);
+              }
+            }
+          }
+        }
+      }
+
+      // Distant soft alpine ridge silhouette behind the meadow horizon
+      const mtnLit: RGB = isNight ? [48, 66, 108] : raining ? [118, 134, 158] : [142, 182, 222];
+      const mtnShade: RGB = isNight ? [26, 38, 68] : raining ? [84, 100, 122] : [96, 136, 178];
+      for (let x = 0; x < w; x++) {
+        const xn = x / w;
+        const hVal =
+          Math.abs(Math.sin(xn * Math.PI * 2.8 + 0.5)) * 0.6 +
+          Math.sin(xn * Math.PI * 9 + 1.2) * 0.08 +
+          0.14;
+        const topY = Math.round(skyH - hVal * skyH * 0.62);
+        const lit = Math.cos(xn * Math.PI * 2.8 + 0.5) > 0;
+        for (let y = topY; y < skyH; y++) {
+          const depth = (y - topY) / Math.max(1, skyH - topY);
+          const col = dpick(lit ? mtnLit : mtnShade, mist, depth * 0.65, x, y);
+          set(x, y, col);
+        }
+      }
+
+      // Subtle pine treeline hugging horizon
+      const pineCol: RGB = isNight ? [18, 42, 38] : raining ? [44, 72, 62] : [52, 106, 68];
+      for (let x = 0; x < w; x += Math.max(6, Math.round(w / 42))) {
+        const ph = Math.round((7 + terrariumHash(x, 3, 21) * 9) * (h / 220));
+        for (let dy = 0; dy < ph; dy++) {
+          const hw = Math.max(1, Math.round((dy / ph) * 3.5 * (w / 320)));
+          for (let dx = -hw; dx <= hw; dx++) set(x + dx, skyH - ph + dy + 2, pineCol);
+        }
+      }
+
+      // Painterly Bayer-dithered rolling olive/sage grass meadow
+      const grassStops: readonly RGB[] = isNight
+        ? [[34, 74, 56], [24, 56, 44], [16, 38, 32], [11, 24, 24]]
+        : raining
+          ? [[72, 118, 76], [54, 94, 62], [38, 72, 50], [28, 54, 40]]
+          : [[138, 184, 102], [96, 148, 78], [62, 112, 62], [38, 78, 48]];
+      const flowers: readonly RGB[] = isNight
+        ? [[64, 128, 92], [52, 108, 86], [88, 152, 108]]
+        : [[255, 246, 200], [250, 208, 220], [255, 228, 132]];
+
+      for (let x = 0; x < w; x++) {
+        const xn = x / w;
+        const crest = skyH + Math.round((Math.sin(xn * Math.PI * 2.2 + 0.4) * 4 + Math.cos(xn * Math.PI * 5.2) * 2) * (h / 220));
+        for (let y = crest; y < h; y++) {
+          const t = (y - crest) / Math.max(1, h - crest);
+          const wave = Math.sin(x * 0.045 + y * 0.14) * 0.05;
+          set(x, y, sample(grassStops, t + wave, x, y));
+          // Subtle wildflower & grass blade flecks (avoid bright confetti at night)
+          if (terrariumHash(x >> 1, y >> 1, 77) > (isNight ? 0.992 : 0.986) && t > 0.08 && t < 0.92) {
+            set(x, y, flowers[(x + y) % flowers.length]);
+          } else if (terrariumHash(x, y, 42) > 0.984 && t > 0.1) {
+            blend(x, y, isNight ? [48, 96, 74] : [168, 212, 122], 0.34);
+          }
+        }
+        // Soft sunlit ridge trim along horizon crest
+        blend(x, crest, isNight ? [66, 118, 92] : [206, 234, 152], 0.52);
+      }
+
+      // Floating soft golden firefly bokeh orbs at night
+      if (isNight) {
+        for (let i = 0; i < 16; i++) {
+          const fx = (0.06 + terrariumHash(i, 1, 91) * 0.88) * w + Math.sin(timeSec * 0.9 + i * 2) * 8;
+          const fy = (0.28 + terrariumHash(i, 2, 91) * 0.62) * h + Math.cos(timeSec * 1.1 + i) * 5;
+          const pulse = 0.35 + 0.65 * Math.pow(Math.max(0, Math.sin(timeSec * 2 + i * 2.7)), 2);
+          const rad = 4;
+          for (let dy = -rad; dy <= rad; dy++) {
+            for (let dx = -rad; dx <= rad; dx++) {
+              const dist = Math.hypot(dx, dy);
+              if (dist <= rad) {
+                const f = (1 - dist / rad) * pulse;
+                if (f * 0.68 > terrariumBayerAt((fx + dx) | 0, (fy + dy) | 0)) {
+                  blend(fx + dx, fy + dy, dist < 1.3 ? [255, 252, 198] : [255, 206, 92], 0.25 + f * 0.5);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      ctx!.putImageData(img, 0, 0);
+    };
+
+    if (!animated) {
+      draw(1.5);
+      return;
+    }
+
+    let rafId = 0;
+    let lastMs = 0;
+    const startMs = typeof performance !== "undefined" ? performance.now() : 0;
+    const loop = (now: number) => {
+      if (now - lastMs >= 75) {
+        lastMs = now;
+        draw((now - startMs) * 0.001);
+      }
+      rafId = window.requestAnimationFrame(loop);
+    };
+    draw(0);
+    rafId = window.requestAnimationFrame(loop);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [isNight, raining, w, h, animated]);
+
+  return (
+    <canvas
+      ref={ref}
+      width={w}
+      height={h}
+      aria-hidden="true"
+      className="nb-pixelated pointer-events-none absolute inset-0 h-full w-full"
+      style={{ imageRendering: "pixelated" }}
+    />
+  );
+}
 
 const NIGHT_STARS: ReadonlyArray<{ x: number; y: number; size: number }> = [
   { x: 9, y: 18, size: 2 },
@@ -2147,21 +2399,28 @@ export function PixelTerrarium({
         </div>
       </div>
 
-      {/* Interactive Sky + Lawn Scene */}
-      <div className="relative overflow-hidden border-b-2 border-[var(--nb-border)]">
-        {/* Sky Band */}
+      {/* Interactive Bayer-Dithered Sky + Alpine Meadow Scene */}
+      <div
+        className="relative overflow-hidden border-b-2 border-[var(--nb-border)]"
+        style={{
+          background: isNight
+            ? "linear-gradient(180deg, #0b1228 0%, #1d2d59 34%, #1b4332 34%, #0f241c 100%)"
+            : raining
+              ? "linear-gradient(180deg, #384c68 0%, #869ab2 34%, #3c6a4a 34%, #1c3628 100%)"
+              : "linear-gradient(180deg, #4a8fd6 0%, #e8f4fa 34%, #8ab866 34%, #264e30 100%)",
+        }}
+      >
+        <TerrariumBackdropCanvas
+          isNight={isNight}
+          raining={raining}
+          bitDepth={bitDepth}
+          animated={animated}
+        />
+
+        {/* Sky Band (foreground celestial sprites) */}
         <div
           aria-hidden="true"
-          className="relative h-24 w-full transition-colors duration-300 sm:h-28"
-          style={{
-            background: isNight
-              ? raining
-                ? "linear-gradient(180deg, #0b1224 0%, #16233d 100%)"
-                : "linear-gradient(180deg, #0f172a 0%, #1e293b 100%)"
-              : raining
-                ? "linear-gradient(180deg, #64748b 0%, #94a3b8 100%)"
-                : "linear-gradient(180deg, #60a5fa 0%, #bae6fd 100%)",
-          }}
+          className="relative z-10 h-24 w-full sm:h-28"
         >
           {isNight
             ? NIGHT_STARS.map((star, idx) => (
@@ -2171,10 +2430,10 @@ export function PixelTerrarium({
                   style={{
                     left: `${star.x}%`,
                     top: `${star.y}%`,
-                    width: bitDepth === "32bit" ? star.size + 1 : star.size,
-                    height: bitDepth === "32bit" ? star.size + 1 : star.size,
+                    width: bitDepth === "32bit" || bitDepth === "64bit" ? star.size + 1 : star.size,
+                    height: bitDepth === "32bit" || bitDepth === "64bit" ? star.size + 1 : star.size,
                     boxShadow:
-                      bitDepth === "32bit"
+                      bitDepth === "32bit" || bitDepth === "64bit"
                         ? "0 0 6px rgba(254,249,195,0.85)"
                         : bitDepth === "16bit"
                           ? "0 0 3px rgba(254,249,195,0.55)"
@@ -2213,55 +2472,17 @@ export function PixelTerrarium({
           </div>
         </div>
 
-        {/* Grass Meadow Lawn */}
+        {/* Grass Meadow Lawn (transparent over Bayer-dithered meadow canvas) */}
         <div
           role="application"
           aria-label={copy.stageLabel}
           data-testid="terrarium-lawn"
           onClick={handleLawnClick}
           className={cn(
-            "relative min-h-[15rem] w-full select-none overflow-hidden sm:min-h-[17rem]",
+            "relative z-10 min-h-[15rem] w-full select-none overflow-hidden sm:min-h-[17rem]",
             eraseMode ? "cursor-not-allowed" : "cursor-crosshair",
           )}
-          style={{
-            backgroundColor: isNight ? "#1b4332" : "#52b768",
-            backgroundImage: isNight
-              ? bitDepth === "32bit"
-                ? "radial-gradient(rgba(134,239,172,0.14) 1px, transparent 1px), linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(180deg, #1f4f3a 0%, #132a13 100%)"
-                : bitDepth === "16bit"
-                  ? "linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(180deg, #1b4332 0%, #132a13 100%)"
-                  : "linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(180deg, #1b4332 0%, #132a13 100%)"
-              : bitDepth === "32bit"
-                ? "radial-gradient(rgba(254,249,195,0.22) 1px, transparent 1px), linear-gradient(to right, rgba(19,42,19,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(19,42,19,0.08) 1px, transparent 1px), linear-gradient(180deg, #74d16c 0%, #37994c 100%)"
-                : bitDepth === "16bit"
-                  ? "linear-gradient(to right, rgba(19,42,19,0.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(19,42,19,0.09) 1px, transparent 1px), linear-gradient(180deg, #6bc96a 0%, #3b9c4f 100%)"
-                  : "linear-gradient(to right, rgba(19,42,19,0.10) 1px, transparent 1px), linear-gradient(to bottom, rgba(19,42,19,0.10) 1px, transparent 1px), linear-gradient(180deg, #65c466 0%, #3b9c4f 100%)",
-            backgroundSize:
-              bitDepth === "32bit"
-                ? "16px 16px, 8px 8px, 8px 8px, 100% 100%"
-                : bitDepth === "16bit"
-                  ? "12px 12px, 12px 12px, 100% 100%"
-                  : "24px 24px, 24px 24px, 100% 100%",
-          }}
         >
-          {/* Horizon pixel grass trim */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none h-2 w-full"
-            style={{
-              background: isNight
-                ? bitDepth === "32bit"
-                  ? "repeating-linear-gradient(90deg, #3b8a64 0px, #3b8a64 4px, #2d6a4f 4px, #2d6a4f 8px, #1e4d2b 8px, #1e4d2b 12px)"
-                  : bitDepth === "16bit"
-                    ? "repeating-linear-gradient(90deg, #2d6a4f 0px, #2d6a4f 6px, #1e4d2b 6px, #1e4d2b 12px)"
-                    : "repeating-linear-gradient(90deg, #2d6a4f 0px, #2d6a4f 12px, #1e4d2b 12px, #1e4d2b 24px)"
-                : bitDepth === "32bit"
-                  ? "repeating-linear-gradient(90deg, #bbf7d0 0px, #bbf7d0 4px, #86efac 4px, #86efac 8px, #4ade80 8px, #4ade80 12px)"
-                  : bitDepth === "16bit"
-                    ? "repeating-linear-gradient(90deg, #86efac 0px, #86efac 6px, #4ade80 6px, #4ade80 12px)"
-                    : "repeating-linear-gradient(90deg, #86efac 0px, #86efac 12px, #4ade80 12px, #4ade80 24px)",
-            }}
-          />
 
           {sortedItems.length === 0 ? (
             <div className="pointer-events-none flex h-full min-h-[13rem] items-center justify-center p-4 text-center">

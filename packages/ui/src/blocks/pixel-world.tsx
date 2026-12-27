@@ -3,14 +3,13 @@
  * name="pixel-world"
  * type="block"
  * title="Pixel World"
- * description="Interactive living pixel diorama combining PixelScene, PixelWeather, and PixelCharacter with live 8-BIT/16-BIT/32-BIT resolution switching, scene/weather/time/character controls, D-Pad & keyboard movement, and EN/VI labels."
+ * description="Interactive living pixel diorama combining PixelScene, PixelWeather, and PixelCharacter with live 8-BIT/16-BIT/32-BIT/64-BIT resolution switching, continuous 24h lighting scrubber, scene/weather/time/character controls, D-Pad & keyboard movement, and EN/VI labels."
  * dependencies="clsx,tailwind-merge"
  * registryDependencies="nibble-styles,nibble-provider,pixel-icons,pixel-scene,pixel-weather,pixel-character"
  */
 
 import * as React from "react";
 import { cn } from "../lib/cn";
-import { BIT_DEPTH_RESOLUTIONS } from "../lib/pixel-engine";
 import type { PixelBitDepth } from "../lib/types";
 import { usePixelSound } from "../provider/NibbleProvider";
 import {
@@ -20,21 +19,27 @@ import {
 } from "./pixel-character";
 import {
   PixelScene,
+  type PixelSceneBitDepth,
   type PixelSceneKind,
   type PixelTimeOfDay,
   type PixelWeatherKind,
 } from "./pixel-scene";
 import { PixelWeather } from "./pixel-weather";
 
+export type PixelWorldBitDepth = PixelBitDepth | "64bit";
+
 export interface PixelWorldProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
   defaultScene?: PixelSceneKind;
   defaultWeather?: PixelWeatherKind;
   defaultTimeOfDay?: PixelTimeOfDay;
+  defaultHour?: number;
+  hour?: number;
+  onHourChange?: (hour: number) => void;
   defaultCharacter?: PixelCharacterKind;
-  bitDepth?: PixelBitDepth;
-  defaultBitDepth?: PixelBitDepth;
-  onBitDepthChange?: (bitDepth: PixelBitDepth) => void;
+  bitDepth?: PixelWorldBitDepth;
+  defaultBitDepth?: PixelWorldBitDepth;
+  onBitDepthChange?: (bitDepth: PixelWorldBitDepth) => void;
   locale?: "en" | "vi";
   interactive?: boolean;
   showControls?: boolean;
@@ -42,15 +47,38 @@ export interface PixelWorldProps
   className?: string;
 }
 
+const WORLD_RESOLUTIONS: Record<PixelWorldBitDepth, { width: number; height: number }> = {
+  "8bit": { width: 160, height: 90 },
+  "16bit": { width: 320, height: 180 },
+  "32bit": { width: 480, height: 270 },
+  "64bit": { width: 640, height: 360 },
+};
+
 const BIT_DEPTH_OPTIONS: readonly {
-  id: PixelBitDepth;
+  id: PixelWorldBitDepth;
   label: string;
   res: string;
 }[] = [
   { id: "8bit", label: "8-BIT", res: "160×90" },
   { id: "16bit", label: "16-BIT", res: "320×180" },
   { id: "32bit", label: "32-BIT", res: "480×270" },
+  { id: "64bit", label: "64-BIT", res: "640×360" },
 ];
+
+const TIME_TO_HOUR: Record<PixelTimeOfDay, number> = {
+  dawn: 6.2,
+  day: 10.2,
+  sunset: 17.6,
+  night: 22.0,
+};
+
+function hourToTimeOfDay(h: number): PixelTimeOfDay {
+  const norm = ((h % 24) + 24) % 24;
+  if (norm >= 5 && norm < 8) return "dawn";
+  if (norm >= 8 && norm < 16) return "day";
+  if (norm >= 16 && norm < 19.5) return "sunset";
+  return "night";
+}
 
 const SCENES: readonly { id: PixelSceneKind; en: string; vi: string }[] = [
   { id: "meadow", en: "Meadow", vi: "Bãi cỏ" },
@@ -138,6 +166,9 @@ export function PixelWorld({
   defaultScene = "cottage",
   defaultWeather = "sunny",
   defaultTimeOfDay = "day",
+  defaultHour,
+  hour: controlledHour,
+  onHourChange,
   defaultCharacter = "knight",
   bitDepth: controlledBitDepth,
   defaultBitDepth = "32bit",
@@ -154,15 +185,20 @@ export function PixelWorld({
   const [scene, setScene] = React.useState<PixelSceneKind>(defaultScene);
   const [weather, setWeather] = React.useState<PixelWeatherKind>(defaultWeather);
   const [timeOfDay, setTimeOfDay] = React.useState<PixelTimeOfDay>(defaultTimeOfDay);
+  const [internalHour, setInternalHour] = React.useState<number>(
+    defaultHour ?? TIME_TO_HOUR[defaultTimeOfDay],
+  );
   const [character, setCharacter] = React.useState<PixelCharacterKind>(defaultCharacter);
   const [internalBitDepth, setInternalBitDepth] =
-    React.useState<PixelBitDepth>(defaultBitDepth);
+    React.useState<PixelWorldBitDepth>(defaultBitDepth);
 
   const bitDepth = controlledBitDepth ?? internalBitDepth;
-  const activeRes = BIT_DEPTH_RESOLUTIONS[bitDepth];
+  const activeRes = WORLD_RESOLUTIONS[bitDepth];
+  const hour = controlledHour ?? internalHour;
+  const charBitDepth: PixelBitDepth = bitDepth === "64bit" ? "32bit" : bitDepth;
 
   const handleSelectBitDepth = React.useCallback(
-    (next: PixelBitDepth) => {
+    (next: PixelWorldBitDepth) => {
       if (controlledBitDepth === undefined) {
         setInternalBitDepth(next);
       }
@@ -170,6 +206,26 @@ export function PixelWorld({
       onBitDepthChange?.(next);
     },
     [controlledBitDepth, onBitDepthChange, playSound],
+  );
+
+  const handleHourSlider = React.useCallback(
+    (nextHour: number) => {
+      if (controlledHour === undefined) setInternalHour(nextHour);
+      setTimeOfDay(hourToTimeOfDay(nextHour));
+      onHourChange?.(nextHour);
+    },
+    [controlledHour, onHourChange],
+  );
+
+  const handleSelectTimePreset = React.useCallback(
+    (preset: PixelTimeOfDay) => {
+      const targetHour = TIME_TO_HOUR[preset];
+      setTimeOfDay(preset);
+      if (controlledHour === undefined) setInternalHour(targetHour);
+      onHourChange?.(targetHour);
+      playSound("click");
+    },
+    [controlledHour, onHourChange, playSound],
   );
 
   const [posX, setPosX] = React.useState<number>(48);
@@ -341,7 +397,8 @@ export function PixelWorld({
           scene={scene}
           weather={weather}
           timeOfDay={timeOfDay}
-          bitDepth={bitDepth}
+          hour={hour}
+          bitDepth={bitDepth as PixelSceneBitDepth}
           className="w-full min-h-[200px] border-0 border-b-2 border-[var(--nb-border)]"
         >
           {/* Compact top-left live HUD */}
@@ -351,6 +408,9 @@ export function PixelWorld({
             </span>
             <span className="border border-[var(--nb-border)] bg-[var(--nb-surface)]/90 px-1.5 py-0.5 text-[10px] font-bold text-[var(--nb-fg)]">
               {characterLabel}
+            </span>
+            <span className="border border-[var(--nb-border)] bg-[var(--nb-surface)]/90 px-1.5 py-0.5 text-[10px] font-bold text-[var(--nb-fg)]">
+              {String(Math.floor(hour)).padStart(2, "0")}:{String(Math.floor((hour % 1) * 60)).padStart(2, "0")}
             </span>
             <span className="border border-[var(--nb-border)] bg-[var(--nb-surface)]/90 px-1.5 py-0.5 text-[10px] font-bold text-[var(--nb-fg)]">
               {activeRes.width}×{activeRes.height}
@@ -366,7 +426,7 @@ export function PixelWorld({
               character={character}
               action={action}
               facing={facing}
-              bitDepth={bitDepth}
+              bitDepth={charBitDepth}
               size={64}
               speech={speechVisible}
               hp={92}
@@ -452,10 +512,10 @@ export function PixelWorld({
               </div>
             </fieldset>
 
-            {/* Time of Day */}
+            {/* Time of Day + Continuous 24h Scrubber */}
             <fieldset className="border-2 border-[var(--nb-border)] bg-[var(--nb-surface)] p-2">
               <legend className="nb-font-display px-1 text-[10px] font-bold uppercase text-[var(--nb-muted)]">
-                {locale === "vi" ? "Giờ trong ngày" : "Time of Day"}
+                {locale === "vi" ? "Giờ trong ngày (24h)" : "Time of Day (24h)"}
               </legend>
               <div className="flex flex-wrap gap-1.5">
                 {TIMES.map((item) => (
@@ -463,10 +523,7 @@ export function PixelWorld({
                     key={item.id}
                     type="button"
                     aria-pressed={timeOfDay === item.id}
-                    onClick={() => {
-                      setTimeOfDay(item.id);
-                      playSound("click");
-                    }}
+                    onClick={() => handleSelectTimePreset(item.id)}
                     className={cn(
                       "nb-interactive border-2 border-[var(--nb-border)] px-2 py-1 text-[11px] font-bold",
                       timeOfDay === item.id
@@ -477,6 +534,21 @@ export function PixelWorld({
                     {item[locale]}
                   </button>
                 ))}
+              </div>
+              <div className="mt-2 flex items-center gap-2">
+                <input
+                  type="range"
+                  min={0}
+                  max={23.75}
+                  step={0.25}
+                  value={hour}
+                  aria-label={locale === "vi" ? "Thanh kéo giờ 24h" : "24-hour lighting scrubber"}
+                  onChange={(e) => handleHourSlider(Number(e.target.value))}
+                  className="h-2 flex-1 cursor-pointer accent-[var(--nb-accent)]"
+                />
+                <span className="nb-font-mono w-11 text-right text-[10px] font-bold text-[var(--nb-fg)]">
+                  {String(Math.floor(hour)).padStart(2, "0")}:{String(Math.floor((hour % 1) * 60)).padStart(2, "0")}
+                </span>
               </div>
             </fieldset>
 

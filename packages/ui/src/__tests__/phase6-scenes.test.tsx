@@ -7,7 +7,6 @@ import {
   PixelWeather,
   PixelWorld,
   drawDitherBand,
-  type PixelBitDepth,
   type PixelSceneKind,
   type PixelTimeOfDay,
   type PixelWeatherKind,
@@ -94,9 +93,10 @@ describe("PixelScene bit-depth scaling", () => {
     expect(canvas).toHaveAttribute("width", "480");
     expect(canvas).toHaveAttribute("height", "270");
 
-    for (const depth of ["8bit", "16bit", "32bit"] as PixelBitDepth[]) {
+    for (const depth of ["8bit", "16bit", "32bit", "64bit"] as const) {
       rerender(<PixelScene scene="castle" weather="night" timeOfDay="night" bitDepth={depth} />);
-      const expected = BIT_DEPTH_RESOLUTIONS[depth];
+      const expected =
+        depth === "64bit" ? { width: 640, height: 360 } : BIT_DEPTH_RESOLUTIONS[depth];
       expect(root).toHaveAttribute("data-bit-depth", depth);
       expect(root).toHaveAttribute("data-resolution", `${expected.width}x${expected.height}`);
       expect(canvas).toHaveAttribute("width", String(expected.width));
@@ -104,7 +104,7 @@ describe("PixelScene bit-depth scaling", () => {
     }
   });
 
-  it("renders safely at 32bit across all 4 scenes × 6 weather × 4 times when getContext returns null", () => {
+  it("renders safely at 32bit and 64bit across all 4 scenes × 6 weather × 4 times when getContext returns null", () => {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
 
     for (const scene of ALL_SCENES) {
@@ -115,11 +115,12 @@ describe("PixelScene bit-depth scaling", () => {
               scene={scene}
               weather={weather}
               timeOfDay={timeOfDay}
-              bitDepth="32bit"
+              bitDepth="64bit"
             />,
           );
           const root = container.firstElementChild as HTMLElement;
-          expect(root).toHaveAttribute("data-bit-depth", "32bit");
+          expect(root).toHaveAttribute("data-bit-depth", "64bit");
+          expect(root).toHaveAttribute("data-resolution", "640x360");
           expect(root).toHaveAttribute("data-scene", scene);
           expect(root).toHaveAttribute("data-weather", weather);
           expect(root).toHaveAttribute("data-time", timeOfDay);
@@ -129,14 +130,24 @@ describe("PixelScene bit-depth scaling", () => {
     }
   });
 
-  it("draws monotonically richer pixel detail from 8bit -> 16bit -> 32bit", () => {
-    const counts: Record<PixelBitDepth, number> = {
+  it("supports continuous 24h hour prop on PixelScene", () => {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+    const { container } = render(
+      <PixelScene scene="meadow" weather="sunny" hour={6.2} bitDepth="64bit" />,
+    );
+    const root = container.firstElementChild as HTMLElement;
+    expect(root).toHaveAttribute("aria-label", expect.stringContaining("6h"));
+  });
+
+  it("draws monotonically richer pixel detail from 8bit -> 16bit -> 32bit -> 64bit", () => {
+    const counts: Record<"8bit" | "16bit" | "32bit" | "64bit", number> = {
       "8bit": 0,
       "16bit": 0,
       "32bit": 0,
+      "64bit": 0,
     };
 
-    for (const depth of ["8bit", "16bit", "32bit"] as PixelBitDepth[]) {
+    for (const depth of ["8bit", "16bit", "32bit", "64bit"] as const) {
       const fillRect = vi.fn();
       const fakeCtx = {
         imageSmoothingEnabled: true,
@@ -162,6 +173,7 @@ describe("PixelScene bit-depth scaling", () => {
 
     expect(counts["16bit"]).toBeGreaterThan(counts["8bit"]);
     expect(counts["32bit"]).toBeGreaterThan(counts["16bit"]);
+    expect(counts["64bit"]).toBeGreaterThan(counts["32bit"]);
   });
 });
 
@@ -218,8 +230,22 @@ describe("PixelWorld bit-depth selector", () => {
     expect(root).toHaveAttribute("data-bit-depth", "32bit");
     expect(screen.getAllByText("480×270").length).toBeGreaterThanOrEqual(2);
 
+    fireEvent.click(screen.getByRole("button", { name: /64-BIT/i }));
+    expect(root).toHaveAttribute("data-bit-depth", "64bit");
+    expect(screen.getAllByText("640×360").length).toBeGreaterThanOrEqual(2);
+    expect(root.querySelector('[data-scene][data-bit-depth="64bit"]')).not.toBeNull();
+    expect(root.querySelector('[data-unit][data-bit-depth="64bit"]')).not.toBeNull();
+
+    // Test 24-hour scrubber syncs time-of-day attribute
+    const scrubber = screen.getByLabelText("Thanh kéo giờ 24h");
+    fireEvent.change(scrubber, { target: { value: "6.25" } });
+    expect(root).toHaveAttribute("data-time", "dawn");
+    fireEvent.change(scrubber, { target: { value: "17.75" } });
+    expect(root).toHaveAttribute("data-time", "sunset");
+
     expect(onBitDepthChange).toHaveBeenNthCalledWith(1, "8bit");
     expect(onBitDepthChange).toHaveBeenNthCalledWith(2, "16bit");
     expect(onBitDepthChange).toHaveBeenNthCalledWith(3, "32bit");
+    expect(onBitDepthChange).toHaveBeenNthCalledWith(4, "64bit");
   });
 });

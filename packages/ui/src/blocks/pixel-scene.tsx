@@ -3,14 +3,14 @@
  * name="pixel-scene"
  * type="block"
  * title="Pixel Scene"
- * description="Crisp multi-era pixel-art animated HTML5 Canvas 2D landscape scenes (meadow, cottage, castle, cybercity) supporting 8-bit (160x90), 16-bit (320x180), and 32-bit HD-2D (480x270) resolutions with Bayer 4x4 dithering, dynamic weather, time of day, and SSR/jsdom-safe fallbacks."
+ * description="Painterly multi-era animated HTML5 Canvas 2D pixel landscapes (meadow, cottage, castle, cybercity) supporting 8-bit (160x90), 16-bit (320x180), 32-bit (480x270), and 64-bit (640x360) resolutions with 24-hour continuous Bayer 4x4 dithering, atmospheric mist, lake reflections, dynamic weather, and SSR/jsdom-safe fallbacks."
  * dependencies="clsx,tailwind-merge"
  * registryDependencies="nibble-styles,nibble-provider,pixel-icons"
  */
 
 import * as React from "react";
 import { cn } from "../lib/cn";
-import { BIT_DEPTH_RESOLUTIONS, drawDitherBand } from "../lib/pixel-engine";
+import { BAYER_4X4 } from "../lib/pixel-engine";
 import type { PixelBitDepth } from "../lib/types";
 
 export type PixelSceneKind = "meadow" | "cottage" | "castle" | "cybercity";
@@ -22,13 +22,16 @@ export type PixelWeatherKind =
   | "snow"
   | "night"
   | "sakura";
+export type PixelSceneBitDepth = PixelBitDepth | "64bit";
 
 export interface PixelSceneProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
   scene?: PixelSceneKind;
   weather?: PixelWeatherKind;
   timeOfDay?: PixelTimeOfDay;
-  bitDepth?: PixelBitDepth;
+  /** Optional continuous 24-hour time (0..24) overriding timeOfDay lighting ramp. */
+  hour?: number;
+  bitDepth?: PixelSceneBitDepth;
   width?: number;
   height?: number;
   animated?: boolean;
@@ -36,2214 +39,2308 @@ export interface PixelSceneProps
   children?: React.ReactNode;
 }
 
-interface Palette {
-  sky: [string, string, string, string, string, string];
-  horizonGlow: string;
-  sun: string;
-  sunCore: string;
-  sunGlow: string;
-  moon: string;
-  moonCrater: string;
-  cloudHighlight: string;
-  cloudMain: string;
-  cloudShade: string;
-  cloudDeep: string;
-  mtnFar: string;
-  mtnFarLit: string;
-  mtnMid: string;
-  mtnNear: string;
-  mtnMist: string;
-  forestFar: string;
-  hillBack: string;
-  hillMid: string;
-  hillFront: string;
-  grassShade: string;
-  grassHighlight: string;
-  grassBright: string;
-  path: string;
-  pathLight: string;
-  pathEdge: string;
-  trunk: string;
-  trunkLight: string;
-  trunkDark: string;
-  leafDeep: string;
-  leafDark: string;
-  leafMid: string;
-  leafLight: string;
-  waterDeep: string;
-  water: string;
-  waterHighlight: string;
-  waterFoam: string;
-  ambientWash: string | null;
-  isNight: boolean;
-  lightsOn: boolean;
-  snowy: boolean;
-  sakuraTint: boolean;
+/* -------------------------------------------------------------------------- */
+/* Resolution, Color & Bayer Dither Engine                                    */
+/* -------------------------------------------------------------------------- */
+
+const VW = 480;
+const VH = 270;
+
+const SCENE_RESOLUTIONS: Record<PixelSceneBitDepth, { width: number; height: number }> = {
+  "8bit": { width: 160, height: 90 },
+  "16bit": { width: 320, height: 180 },
+  "32bit": { width: 480, height: 270 },
+  "64bit": { width: 640, height: 360 },
+};
+
+const TIME_TO_HOUR: Record<PixelTimeOfDay, number> = {
+  dawn: 6.2,
+  day: 10.2,
+  sunset: 17.6,
+  night: 22.0,
+};
+
+type RGB = readonly [number, number, number];
+
+function clamp(v: number, lo: number, hi: number): number {
+  return v < lo ? lo : v > hi ? hi : v;
 }
 
-function getPalette(timeOfDay: PixelTimeOfDay, weather: PixelWeatherKind): Palette {
-  const isNight = timeOfDay === "night" || weather === "night";
-  const isStorm = weather === "storm";
-  const isRain = weather === "rain";
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
+
+function smoothstep(e0: number, e1: number, x: number): number {
+  const t = clamp((x - e0) / (e1 - e0), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
+function wrapHour(h: number): number {
+  const mod = h % 24;
+  return mod < 0 ? mod + 24 : mod;
+}
+
+function hexToRgb(hex: string): RGB {
+  const clean = hex.startsWith("#") ? hex.slice(1) : hex;
+  const n = Number.parseInt(clean, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function mixRgb(a: RGB, b: RGB, t: number): RGB {
+  const c = clamp(t, 0, 1);
+  return [
+    Math.round(a[0] + (b[0] - a[0]) * c),
+    Math.round(a[1] + (b[1] - a[1]) * c),
+    Math.round(a[2] + (b[2] - a[2]) * c),
+  ];
+}
+
+function scaleRgb(c: RGB, f: number): RGB {
+  return [
+    clamp(Math.round(c[0] * f), 0, 255),
+    clamp(Math.round(c[1] * f), 0, 255),
+    clamp(Math.round(c[2] * f), 0, 255),
+  ];
+}
+
+function rgbToHex(c: RGB): string {
+  const r = clamp(c[0], 0, 255).toString(16).padStart(2, "0");
+  const g = clamp(c[1], 0, 255).toString(16).padStart(2, "0");
+  const b = clamp(c[2], 0, 255).toString(16).padStart(2, "0");
+  return `#${r}${g}${b}`;
+}
+
+function rgbLuminance(c: RGB): number {
+  return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
+}
+
+function bayerAt(x: number, y: number): number {
+  const row = BAYER_4X4[y & 3];
+  return (row[x & 3] + 0.5) / 16;
+}
+
+function hash2(x: number, y: number, seed = 0): number {
+  let n =
+    Math.imul(x, 374761393) +
+    Math.imul(y, 668265263) +
+    Math.imul(seed, 1442695041);
+  n = (n ^ (n >>> 13)) >>> 0;
+  n = Math.imul(n, 1274126177) >>> 0;
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+}
+
+function ditherPick(a: RGB, b: RGB, t: number, x: number, y: number): RGB {
+  if (t <= 0) return a;
+  if (t >= 1) return b;
+  return t > bayerAt(x, y) ? b : a;
+}
+
+function sampleStops(stops: readonly RGB[], t: number, x: number, y: number): RGB {
+  const last = stops.length - 1;
+  const scaled = clamp(t, 0, 1) * last;
+  const idx = Math.min(last - 1, Math.floor(scaled));
+  return ditherPick(stops[idx], stops[idx + 1], scaled - idx, x, y);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Fast Reusable PixelBuffer (Virtual 480x270 -> Any Output Resolution)       */
+/* -------------------------------------------------------------------------- */
+
+class SceneBuffer {
+  readonly w: number;
+  readonly h: number;
+  readonly data: Uint8ClampedArray;
+  readonly sx: number;
+  readonly sy: number;
+
+  constructor(w: number, h: number, data?: Uint8ClampedArray) {
+    this.w = w;
+    this.h = h;
+    this.data = data ?? new Uint8ClampedArray(w * h * 4);
+    this.sx = w / VW;
+    this.sy = h / VH;
+  }
+
+  px(vx: number): number {
+    return Math.round(vx * this.sx);
+  }
+
+  py(vy: number): number {
+    return Math.round(vy * this.sy);
+  }
+
+  set(x: number, y: number, c: RGB): void {
+    const ix = x | 0;
+    const iy = y | 0;
+    if (ix < 0 || ix >= this.w || iy < 0 || iy >= this.h) return;
+    const i = (iy * this.w + ix) * 4;
+    this.data[i] = c[0];
+    this.data[i + 1] = c[1];
+    this.data[i + 2] = c[2];
+    this.data[i + 3] = 255;
+  }
+
+  get(x: number, y: number): RGB {
+    const ix = clamp(x | 0, 0, this.w - 1);
+    const iy = clamp(y | 0, 0, this.h - 1);
+    const i = (iy * this.w + ix) * 4;
+    return [this.data[i], this.data[i + 1], this.data[i + 2]];
+  }
+
+  blend(x: number, y: number, c: RGB, alpha: number): void {
+    const ix = x | 0;
+    const iy = y | 0;
+    if (ix < 0 || ix >= this.w || iy < 0 || iy >= this.h) return;
+    const a = clamp(alpha, 0, 1);
+    if (a <= 0.004) return;
+    const i = (iy * this.w + ix) * 4;
+    const inv = 1 - a;
+    this.data[i] = (this.data[i] * inv + c[0] * a) | 0;
+    this.data[i + 1] = (this.data[i + 1] * inv + c[1] * a) | 0;
+    this.data[i + 2] = (this.data[i + 2] * inv + c[2] * a) | 0;
+    this.data[i + 3] = 255;
+  }
+
+  addGlow(x: number, y: number, c: RGB, strength: number): void {
+    const ix = x | 0;
+    const iy = y | 0;
+    if (ix < 0 || ix >= this.w || iy < 0 || iy >= this.h) return;
+    const s = clamp(strength, 0, 1);
+    if (s <= 0.004) return;
+    const i = (iy * this.w + ix) * 4;
+    this.data[i] = Math.min(255, (this.data[i] + c[0] * s) | 0);
+    this.data[i + 1] = Math.min(255, (this.data[i + 1] + c[1] * s) | 0);
+    this.data[i + 2] = Math.min(255, (this.data[i + 2] + c[2] * s) | 0);
+    this.data[i + 3] = 255;
+  }
+
+  rect(x: number, y: number, w: number, h: number, c: RGB): void {
+    const x0 = Math.max(0, x | 0);
+    const y0 = Math.max(0, y | 0);
+    const x1 = Math.min(this.w, (x + w) | 0);
+    const y1 = Math.min(this.h, (y + h) | 0);
+    for (let py = y0; py < y1; py++) {
+      let i = (py * this.w + x0) * 4;
+      for (let px = x0; px < x1; px++) {
+        this.data[i] = c[0];
+        this.data[i + 1] = c[1];
+        this.data[i + 2] = c[2];
+        this.data[i + 3] = 255;
+        i += 4;
+      }
+    }
+  }
+
+  rectV(vx: number, vy: number, vw: number, vh: number, c: RGB): void {
+    this.rect(
+      Math.floor(vx * this.sx),
+      Math.floor(vy * this.sy),
+      Math.max(1, Math.round(vw * this.sx)),
+      Math.max(1, Math.round(vh * this.sy)),
+      c,
+    );
+  }
+
+  blendRect(x: number, y: number, w: number, h: number, c: RGB, alpha: number): void {
+    const x0 = Math.max(0, x | 0);
+    const y0 = Math.max(0, y | 0);
+    const x1 = Math.min(this.w, (x + w) | 0);
+    const y1 = Math.min(this.h, (y + h) | 0);
+    for (let py = y0; py < y1; py++) {
+      for (let px = x0; px < x1; px++) {
+        this.blend(px, py, c, alpha);
+      }
+    }
+  }
+
+  ditherRect(x: number, y: number, w: number, h: number, c: RGB, prob: number): void {
+    const x0 = Math.max(0, x | 0);
+    const y0 = Math.max(0, y | 0);
+    const x1 = Math.min(this.w, (x + w) | 0);
+    const y1 = Math.min(this.h, (y + h) | 0);
+    for (let py = y0; py < y1; py++) {
+      for (let px = x0; px < x1; px++) {
+        if (prob > bayerAt(px, py)) this.set(px, py, c);
+      }
+    }
+  }
+
+  circle(cx: number, cy: number, r: number, c: RGB): void {
+    if (r <= 0) return;
+    const r2 = r * r;
+    const x0 = Math.max(0, Math.floor(cx - r));
+    const x1 = Math.min(this.w - 1, Math.ceil(cx + r));
+    const y0 = Math.max(0, Math.floor(cy - r));
+    const y1 = Math.min(this.h - 1, Math.ceil(cy + r));
+    for (let py = y0; py <= y1; py++) {
+      const dy = py - cy;
+      for (let px = x0; px <= x1; px++) {
+        const dx = px - cx;
+        if (dx * dx + dy * dy <= r2) this.set(px, py, c);
+      }
+    }
+  }
+
+  ellipse(cx: number, cy: number, rx: number, ry: number, c: RGB): void {
+    if (rx <= 0 || ry <= 0) return;
+    const x0 = Math.max(0, Math.floor(cx - rx));
+    const x1 = Math.min(this.w - 1, Math.ceil(cx + rx));
+    const y0 = Math.max(0, Math.floor(cy - ry));
+    const y1 = Math.min(this.h - 1, Math.ceil(cy + ry));
+    const invRx2 = 1 / (rx * rx);
+    const invRy2 = 1 / (ry * ry);
+    for (let py = y0; py <= y1; py++) {
+      const dy = py - cy;
+      const dy2 = dy * dy * invRy2;
+      for (let px = x0; px <= x1; px++) {
+        const dx = px - cx;
+        if (dx * dx * invRx2 + dy2 <= 1) this.set(px, py, c);
+      }
+    }
+  }
+
+  ditherHalo(cx: number, cy: number, rx: number, ry: number, c: RGB, strength: number): void {
+    if (strength <= 0.02 || rx <= 0 || ry <= 0) return;
+    const x0 = Math.max(0, Math.floor(cx - rx));
+    const x1 = Math.min(this.w - 1, Math.ceil(cx + rx));
+    const y0 = Math.max(0, Math.floor(cy - ry));
+    const y1 = Math.min(this.h - 1, Math.ceil(cy + ry));
+    const invRx2 = 1 / (rx * rx);
+    const invRy2 = 1 / (ry * ry);
+    for (let py = y0; py <= y1; py++) {
+      const dy = py - cy;
+      const dy2 = dy * dy * invRy2;
+      for (let px = x0; px <= x1; px++) {
+        const dx = px - cx;
+        const d2 = dx * dx * invRx2 + dy2;
+        if (d2 <= 1) {
+          const falloff = 1 - Math.sqrt(d2);
+          const prob = falloff * falloff * strength;
+          if (prob > bayerAt(px, py)) {
+            this.blend(px, py, c, 0.22 + falloff * 0.42 * strength);
+          }
+        }
+      }
+    }
+  }
+
+  ditherEllipse(cx: number, cy: number, rx: number, ry: number, c: RGB, prob: number): void {
+    if (rx <= 0 || ry <= 0 || prob <= 0) return;
+    const x0 = Math.max(0, Math.floor(cx - rx));
+    const x1 = Math.min(this.w - 1, Math.ceil(cx + rx));
+    const y0 = Math.max(0, Math.floor(cy - ry));
+    const y1 = Math.min(this.h - 1, Math.ceil(cy + ry));
+    const invRx2 = 1 / (rx * rx);
+    const invRy2 = 1 / (ry * ry);
+    for (let py = y0; py <= y1; py++) {
+      const dy = py - cy;
+      const dy2 = dy * dy * invRy2;
+      for (let px = x0; px <= x1; px++) {
+        const dx = px - cx;
+        const d2 = dx * dx * invRx2 + dy2;
+        if (d2 <= 1) {
+          const edge = d2 > 0.55 ? (1 - d2) / 0.45 : 1;
+          if (prob * edge > bayerAt(px, py)) {
+            this.blend(px, py, c, 0.58 * prob + 0.22);
+          }
+        }
+      }
+    }
+  }
+
+  line(x0: number, y0: number, x1: number, y1: number, c: RGB, thickness = 1): void {
+    let ix0 = Math.round(x0);
+    let iy0 = Math.round(y0);
+    const ix1 = Math.round(x1);
+    const iy1 = Math.round(y1);
+    const dx = Math.abs(ix1 - ix0);
+    const dy = -Math.abs(iy1 - iy0);
+    const sx = ix0 < ix1 ? 1 : -1;
+    const sy = iy0 < iy1 ? 1 : -1;
+    let err = dx + dy;
+    const half = Math.floor(thickness / 2);
+    while (true) {
+      if (thickness <= 1) {
+        this.set(ix0, iy0, c);
+      } else {
+        this.rect(ix0 - half, iy0 - half, thickness, thickness, c);
+      }
+      if (ix0 === ix1 && iy0 === iy1) break;
+      const e2 = 2 * err;
+      if (e2 >= dy) {
+        err += dy;
+        ix0 += sx;
+      }
+      if (e2 <= dx) {
+        err += dx;
+        iy0 += sy;
+      }
+    }
+  }
+
+  blendLine(x0: number, y0: number, x1: number, y1: number, c: RGB, alpha: number): void {
+    let ix0 = Math.round(x0);
+    let iy0 = Math.round(y0);
+    const ix1 = Math.round(x1);
+    const iy1 = Math.round(y1);
+    const dx = Math.abs(ix1 - ix0);
+    const dy = -Math.abs(iy1 - iy0);
+    const sx = ix0 < ix1 ? 1 : -1;
+    const sy = iy0 < iy1 ? 1 : -1;
+    let err = dx + dy;
+    while (true) {
+      this.blend(ix0, iy0, c, alpha);
+      if (ix0 === ix1 && iy0 === iy1) break;
+      const e2 = 2 * err;
+      if (e2 >= dy) {
+        err += dy;
+        ix0 += sx;
+      }
+      if (e2 <= dx) {
+        err += dx;
+        iy0 += sy;
+      }
+    }
+  }
+
+  skyGradient(yEnd: number, stops: readonly RGB[]): void {
+    const maxY = Math.min(this.h, Math.max(1, yEnd | 0));
+    const denom = Math.max(1, maxY - 1);
+    for (let y = 0; y < maxY; y++) {
+      const t = y / denom;
+      for (let x = 0; x < this.w; x++) {
+        this.set(x, y, sampleStops(stops, t, x, y));
+      }
+    }
+  }
+
+  /** Flush buffer to a real Canvas2D context (putImageData) or RLE fillRect mock. */
+  flush(ctx: CanvasRenderingContext2D, cachedImageData?: ImageData | null): ImageData | null {
+    if (
+      typeof ctx.createImageData === "function" &&
+      typeof ctx.putImageData === "function"
+    ) {
+      const img =
+        cachedImageData &&
+        cachedImageData.width === this.w &&
+        cachedImageData.height === this.h
+          ? cachedImageData
+          : ctx.createImageData(this.w, this.h);
+      img.data.set(this.data);
+      ctx.putImageData(img, 0, 0);
+      return img;
+    }
+
+    // Fallback for test mocks (jsdom fake ctx with fillRect only)
+    for (let y = 0; y < this.h; y++) {
+      let x = 0;
+      const rowOffset = y * this.w * 4;
+      while (x < this.w) {
+        const i = rowOffset + x * 4;
+        const r = this.data[i];
+        const g = this.data[i + 1];
+        const b = this.data[i + 2];
+        let runEnd = x + 1;
+        while (runEnd < this.w) {
+          const j = rowOffset + runEnd * 4;
+          if (
+            this.data[j] !== r ||
+            this.data[j + 1] !== g ||
+            this.data[j + 2] !== b
+          ) {
+            break;
+          }
+          runEnd++;
+        }
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+        ctx.fillRect(x, y, runEnd - x, 1);
+        x = runEnd;
+      }
+    }
+    return null;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Continuous 24h Diurnal Color Ramp (Matched to PixelLivingCard)             */
+/* -------------------------------------------------------------------------- */
+
+interface DiurnalKeyframe {
+  hour: number;
+  sky: readonly [RGB, RGB, RGB, RGB];
+  sunTint: RGB;
+  ambientTint: RGB;
+  ambientStrength: number;
+  starAlpha: number;
+  lightGlow: number;
+  mistCol: RGB;
+}
+
+const DIURNAL_KEYFRAMES: readonly DiurnalKeyframe[] = [
+  {
+    hour: 0,
+    sky: [
+      hexToRgb("#0B1228"),
+      hexToRgb("#141E40"),
+      hexToRgb("#1E2C59"),
+      hexToRgb("#2A3B70"),
+    ],
+    sunTint: hexToRgb("#DCE8FF"),
+    ambientTint: hexToRgb("#101A3C"),
+    ambientStrength: 0.72,
+    starAlpha: 1,
+    lightGlow: 1,
+    mistCol: hexToRgb("#28396B"),
+  },
+  {
+    hour: 4.6,
+    sky: [
+      hexToRgb("#12193C"),
+      hexToRgb("#25275C"),
+      hexToRgb("#4E3A70"),
+      hexToRgb("#865682"),
+    ],
+    sunTint: hexToRgb("#FFCBA8"),
+    ambientTint: hexToRgb("#26224C"),
+    ambientStrength: 0.56,
+    starAlpha: 0.7,
+    lightGlow: 0.85,
+    mistCol: hexToRgb("#6A4C7C"),
+  },
+  {
+    // Exact PixelLivingCard Dawn palette: #E78DA5 -> #FCA3A4 -> #FDD2C7 -> #FEE2CE
+    hour: 6.2,
+    sky: [
+      hexToRgb("#E78DA5"),
+      hexToRgb("#FCA3A4"),
+      hexToRgb("#FDD2C7"),
+      hexToRgb("#FEE2CE"),
+    ],
+    sunTint: hexToRgb("#FFE6C2"),
+    ambientTint: hexToRgb("#F5A69E"),
+    ambientStrength: 0.22,
+    starAlpha: 0.14,
+    lightGlow: 0.38,
+    mistCol: hexToRgb("#FCE0D4"),
+  },
+  {
+    // Exact Morning Haze / Alpine Azure palette
+    hour: 10.2,
+    sky: [
+      hexToRgb("#4A8FD6"),
+      hexToRgb("#82C2F4"),
+      hexToRgb("#B7E3FB"),
+      hexToRgb("#E8F4FA"),
+    ],
+    sunTint: hexToRgb("#FFF6D6"),
+    ambientTint: hexToRgb("#CBE4FA"),
+    ambientStrength: 0.06,
+    starAlpha: 0,
+    lightGlow: 0,
+    mistCol: hexToRgb("#DDEEF9"),
+  },
+  {
+    hour: 13.0,
+    sky: [
+      hexToRgb("#327FD4"),
+      hexToRgb("#67B2F0"),
+      hexToRgb("#A4D8FA"),
+      hexToRgb("#E2F2FB"),
+    ],
+    sunTint: hexToRgb("#FFF9DF"),
+    ambientTint: hexToRgb("#FFFFFF"),
+    ambientStrength: 0,
+    starAlpha: 0,
+    lightGlow: 0,
+    mistCol: hexToRgb("#D9EEF9"),
+  },
+  {
+    hour: 15.8,
+    sky: [
+      hexToRgb("#3B78BC"),
+      hexToRgb("#6DA4DC"),
+      hexToRgb("#A9CBEB"),
+      hexToRgb("#EFE0C8"),
+    ],
+    sunTint: hexToRgb("#FFE59C"),
+    ambientTint: hexToRgb("#FAD2A6"),
+    ambientStrength: 0.14,
+    starAlpha: 0,
+    lightGlow: 0.12,
+    mistCol: hexToRgb("#EED8C2"),
+  },
+  {
+    // Golden Hour / Sunset palette
+    hour: 17.6,
+    sky: [
+      hexToRgb("#3D2B66"),
+      hexToRgb("#9C3E6B"),
+      hexToRgb("#EB6D4F"),
+      hexToRgb("#FFC26B"),
+    ],
+    sunTint: hexToRgb("#FFD166"),
+    ambientTint: hexToRgb("#DF6952"),
+    ambientStrength: 0.3,
+    starAlpha: 0.18,
+    lightGlow: 0.68,
+    mistCol: hexToRgb("#F3A07A"),
+  },
+  {
+    hour: 19.3,
+    sky: [
+      hexToRgb("#161942"),
+      hexToRgb("#352862"),
+      hexToRgb("#6D3B6C"),
+      hexToRgb("#BD6B70"),
+    ],
+    sunTint: hexToRgb("#FFA675"),
+    ambientTint: hexToRgb("#261D4A"),
+    ambientStrength: 0.56,
+    starAlpha: 0.68,
+    lightGlow: 0.94,
+    mistCol: hexToRgb("#5B3A69"),
+  },
+  {
+    hour: 22.0,
+    sky: [
+      hexToRgb("#0B1228"),
+      hexToRgb("#18254A"),
+      hexToRgb("#263868"),
+      hexToRgb("#354A82"),
+    ],
+    sunTint: hexToRgb("#DCE8FF"),
+    ambientTint: hexToRgb("#101A3C"),
+    ambientStrength: 0.72,
+    starAlpha: 1,
+    lightGlow: 1,
+    mistCol: hexToRgb("#2B3D6E"),
+  },
+  {
+    hour: 24,
+    sky: [
+      hexToRgb("#0B1228"),
+      hexToRgb("#141E40"),
+      hexToRgb("#1E2C59"),
+      hexToRgb("#2A3B70"),
+    ],
+    sunTint: hexToRgb("#DCE8FF"),
+    ambientTint: hexToRgb("#101A3C"),
+    ambientStrength: 0.72,
+    starAlpha: 1,
+    lightGlow: 1,
+    mistCol: hexToRgb("#28396B"),
+  },
+];
+
+interface DiurnalState {
+  hour: number;
+  sky: [RGB, RGB, RGB, RGB];
+  sunTint: RGB;
+  ambientTint: RGB;
+  ambientStrength: number;
+  starAlpha: number;
+  lightGlow: number;
+  mistCol: RGB;
+  dayFactor: number;
+  sunXNorm: number;
+  sunHeight: number;
+  isDay: boolean;
+  snowy: boolean;
+  sakuraTint: boolean;
+  isHeavyCloud: boolean;
+}
+
+function resolveDiurnalState(
+  hourInput: number | undefined,
+  timeOfDay: PixelTimeOfDay,
+  weather: PixelWeatherKind,
+  lightningFlash: number,
+): DiurnalState {
+  const baseHour =
+    hourInput !== undefined
+      ? wrapHour(hourInput)
+      : weather === "night"
+        ? 22.0
+        : TIME_TO_HOUR[timeOfDay];
+
+  let a = DIURNAL_KEYFRAMES[0];
+  let b = DIURNAL_KEYFRAMES[DIURNAL_KEYFRAMES.length - 1];
+  for (let i = 0; i < DIURNAL_KEYFRAMES.length - 1; i++) {
+    const k0 = DIURNAL_KEYFRAMES[i];
+    const k1 = DIURNAL_KEYFRAMES[i + 1];
+    if (baseHour >= k0.hour && baseHour <= k1.hour) {
+      a = k0;
+      b = k1;
+      break;
+    }
+  }
+
+  const t = smoothstep(0, 1, (baseHour - a.hour) / Math.max(0.0001, b.hour - a.hour));
+  const sky: [RGB, RGB, RGB, RGB] = [
+    mixRgb(a.sky[0], b.sky[0], t),
+    mixRgb(a.sky[1], b.sky[1], t),
+    mixRgb(a.sky[2], b.sky[2], t),
+    mixRgb(a.sky[3], b.sky[3], t),
+  ];
+  let sunTint = mixRgb(a.sunTint, b.sunTint, t);
+  let ambientTint = mixRgb(a.ambientTint, b.ambientTint, t);
+  let ambientStrength = lerp(a.ambientStrength, b.ambientStrength, t);
+  let starAlpha = lerp(a.starAlpha, b.starAlpha, t);
+  let lightGlow = lerp(a.lightGlow, b.lightGlow, t);
+  let mistCol = mixRgb(a.mistCol, b.mistCol, t);
+
   const snowy = weather === "snow";
   const sakuraTint = weather === "sakura";
+  const isHeavyCloud = weather === "rain" || weather === "storm";
 
-  if (isStorm) {
-    return {
-      sky: ["#0b0f1a", "#111827", "#192233", "#232e42", "#2f3b52", "#3e4c66"],
-      horizonGlow: "#4b5a75",
-      sun: "#64748b",
-      sunCore: "#94a3b8",
-      sunGlow: "#475569",
-      moon: "#94a3b8",
-      moonCrater: "#64748b",
-      cloudHighlight: "#465369",
-      cloudMain: "#2b3547",
-      cloudShade: "#1c2330",
-      cloudDeep: "#10141d",
-      mtnFar: "#1a2333",
-      mtnFarLit: "#28354d",
-      mtnMid: "#1e293b",
-      mtnNear: "#223045",
-      mtnMist: "#314159",
-      forestFar: "#152624",
-      hillBack: "#183027",
-      hillMid: "#1d3a2e",
-      hillFront: "#234536",
-      grassShade: "#193327",
-      grassHighlight: "#315c46",
-      grassBright: "#42785c",
-      path: "#595044",
-      pathLight: "#706556",
-      pathEdge: "#38322a",
-      trunk: "#38261b",
-      trunkLight: "#4f3728",
-      trunkDark: "#241710",
-      leafDeep: "#0f2119",
-      leafDark: "#162e23",
-      leafMid: "#1f4232",
-      leafLight: "#2c5944",
-      waterDeep: "#101d2e",
-      water: "#182b42",
-      waterHighlight: "#42638c",
-      waterFoam: "#94a3b8",
-      ambientWash: "rgba(15, 23, 42, 0.22)",
-      isNight: true,
-      lightsOn: true,
-      snowy: false,
-      sakuraTint: false,
-    };
+  if (sakuraTint && baseHour >= 6 && baseHour <= 17) {
+    // Soft blush spring horizon
+    sky[2] = mixRgb(sky[2], hexToRgb("#E4DCF7"), 0.42);
+    sky[3] = mixRgb(sky[3], hexToRgb("#FCE0EE"), 0.56);
+    mistCol = mixRgb(mistCol, hexToRgb("#F5D8E8"), 0.48);
   }
 
-  if (isNight) {
-    return {
-      sky: ["#060918", "#0c122e", "#141d45", "#1f2b5e", "#2b3b78", "#3b4e91"],
-      horizonGlow: "#46599c",
-      sun: "#fef3c7",
-      sunCore: "#fffef0",
-      sunGlow: "#fde68a",
-      moon: "#fef9c3",
-      moonCrater: "#cbd5b5",
-      cloudHighlight: "#5263a3",
-      cloudMain: "#324075",
-      cloudShade: "#222d57",
-      cloudDeep: "#151c38",
-      mtnFar: "#151d40",
-      mtnFarLit: "#29376e",
-      mtnMid: "#1c264f",
-      mtnNear: "#212e5c",
-      mtnMist: "#31427d",
-      forestFar: "#11242b",
-      hillBack: snowy ? "#7c91b0" : "#16302c",
-      hillMid: snowy ? "#96abc7" : "#1e3d35",
-      hillFront: snowy ? "#b8c9de" : "#254a3e",
-      grassShade: snowy ? "#9db1c9" : "#1b382f",
-      grassHighlight: snowy ? "#d8e6f5" : "#366b56",
-      grassBright: snowy ? "#f8fafc" : "#4b8c71",
-      path: snowy ? "#8f9fb5" : "#5e534a",
-      pathLight: snowy ? "#b3c3d9" : "#7a6d61",
-      pathEdge: snowy ? "#617087" : "#3b332d",
-      trunk: "#38251a",
-      trunkLight: "#523828",
-      trunkDark: "#21150f",
-      leafDeep: snowy ? "#384e63" : "#0e241e",
-      leafDark: snowy ? "#486078" : "#14332a",
-      leafMid: snowy ? "#8ea2bd" : "#1c4538",
-      leafLight: snowy ? "#cbd5e1" : "#29614f",
-      waterDeep: "#0b1833",
-      water: "#13274f",
-      waterHighlight: "#5a80bd",
-      waterFoam: "#cbd5e1",
-      ambientWash: "rgba(9, 14, 38, 0.14)",
-      isNight: true,
-      lightsOn: true,
-      snowy,
-      sakuraTint,
-    };
+  if (weather === "rain") {
+    const rainTone: RGB = [66, 86, 118];
+    for (let i = 0; i < 4; i++) {
+      sky[i] = mixRgb(sky[i], scaleRgb(rainTone, 0.36 + 0.78 * rgbLuminance(sky[i])), 0.62);
+    }
+    mistCol = mixRgb(mistCol, [118, 138, 166], 0.55);
+    starAlpha *= 0.08;
+    ambientTint = mixRgb(ambientTint, [34, 48, 76], 0.5);
+    ambientStrength = Math.min(0.84, ambientStrength + 0.24);
+    lightGlow = Math.min(1, lightGlow + 0.42);
+  } else if (weather === "storm") {
+    const stormTone: RGB = [30, 42, 68];
+    for (let i = 0; i < 4; i++) {
+      sky[i] = mixRgb(sky[i], scaleRgb(stormTone, 0.38 + 0.62 * rgbLuminance(sky[i])), 0.78);
+    }
+    mistCol = mixRgb(mistCol, [62, 76, 106], 0.68);
+    starAlpha = 0;
+    ambientTint = [18, 24, 46];
+    ambientStrength = Math.min(0.9, ambientStrength + 0.38);
+    lightGlow = Math.min(1, lightGlow + 0.65);
+    sunTint = mixRgb(sunTint, [162, 186, 224], 0.6);
+  } else if (weather === "snow") {
+    const snowTone: RGB = [196, 214, 236];
+    for (let i = 0; i < 4; i++) {
+      sky[i] = mixRgb(sky[i], scaleRgb(snowTone, 0.34 + 0.76 * rgbLuminance(sky[i])), 0.42);
+    }
+    mistCol = mixRgb(mistCol, [224, 236, 248], 0.5);
+    starAlpha *= 0.42;
+    lightGlow = Math.min(1, lightGlow + 0.24);
   }
 
-  if (isRain) {
-    return {
-      sky: ["#2b3647", "#3a485c", "#4c5c73", "#60728a", "#7689a1", "#8ea1b8"],
-      horizonGlow: "#a4b6cc",
-      sun: "#cbd5e1",
-      sunCore: "#f1f5f9",
-      sunGlow: "#94a3b8",
-      moon: "#e2e8f0",
-      moonCrater: "#94a3b8",
-      cloudHighlight: "#7e8fa3",
-      cloudMain: "#526073",
-      cloudShade: "#3d4a5c",
-      cloudDeep: "#293340",
-      mtnFar: "#384759",
-      mtnFarLit: "#50647d",
-      mtnMid: "#415266",
-      mtnNear: "#4a5e73",
-      mtnMist: "#6a7d94",
-      forestFar: "#27473c",
-      hillBack: "#2c543e",
-      hillMid: "#366348",
-      hillFront: "#417553",
-      grassShade: "#2f573d",
-      grassHighlight: "#558f67",
-      grassBright: "#6ea87e",
-      path: "#7a6d5d",
-      pathLight: "#998a77",
-      pathEdge: "#4f463a",
-      trunk: "#4d3524",
-      trunkLight: "#694a33",
-      trunkDark: "#332216",
-      leafDeep: "#1b3b29",
-      leafDark: "#244d36",
-      leafMid: "#2f6145",
-      leafLight: "#3f7d58",
-      waterDeep: "#1f374d",
-      water: "#2d4c66",
-      waterHighlight: "#769cb8",
-      waterFoam: "#dbeafe",
-      ambientWash: "rgba(30, 41, 59, 0.12)",
-      isNight: false,
-      lightsOn: true,
-      snowy: false,
-      sakuraTint: false,
-    };
+  if (lightningFlash > 0.01) {
+    const flash: RGB = [232, 242, 255];
+    for (let i = 0; i < 4; i++) sky[i] = mixRgb(sky[i], flash, lightningFlash * 0.62);
+    mistCol = mixRgb(mistCol, flash, lightningFlash * 0.45);
   }
 
-  if (timeOfDay === "dawn") {
-    return {
-      sky: ["#2c3063", "#584880", "#9c6282", "#d9827b", "#f0a98d", "#fcd7b6"],
-      horizonGlow: "#ffebd1",
-      sun: "#ffe49e",
-      sunCore: "#fffbe8",
-      sunGlow: "#ffb47d",
-      moon: "#fff7db",
-      moonCrater: "#e6d8ad",
-      cloudHighlight: "#fff0e6",
-      cloudMain: "#ffd2c4",
-      cloudShade: "#d99397",
-      cloudDeep: "#a36578",
-      mtnFar: "#594775",
-      mtnFarLit: "#9e738c",
-      mtnMid: "#69517a",
-      mtnNear: "#755a7d",
-      mtnMist: "#c4949e",
-      forestFar: "#385249",
-      hillBack: snowy ? "#bec8de" : "#3f6948",
-      hillMid: snowy ? "#d6deed" : "#4f7d52",
-      hillFront: snowy ? "#eaeff7" : "#62945e",
-      grassShade: snowy ? "#c7cfe0" : "#477045",
-      grassHighlight: snowy ? "#ffffff" : "#87b874",
-      grassBright: snowy ? "#fff5ed" : "#b0d98f",
-      path: snowy ? "#cad2e0" : "#ba9b77",
-      pathLight: snowy ? "#ebeef5" : "#debf99",
-      pathEdge: snowy ? "#9aa7bd" : "#856a4d",
-      trunk: "#5c3b28",
-      trunkLight: "#80543a",
-      trunkDark: "#3b2417",
-      leafDeep: snowy ? "#667891" : "#22472f",
-      leafDark: snowy ? "#7e90a8" : "#2f5e3e",
-      leafMid: snowy ? "#bdcadc" : "#437a4e",
-      leafLight: snowy ? "#eef2f9" : "#65a366",
-      waterDeep: "#3f4f78",
-      water: "#576996",
-      waterHighlight: "#ffccb0",
-      waterFoam: "#fff0e6",
-      ambientWash: "rgba(255, 190, 155, 0.06)",
-      isNight: false,
-      lightsOn: false,
-      snowy,
-      sakuraTint,
-    };
-  }
+  const sunrise = 5.4;
+  const sunset = 19.0;
+  const isDay = baseHour >= sunrise && baseHour <= sunset;
+  const sunProgress = isDay ? (baseHour - sunrise) / (sunset - sunrise) : 0;
+  const sunHeight = isDay ? Math.sin(sunProgress * Math.PI) : 0;
+  const sunXNorm = isDay ? sunProgress * 2 - 1 : 0;
+  const dayFactor = smoothstep(4.8, 7.6, baseHour) * (1 - smoothstep(17.5, 20.2, baseHour));
 
-  if (timeOfDay === "sunset") {
-    return {
-      sky: ["#1e1942", "#472557", "#87335e", "#c9504d", "#eb7e4d", "#f9b45c"],
-      horizonGlow: "#ffe08c",
-      sun: "#fff09c",
-      sunCore: "#ffffeb",
-      sunGlow: "#ff924c",
-      moon: "#fef3c7",
-      moonCrater: "#e0cf99",
-      cloudHighlight: "#ffe6a6",
-      cloudMain: "#ffc080",
-      cloudShade: "#cc665c",
-      cloudDeep: "#7d384c",
-      mtnFar: "#42274d",
-      mtnFarLit: "#8c4654",
-      mtnMid: "#572f52",
-      mtnNear: "#663752",
-      mtnMist: "#b3625e",
-      forestFar: "#2b3b2d",
-      hillBack: snowy ? "#c2adc4" : "#345435",
-      hillMid: snowy ? "#d9c5d6" : "#43693e",
-      hillFront: snowy ? "#eddce6" : "#567d46",
-      grassShade: snowy ? "#bfa8bf" : "#3a5932",
-      grassHighlight: snowy ? "#fff0f2" : "#87ab57",
-      grassBright: snowy ? "#fff6cc" : "#b8cc68",
-      path: snowy ? "#ccbcc7" : "#a87e5b",
-      pathLight: snowy ? "#ebdae3" : "#d1a375",
-      pathEdge: snowy ? "#967e8f" : "#6e4e35",
-      trunk: "#4a2e1f",
-      trunkLight: "#70452d",
-      trunkDark: "#2e1b11",
-      leafDeep: snowy ? "#665973" : "#1c3624",
-      leafDark: snowy ? "#7a6d85" : "#27472f",
-      leafMid: snowy ? "#c4b0c7" : "#3c663b",
-      leafLight: snowy ? "#f2dce0" : "#698f4a",
-      waterDeep: "#36254d",
-      water: "#523a69",
-      waterHighlight: "#ffba66",
-      waterFoam: "#ffe9cc",
-      ambientWash: "rgba(255, 128, 72, 0.08)",
-      isNight: false,
-      lightsOn: true,
-      snowy,
-      sakuraTint,
-    };
-  }
-
-  if (sakuraTint) {
-    return {
-      sky: ["#479be0", "#69b4ed", "#8ecaf5", "#b6dcf9", "#e0e6f7", "#fce3f0"],
-      horizonGlow: "#fff0f7",
-      sun: "#fff4c2",
-      sunCore: "#ffffff",
-      sunGlow: "#ffd6e7",
-      moon: "#fef9c3",
-      moonCrater: "#e6dba8",
-      cloudHighlight: "#ffffff",
-      cloudMain: "#fff2f8",
-      cloudShade: "#e8bfd3",
-      cloudDeep: "#c79ab3",
-      mtnFar: "#7289b8",
-      mtnFarLit: "#b0c0e0",
-      mtnMid: "#8298c2",
-      mtnNear: "#92a7cc",
-      mtnMist: "#dbe2f5",
-      forestFar: "#528c61",
-      hillBack: "#529e5a",
-      hillMid: "#65b066",
-      hillFront: "#7bc274",
-      grassShade: "#549956",
-      grassHighlight: "#a1de90",
-      grassBright: "#c8f0b1",
-      path: "#e3c9b3",
-      pathLight: "#f5e3d3",
-      pathEdge: "#bd9c82",
-      trunk: "#5c3c2e",
-      trunkLight: "#805745",
-      trunkDark: "#3b251c",
-      leafDeep: "#b54b76",
-      leafDark: "#d46a92",
-      leafMid: "#ed91b4",
-      leafLight: "#fac2d7",
-      waterDeep: "#3f7eb8",
-      water: "#5a9bd4",
-      waterHighlight: "#fce7f3",
-      waterFoam: "#fff7fb",
-      ambientWash: "rgba(255, 200, 224, 0.06)",
-      isNight: false,
-      lightsOn: false,
-      snowy: false,
-      sakuraTint: true,
-    };
-  }
-
-  if (snowy) {
-    return {
-      sky: ["#5e8ab5", "#76a0c7", "#91b5d6", "#aecae3", "#c8dcef", "#e3eef7"],
-      horizonGlow: "#f5fafe",
-      sun: "#fffbeb",
-      sunCore: "#ffffff",
-      sunGlow: "#e0f2fe",
-      moon: "#f8fafc",
-      moonCrater: "#cbd5e1",
-      cloudHighlight: "#ffffff",
-      cloudMain: "#f1f5f9",
-      cloudShade: "#cbd5e1",
-      cloudDeep: "#9fb0c4",
-      mtnFar: "#7f9bb8",
-      mtnFarLit: "#b8cde0",
-      mtnMid: "#91adc7",
-      mtnNear: "#a5bdd1",
-      mtnMist: "#dbe9f5",
-      forestFar: "#486b73",
-      hillBack: "#bcd0e3",
-      hillMid: "#cfe0f0",
-      hillFront: "#e4eef7",
-      grassShade: "#b3c7db",
-      grassHighlight: "#f5f9fc",
-      grassBright: "#ffffff",
-      path: "#b8c7d9",
-      pathLight: "#d8e3f0",
-      pathEdge: "#8499b0",
-      trunk: "#594336",
-      trunkLight: "#785d4d",
-      trunkDark: "#382920",
-      leafDeep: "#324c54",
-      leafDark: "#456870",
-      leafMid: "#89a8b8",
-      leafLight: "#eef5fa",
-      waterDeep: "#4d769c",
-      water: "#6b93b8",
-      waterHighlight: "#e2effa",
-      waterFoam: "#ffffff",
-      ambientWash: "rgba(224, 242, 254, 0.05)",
-      isNight: false,
-      lightsOn: false,
-      snowy: true,
-      sakuraTint: false,
-    };
-  }
-
-  // Default bright sunny day
   return {
-    sky: ["#1f71cc", "#338ce0", "#4da6eb", "#73c0f5", "#9cd8fa", "#cef0ff"],
-    horizonGlow: "#eaf9ff",
-    sun: "#ffe45e",
-    sunCore: "#fffff0",
-    sunGlow: "#ffc43d",
-    moon: "#fef9c3",
-    moonCrater: "#e6dba8",
-    cloudHighlight: "#ffffff",
-    cloudMain: "#f5fbff",
-    cloudShade: "#cde3f5",
-    cloudDeep: "#9abdd9",
-    mtnFar: "#5983b0",
-    mtnFarLit: "#8cb3d9",
-    mtnMid: "#4d78a3",
-    mtnNear: "#416c94",
-    mtnMist: "#b5dcf5",
-    forestFar: "#2f7848",
-    hillBack: "#3d8c45",
-    hillMid: "#4fa34d",
-    hillFront: "#60ba50",
-    grassShade: "#43943c",
-    grassHighlight: "#89d463",
-    grassBright: "#b4ed7e",
-    path: "#d9b98b",
-    pathLight: "#f0d7ae",
-    pathEdge: "#a88558",
-    trunk: "#6b4226",
-    trunkLight: "#915d39",
-    trunkDark: "#452916",
-    leafDeep: "#1e5227",
-    leafDark: "#2d7536",
-    leafMid: "#3e9440",
-    leafLight: "#65c255",
-    waterDeep: "#1d66a8",
-    water: "#2d85cc",
-    waterHighlight: "#9ed8ff",
-    waterFoam: "#eef9ff",
-    ambientWash: null,
-    isNight: false,
-    lightsOn: false,
-    snowy: false,
-    sakuraTint: false,
+    hour: baseHour,
+    sky,
+    sunTint,
+    ambientTint,
+    ambientStrength,
+    starAlpha,
+    lightGlow,
+    mistCol,
+    dayFactor,
+    sunXNorm,
+    sunHeight,
+    isDay,
+    snowy,
+    sakuraTint,
+    isHeavyCloud,
   };
 }
 
-function getFallbackBackground(timeOfDay: PixelTimeOfDay, weather: PixelWeatherKind): string {
-  const p = getPalette(timeOfDay, weather);
-  return `linear-gradient(to bottom, ${p.sky[0]} 0%, ${p.sky[2]} 36%, ${p.sky[4]} 62%, ${p.sky[5]} 72%, ${p.hillFront} 72%, ${p.hillBack} 100%)`;
+function shade(base: RGB, d: DiurnalState, strength = 0.7): RGB {
+  return mixRgb(base, d.ambientTint, d.ambientStrength * strength);
 }
 
-// Deterministic pseudo-random helper for stable pixel layouts
-function hash(n: number): number {
-  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
-  return x - Math.floor(x);
+function getFallbackBackground(
+  hourInput: number | undefined,
+  timeOfDay: PixelTimeOfDay,
+  weather: PixelWeatherKind,
+): string {
+  const d = resolveDiurnalState(hourInput, timeOfDay, weather, 0);
+  return `linear-gradient(to bottom, ${rgbToHex(d.sky[0])} 0%, ${rgbToHex(d.sky[1])} 28%, ${rgbToHex(d.sky[2])} 52%, ${rgbToHex(d.sky[3])} 64%, ${rgbToHex(shade([74, 122, 76], d, 0.7))} 64%, ${rgbToHex(shade([44, 84, 56], d, 0.8))} 100%)`;
 }
 
-function px(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  color: string,
-) {
-  ctx.fillStyle = color;
-  ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
-}
+/* -------------------------------------------------------------------------- */
+/* Shared Atmospheric Drawing Primitives                                      */
+/* -------------------------------------------------------------------------- */
 
-function drawCircle(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  r: number,
-  color: string,
-) {
-  ctx.fillStyle = color;
-  const rr = r * r;
-  for (let dy = -Math.ceil(r); dy <= Math.ceil(r); dy++) {
-    const rem = rr - dy * dy;
-    if (rem < 0) continue;
-    const hw = Math.floor(Math.sqrt(rem));
-    ctx.fillRect(Math.round(cx - hw), Math.round(cy + dy), hw * 2 + 1, 1);
-  }
-}
+function drawStarsAndMilkyWay(
+  buf: SceneBuffer,
+  maxY: number,
+  starAlpha: number,
+  timeSec: number,
+  withMilkyWay: boolean,
+): void {
+  if (starAlpha <= 0.03) return;
+  const s = buf.sx;
 
-function drawSky(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  p: Palette,
-  detail: 1 | 2 | 3,
-) {
-  const skyH = Math.round(h * 0.72);
-
-  if (detail === 1) {
-    // Classic 8-bit NES sky: 4 flat bands + checkerboard edge
-    const cols = [p.sky[0], p.sky[2], p.sky[4], p.sky[5]];
-    const stops = [0, 0.25, 0.5, 0.76, 1];
-    for (let i = 0; i < 4; i++) {
-      const y0 = Math.round(skyH * stops[i]);
-      const y1 = Math.round(skyH * stops[i + 1]);
-      px(ctx, 0, y0, w, y1 - y0, cols[i]);
-      if (i < 3) {
-        ctx.fillStyle = cols[i + 1];
-        for (let x = 0; x < w; x += 2) {
-          ctx.fillRect(x, y1 - 1, 1, 1);
-        }
-        ctx.fillStyle = cols[i];
-        for (let x = 1; x < w; x += 2) {
-          ctx.fillRect(x, y1, 1, 1);
+  if (withMilkyWay) {
+    for (let y = 0; y < maxY; y++) {
+      const bandCenter = buf.w * 0.24 + y * 0.82 + Math.sin(y * 0.032) * buf.w * 0.04;
+      for (let x = 0; x < buf.w; x++) {
+        const dist = Math.abs(x - bandCenter) / (buf.w * 0.2);
+        if (dist > 1) continue;
+        const density = (1 - dist * dist) * starAlpha * 0.36;
+        if (density > bayerAt(x, y)) {
+          const n = hash2(x >> 1, y >> 1, 77);
+          const col: RGB =
+            n > 0.7 ? [178, 164, 245] : n > 0.4 ? [132, 160, 232] : [92, 118, 198];
+          buf.blend(x, y, col, 0.34 + n * 0.24);
         }
       }
     }
-    return;
   }
 
-  if (detail === 2) {
-    // 16-bit SNES sky: 5 bands with Bayer 4x4 ordered dither transitions
-    const cols = [p.sky[0], p.sky[1], p.sky[2], p.sky[4], p.sky[5]];
-    const bandH = Math.ceil(skyH / cols.length);
-    for (let i = 0; i < cols.length; i++) {
-      const y0 = i * bandH;
-      const bh = i === cols.length - 1 ? skyH - y0 : bandH;
-      px(ctx, 0, y0, w, bh, cols[i]);
-      if (i < cols.length - 1) {
-        const transY = y0 + bh - 6;
-        drawDitherBand(ctx, 0, transY, w, 3, cols[i], cols[i + 1], 0.32);
-        drawDitherBand(ctx, 0, transY + 3, w, 3, cols[i], cols[i + 1], 0.68);
-      }
-    }
-    return;
-  }
-
-  // 32-bit HD-2D sky: 6 rich tonal bands with smooth multi-step Bayer 4x4 dithering
-  const stops = [0, 0.16, 0.33, 0.51, 0.69, 0.85, 1];
-  for (let i = 0; i < 6; i++) {
-    const y0 = Math.round(skyH * stops[i]);
-    const y1 = Math.round(skyH * stops[i + 1]);
-    px(ctx, 0, y0, w, y1 - y0, p.sky[i]);
-    if (i < 5) {
-      const dH = 12;
-      const startY = Math.max(y0, y1 - dH);
-      drawDitherBand(ctx, 0, startY, w, 3, p.sky[i], p.sky[i + 1], 0.18);
-      drawDitherBand(ctx, 0, startY + 3, w, 3, p.sky[i], p.sky[i + 1], 0.38);
-      drawDitherBand(ctx, 0, startY + 6, w, 3, p.sky[i], p.sky[i + 1], 0.62);
-      drawDitherBand(ctx, 0, startY + 9, w, 3, p.sky[i], p.sky[i + 1], 0.84);
-    }
-  }
-  // Subtle glowing horizon strip
-  drawDitherBand(ctx, 0, skyH - 14, w, 6, p.sky[5], p.horizonGlow, 0.35);
-  drawDitherBand(ctx, 0, skyH - 8, w, 8, p.sky[5], p.horizonGlow, 0.72);
-}
-
-function drawStars(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  tick: number,
-  p: Palette,
-  detail: 1 | 2 | 3,
-) {
-  if (!p.isNight) return;
-  const maxY = Math.round(h * 0.58);
-
-  // 32-bit diagonal Milky Way nebula band
-  if (detail === 3) {
-    for (let x = 0; x < w; x += 6) {
-      const ny = Math.round(h * 0.08 + (x / w) * h * 0.38 + Math.sin(x * 0.025) * 10);
-      const bandW = 24 + Math.round(Math.sin(x * 0.04) * 8);
-      px(ctx, x, ny - bandW / 2, 6, bandW, "rgba(129, 140, 248, 0.06)");
-      px(ctx, x, ny - bandW / 4, 6, bandW / 2, "rgba(196, 181, 253, 0.08)");
-      if (hash(x * 1.9) > 0.3) {
-        px(ctx, x + 2, ny + Math.round((hash(x * 3.3) - 0.5) * 18), 1, 1, "rgba(224, 231, 255, 0.45)");
-      }
-    }
-  } else if (detail === 2) {
-    for (let x = 0; x < w; x += 8) {
-      const ny = Math.round(h * 0.12 + (x / w) * h * 0.34);
-      px(ctx, x, ny - 8, 8, 16, "rgba(129, 140, 248, 0.05)");
-    }
-  }
-
-  const count = detail === 1 ? 26 : detail === 2 ? 68 : 135;
+  const count = Math.floor((buf.w * maxY) / (buf.w >= 400 ? 420 : 280));
   for (let i = 0; i < count; i++) {
-    const sx = Math.floor(hash(i * 3.1) * w);
-    const sy = Math.floor(hash(i * 7.3) * maxY);
-    const phase = Math.floor(tick / (detail === 3 ? 12 : 14) + i * 2) % 6;
-    if (phase === 0) continue;
-
-    const isHero = i % (detail === 3 ? 7 : 6) === 0;
-    const bright = isHero && (phase === 2 || phase === 3);
-    const col = bright
-      ? "#ffffff"
-      : i % 4 === 0
-        ? "#fde68a"
-        : i % 3 === 0
-          ? "#cbd5e1"
-          : "#93c5fd";
-
-    px(ctx, sx, sy, 1, 1, col);
-    if (detail >= 2 && bright) {
-      px(ctx, sx - 1, sy, 1, 1, "#93c5fd");
-      px(ctx, sx + 1, sy, 1, 1, "#93c5fd");
-      px(ctx, sx, sy - 1, 1, 1, "#93c5fd");
-      px(ctx, sx, sy + 1, 1, 1, "#93c5fd");
-    }
-    if (detail === 3 && i % 19 === 0 && (phase === 2 || phase === 3)) {
-      px(ctx, sx - 2, sy, 5, 1, "rgba(147, 197, 253, 0.45)");
-      px(ctx, sx, sy - 2, 1, 5, "rgba(147, 197, 253, 0.45)");
-      px(ctx, sx, sy, 1, 1, "#ffffff");
+    const sx = Math.floor(hash2(i, 1, 31) * buf.w);
+    const sy = Math.floor(hash2(i, 2, 31) * maxY);
+    const phase = hash2(i, 3, 31) * Math.PI * 2;
+    const twinkle = 0.55 + 0.45 * Math.sin(timeSec * (1.5 + hash2(i, 4, 31) * 2.4) + phase);
+    const a = starAlpha * twinkle;
+    if (a < 0.14) continue;
+    const tint = hash2(i, 5, 31);
+    const col: RGB =
+      tint > 0.82 ? [255, 240, 200] : tint > 0.55 ? [196, 224, 255] : [255, 255, 255];
+    buf.blend(sx, sy, col, a);
+    if (i % 15 === 0 && a > 0.62 && buf.w >= 260) {
+      buf.blend(sx - 1, sy, col, a * 0.52);
+      buf.blend(sx + 1, sy, col, a * 0.52);
+      buf.blend(sx, sy - 1, col, a * 0.52);
+      buf.blend(sx, sy + 1, col, a * 0.52);
     }
   }
 
-  // Shooting star with tapered luminous tail
-  const cycle = tick % (detail === 3 ? 150 : 180);
-  if (cycle >= 18 && cycle < 44) {
-    const progress = cycle - 18;
-    const spd = detail * 2.6;
-    const headX = Math.round(w * 0.86 - progress * spd);
-    const headY = Math.round(h * 0.08 + progress * spd * 0.36);
-    const tailLen = detail === 1 ? 6 : detail === 2 ? 11 : 18;
-    for (let t = 0; t < tailLen; t++) {
-      const tx = headX + t * (detail === 1 ? 2 : 1.5);
-      const ty = headY - t * (detail === 1 ? 0.7 : 0.55);
-      const col =
-        t === 0
-          ? "#ffffff"
-          : t < tailLen * 0.25
-            ? "#fef08a"
-            : t < tailLen * 0.6
-              ? "#93c5fd"
-              : "rgba(96, 165, 250, 0.38)";
-      const sz = t === 0 && detail === 3 ? 2 : 1;
-      px(ctx, tx, ty, sz, sz, col);
+  // Occasional shooting star arc
+  const cycle = timeSec % 9.5;
+  if (starAlpha > 0.55 && cycle > 1.2 && cycle < 2.2) {
+    const p = cycle - 1.2;
+    const hx = buf.w * 0.82 - p * 120 * s;
+    const hy = buf.h * 0.08 + p * 42 * s;
+    const len = Math.round(28 * s);
+    for (let k = 0; k < len; k++) {
+      const f = 1 - k / len;
+      buf.blend(hx + k, hy - k * 0.35, k < 4 ? [255, 255, 242] : [164, 204, 255], f * starAlpha * 0.9);
     }
   }
 }
 
 function drawCelestial(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  p: Palette,
-  timeOfDay: PixelTimeOfDay,
-  weather: PixelWeatherKind,
-  tick: number,
-  detail: 1 | 2 | 3,
-) {
-  if (weather === "storm") return;
+  buf: SceneBuffer,
+  d: DiurnalState,
+  horizonY: number,
+  timeSec: number,
+  sunXOverride?: number,
+): { cx: number; cy: number; isSun: boolean } {
+  const s = buf.sx;
+  const rx = Math.max(5, Math.round(14 * s));
 
-  if (p.isNight) {
-    const mx = Math.round(w * 0.78);
-    const my = Math.round(h * 0.2);
+  if (d.isDay || (d.hour > 4.9 && d.hour < 5.4) || (d.hour > 19.0 && d.hour < 19.6)) {
+    const p = clamp((d.hour - 5.0) / 14.4, 0, 1);
+    const cx = sunXOverride !== undefined ? sunXOverride : buf.w * (0.14 + p * 0.72);
+    const cy = horizonY - Math.sin(p * Math.PI) * (horizonY * 0.62) - Math.round(4 * s);
 
-    if (detail === 1) {
-      px(ctx, mx - 5, my - 3, 11, 7, "rgba(254, 249, 195, 0.14)");
-      px(ctx, mx - 3, my - 4, 7, 9, p.moon);
-      px(ctx, mx - 4, my - 3, 9, 7, p.moon);
-      px(ctx, mx, my - 4, 6, 7, p.sky[1]);
-      return;
-    }
+    // Bayer dithered atmospheric solar halo
+    buf.ditherHalo(cx, cy, rx * 3.8, rx * 3.8, d.sunTint, d.isHeavyCloud ? 0.25 : 0.72);
 
-    const r = detail === 2 ? 9 : 15;
-    // Stepped concentric moonlight halo
-    drawCircle(ctx, mx, my, r + 8 * detail * 0.6, "rgba(254, 249, 195, 0.06)");
-    drawCircle(ctx, mx, my, r + 4 * detail * 0.6, "rgba(254, 249, 195, 0.11)");
-    drawCircle(ctx, mx, my, r + 2, "rgba(254, 249, 195, 0.18)");
-    drawCircle(ctx, mx, my, r, p.moon);
-
-    if (detail === 3) {
-      // Shaded hemisphere & crater detail (full luminous pixel moon!)
-      drawCircle(ctx, mx + 2, my + 2, r - 2, "rgba(203, 213, 195, 0.35)");
-      drawCircle(ctx, mx - 2, my - 2, r - 3, p.moon);
-      // Craters / maria
-      drawCircle(ctx, mx - 5, my - 3, 3, p.moonCrater);
-      drawCircle(ctx, mx + 3, my - 4, 2, p.moonCrater);
-      drawCircle(ctx, mx + 2, my + 5, 3, p.moonCrater);
-      drawCircle(ctx, mx - 3, my + 6, 2, p.moonCrater);
-      drawCircle(ctx, mx - 7, my + 2, 1.5, p.moonCrater);
-      // Bright crescent rim highlight
-      drawCircle(ctx, mx - 6, my - 6, 2, "#ffffff");
-      px(ctx, mx - 9, my - 8, 2, 2, "#ffffff");
-      // Tiny rim highlight arc
-      for (let i = 0; i < 6; i++) {
-        px(ctx, mx - r + 2 + i, my - Math.round(r * 0.55) - i, 1, 1, "#ffffff");
-      }
-    } else {
-      // 16-bit crater crescent
-      drawCircle(ctx, mx + 3, my - 1, r - 1, p.sky[1]);
-      px(ctx, mx - 4, my - 2, 2, 2, p.moonCrater);
-      px(ctx, mx - 2, my + 3, 2, 1, p.moonCrater);
-    }
-    return;
-  }
-
-  const sunX = Math.round(
-    w * (timeOfDay === "dawn" ? 0.22 : timeOfDay === "sunset" ? 0.74 : 0.78),
-  );
-  const sunY = Math.round(
-    h * (timeOfDay === "dawn" || timeOfDay === "sunset" ? 0.44 : 0.2),
-  );
-  const r = (weather === "rain" ? 4 : 6) * (detail === 1 ? 1 : detail === 2 ? 1.8 : 2.6);
-
-  if (detail === 1) {
-    if (weather === "sunny") {
-      const pulse = Math.sin(tick * 0.08) > 0 ? 1 : 0;
-      const dirs = [
-        [0, -1], [1, 0], [0, 1], [-1, 0],
-        [1, -1], [1, 1], [-1, 1], [-1, -1],
-      ];
-      for (let i = 0; i < dirs.length; i++) {
-        const [dx, dy] = dirs[i];
-        const dist = (i % 2 === 0 ? 8 : 6) + ((i + pulse) % 2);
-        px(ctx, sunX + dx * dist, sunY + dy * dist, 2, 2, p.sunGlow);
+    // Diagonal golden-hour god rays sweeping gently
+    if (d.sunHeight < 0.58 && !d.isHeavyCloud) {
+      const rayStrength = (1 - d.sunHeight / 0.58) * 0.22;
+      for (let i = 0; i < 4; i++) {
+        const ang = 0.25 + i * 0.14 + Math.sin(timeSec * 0.25 + i) * 0.02;
+        const dx = cx > buf.w * 0.5 ? -Math.cos(ang) : Math.cos(ang);
+        const dy = Math.sin(ang);
+        const len = buf.w * 0.45;
+        for (let step = 12; step < len; step += 2) {
+          const px = cx + dx * step;
+          const py = cy + dy * step;
+          if (py > horizonY + 12 * s) break;
+          const half = Math.max(1, Math.round((step / len) * 14 * s));
+          const fade = (1 - step / len) * rayStrength;
+          for (let oy = -half; oy <= half; oy++) {
+            if (fade > bayerAt(px | 0, (py + oy) | 0)) {
+              buf.blend(px, py + oy, d.sunTint, fade * 0.85);
+            }
+          }
+        }
       }
     }
-    px(ctx, sunX - r - 2, sunY - r, (r + 2) * 2, r * 2, p.sunGlow);
-    px(ctx, sunX - r, sunY - r - 2, r * 2, (r + 2) * 2, p.sunGlow);
-    px(ctx, sunX - r, sunY - r, r * 2, r * 2, p.sun);
-    px(ctx, sunX - 2, sunY - 2, 2, 2, p.sunCore);
-    return;
+
+    const outer = mixRgb(d.sunTint, [255, 168, 72], 1 - d.sunHeight * 0.85);
+    const mid = mixRgb(d.sunTint, [255, 224, 130], 0.55);
+    const core: RGB = [255, 252, 236];
+    buf.circle(cx, cy, rx, outer);
+    buf.circle(cx, cy, rx * 0.78, mid);
+    buf.circle(cx - rx * 0.16, cy - rx * 0.16, rx * 0.46, core);
+    return { cx, cy, isSun: true };
   }
 
-  // Soft pixel-stepped radial corona halo
-  drawCircle(ctx, sunX, sunY, r * 2.1, "rgba(255, 232, 130, 0.1)");
-  drawCircle(ctx, sunX, sunY, r * 1.6, "rgba(255, 214, 94, 0.18)");
-  drawCircle(ctx, sunX, sunY, r * 1.25, p.sunGlow);
-  drawCircle(ctx, sunX, sunY, r, p.sun);
-  drawCircle(ctx, sunX - r * 0.25, sunY - r * 0.25, r * 0.55, p.sunCore);
+  // Night crescent/gibbous moon with craters & earthshine
+  const nightP = clamp((d.hour >= 19.0 ? d.hour - 19.0 : d.hour + 5.0) / 10.4, 0, 1);
+  const cx = sunXOverride !== undefined ? sunXOverride : buf.w * (0.2 + nightP * 0.62);
+  const cy = horizonY - Math.sin(nightP * Math.PI) * (horizonY * 0.56) - Math.round(12 * s);
 
-  // Rotating crisp pixel rays on sunny days
-  if (weather === "sunny") {
-    const rayCount = detail === 3 ? 12 : 8;
-    const angleOff = (tick * 0.015) % (Math.PI * 2);
-    for (let i = 0; i < rayCount; i++) {
-      const a = angleOff + (i / rayCount) * Math.PI * 2;
-      const dist = r + (i % 2 === 0 ? 6 : 3) * (detail === 3 ? 1.4 : 1);
-      const rx = sunX + Math.cos(a) * dist;
-      const ry = sunY + Math.sin(a) * dist;
-      px(ctx, rx, ry, detail === 3 ? 3 : 2, detail === 3 ? 2 : 2, p.sunGlow);
+  buf.ditherHalo(cx, cy, rx * 3.1, rx * 3.1, [190, 214, 255], d.isHeavyCloud ? 0.16 : 0.52);
+
+  const moonLit: RGB = [246, 249, 255];
+  const moonMid: RGB = [204, 218, 244];
+  const crater: RGB = [156, 174, 208];
+  const shadow: RGB = mixRgb(d.sky[1], [18, 26, 56], 0.76);
+  const scx = cx + rx * 0.52;
+  const scy = cy - rx * 0.14;
+  const sr = rx * 0.86;
+  const r2 = rx * rx;
+
+  for (let py = Math.max(0, Math.floor(cy - rx)); py <= Math.min(horizonY - 1, Math.ceil(cy + rx)); py++) {
+    const dy = py - cy;
+    for (let px = Math.max(0, Math.floor(cx - rx)); px <= Math.min(buf.w - 1, Math.ceil(cx + rx)); px++) {
+      const dx = px - cx;
+      const dist2 = dx * dx + dy * dy;
+      if (dist2 > r2) continue;
+      const sDist = Math.hypot(px - scx, py - scy);
+      if (sDist < sr * 0.94) {
+        buf.set(px, py, shadow);
+      } else {
+        const edge = Math.sqrt(dist2) / rx;
+        let col = edge > 0.74 ? ditherPick(moonLit, moonMid, (edge - 0.74) * 3.2, px, py) : moonLit;
+        const c1 = Math.hypot(dx + rx * 0.34, dy + rx * 0.18) < rx * 0.2;
+        const c2 = Math.hypot(dx - rx * 0.08, dy + rx * 0.36) < rx * 0.16;
+        const c3 = Math.hypot(dx + rx * 0.2, dy - rx * 0.32) < rx * 0.15;
+        if (c1 || c2 || c3) col = mixRgb(col, crater, 0.7);
+        if (sDist < sr * 1.08) {
+          col = ditherPick(col, shadow, (1 - (sDist - sr * 0.94) / (sr * 0.14)) * 0.75, px, py);
+        }
+        buf.set(px, py, col);
+      }
     }
   }
+  return { cx, cy, isSun: false };
 }
 
-function drawCloud(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  scale: number,
-  p: Palette,
-  detail: 1 | 2 | 3,
-) {
-  if (detail === 1) {
-    const s = scale;
-    px(ctx, x + 2 * s, y + 3 * s, 12 * s, 3 * s, p.cloudShade);
-    px(ctx, x + 1 * s, y + 2 * s, 14 * s, 3 * s, p.cloudMain);
-    px(ctx, x + 3 * s, y + 1 * s, 10 * s, 2 * s, p.cloudMain);
-    px(ctx, x + 5 * s, y, 5 * s, 2 * s, p.cloudMain);
-    return;
-  }
-
-  // Multi-puff painterly pixel cloud with lit top rim, soft core, shaded belly & flat base
-  const unit = scale * detail * 0.9;
-  const puffs =
-    detail === 3
-      ? [
-          { dx: -10, dy: 3, r: 6.5 },
-          { dx: -4, dy: -1, r: 8.5 },
-          { dx: 4, dy: -3, r: 10 },
-          { dx: 12, dy: 0, r: 7.5 },
-          { dx: 18, dy: 4, r: 5.5 },
-        ]
-      : [
-          { dx: -8, dy: 2, r: 6 },
-          { dx: 0, dy: -2, r: 8 },
-          { dx: 9, dy: 0, r: 6.5 },
-          { dx: 15, dy: 3, r: 5 },
-        ];
-
-  // Deep base shadow
-  for (const pf of puffs) {
-    drawCircle(ctx, x + pf.dx * unit, y + pf.dy * unit + 2, pf.r * unit, p.cloudDeep);
-  }
-  // Underside shade
-  for (const pf of puffs) {
-    drawCircle(ctx, x + pf.dx * unit, y + pf.dy * unit + 1, pf.r * unit, p.cloudShade);
-  }
-  // Main cumulus body
-  for (const pf of puffs) {
-    drawCircle(ctx, x + pf.dx * unit, y + pf.dy * unit - 1, pf.r * unit * 0.94, p.cloudMain);
-  }
-  // Crisp sunlit/moonlit top highlight rim
-  for (const pf of puffs) {
-    drawCircle(ctx, x + pf.dx * unit - 1, y + pf.dy * unit - pf.r * unit * 0.25, pf.r * unit * 0.65, p.cloudHighlight);
+function drawVolumetricCloud(
+  buf: SceneBuffer,
+  cx: number,
+  cy: number,
+  scaleX: number,
+  scaleY: number,
+  topCol: RGB,
+  midCol: RGB,
+  shadeCol: RGB,
+  alpha = 0.9,
+): void {
+  const puffs = [
+    { ox: -0.46, oy: 0.14, rx: 0.4, ry: 0.32 },
+    { ox: -0.18, oy: -0.2, rx: 0.42, ry: 0.46 },
+    { ox: 0.14, oy: -0.1, rx: 0.46, ry: 0.42 },
+    { ox: 0.44, oy: 0.14, rx: 0.38, ry: 0.3 },
+    { ox: 0, oy: 0.18, rx: 0.56, ry: 0.28 },
+  ];
+  for (const p of puffs) {
+    const px = cx + p.ox * scaleX;
+    const py = cy + p.oy * scaleY;
+    const rx = p.rx * scaleX;
+    const ry = p.ry * scaleY;
+    const x0 = Math.max(0, Math.floor(px - rx));
+    const x1 = Math.min(buf.w - 1, Math.ceil(px + rx));
+    const y0 = Math.max(0, Math.floor(py - ry));
+    const y1 = Math.min(buf.h - 1, Math.ceil(py + ry));
+    for (let y = y0; y <= y1; y++) {
+      const ny = (y - (cy - scaleY * 0.55)) / Math.max(1, scaleY * 1.05);
+      const dy = (y - py) / ry;
+      for (let x = x0; x <= x1; x++) {
+        const dx = (x - px) / rx;
+        if (dx * dx + dy * dy <= 1) {
+          const col =
+            ny < 0.36
+              ? ditherPick(topCol, midCol, (ny - 0.1) * 2.2, x, y)
+              : ditherPick(midCol, shadeCol, (ny - 0.42) * 2.5, x, y);
+          buf.blend(x, y, col, alpha);
+        }
+      }
+    }
   }
 }
 
 function drawClouds(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  p: Palette,
-  tick: number,
-  weather: PixelWeatherKind,
-  detail: 1 | 2 | 3,
-) {
-  const speed = weather === "storm" ? 0.35 : weather === "rain" ? 0.22 : 0.1;
+  buf: SceneBuffer,
+  d: DiurnalState,
+  maxY: number,
+  timeSec: number,
+): void {
+  const s = buf.sx;
+  const heavy = d.isHeavyCloud;
+  const topBase: RGB = heavy ? [164, 178, 200] : [255, 250, 244];
+  const midBase: RGB = heavy ? [114, 128, 156] : [234, 240, 250];
+  const shadeBase: RGB = heavy ? [70, 84, 112] : [182, 196, 226];
+  const topCol = mixRgb(topBase, d.sunTint, d.dayFactor * 0.22 + 0.08);
+  const midCol = mixRgb(midBase, d.sky[2], 0.3 + d.ambientStrength * 0.3);
+  const shadeCol = mixRgb(shadeBase, d.sky[1], 0.42 + d.ambientStrength * 0.4);
 
-  // High-altitude wispy cirrus streaks in 32-bit clear/dawn/sunset skies
-  if (detail === 3 && weather !== "storm" && weather !== "rain") {
-    for (let i = 0; i < 4; i++) {
-      const span = w + 160;
-      const cx = ((i * 125 + tick * 0.08) % span) - 80;
-      const cy = Math.round(h * (0.12 + (i % 3) * 0.08));
-      px(ctx, cx, cy, 48 + (i % 2) * 24, 1, "rgba(255,255,255,0.28)");
-      px(ctx, cx + 10, cy + 1, 28, 1, "rgba(255,255,255,0.16)");
-      px(ctx, cx + 16, cy - 1, 18, 1, "rgba(255,255,255,0.14)");
-    }
-  }
+  const specs = heavy
+    ? [
+        { bx: 60, y: 0.2, sx: 88, sy: 28, spd: 3.4 },
+        { bx: 210, y: 0.16, sx: 112, sy: 34, spd: 2.6 },
+        { bx: 365, y: 0.24, sx: 96, sy: 28, spd: 3.0 },
+        { bx: 145, y: 0.36, sx: 86, sy: 22, spd: 2.1 },
+        { bx: 340, y: 0.4, sx: 78, sy: 20, spd: 1.9 },
+      ]
+    : [
+        { bx: 78, y: 0.26, sx: 68, sy: 22, spd: 2.5 },
+        { bx: 245, y: 0.18, sx: 86, sy: 24, spd: 1.9 },
+        { bx: 392, y: 0.34, sx: 62, sy: 18, spd: 1.6 },
+        { bx: 158, y: 0.46, sx: 48, sy: 14, spd: 1.3 },
+      ];
 
-  const specs = [
-    { base: 0.08, y: 0.13, scale: 1.3 },
-    { base: 0.42, y: 0.09, scale: 1.6 },
-    { base: 0.74, y: 0.2, scale: 1.1 },
-    { base: 0.96, y: 0.12, scale: 1.45 },
-    { base: 0.24, y: 0.24, scale: 1.0 },
-  ];
-  const count = weather === "storm" || weather === "rain" ? 5 : detail === 3 ? 4 : 3;
-  const pad = 80 * detail * 0.5;
-
-  for (let i = 0; i < count; i++) {
-    const sp = specs[i];
-    const span = w + pad * 2;
-    const x = ((sp.base * w + tick * speed * detail * (0.85 + i * 0.12)) % span) - pad;
-    drawCloud(ctx, x, h * sp.y, sp.scale, p, detail);
-  }
-}
-
-function drawMountains(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  baseY: number,
-  p: Palette,
-  detail: 1 | 2 | 3,
-) {
-  // Distant jagged range
-  const peaks = [
-    { cx: 0.14, peakH: 0.34, halfW: 0.18 },
-    { cx: 0.45, peakH: 0.44, halfW: 0.24 },
-    { cx: 0.76, peakH: 0.33, halfW: 0.2 },
-    { cx: 0.96, peakH: 0.28, halfW: 0.15 },
-  ];
-  const refH = baseY;
-
-  for (let pi = 0; pi < peaks.length; pi++) {
-    const pk = peaks[pi];
-    const cx = Math.round(pk.cx * w);
-    const peakH = Math.round(pk.peakH * refH);
-    const halfW = Math.round(pk.halfW * w);
-    const capH = Math.round(peakH * (p.snowy ? 0.48 : 0.26));
-
-    for (let dy = 0; dy < peakH; dy++) {
-      const ratio = dy / peakH;
-      const jitter = detail === 3 ? Math.round(Math.sin(dy * 0.35 + pi * 2.1) * 1.2) : 0;
-      const span = Math.max(1, Math.round(ratio * halfW) + jitter);
-      const y = baseY - peakH + dy;
-
-      if (detail === 1) {
-        px(ctx, cx - span, y, span * 2, 1, p.mtnFar);
-        if (dy < capH) {
-          px(ctx, cx - span, y, span * 2, 1, p.isNight ? "#94a3b8" : "#f1f5f9");
-        }
-        continue;
-      }
-
-      // Dual-tone lit left ridge & shaded right slope (true Alpine peak!)
-      const ridgeShift = detail === 3 ? Math.round(Math.sin(dy * 0.16 + pi) * 3) : 0;
-      const leftW = Math.max(0, Math.min(span * 2, span + ridgeShift));
-      const rightW = Math.max(0, span * 2 - leftW);
-      if (leftW > 0) px(ctx, cx - span, y, leftW, 1, p.mtnFarLit);
-      if (rightW > 0) px(ctx, cx - span + leftW, y, rightW, 1, p.mtnFar);
-
-      // Jagged snow cap with rock crevice highlights
-      const snowEdge = capH + (detail === 3 ? Math.round(Math.sin(dy * 0.65 + pi) * 2) : 0);
-      if (dy < snowEdge) {
-        const snowColLit = p.isNight ? "#dce6f7" : "#ffffff";
-        const snowColShade = p.isNight ? "#8a9ebf" : "#cbd5e1";
-        if (leftW > 0) px(ctx, cx - span, y, leftW, 1, snowColLit);
-        if (rightW > 0) px(ctx, cx - span + leftW, y, rightW, 1, snowColShade);
-      } else if (detail === 3 && dy < snowEdge + 7 && (dy + pi) % 3 === 0) {
-        // Subtle diagonal snow ledges on sunlit cliffside
-        px(ctx, cx - Math.round(span * 0.7), y, Math.max(2, Math.round(span * 0.35)), 1, p.isNight ? "#9cb0cc" : "#e2edf7");
-      }
-    }
-  }
-
-  // Valley mist fade between distant peaks and mid-range (16-bit & 32-bit)
-  if (detail >= 2) {
-    const mistH = detail === 3 ? 18 : 10;
-    drawDitherBand(ctx, 0, baseY - mistH, w, Math.round(mistH * 0.5), "rgba(0,0,0,0)", p.mtnMist, 0.25);
-    drawDitherBand(ctx, 0, baseY - Math.round(mistH * 0.5), w, Math.round(mistH * 0.5), "rgba(0,0,0,0)", p.mtnMist, 0.48);
-  }
-
-  // Mid-range jagged ridge (32-bit only)
-  if (detail === 3) {
-    for (let x = 0; x < w; x++) {
-      const mh = Math.round(
-        26 + Math.sin(x * 0.022 + 0.8) * 12 + Math.cos(x * 0.055) * 6 + Math.sin(x * 0.13) * 2,
-      );
-      px(ctx, x, baseY - mh, 1, mh + 6, p.mtnMid);
-      if (Math.cos(x * 0.022 + 0.8) > 0.2) {
-        px(ctx, x, baseY - mh, 1, 2, p.mtnFarLit);
-      }
-    }
-  }
-
-  // Closer foothill ridge
-  const ridgeScale = detail === 1 ? 1 : detail === 2 ? 1.8 : 2.3;
-  for (let x = 0; x < w; x++) {
-    const nx = x / detail;
-    const ridgeH = Math.round(
-      (7 + Math.sin(nx * 0.05 + 1.2) * 4.5 + Math.cos(nx * 0.11) * 2) * ridgeScale,
-    );
-    px(ctx, x, baseY - ridgeH, 1, ridgeH + 6 * detail, p.mtnNear);
-    if (detail === 3 && x % 3 === 0) {
-      // Distant misty pine treeline silhouette along foothill crest
-      const treeH = 3 + Math.floor(hash(x * 4.3) * 6);
-      px(ctx, x, baseY - ridgeH - treeH, 2, treeH, p.forestFar);
-      px(ctx, x, baseY - ridgeH - treeH - 2, 1, 2, p.forestFar);
-    }
+  for (const sp of specs) {
+    const cx = (((sp.bx + timeSec * sp.spd) % (VW + 180)) - 90) * s;
+    const cy = sp.y * maxY;
+    drawVolumetricCloud(buf, cx, cy, sp.sx * s, sp.sy * s, topCol, midCol, shadeCol, heavy ? 0.94 : 0.86);
   }
 }
 
 function drawPineTree(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  groundY: number,
-  scale: number,
-  p: Palette,
-  sway: number,
-  detail: 1 | 2 | 3,
-) {
-  const s = scale * detail;
-  if (detail === 1) {
-    px(ctx, x - s, groundY - 4 * s, 2 * s, 4 * s, p.trunk);
-    const tiers = [
-      { y: 14, hw: 3 },
-      { y: 11, hw: 4 },
-      { y: 8, hw: 5 },
-      { y: 4, hw: 6 },
-    ];
-    tiers.forEach((t, idx) => {
-      const ox = idx < 2 ? sway : 0;
-      px(ctx, x - t.hw * s + ox, groundY - t.y * s, t.hw * 2 * s, 4 * s, p.leafDark);
-      px(ctx, x - (t.hw - 1) * s + ox, groundY - (t.y + 1) * s, (t.hw - 1) * 2 * s, 2 * s, p.snowy ? "#f1f5f9" : p.leafLight);
-    });
-    return;
-  }
+  buf: SceneBuffer,
+  cx: number,
+  baseY: number,
+  height: number,
+  litCol: RGB,
+  midCol: RGB,
+  darkCol: RGB,
+  snowy: boolean,
+  snowCol: RGB,
+  sunRight: boolean,
+  swayPx = 0,
+): void {
+  const h = Math.max(12, Math.round(height));
+  const tiers = Math.max(3, Math.min(6, Math.floor(h / 10)));
+  const trunkW = Math.max(2, Math.round(h * 0.08));
+  const trunkH = Math.max(3, Math.round(h * 0.16));
+  buf.rect(
+    Math.round(cx - trunkW * 0.5),
+    baseY - trunkH,
+    trunkW,
+    trunkH + 2,
+    [54, 34, 24],
+  );
 
-  // Contact shadow
-  px(ctx, x - 6 * s, groundY - 1, 12 * s, 2 * detail * 0.6, "rgba(0,0,0,0.22)");
-  // Textured trunk
-  px(ctx, x - 1.4 * s, groundY - 5 * s, 2.8 * s, 5 * s, p.trunk);
-  px(ctx, x - 1.4 * s, groundY - 5 * s, 1 * s, 5 * s, p.trunkLight);
-  px(ctx, x + 0.6 * s, groundY - 5 * s, 0.8 * s, 5 * s, p.trunkDark);
+  // Distinct stepped conifer boughs with scalloped overhangs (no flat cone!)
+  const foliageH = h - trunkH * 0.65;
+  for (let t = 0; t < tiers; t++) {
+    const tf = t / tiers;
+    const nextTf = (t + 1) / tiers;
+    const tierTop = baseY - h + tf * foliageH * 0.82;
+    const tierH = Math.max(4, Math.round(foliageH * (0.28 + (nextTf - tf) * 0.35)));
+    const maxHalfW = Math.max(2, Math.round(h * (0.09 + tf * 0.21)));
+    const minHalfW = t === 0 ? 0 : Math.max(1, Math.round(maxHalfW * 0.32));
+    const tierSway = swayPx * (1 - tf);
 
-  const tierCount = detail === 3 ? 6 : 4;
-  for (let i = 0; i < tierCount; i++) {
-    const t = i / (tierCount - 1);
-    const hw = Math.round((2.6 + t * 5.2) * s);
-    const th = Math.round((detail === 3 ? 3.8 : 4.2) * s);
-    const ty = Math.round(groundY - (18 - i * (detail === 3 ? 2.5 : 3.4)) * s);
-    const ox = i < 2 ? sway : i === 2 ? Math.round(sway * 0.5) : 0;
+    for (let dy = 0; dy < tierH; dy++) {
+      const py = Math.round(tierTop + dy);
+      const frac = dy / Math.max(1, tierH - 1);
+      // Slight concave curve near branch bottom gives authentic drooping pine boughs
+      const baseHalf = minHalfW + (maxHalfW - minHalfW) * Math.pow(frac, 0.86);
+      const notch = dy === tierH - 1 ? 1 : 0;
+      const halfW = Math.max(1, Math.round(baseHalf));
 
-    // Deep shadow underside
-    px(ctx, x - hw + ox, ty + th - detail, hw * 2, detail + 1, p.leafDeep);
-    // Tapered pine bough rows
-    for (let r = 0; r < th; r++) {
-      const rw = Math.round(hw * (0.55 + 0.45 * (r / th)));
-      const col = r < th * 0.35 ? p.leafLight : r < th * 0.7 ? p.leafMid : p.leafDark;
-      px(ctx, x - rw + ox, ty + r, rw * 2, 1, p.snowy && r < th * 0.42 ? "#f1f5f9" : col);
-      // Left sunlit bough edge highlight
-      if (!p.snowy && detail === 3 && r < th * 0.7) {
-        px(ctx, x - rw + ox, ty + r, 2, 1, p.leafLight);
+      for (let dx = -halfW; dx <= halfW; dx++) {
+        // Scalloped ragged bottom bough tips
+        if (notch && Math.abs(dx) > 1 && ((dx + t * 3) & 1) === 0) continue;
+        const px = Math.round(cx + dx + tierSway);
+        const onLit = sunRight ? dx > -0.5 : dx < 0.5;
+        let col: RGB;
+        if (frac > 0.84) {
+          col = darkCol;
+        } else if (onLit) {
+          col = Math.abs(dx) > halfW * 0.42 || frac < 0.32 ? litCol : midCol;
+        } else {
+          col = Math.abs(dx) > halfW * 0.3 || frac > 0.62 ? darkCol : midCol;
+        }
+        if (snowy && frac < 0.44 && Math.abs(dx) <= halfW - 0.5) {
+          col = ditherPick(col, snowCol, onLit ? 0.92 : 0.65, px, py);
+        }
+        buf.set(px, py, col);
       }
     }
-    // Jagged pine needle tips along underside
-    if (detail === 3) {
-      for (let nx = -hw + 2; nx < hw - 1; nx += 4) {
-        px(ctx, x + nx + ox, ty + th, 2, 2, p.leafDeep);
-      }
-    }
   }
-  // Pointed spire crown
-  const tipY = groundY - Math.round((detail === 3 ? 20.5 : 20) * s);
-  px(ctx, x - 1 + sway, tipY, 2, 3 * s, p.snowy ? "#ffffff" : p.leafLight);
 }
 
-function drawOakTree(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  groundY: number,
-  p: Palette,
-  sway: number,
-  detail: 1 | 2 | 3,
-  hasFruit = false,
-) {
-  if (detail === 1) {
-    px(ctx, x - 2, groundY - 12, 4, 12, p.trunk);
-    px(ctx, x - 1, groundY - 10, 1, 10, p.trunkDark);
-    px(ctx, x - 9 + sway, groundY - 22, 18, 10, p.leafDark);
-    px(ctx, x - 7 + sway, groundY - 25, 14, 14, p.leafDark);
-    px(ctx, x - 6 + sway, groundY - 24, 11, 7, p.leafLight);
-    if (p.snowy) px(ctx, x - 6 + sway, groundY - 25, 12, 2, "#f1f5f9");
-    if (p.sakuraTint) px(ctx, x - 5 + sway, groundY - 24, 5, 2, "#ffe4ef");
-    return;
+function drawLayeredCanopyTree(
+  buf: SceneBuffer,
+  cx: number,
+  baseY: number,
+  scale: number,
+  trunkDark: RGB,
+  trunkLight: RGB,
+  leafDeep: RGB,
+  leafDark: RGB,
+  leafMid: RGB,
+  leafLight: RGB,
+  leafRim: RGB,
+  seed: number,
+  swayPx: number,
+): void {
+  const s = scale;
+  // Slightly curved tapered trunk (never a straight MS-Paint rectangle!)
+  const trunkH = 38 * s;
+  for (let i = 0; i <= trunkH; i++) {
+    const t = i / trunkH;
+    const tx = cx + Math.sin(t * 2.1 + seed) * 2.5 * s + swayPx * t * 0.2;
+    const ty = baseY - i;
+    const w = lerp(5.8 * s, 2.2 * s, t);
+    const half = Math.max(1, Math.round(w));
+    for (let dx = -half; dx <= half; dx++) {
+      buf.set(tx + dx, ty, dx > half * 0.2 ? trunkLight : trunkDark);
+    }
+  }
+  // Visible roots flaring into soil
+  buf.blendLine(cx - 2 * s, baseY - 3 * s, cx - 10 * s, baseY + 1 * s, trunkDark, 0.9);
+  buf.blendLine(cx + 2 * s, baseY - 3 * s, cx + 11 * s, baseY + 1 * s, trunkDark, 0.9);
+
+  // Branch forks inside canopy
+  const topX = cx + Math.sin(2.1 + seed) * 2.5 * s + swayPx * 0.2;
+  const topY = baseY - trunkH;
+  buf.line(topX, topY + 6 * s, topX - 18 * s, topY - 8 * s, trunkDark, Math.max(1, Math.round(2 * s)));
+  buf.line(topX, topY + 5 * s, topX + 19 * s, topY - 9 * s, trunkDark, Math.max(1, Math.round(2 * s)));
+
+  // Layered painterly foliage clusters
+  const domes = [
+    { ox: -22, oy: -4, rx: 16, ry: 12 },
+    { ox: 20, oy: -6, rx: 17, ry: 12 },
+    { ox: -14, oy: -18, rx: 18, ry: 14 },
+    { ox: 12, oy: -20, rx: 19, ry: 14 },
+    { ox: 0, oy: -26, rx: 21, ry: 15 },
+    { ox: 0, oy: -10, rx: 24, ry: 13 },
+  ];
+  // Deep shadow under-canopy
+  for (const d of domes) {
+    buf.ellipse(topX + d.ox * s + swayPx * 0.65, topY + (d.oy + 4) * s, d.rx * s, d.ry * s, leafDeep);
+  }
+  // Mid leaf tufts with organic stippled rim lighting
+  for (let i = 0; i < domes.length; i++) {
+    const d = domes[i];
+    const dcx = topX + d.ox * s + swayPx;
+    const dcy = topY + d.oy * s;
+    const rx = d.rx * s;
+    const ry = d.ry * s;
+    const x0 = Math.max(0, Math.floor(dcx - rx));
+    const x1 = Math.min(buf.w - 1, Math.ceil(dcx + rx));
+    const y0 = Math.max(0, Math.floor(dcy - ry));
+    const y1 = Math.min(buf.h - 1, Math.ceil(dcy + ry));
+    for (let y = y0; y <= y1; y++) {
+      const ny = (y - dcy) / ry;
+      for (let x = x0; x <= x1; x++) {
+        const nx = (x - dcx) / rx;
+        const dist = nx * nx + ny * ny;
+        if (dist > 1) continue;
+        const n = hash2(x >> 1, y >> 1, seed * 17 + i * 7);
+        if (dist > 0.78 && n < 0.34) continue;
+        let col: RGB;
+        if (ny < -0.52 && n > 0.62) col = leafRim;
+        else if (ny < -0.14) col = ditherPick(leafMid, leafLight, (-ny - 0.14) * 1.45, x, y);
+        else if (ny < 0.34) col = ditherPick(leafDark, leafMid, (0.34 - ny) * 1.85, x, y);
+        else col = ditherPick(leafDeep, leafDark, (1 - ny) * 1.2, x, y);
+        buf.set(x, y, col);
+      }
+    }
+  }
+}
+
+function drawAlpineMountains(
+  buf: SceneBuffer,
+  d: DiurnalState,
+  horizonY: number,
+  leftHeightFrac: number,
+  rightHeightFrac: number,
+  seed: number,
+): void {
+  const sunRight = d.isDay ? d.sunXNorm > 0 : true;
+  const farLit = mixRgb(d.sky[3], [218, 226, 246], 0.38);
+  const farShade = mixRgb(d.sky[1], [54, 70, 114], 0.56);
+  const snowLit = mixRgb([250, 253, 255], d.sunTint, d.dayFactor * 0.22 + 0.16);
+  const snowShade = mixRgb([166, 188, 228], d.ambientTint, d.ambientStrength * 0.52);
+
+  // Far atmospheric ridge
+  for (let x = 0; x < buf.w; x++) {
+    const xn = x / buf.w;
+    const hVal =
+      0.22 +
+      Math.abs(Math.sin(xn * Math.PI * 3.1 + seed)) * 0.48 +
+      Math.sin(xn * Math.PI * 9.5 + seed * 1.4) * 0.08 +
+      Math.sin(xn * Math.PI * 21 + seed * 0.7) * 0.03;
+    const prevH =
+      0.22 +
+      Math.abs(Math.sin((xn - 0.004) * Math.PI * 3.1 + seed)) * 0.48 +
+      Math.sin((xn - 0.004) * Math.PI * 9.5 + seed * 1.4) * 0.08;
+    const peakY = Math.round(horizonY - hVal * 0.27 * buf.h);
+    const lit = hVal < prevH === sunRight;
+    for (let y = peakY; y < horizonY; y++) {
+      const depth = (y - peakY) / Math.max(1, horizonY - peakY);
+      const isSnow = depth < (d.snowy ? 0.58 : 0.24) && hVal > 0.46;
+      let col = isSnow
+        ? lit
+          ? ditherPick(snowLit, farLit, depth * 1.6, x, y)
+          : ditherPick(snowShade, farShade, depth * 1.5, x, y)
+        : lit
+          ? ditherPick(farLit, farShade, depth * 0.55, x, y)
+          : farShade;
+      if (depth > 0.62) {
+        col = ditherPick(col, d.mistCol, (depth - 0.62) * 1.85, x, y);
+      }
+      buf.set(x, y, col);
+    }
   }
 
-  const s = detail;
-  // Ground cast shadow
-  px(ctx, x - 9 * s, groundY - 1, 19 * s, 2 * s, "rgba(0,0,0,0.22)");
-  // Root flare + bark trunk
-  px(ctx, x - 4 * s, groundY - 2 * s, 8 * s, 3 * s, p.trunkDark);
-  px(ctx, x - 2.6 * s, groundY - 14 * s, 5.2 * s, 14 * s, p.trunk);
-  px(ctx, x - 2.6 * s, groundY - 14 * s, 1.8 * s, 13 * s, p.trunkLight);
-  px(ctx, x + 1.2 * s, groundY - 14 * s, 1.4 * s, 13 * s, p.trunkDark);
-  // Forked branches into canopy
-  px(ctx, x - 5 * s, groundY - 16 * s, 4 * s, 2 * s, p.trunkDark);
-  px(ctx, x + 2 * s, groundY - 17 * s, 4 * s, 2 * s, p.trunk);
+  // Hero midground sculpted alpine massif with organic curving ridge seams & snow fingers
+  const rockLit = shade(mixRgb([124, 138, 162], d.sunTint, 0.24), d, 0.58);
+  const rockDark = shade([52, 68, 98], d, 0.66);
 
-  // Volumetric multi-lobe foliage canopy (deep -> dark -> mid -> light highlight)
-  const lobes = [
-    { dx: -7.5, dy: -18, r: 5.5 },
-    { dx: 7.5, dy: -18, r: 5.5 },
-    { dx: -4.5, dy: -23, r: 6.2 },
-    { dx: 4.5, dy: -23, r: 6.0 },
-    { dx: 0, dy: -26, r: 6.6 },
-    { dx: 0, dy: -19, r: 7.0 },
+  const peaks = [
+    { cx: 0.2, span: 2.85, h: leftHeightFrac },
+    { cx: 0.79, span: 2.7, h: rightHeightFrac },
+    { cx: 0.49, span: 3.6, h: Math.min(leftHeightFrac, rightHeightFrac) * 0.72 },
   ];
 
-  for (const lb of lobes) {
-    drawCircle(ctx, x + lb.dx * s + sway, groundY + lb.dy * s + s * 0.8, lb.r * s, p.leafDeep);
-  }
-  for (const lb of lobes) {
-    drawCircle(ctx, x + lb.dx * s + sway, groundY + lb.dy * s, lb.r * s * 0.94, p.leafDark);
-  }
-  for (const lb of lobes) {
-    drawCircle(ctx, x + lb.dx * s + sway - s * 0.4, groundY + lb.dy * s - s * 0.6, lb.r * s * 0.78, p.leafMid);
-  }
-  for (const lb of lobes) {
-    drawCircle(ctx, x + lb.dx * s + sway - s * 0.8, groundY + lb.dy * s - s * 1.1, lb.r * s * 0.5, p.leafLight);
-  }
-
-  // Detail highlights: natural snow cap contours, sakura shimmer, or orchard fruit!
-  if (p.snowy) {
-    // Upper crescent snowcaps following each lobe instead of flat circles
-    const snowLobes = [
-      { dx: -4.5, dy: -23, r: 5.8 },
-      { dx: 4.5, dy: -23, r: 5.6 },
-      { dx: 0, dy: -26, r: 6.2 },
-    ];
-    for (const lb of snowLobes) {
-      const cxL = x + lb.dx * s + sway;
-      const cyL = groundY + lb.dy * s;
-      const sr = lb.r * s;
-      for (let dy = -Math.ceil(sr); dy <= -Math.ceil(sr * 0.15); dy++) {
-        const rem = sr * sr - dy * dy;
-        if (rem < 0) continue;
-        const hw = Math.floor(Math.sqrt(rem));
-        px(ctx, cxL - hw, cyL + dy, hw * 2 + 1, 1, dy < -sr * 0.5 ? "#ffffff" : "#e2edf7");
+  for (let x = 0; x < buf.w; x++) {
+    const xn = x / buf.w;
+    let bestIdx = 0;
+    let hVal = -1;
+    for (let i = 0; i < peaks.length; i++) {
+      const pk = peaks[i];
+      const base = Math.max(0, 1 - Math.abs(xn - pk.cx) * pk.span) * pk.h;
+      const crag =
+        Math.sin(xn * 29 + seed + i) * 0.024 +
+        Math.sin(xn * 63 + seed * 2) * 0.011;
+      const v = base + (base > 0.02 ? crag : 0);
+      if (v > hVal) {
+        hVal = v;
+        bestIdx = i;
       }
     }
-  } else if (p.sakuraTint) {
-    for (let i = 0; i < (detail === 3 ? 16 : 8); i++) {
-      const fx = x + sway + Math.round((hash(i * 7.3) - 0.5) * 18 * s);
-      const fy = groundY - Math.round((17 + hash(i * 11.7) * 12) * s);
-      px(ctx, fx, fy, detail, detail, i % 2 === 0 ? "#fff0f7" : "#f472b6");
-    }
-  } else if (hasFruit && detail >= 2) {
-    const fruits = [
-      [-6, -18], [-2, -23], [5, -19], [2, -26], [-5, -24], [6, -23],
-    ];
-    for (const [fx, fy] of fruits) {
-      px(ctx, x + fx * s + sway, groundY + fy * s, detail === 3 ? 3 : 2, detail === 3 ? 3 : 2, "#ef4444");
-      px(ctx, x + fx * s + sway, groundY + fy * s, 1, 1, "#fca5a5");
-    }
-  }
-}
-
-function drawFence(
-  ctx: CanvasRenderingContext2D,
-  startX: number,
-  endX: number,
-  groundY: number,
-  p: Palette,
-  detail: 1 | 2 | 3,
-) {
-  const railColor = p.isNight ? "#59483b" : "#9c704c";
-  const railDark = p.isNight ? "#3b2f26" : "#6e4c31";
-  const postHighlight = p.isNight ? "#876e5a" : "#cf9e74";
-  const step = 6 * detail;
-  const fh = 8 * detail;
-
-  if (detail === 1) {
-    px(ctx, startX, groundY - 6, endX - startX, 1, railColor);
-    px(ctx, startX, groundY - 3, endX - startX, 1, railColor);
-    for (let x = startX; x <= endX; x += 6) {
-      px(ctx, x, groundY - 8, 2, 8, railColor);
-      px(ctx, x, groundY - 8, 1, 7, postHighlight);
-      if (p.snowy) px(ctx, x, groundY - 9, 2, 1, "#f1f5f9");
-    }
-    return;
-  }
-
-  // Cast shadow on grass behind/beneath rails
-  px(ctx, startX, groundY - 1, endX - startX, detail, "rgba(0,0,0,0.18)");
-  // Horizontal rails with highlight top edge & shaded underside
-  const rTop = groundY - Math.round(6.2 * detail);
-  const rBot = groundY - Math.round(2.8 * detail);
-  px(ctx, startX, rTop, endX - startX, detail + 1, railColor);
-  px(ctx, startX, rTop, endX - startX, 1, postHighlight);
-  px(ctx, startX, rTop + detail, endX - startX, 1, railDark);
-  px(ctx, startX, rBot, endX - startX, detail + 1, railColor);
-  px(ctx, startX, rBot + detail, endX - startX, 1, railDark);
-
-  for (let x = startX; x <= endX; x += step) {
-    px(ctx, x, groundY - fh, 2 * detail, fh, railColor);
-    px(ctx, x, groundY - fh, Math.max(1, detail - 1), fh, postHighlight);
-    px(ctx, x + 2 * detail - 1, groundY - fh, 1, fh, railDark);
-    // Pointed picket cap
-    px(ctx, x + Math.round(detail * 0.5), groundY - fh - 1, detail, 1, postHighlight);
-    // Tiny iron nail heads
-    if (detail === 3) {
-      px(ctx, x + 2, rTop + 1, 1, 1, "#334155");
-      px(ctx, x + 2, rBot + 1, 1, 1, "#334155");
-    }
-    if (p.snowy) {
-      px(ctx, x - 1, groundY - fh - 2, 2 * detail + 2, 2, "#f8fafc");
-    }
-  }
-}
-
-function drawBush(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  groundY: number,
-  scale: number,
-  p: Palette,
-  detail: 1 | 2 | 3,
-) {
-  const s = scale * detail;
-  px(ctx, x - 5 * s, groundY - 1, 10 * s, 2, "rgba(0,0,0,0.2)");
-  drawCircle(ctx, x - 3 * s, groundY - 2 * s, 2.8 * s, p.leafDeep);
-  drawCircle(ctx, x + 3 * s, groundY - 2 * s, 2.8 * s, p.leafDeep);
-  drawCircle(ctx, x, groundY - 3.5 * s, 3.6 * s, p.leafDark);
-  drawCircle(ctx, x - 1 * s, groundY - 4 * s, 2.6 * s, p.leafMid);
-  drawCircle(ctx, x - 1.5 * s, groundY - 4.5 * s, 1.5 * s, p.leafLight);
-  if (p.snowy) {
-    drawCircle(ctx, x, groundY - 5 * s, 2.4 * s, "#f8fafc");
-  } else if (detail === 3 && !p.sakuraTint) {
-    px(ctx, x - 2 * s, groundY - 3 * s, 2, 2, "#f43f5e");
-    px(ctx, x + 1.5 * s, groundY - 4 * s, 2, 2, "#facc15");
-    px(ctx, x + 2.5 * s, groundY - 2 * s, 2, 2, "#f43f5e");
-  }
-}
-
-function drawMeadowScene(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  p: Palette,
-  tick: number,
-  weather: PixelWeatherKind,
-  detail: 1 | 2 | 3,
-) {
-  const horizonY = Math.round(h * 0.65);
-  drawMountains(ctx, w, horizonY, p, detail);
-
-  // Rolling back hill (layer 1)
-  for (let x = 0; x < w; x++) {
-    const nx = x / detail;
-    const hillY = Math.round(horizonY + Math.sin(nx * 0.032) * 5 * detail - 3 * detail);
-    px(ctx, x, hillY, 1, h - hillY, p.hillBack);
-    if (detail === 3 && x % 4 === 0) {
-      px(ctx, x, hillY, 3, 1, p.hillMid);
-    }
-  }
-
-  // Rolling midground hill (layer 2 for 16/32-bit)
-  if (detail >= 2) {
-    const midY = Math.round(h * 0.69);
-    for (let x = 0; x < w; x++) {
-      const nx = x / detail;
-      const hy = Math.round(midY + Math.cos(nx * 0.04 + 0.7) * 3.5 * detail);
-      px(ctx, x, hy, 1, h - hy, p.hillMid);
-      px(ctx, x, hy, 1, detail, p.grassHighlight);
-    }
-  }
-
-  // Foreground lush meadow
-  const groundTop = Math.round(h * 0.72);
-  for (let x = 0; x < w; x++) {
-    const nx = x / detail;
-    const dy = Math.round(Math.sin(nx * 0.045 + 2.1) * 2.5 * detail);
-    px(ctx, x, groundTop + dy, 1, h - groundTop - dy, p.hillFront);
-    px(ctx, x, groundTop + dy, 1, 2 * detail, p.grassHighlight);
-    if (detail === 3) {
-      px(ctx, x, groundTop + dy, 1, 1, p.grassBright);
-    }
-  }
-
-  // Sparkling brook / stream cutting across the meadow (16-bit & 32-bit)
-  if (detail >= 2) {
-    for (let y = groundTop + 3 * detail; y < h; y++) {
-      const t = (y - groundTop) / (h - groundTop);
-      const cx = Math.round(w * 0.72 - Math.sin(t * 2.8) * 24 * detail);
-      const sw = Math.round((5 + t * 18) * detail);
-      px(ctx, cx - sw / 2 - detail, y, sw + detail * 2, 1, p.grassShade);
-      px(ctx, cx - sw / 2, y, sw, 1, p.water);
-      // Deep center channel
-      px(ctx, cx - sw / 4, y, sw / 2, 1, p.waterDeep);
-      // Animated sky & shimmer ripples
-      if ((y + Math.floor(tick / 4)) % (detail === 3 ? 5 : 6) === 0) {
-        const rx = cx - Math.round(sw * 0.3) + Math.round(Math.sin(y * 0.4 + tick * 0.15) * 4);
-        px(ctx, rx, y, Math.max(3, Math.round(sw * 0.45)), 1, p.waterHighlight);
-      }
-      if (detail === 3 && (y % 4 === 0)) {
-        px(ctx, cx - sw / 2 + 1, y, 2, 1, p.waterFoam);
-        px(ctx, cx + sw / 2 - 3, y, 2, 1, p.waterFoam);
-      }
-    }
-  }
-
-  // Winding dirt path with pebbles & sunlit edges
-  for (let y = groundTop + 2 * detail; y < h; y++) {
-    const t = (y - groundTop) / (h - groundTop);
-    const cx = Math.round(w * 0.42 + Math.sin(t * 3.1) * 14 * detail);
-    const pw = Math.round((6 + t * 22) * detail);
-    px(ctx, cx - pw / 2 - detail, y, pw + detail * 2, 1, p.pathEdge);
-    px(ctx, cx - pw / 2, y, pw, 1, p.path);
-    if (detail >= 2 && y % 3 === 0) {
-      px(ctx, cx - Math.round(pw * 0.3), y, Math.round(pw * 0.3), 1, p.pathLight);
-    }
-  }
-  // Stepping pebbles on 32-bit dirt path
-  if (detail === 3) {
-    for (let i = 0; i < 20; i++) {
-      const t = 0.1 + hash(i * 5.1) * 0.85;
-      const py = groundTop + Math.round(t * (h - groundTop));
-      const cx = Math.round(w * 0.42 + Math.sin(t * 3.1) * 14 * detail);
-      const ox = Math.round((hash(i * 8.9) - 0.5) * (6 + t * 18) * detail);
-      px(ctx, cx + ox, py, 3, 2, p.pathEdge);
-      px(ctx, cx + ox, py, 2, 1, p.pathLight);
-    }
-  }
-
-  const sway = Math.floor(tick / 24) % 2 === 0 ? 0 : detail === 3 ? 2 : 1;
-  drawPineTree(ctx, Math.round(w * 0.12), groundTop + 2 * detail, 1, p, sway, detail);
-  if (detail >= 2) {
-    drawPineTree(ctx, Math.round(w * 0.04), groundTop + 7 * detail, 0.85, p, -sway, detail);
-    drawBush(ctx, Math.round(w * 0.24), groundTop + 5 * detail, 1, p, detail);
-  }
-  drawOakTree(ctx, Math.round(w * 0.86), groundTop + 5 * detail, p, sway, detail, false);
-  drawPineTree(ctx, Math.round(w * 0.94), groundTop + 9 * detail, 0.9, p, -sway, detail);
-
-  drawFence(ctx, Math.round(w * 0.21), Math.round(w * 0.39), groundTop + 5 * detail, p, detail);
-  drawFence(ctx, Math.round(w * 0.52), Math.round(w * 0.65), groundTop + 4 * detail, p, detail);
-
-  // Swaying grass blades & rich botanical wildflowers
-  const grassCount = detail === 1 ? 24 : detail === 2 ? 64 : 150;
-  const flowerColors = p.snowy
-    ? ["#e2e8f0", "#cbd5e1"]
-    : ["#f43f5e", "#facc15", "#ffffff", "#a855f7", "#fb923c", "#38bdf8"];
-
-  for (let i = 0; i < grassCount; i++) {
-    const gx = Math.floor(hash(i * 11.3) * (w - 10)) + 5;
-    const gy = groundTop + 3 * detail + Math.floor(hash(i * 5.7) * (h - groundTop - 6 * detail));
-    const lean = Math.floor((tick + i * 7) / 18) % 2 === 0 ? 0 : 1;
-
-    // Blade tuft
-    const bh = detail === 1 ? 2 : 3 + (i % 3);
-    px(ctx, gx, gy - bh + 2, 1, bh, i % 3 === 0 ? p.grassBright : p.grassHighlight);
-    px(ctx, gx + lean, gy - bh + 1, 1, 2, p.grassBright);
-    if (detail === 3 && i % 2 === 0) {
-      px(ctx, gx + 2, gy - bh + 3, 1, bh - 1, p.grassShade);
-    }
-
-    // Wildflowers (tulips, daisies, mini sunflowers)
-    if (i % (detail === 3 ? 3 : 2) === 0 && !p.snowy) {
-      const fcol = flowerColors[i % flowerColors.length];
-      if (detail === 3) {
-        const fType = i % 3;
-        px(ctx, gx + 1, gy - 3, 1, 4, p.leafDark);
-        if (fType === 0) {
-          // Daisy
-          px(ctx, gx, gy - 4, 3, 2, "#ffffff");
-          px(ctx, gx + 1, gy - 4, 1, 1, "#facc15");
-        } else if (fType === 1) {
-          // Tulip cup
-          px(ctx, gx, gy - 5, 3, 3, fcol);
-          px(ctx, gx + 1, gy - 5, 1, 1, "#fff1f2");
-        } else {
-          // Mini sunflower
-          px(ctx, gx - 1, gy - 5, 5, 4, "#facc15");
-          px(ctx, gx, gy - 4, 3, 2, "#78350f");
+    if (hVal <= 0.02) continue;
+    const pk = peaks[bestIdx];
+    const peakY = Math.round(horizonY - hVal * 0.34 * buf.h);
+    const totalH = Math.max(1, horizonY - peakY);
+    for (let y = peakY; y < horizonY; y++) {
+      const depth = (y - peakY) / totalH;
+      // Organic curving ridge seam instead of a razor-straight vertical crease!
+      const ridgeWobble =
+        Math.sin(depth * 5.8 + seed + bestIdx * 1.7) * 0.032 +
+        Math.sin(depth * 13.0 + bestIdx) * 0.012;
+      const isLeftFace = xn < pk.cx + ridgeWobble;
+      const lit = isLeftFace !== sunRight;
+      // Jagged snowline fingers extending down rocky gullies
+      const gully = Math.sin(xn * 46 + depth * 6 + bestIdx) * 0.09;
+      const snowLine = (d.snowy ? 0.68 : 0.36) + gully;
+      let col: RGB;
+      if (depth < snowLine && hVal > 0.3) {
+        col = lit ? snowLit : snowShade;
+        if (depth > snowLine - 0.11) {
+          col = ditherPick(col, lit ? rockLit : rockDark, (depth - (snowLine - 0.11)) * 9, x, y);
         }
       } else {
-        px(ctx, gx + 1, gy - 1, detail, detail, fcol);
+        const strata = Math.sin(depth * 18 + xn * 22) * 0.14;
+        col = lit
+          ? ditherPick(rockLit, rockDark, clamp(depth * 0.48 + strata, 0, 1), x, y)
+          : ditherPick(rockDark, mixRgb(rockDark, d.ambientTint, 0.25), clamp(strata + 0.2, 0, 1), x, y);
       }
-    }
-  }
-
-  // Animated multi-wing pixel butterflies
-  if (!p.isNight && weather !== "rain" && weather !== "storm") {
-    const bCount = detail === 3 ? 6 : 3;
-    for (let b = 0; b < bCount; b++) {
-      const bx = Math.round(((b * (w / bCount) + tick * (0.45 + b * 0.08) * detail * 0.65) % (w + 20)) - 10);
-      const by = Math.round(
-        groundTop - (6 + b * 4) * detail + Math.sin(tick * 0.14 + b * 2) * 4 * detail,
-      );
-      const flap = Math.floor((tick + b * 3) / 6) % 2 === 0;
-      const color =
-        weather === "sakura"
-          ? "#f9a8d4"
-          : b % 3 === 0
-            ? "#facc15"
-            : b % 3 === 1
-              ? "#fb7185"
-              : "#38bdf8";
-      px(ctx, bx, by, detail >= 2 ? 2 : 1, detail >= 2 ? 2 : 1, "#1e293b");
-      if (detail === 3) {
-        const wy = flap ? by - 2 : by + 1;
-        px(ctx, bx - 3, wy, 3, 2, color);
-        px(ctx, bx + 2, wy, 3, 2, color);
-        px(ctx, bx - 2, wy, 1, 1, "#ffffff");
-        px(ctx, bx + 3, wy, 1, 1, "#ffffff");
-      } else {
-        px(ctx, bx - 1, flap ? by - 1 : by, 1, 1, color);
-        px(ctx, bx + 1, flap ? by - 1 : by, 1, 1, color);
+      if (depth > 0.72) {
+        col = ditherPick(col, d.mistCol, (depth - 0.72) * 2.6, x, y);
       }
-    }
-  }
-
-  // Silhouette birds gliding across sky
-  if (weather === "sunny" || weather === "sakura") {
-    const kCount = detail === 3 ? 5 : 2;
-    for (let k = 0; k < kCount; k++) {
-      const bx = Math.round(((w * 0.2 + k * 42 * detail + tick * 0.32 * detail) % (w + 24)) - 12);
-      const by = Math.round(h * 0.2 + k * 6 * detail + Math.sin(tick * 0.05 + k) * 3);
-      const up = Math.floor((tick + k * 5) / 10) % 2 === 0;
-      const col = p.isNight ? "#94a3b8" : "#1e293b";
-      px(ctx, bx, by, 1, 1, col);
-      px(ctx, bx - 2, up ? by - 1 : by + 1, 2, 1, col);
-      px(ctx, bx + 1, up ? by - 1 : by + 1, 2, 1, col);
-      if (detail === 3) {
-        px(ctx, bx - 4, up ? by - 2 : by + 1, 2, 1, col);
-        px(ctx, bx + 3, up ? by - 2 : by + 1, 2, 1, col);
-      }
+      buf.set(x, y, col);
     }
   }
 }
 
-function drawCottageScene(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  p: Palette,
-  tick: number,
-  detail: 1 | 2 | 3,
-) {
-  const horizonY = Math.round(h * 0.65);
-  drawMountains(ctx, w, horizonY, p, detail);
-
-  // Back hill & lawn
-  for (let x = 0; x < w; x++) {
-    const nx = x / detail;
-    const hillY = Math.round(horizonY + Math.sin(nx * 0.03) * 4 * detail);
-    px(ctx, x, hillY, 1, h - hillY, p.hillBack);
+function drawBirds(buf: SceneBuffer, d: DiurnalState, timeSec: number, count: number): void {
+  if (d.ambientStrength > 0.55 || d.isHeavyCloud) return;
+  const s = buf.sx;
+  const col: RGB = mixRgb([44, 56, 82], d.sky[0], 0.25);
+  for (let i = 0; i < count; i++) {
+    const bx = (((i * 112 + timeSec * (12 + i * 2.4) + 30) % (VW + 60)) - 30) * s;
+    const by = (46 + (i % 3) * 18 + Math.sin(timeSec * 2.1 + i * 1.6) * 4) * s;
+    const wing = Math.sin(timeSec * 7.2 + i * 2.1) > 0 ? -1 : 1;
+    const u = Math.max(1, Math.round(s));
+    buf.rect(bx, by, u, u, col);
+    buf.rect(bx - u * 2, by + wing * u, u * 2, u, col);
+    buf.rect(bx + u, by + wing * u, u * 2, u, col);
   }
-  const groundTop = Math.round(h * 0.72);
-  px(ctx, 0, groundTop, w, h - groundTop, p.hillFront);
-  px(ctx, 0, groundTop, w, 2 * detail, p.grassHighlight);
-  if (detail === 3) {
-    px(ctx, 0, groundTop, w, 1, p.grassBright);
-  }
+}
 
-  // Winding cobblestone stepping path from cottage front door
-  const doorX = Math.round(w * 0.5);
-  const stoneCount = detail === 3 ? 9 : 6;
-  for (let i = 0; i < stoneCount; i++) {
-    const t = i / (stoneCount - 1);
-    const sy = groundTop + Math.round((3 + t * 21) * detail);
-    const sx = doorX + Math.round(Math.sin(i * 0.8) * 5 * detail) - Math.round((5 + t * 6) * detail);
-    const sw = Math.round((10 + t * 14) * detail);
-    const sh = Math.max(2, Math.round(2.4 * detail));
-    px(ctx, sx, sy, sw, sh, p.pathEdge);
-    px(ctx, sx + 1, sy, sw - 2, sh - 1, p.path);
-    if (detail >= 2) {
-      px(ctx, sx + 2, sy, Math.round(sw * 0.45), 1, p.pathLight);
-      if (detail === 3) {
-        // Individual cobble cracks
-        px(ctx, sx + Math.round(sw * 0.5), sy, 1, sh, p.pathEdge);
-      }
+function drawFireflies(
+  buf: SceneBuffer,
+  glow: number,
+  timeSec: number,
+  count: number,
+  yMinFrac: number,
+  yMaxFrac: number,
+  seed: number,
+): void {
+  if (glow <= 0.14) return;
+  const s = buf.sx;
+  for (let i = 0; i < count; i++) {
+    const bx = (0.06 + hash2(i, 1, seed) * 0.88) * buf.w;
+    const by = (yMinFrac + hash2(i, 2, seed) * (yMaxFrac - yMinFrac)) * buf.h;
+    const px = bx + Math.sin(timeSec * (0.7 + (i % 5) * 0.18) + i * 2.2) * 14 * s;
+    const py = by + Math.cos(timeSec * (0.9 + (i % 3) * 0.25) + i * 1.7) * 8 * s;
+    const pulse = 0.3 + 0.7 * Math.pow(Math.max(0, Math.sin(timeSec * (1.9 + (i % 4) * 0.4) + i * 3.1)), 2);
+    const a = glow * pulse;
+    if (a < 0.14) continue;
+    buf.ditherHalo(px, py, Math.max(3, 5 * s), Math.max(3, 5 * s), [255, 212, 92], a * 0.7);
+    buf.circle(px, py, Math.max(0.8, 1.1 * s), [255, 250, 186]);
+  }
+}
+
+function drawWeatherParticles(
+  buf: SceneBuffer,
+  weather: PixelWeatherKind,
+  timeSec: number,
+  waterY?: number,
+): void {
+  const s = buf.sx;
+  if (weather === "rain" || weather === "storm") {
+    const count = weather === "storm" ? 185 : 108;
+    const slant = weather === "storm" ? 0.34 : 0.16;
+    const speed = weather === "storm" ? 245 : 170;
+    const dropCol: RGB = weather === "storm" ? [174, 202, 236] : [192, 220, 250];
+    for (let i = 0; i < count; i++) {
+      const seedX = hash2(i, 11, 55) * (buf.w + 60) - 30;
+      const seedY = hash2(i, 22, 55) * buf.h;
+      const spdVar = 0.8 + hash2(i, 33, 55) * 0.45;
+      const py = (seedY + timeSec * speed * spdVar * s) % (buf.h + 24) - 12;
+      const px = (((seedX - py * slant) % (buf.w + 30)) + buf.w + 30) % (buf.w + 30) - 15;
+      const len = Math.max(4, Math.round((weather === "storm" ? 11 : 7) * s * spdVar));
+      buf.blendLine(px, py, px - len * slant, py + len, dropCol, 0.42 + (i % 3) * 0.14);
     }
-  }
-
-  // Flanking trees & orchard fruit trees
-  const sway = Math.floor(tick / 28) % 2 === 0 ? 0 : detail === 3 ? 2 : 1;
-  drawPineTree(ctx, Math.round(w * 0.13), groundTop + 2 * detail, 1, p, sway, detail);
-  drawPineTree(ctx, Math.round(w * 0.22), groundTop + 5 * detail, 0.85, p, -sway, detail);
-  drawOakTree(ctx, Math.round(w * 0.85), groundTop + 5 * detail, p, sway, detail, true);
-  if (detail >= 2) {
-    drawBush(ctx, Math.round(w * 0.31), groundTop + 3 * detail, 0.9, p, detail);
-    drawBush(ctx, Math.round(w * 0.72), groundTop + 3 * detail, 1.0, p, detail);
-  }
-
-  // Cottage geometry scaled cleanly to canvas resolution
-  const hw = 58 * detail;
-  const hh = 26 * detail;
-  const hx = Math.round(doorX - hw / 2);
-  const hy = groundTop - hh + 2 * detail;
-
-  // Brick chimney + billowing multi-tone smoke
-  const chimX = hx + 43 * detail;
-  const chimY = hy - 22 * detail;
-  const smokePuffs = detail === 3 ? 8 : 5;
-  for (let s = 0; s < smokePuffs; s++) {
-    const age = (tick * 0.45 + s * (50 / smokePuffs)) % 50;
-    const sx = Math.round(chimX + 2.5 * detail + (age * 0.42 + Math.sin(age * 0.25) * 1.8) * detail);
-    const sy = Math.round(chimY - 2 * detail - age * 0.58 * detail);
-    const sr = Math.round((age < 12 ? 2 : age < 30 ? 3.5 : 4.5) * detail * 0.75);
-    if (detail === 1) {
-      px(ctx, sx, sy, sr, sr, age < 30 ? "rgba(255,255,255,0.75)" : "rgba(255,255,255,0.35)");
-    } else {
-      const col = age < 18
-        ? p.isNight ? "rgba(226,232,240,0.68)" : "rgba(255,255,255,0.85)"
-        : age < 36
-          ? p.isNight ? "rgba(148,163,184,0.45)" : "rgba(226,232,240,0.55)"
-          : "rgba(203,213,225,0.22)";
-      drawCircle(ctx, sx, sy, sr, col);
-      if (detail === 3 && age < 28) {
-        drawCircle(ctx, sx - 1, sy - 1, sr * 0.6, "rgba(255,255,255,0.65)");
-      }
-    }
-  }
-
-  // Chimney brickwork
-  px(ctx, chimX, chimY, 7 * detail, 16 * detail, "#7f3d2f");
-  px(ctx, chimX, chimY, 2 * detail, 15 * detail, "#a65543");
-  if (detail >= 2) {
-    for (let cy = chimY + detail; cy < chimY + 14 * detail; cy += 2 * detail) {
-      px(ctx, chimX, cy, 7 * detail, 1, "#4a2219");
-      const off = (cy / (2 * detail)) % 2 === 0 ? 3 * detail : 1 * detail;
-      px(ctx, chimX + off, cy, 1, 2 * detail, "#4a2219");
-    }
-  }
-  px(ctx, chimX - detail, chimY, 9 * detail, 2 * detail, p.snowy ? "#f8fafc" : "#5e2c21");
-
-  // Walls (half-timbered cream plaster + stone foundation courses)
-  const wallColor = p.isNight ? "#a89d8b" : "#f5e6cc";
-  const wallShade = p.isNight ? "#7d7365" : "#d9c3a3";
-  const wallHighlight = p.isNight ? "#c2b6a3" : "#fff5e6";
-  const beamColor = p.isNight ? "#3d2a1c" : "#613e26";
-  const beamLight = p.isNight ? "#593e29" : "#8a5a38";
-
-  px(ctx, hx, hy, hw, hh, wallColor);
-  px(ctx, hx, hy, hw, 3 * detail, wallShade);
-  if (detail === 3) {
-    // Subtle plaster grain & sunlight left wall rim
-    px(ctx, hx, hy + 3 * detail, 3, hh - 7 * detail, wallHighlight);
-    for (let wy = hy + 6; wy < hy + hh - 12; wy += 9) {
-      for (let wx = hx + 8; wx < hx + hw - 8; wx += 14) {
-        px(ctx, wx + (wy % 5), wy, 2, 1, wallShade);
-      }
-    }
-  }
-
-  // Stone foundation blocks
-  const foundH = 4 * detail;
-  px(ctx, hx, hy + hh - foundH, hw, foundH, p.isNight ? "#4b5563" : "#78716c");
-  if (detail >= 2) {
-    for (let bx = hx; bx < hx + hw; bx += 4 * detail) {
-      px(ctx, bx, hy + hh - foundH, 4 * detail - 1, Math.round(foundH * 0.5) - 1, p.isNight ? "#64748b" : "#a8a29e");
-      px(ctx, bx + 2 * detail, hy + hh - Math.round(foundH * 0.5), 3 * detail - 1, Math.round(foundH * 0.5), p.isNight ? "#334155" : "#57534e");
-    }
-  }
-
-  // Half-timber oak beams
-  const beamW = 2 * detail;
-  [hx, hx + hw - beamW, hx + 18 * detail, hx + 38 * detail].forEach((bx) => {
-    px(ctx, bx, hy, beamW, hh - foundH, beamColor);
-    if (detail >= 2) px(ctx, bx, hy, 1, hh - foundH, beamLight);
-  });
-  px(ctx, hx, hy + 12 * detail, hw, detail, beamColor);
-
-  // Steep terracotta shingled roof (row-by-row laid tiles in 16/32-bit!)
-  const roofColor = p.isNight ? "#6e2929" : "#b83b32";
-  const roofLight = p.isNight ? "#8f3d37" : "#de5849";
-  const roofDark = p.isNight ? "#401818" : "#78231e";
-  const roofRows = 16 * detail;
-  for (let row = 0; row < roofRows; row++) {
-    const spread = Math.round(row * 2.1) + 4 * detail;
-    const ry = hy - roofRows + row;
-    px(ctx, doorX - spread, ry, spread * 2, 1, roofColor);
-
-    const tileH = 3 * detail;
-    const modY = row % tileH;
-    if (modY === 0) {
-      px(ctx, doorX - spread, ry, spread * 2, 1, roofDark);
-    } else if (modY === 1) {
-      px(ctx, doorX - spread + 2, ry, Math.max(0, spread * 2 - 4), 1, roofLight);
-    }
-
-    // Individual vertical tile edges for 32-bit realism
-    if (detail >= 2) {
-      const tileW = detail === 3 ? 6 : 5;
-      const stag = Math.floor(row / tileH) % 2 === 0 ? 0 : Math.floor(tileW / 2);
-      ctx.fillStyle = roofDark;
-      for (let tx = doorX - spread + stag; tx < doorX + spread; tx += tileW) {
-        ctx.fillRect(tx, ry, 1, 1);
-      }
-      // Left sunlit roof slope highlight
-      if (detail === 3 && modY === 2) {
-        px(ctx, doorX - spread + 1, ry, Math.round(spread * 0.45), 1, roofLight);
-      }
-    }
-
-    if (p.snowy && row < roofRows * 0.72) {
-      px(ctx, doorX - spread, ry, spread * 2, 1, row < 3 * detail ? "#ffffff" : "#e2edf7");
-    }
-  }
-  // Roof ridge cap & eaves overhang shadow
-  px(ctx, doorX - 4 * detail, hy - roofRows - 1, 8 * detail, Math.max(2, detail), roofDark);
-  px(ctx, hx - 5 * detail, hy, hw + 10 * detail, 2 * detail, roofDark);
-  if (p.snowy) {
-    for (let x = hx - 4 * detail; x < hx + hw + 4 * detail; x += 5 * detail) {
-      px(ctx, x, hy - 1, 4 * detail, 2 * detail, "#f8fafc");
-    }
-  }
-
-  // Front oak door with arch, iron hinges, transom glass & brass knob
-  const dW = 10 * detail;
-  const dH = 15 * detail;
-  px(ctx, doorX - dW / 2, hy + hh - dH, dW, dH, beamColor);
-  px(ctx, doorX - dW / 2 + detail, hy + hh - dH + detail, dW - 2 * detail, dH - detail, p.isNight ? "#4a2c18" : "#804e2d");
-  if (detail >= 2) {
-    // Vertical plank seams & top transom window
-    const pStep = Math.round(dW / 4);
-    for (let pxOff = -dW / 2 + pStep; pxOff < dW / 2; pxOff += pStep) {
-      px(ctx, doorX + pxOff, hy + hh - dH + detail, 1, dH - detail, beamColor);
-    }
-    px(ctx, doorX - dW / 2 + 2 * detail, hy + hh - dH + 2 * detail, dW - 4 * detail, 3 * detail, p.lightsOn ? "#fde047" : "#7dd3fc");
-    // Transom mullion divider
-    px(ctx, doorX, hy + hh - dH + 2 * detail, 1, 3 * detail, beamColor);
-    px(ctx, doorX - dW / 2 + 2 * detail, hy + hh - dH + 2 * detail + Math.floor(1.5 * detail), dW - 4 * detail, 1, beamColor);
-    px(ctx, doorX - dW / 2 + detail, hy + hh - Math.round(dH * 0.6), 3, 1, "#1e293b");
-    px(ctx, doorX - dW / 2 + detail, hy + hh - Math.round(dH * 0.25), 3, 1, "#1e293b");
-  }
-  px(ctx, doorX + Math.round(dW * 0.22), hy + hh - Math.round(dH * 0.45), Math.max(1, detail - 1), Math.max(1, detail - 1), "#facc15");
-  // Stone doorstep
-  px(ctx, doorX - dW / 2 - detail, hy + hh, dW + 2 * detail, 2 * detail, p.pathEdge);
-
-  // Twin ornate multi-pane windows with curtains, flowerboxes & warm Bayer-dithered light beams!
-  const windows = [hx + 5 * detail, hx + 43 * detail];
-  for (const wx of windows) {
-    const wy = hy + 6 * detail;
-    const ww = 10 * detail;
-    const wh = 10 * detail;
-
-    // Warm angled golden light beam spilling organically across lawn when lightsOn
-    if (p.lightsOn) {
-      if (detail >= 2) {
-        const beamH = 14 * detail;
-        for (let by = 0; by < beamH; by += 2) {
-          const t = by / beamH;
-          const bxL = Math.round(wx - t * 6 * detail);
-          const bxW = Math.round(ww + t * 12 * detail);
-          const alpha = (1 - t) * 0.24;
-          if (by % 4 === 0) {
-            drawDitherBand(ctx, bxL, groundTop + 2 * detail + by, bxW, 2, "rgba(0,0,0,0)", `rgba(253,224,71,${alpha.toFixed(2)})`, Math.max(0.15, (1 - t) * 0.72));
-          } else {
-            px(ctx, bxL, groundTop + 2 * detail + by, bxW, 2, `rgba(253,224,71,${(alpha * 0.45).toFixed(2)})`);
+    if (waterY !== undefined) {
+      const rips = weather === "storm" ? 20 : 12;
+      for (let i = 0; i < rips; i++) {
+        const cycle = (timeSec * 1.5 + hash2(i, 7, 99) * 5) % 1;
+        const rx = (0.06 + hash2(i, 8, 99) * 0.88) * buf.w;
+        const ry = waterY + (0.08 + hash2(i, 9, 99) * 0.78) * (buf.h - waterY);
+        const radX = Math.max(2, Math.round((2 + cycle * 11) * s));
+        const alpha = (1 - cycle) * 0.52;
+        if (alpha > 0.08) {
+          for (let dx = -radX; dx <= radX; dx++) {
+            if (Math.abs(dx) >= radX - 1 || dx % 3 === 0) {
+              buf.blend(rx + dx, ry, [215, 236, 255], alpha);
+            }
           }
         }
-      } else {
-        ctx.fillStyle = "rgba(253, 224, 71, 0.22)";
-        ctx.fillRect(wx - 4, groundTop + 2, 18, 10);
       }
     }
-
-    // Louvered wooden shutters
-    px(ctx, wx - 2 * detail, wy, 2 * detail, wh, p.isNight ? "#244736" : "#3a7d56");
-    px(ctx, wx + ww, wy, 2 * detail, wh, p.isNight ? "#244736" : "#3a7d56");
-    if (detail === 3) {
-      for (let sy = wy + 3; sy < wy + wh - 2; sy += 4) {
-        px(ctx, wx - 2 * detail + 1, sy, 2 * detail - 2, 1, p.isNight ? "#152b20" : "#245439");
-        px(ctx, wx + ww + 1, sy, 2 * detail - 2, 1, p.isNight ? "#152b20" : "#245439");
+  } else if (weather === "snow") {
+    const count = 130;
+    for (let i = 0; i < count; i++) {
+      const bx = hash2(i, 1, 88) * buf.w;
+      const by = hash2(i, 2, 88) * buf.h;
+      const spd = 16 + hash2(i, 3, 88) * 20;
+      const sway = Math.sin(timeSec * (1.2 + (i % 4) * 0.3) + i) * 9 * s;
+      const px = (((bx + sway) % buf.w) + buf.w) % buf.w;
+      const py = (by + timeSec * spd * s) % buf.h;
+      const big = i % 5 === 0 && buf.w >= 260;
+      buf.blend(px, py, big ? [255, 255, 255] : [224, 240, 255], big ? 0.96 : 0.8);
+      if (big) {
+        buf.blend(px + 1, py, [255, 255, 255], 0.88);
+        buf.blend(px, py + 1, [224, 240, 255], 0.88);
       }
     }
-
-    // Window frame & glowing glass
-    px(ctx, wx, wy, ww, wh, beamColor);
-    const glass = p.lightsOn ? "#fde047" : "#7dd3fc";
-    const glassInner = p.lightsOn ? "#fef9c3" : "#bae6fd";
-    px(ctx, wx + detail, wy + detail, ww - 2 * detail, wh - 2 * detail, glass);
-    px(ctx, wx + 2 * detail, wy + 2 * detail, 3 * detail, 2 * detail, glassInner);
-    if (detail === 3 && p.lightsOn) {
-      // Cozy red/cream side curtains inside warm window
-      px(ctx, wx + detail, wy + detail, 4, wh - 2 * detail, "#b91c1c");
-      px(ctx, wx + ww - detail - 4, wy + detail, 4, wh - 2 * detail, "#b91c1c");
-      // Diagonal glare
-      px(ctx, wx + 3 * detail, wy + 2 * detail, 2, wh - 4 * detail, "#ffffff");
-    }
-    // Mullion crossbars
-    px(ctx, wx + Math.round(ww / 2) - 1, wy + detail, Math.max(1, Math.floor(detail * 0.7)), wh - 2 * detail, beamColor);
-    px(ctx, wx + detail, wy + Math.round(wh / 2), ww - 2 * detail, Math.max(1, Math.floor(detail * 0.7)), beamColor);
-
-    // Flowerbox with vibrant blooms
-    px(ctx, wx - detail, wy + wh, ww + 2 * detail, 2 * detail, beamColor);
-    px(ctx, wx + detail, wy + wh - Math.max(1, detail - 1), 2 * detail, Math.max(1, detail - 1), "#f43f5e");
-    px(ctx, wx + 4 * detail, wy + wh - detail, 2 * detail, detail, "#facc15");
-    if (detail >= 2) {
-      px(ctx, wx + 7 * detail, wy + wh - detail + 1, 2 * detail, detail, "#fb7185");
-      px(ctx, wx + 2 * detail, wy + wh - 1, ww - 3 * detail, 1, p.leafDark);
+  } else if (weather === "sakura") {
+    const count = 64;
+    const petalPalette: readonly RGB[] = [
+      [255, 198, 222],
+      [255, 228, 240],
+      [244, 152, 188],
+    ];
+    for (let i = 0; i < count; i++) {
+      const bx = hash2(i, 1, 404) * buf.w;
+      const by = hash2(i, 2, 404) * buf.h;
+      const spdY = 18 + hash2(i, 3, 404) * 16;
+      const spdX = 22 + hash2(i, 4, 404) * 14;
+      const py = (by + timeSec * spdY * s) % buf.h;
+      const px = (bx + timeSec * spdX * s + Math.sin(timeSec * 2.1 + i) * 12 * s) % buf.w;
+      const col = petalPalette[i % petalPalette.length];
+      buf.rect(px, py, Math.max(1, Math.round(2 * s)), Math.max(1, Math.round(1.5 * s)), col);
+      if (i % 3 === 0) buf.blend(px + 1, py + 1, [255, 244, 248], 0.72);
     }
   }
-
-  // Garden wrought-iron lantern post casting subtle warm radial glow
-  const lx = Math.round(w * 0.69);
-  px(ctx, lx, groundTop - 10 * detail, 2 * detail, 12 * detail, "#292524");
-  px(ctx, lx - 2 * detail, groundTop - 12 * detail, 6 * detail, 3 * detail, "#1c1917");
-  if (p.lightsOn) {
-    px(ctx, lx - detail, groundTop - 11 * detail, 4 * detail, 2 * detail, "#fef08a");
-    if (detail >= 2) {
-      drawCircle(ctx, lx + detail, groundTop - 10 * detail, 10 * detail, "rgba(251, 191, 36, 0.06)");
-      drawCircle(ctx, lx + detail, groundTop - 10 * detail, 6.5 * detail, "rgba(253, 224, 71, 0.13)");
-      drawCircle(ctx, lx + detail, groundTop - 10 * detail, 3.5 * detail, "rgba(254, 249, 195, 0.3)");
-    } else {
-      ctx.fillStyle = "rgba(253, 224, 71, 0.25)";
-      ctx.fillRect(lx - 5, groundTop - 15, 12, 10);
-    }
-  } else {
-    px(ctx, lx, groundTop - 11 * detail, 2 * detail, 2 * detail, "#cbd5e1");
-  }
-
-  // Picket fences framing garden
-  drawFence(ctx, Math.round(w * 0.04), Math.round(w * 0.31), groundTop + 3 * detail, p, detail);
-  drawFence(ctx, Math.round(w * 0.72), Math.round(w * 0.96), groundTop + 3 * detail, p, detail);
 }
 
-function drawCastleScene(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  p: Palette,
-  tick: number,
-  detail: 1 | 2 | 3,
-) {
-  const horizonY = Math.round(h * 0.65);
-  drawMountains(ctx, w, horizonY, p, detail);
+/* -------------------------------------------------------------------------- */
+/* Scene 1: Meadow (Alpine Valley Stream, Footbridge & Wildflower Hills)      */
+/* -------------------------------------------------------------------------- */
 
-  const groundTop = Math.round(h * 0.72);
-  px(ctx, 0, groundTop, w, 12 * detail, p.hillFront);
-  px(ctx, 0, groundTop, w, 2 * detail, p.grassHighlight);
-
-  // Flanking dark pine forests behind citadel walls (32-bit atmosphere)
-  if (detail >= 2) {
-    const sway = Math.floor(tick / 30) % 2 === 0 ? 0 : 1;
-    drawPineTree(ctx, Math.round(w * 0.08), groundTop + 3 * detail, 1.0, p, sway, detail);
-    drawPineTree(ctx, Math.round(w * 0.16), groundTop + 5 * detail, 0.85, p, -sway, detail);
-    drawPineTree(ctx, Math.round(w * 0.85), groundTop + 4 * detail, 0.9, p, sway, detail);
-    drawPineTree(ctx, Math.round(w * 0.93), groundTop + 6 * detail, 1.05, p, -sway, detail);
-  }
-
-  // Deep shimmering moat across foreground
-  const moatY = groundTop + 9 * detail;
-  px(ctx, 0, moatY, w, h - moatY, p.water);
-  if (detail >= 2) {
-    drawDitherBand(ctx, 0, moatY, w, 4 * detail, p.waterDeep, p.water, 0.55);
-    drawDitherBand(ctx, 0, h - 8 * detail, w, 8 * detail, p.water, p.waterDeep, 0.6);
-  }
-
-  const rippleCount = detail === 1 ? 14 : detail === 2 ? 32 : 58;
-  for (let i = 0; i < rippleCount; i++) {
-    const rx = Math.round((hash(i * 9.7) * w + tick * 0.25 * detail) % w);
-    const ry = moatY + 2 * detail + Math.floor(hash(i * 4.3) * (h - moatY - 4 * detail));
-    const rw = (5 + (i % 4) * 2) * (detail === 1 ? 1 : detail * 0.7);
-    px(ctx, rx, ry, rw, 1, p.waterHighlight);
-  }
-
-  // Stone & turret colors
-  const stone = p.isNight ? "#525b70" : "#9ba3b0";
-  const stoneDark = p.isNight ? "#2c3242" : "#656f80";
-  const stoneLight = p.isNight ? "#737f9c" : "#d0d7e3";
-  const turretRoof = p.isNight ? "#1e2a57" : "#2e4b8a";
-  const turretRoofLight = p.isNight ? "#334787" : "#4970c4";
-
-  const cx = Math.round(w * 0.5);
-
-  // Shimmering inverted silhouette reflection of castle keep in moat (16/32-bit!)
-  if (detail >= 2) {
-    for (let ry = 0; ry < h - moatY - 2; ry += 2) {
-      const waveOff = Math.round(Math.sin(ry * 0.28 + tick * 0.14) * (detail === 3 ? 3 : 2));
-      px(ctx, cx - 34 * detail + waveOff, moatY + ry, 68 * detail, 1, "rgba(25, 35, 58, 0.35)");
-    }
-    // Moon vertical shimmer streak on moat
-    if (p.isNight) {
-      const mx = Math.round(w * 0.78);
-      for (let ry = moatY + 3; ry < h - 2; ry += 3) {
-        const mw = Math.round(4 + Math.sin(ry * 0.35 + tick * 0.12) * 5 + (ry - moatY) * 0.15);
-        px(ctx, mx - mw / 2, ry, mw, 1, "rgba(254, 249, 195, 0.42)");
-      }
-    }
-  }
-
-  // Outer curtain wall
-  px(ctx, cx - 34 * detail, groundTop - 22 * detail, 68 * detail, 24 * detail, stone);
-  px(ctx, cx - 34 * detail, groundTop - 22 * detail, 68 * detail, 2 * detail, stoneDark);
-
-  // Staggered ashlar stone courses across castle walls
-  const brickCount = detail === 1 ? 14 : detail === 2 ? 42 : 95;
-  for (let i = 0; i < brickCount; i++) {
-    const bx = cx - 32 * detail + Math.floor(hash(i * 6.1) * 62 * detail);
-    const by = groundTop - 20 * detail + Math.floor(hash(i * 12.7) * 18 * detail);
-    px(ctx, bx, by, 4 * detail, 2 * detail, i % 3 === 0 ? stoneDark : stoneLight);
-    if (detail === 3) {
-      px(ctx, bx, by + 2 * detail - 1, 4 * detail, 1, stoneDark);
-    }
-  }
-
-  // Battlement merlons
-  for (let mx = cx - 34 * detail; mx <= cx + 28 * detail; mx += 8 * detail) {
-    px(ctx, mx, groundTop - 26 * detail, 5 * detail, 4 * detail, stone);
-    px(ctx, mx, groundTop - 26 * detail, 5 * detail, Math.max(1, detail), p.snowy ? "#f8fafc" : stoneLight);
-  }
-
-  // Central tall royal keep (proportioned so spire & fluttering banner sit clearly in sky!)
-  const keepH = 34 * detail;
-  px(ctx, cx - 15 * detail, groundTop - keepH, 30 * detail, keepH, stone);
-  px(ctx, cx - 15 * detail, groundTop - keepH, 4 * detail, keepH, stoneLight);
-  px(ctx, cx + 11 * detail, groundTop - keepH, 4 * detail, keepH, stoneDark);
-
-  // Left & Right flanking towers
-  const towers = [
-    { x: cx - 44 * detail, y: groundTop - 30 * detail, tw: 18 * detail, th: 32 * detail },
-    { x: cx + 26 * detail, y: groundTop - 30 * detail, tw: 18 * detail, th: 32 * detail },
-  ];
-  for (const tw of towers) {
-    px(ctx, tw.x, tw.y, tw.tw, tw.th, stone);
-    px(ctx, tw.x, tw.y, 3 * detail, tw.th, stoneLight);
-    px(ctx, tw.x + tw.tw - 3 * detail, tw.y, 3 * detail, tw.th, stoneDark);
-    // Pointed conical slate roof
-    const rh = 11 * detail;
-    for (let r = 0; r < rh; r++) {
-      const hw = Math.round(((rh - r) / rh) * (tw.tw / 2 + 2 * detail));
-      const rowCol = p.snowy && r > rh * 0.4 ? "#f1f5f9" : r % (2 * detail) < detail ? turretRoof : turretRoofLight;
-      px(ctx, tw.x + tw.tw / 2 - hw, tw.y - r, hw * 2, 1, rowCol);
-    }
-    // Glowing slit window
-    px(ctx, tw.x + 8 * detail, tw.y + 9 * detail, 3 * detail, 5 * detail, p.lightsOn ? "#fde047" : "#1e293b");
-    if (detail === 3 && p.lightsOn) {
-      px(ctx, tw.x + 8 * detail + 2, tw.y + 9 * detail + 2, 2, 3 * detail, "#ffffff");
-    }
-  }
-
-  // Central spire roof with gold finial
-  const spireH = 14 * detail;
-  for (let r = 0; r < spireH; r++) {
-    const hw = Math.round(((spireH - r) / spireH) * 18 * detail);
-    const col = p.snowy && r > spireH * 0.42 ? "#f8fafc" : r % (2 * detail) < detail ? turretRoof : turretRoofLight;
-    px(ctx, cx - hw, groundTop - keepH - r, hw * 2, 1, col);
-  }
-  if (detail >= 2) {
-    px(ctx, cx - 2, groundTop - keepH - spireH - 2, 4, 3, "#facc15");
-  }
-
-  // 3 Animated royal banners with multi-frame sinusoidal cloth wave (clearly visible inside sky!)
-  const flagPeaks = [
-    { x: cx - 35 * detail, y: groundTop - 41 * detail, color: "#e11d48", stripe: "#fef08a" },
-    { x: cx, y: groundTop - keepH - spireH, color: "#f59e0b", stripe: "#ffffff" },
-    { x: cx + 35 * detail, y: groundTop - 41 * detail, color: "#e11d48", stripe: "#fef08a" },
-  ];
-  flagPeaks.forEach((fl, idx) => {
-    const poleH = 9 * detail;
-    px(ctx, fl.x, fl.y - poleH, Math.max(1, detail - 1), poleH, "#cbd5e1");
-    const fw = 9 * detail;
-    const fh = Math.max(3, Math.round(3.5 * detail));
-    for (let sx = 0; sx < fw; sx++) {
-      const waveOff = Math.round(Math.sin(tick * 0.25 + sx * (0.65 / detail) + idx * 1.9) * (detail === 3 ? 2 : 1));
-      px(ctx, fl.x + detail + sx, fl.y - poleH + waveOff, 1, fh, fl.color);
-      if (sx >= detail && sx <= detail * 3) {
-        px(ctx, fl.x + detail + sx, fl.y - poleH + Math.max(1, detail - 1) + waveOff, 1, Math.max(1, fh - 2 * detail + 2), fl.stripe);
-      }
-    }
-  });
-
-  // Keep arched windows
-  const keepWinColor = p.lightsOn ? "#fde047" : "#1e293b";
-  px(ctx, cx - 7 * detail, groundTop - 28 * detail, 4 * detail, 6 * detail, keepWinColor);
-  px(ctx, cx + 3 * detail, groundTop - 28 * detail, 4 * detail, 6 * detail, keepWinColor);
-
-  // Portcullis iron gate
-  const gateW = 18 * detail;
-  const gateH = 16 * detail;
-  px(ctx, cx - gateW / 2, groundTop - gateH, gateW, gateH, "#1f2937");
-  px(ctx, cx - gateW / 2 + 2 * detail, groundTop - gateH - 2 * detail, gateW - 4 * detail, 2 * detail, "#1f2937");
-  for (let gx = cx - 6 * detail; gx <= cx + 6 * detail; gx += 4 * detail) {
-    px(ctx, gx, groundTop - gateH, Math.max(1, detail - 1), gateH, stoneDark);
-  }
-  px(ctx, cx - 8 * detail, groundTop - 10 * detail, 16 * detail, Math.max(1, detail - 1), stoneDark);
-  px(ctx, cx - 8 * detail, groundTop - 5 * detail, 16 * detail, Math.max(1, detail - 1), stoneDark);
-
-  // Twin flickering wall torches with 3-color flames, dithered light halos & moat reflections!
-  const torchXs = [cx - 15 * detail, cx + 13 * detail];
-  for (const tx of torchXs) {
-    const flicker = Math.floor(tick / 5 + tx) % 3;
-    px(ctx, tx, groundTop - 14 * detail, 2 * detail, 6 * detail, "#5c3b28");
-    px(ctx, tx - detail, groundTop - 17 * detail, 4 * detail, 3 * detail, "#f97316");
-    px(ctx, tx, groundTop - 18 * detail - (flicker === 1 ? detail : 0), 2 * detail, 3 * detail, "#fde047");
-    if (detail === 3) {
-      px(ctx, tx + 1, groundTop - 17 * detail, 3, 4, "#fffef0");
-    }
-
-    if (detail >= 2) {
-      drawCircle(ctx, tx + detail, groundTop - 16 * detail, 9 * detail, "rgba(249, 115, 22, 0.08)");
-      drawCircle(ctx, tx + detail, groundTop - 16 * detail, 5.5 * detail, "rgba(251, 191, 36, 0.16)");
-      drawCircle(ctx, tx + detail, groundTop - 16 * detail, 3 * detail, "rgba(254, 249, 195, 0.28)");
-      // Rippling reflection in moat below!
-      for (let ry = 0; ry < 14 * detail; ry += 2) {
-        const rx = tx + Math.round(Math.sin(ry * 0.4 + tick * 0.2) * 3);
-        px(ctx, rx - detail, moatY + 2 * detail + ry, 4 * detail, 1, ry < 5 * detail ? "rgba(253, 224, 71, 0.55)" : "rgba(249, 115, 22, 0.35)");
-      }
-    } else {
-      ctx.fillStyle = flicker === 0 ? "rgba(251, 191, 36, 0.24)" : "rgba(249, 115, 22, 0.16)";
-      ctx.fillRect(tx - 5, groundTop - 21, 12, 11);
-      px(ctx, tx - 1, moatY + 3, 4, 2, "rgba(253, 224, 71, 0.45)");
-    }
-  }
-
-  // Stone bridge across moat with parapet posts
-  px(ctx, cx - 12 * detail, groundTop + 2 * detail, 24 * detail, h - groundTop, stone);
-  px(ctx, cx - 12 * detail, groundTop + 2 * detail, 2 * detail, h - groundTop, stoneDark);
-  px(ctx, cx + 10 * detail, groundTop + 2 * detail, 2 * detail, h - groundTop, stoneDark);
-  px(ctx, cx - 10 * detail, groundTop + 2 * detail, 20 * detail, h - groundTop, stoneLight);
-}
-
-function drawCybercityScene(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  p: Palette,
-  tick: number,
+function renderMeadowScene(
+  buf: SceneBuffer,
+  d: DiurnalState,
   weather: PixelWeatherKind,
-  detail: 1 | 2 | 3,
-) {
-  const streetY = Math.round(h * 0.78);
+  timeSec: number,
+  lightningFlash: number,
+): void {
+  const s = buf.sx;
+  const horizonY = Math.round(buf.h * 0.52);
 
-  // Far atmospheric skyline layer
-  const farCount = detail === 1 ? 14 : detail === 2 ? 22 : 30;
-  for (let i = 0; i < farCount; i++) {
-    const bw = Math.round((10 + hash(i * 4.7) * 14) * detail * (detail === 3 ? 0.65 : 1));
-    const bh = Math.round((20 + hash(i * 9.3) * 34) * detail);
-    const bx = Math.round((i / farCount) * w) - 4;
-    px(ctx, bx, streetY - bh, bw, bh, p.isNight ? "#12172e" : "#3a4563");
-    if (detail === 3) {
-      px(ctx, bx, streetY - bh, 1, bh, "rgba(56, 189, 248, 0.14)");
+  // Sky & atmosphere
+  buf.skyGradient(horizonY + Math.round(10 * s), d.sky);
+  drawStarsAndMilkyWay(buf, horizonY - Math.round(16 * s), d.starAlpha, timeSec, true);
+  const cel = drawCelestial(buf, d, horizonY - Math.round(4 * s), timeSec);
+  drawClouds(buf, d, horizonY, timeSec);
+
+  if (weather === "storm" && lightningFlash > 0.3) {
+    let lx = buf.w * 0.34;
+    let ly = buf.h * 0.06;
+    for (let i = 0; i < 8; i++) {
+      const nx = lx + (hash2(i, Math.floor(timeSec * 4), 22) - 0.5) * 26 * s;
+      const ny = ly + 17 * s;
+      buf.line(lx, ly, nx, ny, [242, 248, 255], Math.max(1, Math.round(1.8 * s)));
+      lx = nx;
+      ly = ny;
     }
   }
 
-  // Midground haze layer (32-bit parallax depth!)
-  if (detail === 3) {
-    for (let i = 0; i < 16; i++) {
-      const bw = 22 + Math.floor(hash(i * 6.3) * 20);
-      const bh = 68 + Math.floor(hash(i * 11.7) * 76);
-      const bx = i * 32 - 8;
-      px(ctx, bx, streetY - bh, bw, bh, "#161d3a");
-      for (let wy = streetY - bh + 6; wy < streetY - 24; wy += 6) {
-        if (hash(i * 31 + wy) > 0.66) {
-          px(ctx, bx + 4 + (wy % 6), wy, 2, 3, "rgba(103, 232, 249, 0.35)");
+  // 3-layer snow-capped alpine mountains
+  drawAlpineMountains(buf, d, horizonY, 1.0, 0.92, 1.4);
+
+  // Distant pine forest silhouette emerging from valley mist
+  const pineLit = shade(d.snowy ? [70, 114, 110] : [58, 124, 78], d, 0.68);
+  const pineMid = shade(d.snowy ? [44, 78, 80] : [36, 86, 58], d, 0.72);
+  const pineDark = shade([18, 46, 36], d, 0.76);
+  const snowCap = shade([238, 246, 255], d, 0.38);
+  const sunRight = d.isDay ? d.sunXNorm > 0 : true;
+
+  // Soft forest foothill ground strip anchoring pine trunks cleanly (no floating trees!)
+  const footholdCol = shade(d.snowy ? [178, 198, 222] : [48, 86, 56], d, 0.76);
+  const footholdRim = shade(d.snowy ? [214, 228, 244] : [76, 118, 72], d, 0.7);
+  for (let x = 0; x < buf.w; x++) {
+    const mound = Math.round((Math.sin(x * 0.028) * 3.5 + Math.cos(x * 0.07) * 1.5) * s);
+    const y0 = horizonY - Math.round(4 * s) + mound;
+    buf.rect(x, y0, 1, Math.round(32 * s), footholdCol);
+    buf.rect(x, y0, 1, Math.round(2 * s), footholdRim);
+  }
+
+  for (let i = 0; i < 32; i++) {
+    const px = Math.round((i * 15.6 + (hash2(i, 5, 19) - 0.5) * 6) * s);
+    const ph = (20 + (i % 4) * 8) * s;
+    const baseY = horizonY + Math.round((6 + Math.sin(i * 0.85) * 2.5) * s);
+    drawPineTree(buf, px, baseY, ph, pineLit, pineMid, pineDark, d.snowy, snowCap, sunRight);
+  }
+  // Gentle atmospheric mist veil rising over the mountain bases behind the treeline
+  for (let y = horizonY - Math.round(14 * s); y < horizonY - Math.round(1 * s); y++) {
+    const t = (y - (horizonY - 14 * s)) / Math.max(1, 13 * s);
+    buf.blendRect(0, y, buf.w, 1, d.mistCol, clamp(t, 0, 1) * 0.28);
+  }
+
+  // Rolling painterly sage/olive hills (never neon green!)
+  const grassBright = shade(d.snowy ? [232, 240, 250] : [132, 166, 98], d, 0.62);
+  const grassMid = shade(d.snowy ? [188, 206, 226] : [88, 128, 76], d, 0.68);
+  const grassDeep = shade(d.snowy ? [138, 162, 194] : [48, 86, 56], d, 0.76);
+  const flowerCols: readonly RGB[] = d.sakuraTint
+    ? [[255, 202, 226], [255, 244, 248], [244, 152, 188]]
+    : [[255, 246, 202], [250, 206, 218], [255, 224, 128], [202, 222, 255]];
+
+  const hillTop = (x: number): number => {
+    const xn = x / buf.w;
+    return horizonY + (Math.sin(xn * Math.PI * 2.1 + 0.6) * 11 + Math.cos(xn * Math.PI * 4.4) * 4 + 12) * s;
+  };
+
+  for (let x = 0; x < buf.w; x++) {
+    const topY = Math.round(hillTop(x));
+    for (let y = topY; y < buf.h; y++) {
+      const depth = (y - topY) / Math.max(1, buf.h - topY);
+      const tex = Math.sin(x * 0.05 + y * 0.14) * 0.08;
+      const tone = clamp(depth * 0.85 + tex, 0, 1);
+      const col =
+        tone < 0.42
+          ? ditherPick(grassBright, grassMid, tone / 0.42, x, y)
+          : ditherPick(grassMid, grassDeep, (tone - 0.42) / 0.58, x, y);
+      buf.set(x, y, col);
+      // Scattered wildflower meadow flecks
+      if (!d.snowy && depth > 0.14 && depth < 0.92 && hash2(x >> 1, y >> 1, 311) > 0.985) {
+        buf.set(x, y, shade(flowerCols[(x + y) % flowerCols.length], d, 0.45));
+      }
+    }
+  }
+
+  // Serpentine reflective alpine stream winding toward foreground
+  const streamTop = horizonY + Math.round(14 * s);
+  for (let y = streamTop; y < buf.h; y++) {
+    const t = (y - streamTop) / Math.max(1, buf.h - streamTop);
+    const center = buf.w * (0.5 + Math.sin(t * 4.6 + 0.6) * 0.14 - t * 0.04);
+    const halfW = (10 + t * t * 62) * s;
+    const mirrorY = clamp(horizonY - Math.round((y - streamTop) * 0.72), 0, horizonY - 1);
+    const ripple = Math.round(Math.sin(y * 0.45 + timeSec * 2.8) * (1 + t * 2) * s);
+    const x0 = Math.max(0, Math.floor(center - halfW));
+    const x1 = Math.min(buf.w - 1, Math.ceil(center + halfW));
+    const bankFoam = shade([228, 240, 248], d, 0.45);
+    const waterTint = shade([34, 96, 146], d, 0.72);
+    for (let x = x0; x <= x1; x++) {
+      const edge = Math.min(x - x0, x1 - x);
+      if (edge <= Math.max(1, Math.round(1.5 * s))) {
+        buf.blend(x, y, bankFoam, 0.62);
+        continue;
+      }
+      const src = buf.get(clamp(x + ripple, 0, buf.w - 1), mirrorY);
+      const col = ditherPick(mixRgb(src, waterTint, 0.36 + t * 0.2), waterTint, t * 0.12, x, y);
+      buf.set(x, y, col);
+      // Shimmering sun/moon sparkle ripples
+      if (
+        !d.isHeavyCloud &&
+        Math.abs(x - cel.cx) < (14 + t * 26) * s &&
+        Math.sin(y * 0.8 + timeSec * 3.4 + x * 0.1) > 0.78
+      ) {
+        buf.blend(x, y, cel.isSun ? d.sunTint : [220, 236, 255], 0.58);
+      }
+    }
+  }
+
+  // Arched wooden footbridge spanning the stream + glowing lantern posts
+  const brY = Math.round(buf.h * 0.74);
+  const brLeft = Math.round(buf.w * 0.38);
+  const brRight = Math.round(buf.w * 0.64);
+  const brSpan = brRight - brLeft;
+  const woodLit = shade([168, 120, 76], d, 0.62);
+  const woodDark = shade([92, 58, 36], d, 0.72);
+  for (let x = brLeft; x <= brRight; x++) {
+    const u = (x - brLeft) / brSpan;
+    const arch = Math.sin(u * Math.PI) * 14 * s;
+    const deckY = Math.round(brY - arch);
+    buf.rect(x, deckY, 1, Math.round(5 * s), woodDark);
+    buf.rect(x, deckY, 1, Math.round(2 * s), woodLit);
+    // Rail posts & top curved handrail
+    if (x === brLeft + 2 || x === brRight - 2 || (x - brLeft) % Math.max(8, Math.round(18 * s)) === 0) {
+      buf.rect(x, deckY - Math.round(9 * s), Math.max(1, Math.round(2 * s)), Math.round(9 * s), woodDark);
+    }
+    buf.rect(x, deckY - Math.round(9 * s), 1, Math.max(1, Math.round(2 * s)), woodLit);
+  }
+  // Tiny bridge lanterns at ends glowing softly at dusk/night/rain
+  const glow = clamp(d.lightGlow, 0, 1);
+  for (const lx of [brLeft + Math.round(6 * s), brRight - Math.round(6 * s)]) {
+    const ly = brY - Math.round(12 * s);
+    buf.rect(lx, ly, Math.max(1, Math.round(2 * s)), Math.round(12 * s), [48, 36, 30]);
+    if (glow > 0.14) {
+      buf.ditherHalo(lx + s, ly, Math.round(12 * s), Math.round(12 * s), [255, 206, 98], glow * 0.72);
+    }
+    buf.rect(lx - 1, ly - 1, Math.max(2, Math.round(4 * s)), Math.max(2, Math.round(3 * s)), glow > 0.2 ? [255, 240, 168] : [156, 164, 178]);
+  }
+
+  // Hero framing layered trees (left oak/sakura, right lush cluster) with gentle wind sway
+  const sway = Math.sin(timeSec * 1.15) * 1.4 * s;
+  const isSakura = d.sakuraTint;
+  drawLayeredCanopyTree(
+    buf,
+    Math.round(74 * s),
+    Math.round(buf.h * 0.86),
+    1.15 * s,
+    shade([64, 42, 30], d, 0.7),
+    shade([114, 78, 54], d, 0.65),
+    shade(isSakura ? [112, 46, 78] : d.snowy ? [66, 86, 108] : [26, 62, 38], d, 0.74),
+    shade(isSakura ? [178, 76, 118] : d.snowy ? [112, 134, 158] : [44, 96, 54], d, 0.7),
+    shade(isSakura ? [232, 134, 176] : d.snowy ? [176, 198, 222] : [76, 138, 68], d, 0.66),
+    shade(isSakura ? [255, 194, 218] : d.snowy ? [226, 238, 250] : [132, 186, 92], d, 0.56),
+    shade(isSakura ? [255, 224, 236] : d.snowy ? [240, 246, 252] : [178, 218, 118], d, 0.45),
+    3,
+    sway,
+  );
+  drawPineTree(
+    buf,
+    Math.round(418 * s),
+    Math.round(buf.h * 0.9),
+    88 * s,
+    pineLit,
+    pineMid,
+    pineDark,
+    d.snowy,
+    snowCap,
+    sunRight,
+    sway * 0.6,
+  );
+  drawPineTree(
+    buf,
+    Math.round(448 * s),
+    Math.round(buf.h * 0.94),
+    102 * s,
+    pineLit,
+    pineMid,
+    pineDark,
+    d.snowy,
+    snowCap,
+    sunRight,
+    sway * 0.4,
+  );
+
+  // Birds, fireflies, particles
+  drawBirds(buf, d, timeSec, 5);
+  if (weather === "sunny" || weather === "night" || weather === "sakura") {
+    drawFireflies(buf, d.lightGlow, timeSec, 16, 0.54, 0.88, 101);
+  }
+  drawWeatherParticles(buf, weather, timeSec, streamTop);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Scene 2: Cottage (Ghibli Lakeside Timber Cabin, Pier, Rowboat & Sakura)    */
+/* -------------------------------------------------------------------------- */
+
+function renderCottageScene(
+  buf: SceneBuffer,
+  d: DiurnalState,
+  weather: PixelWeatherKind,
+  timeSec: number,
+  lightningFlash: number,
+): void {
+  const s = buf.sx;
+  const horizonY = Math.round(buf.h * 0.54);
+  const lakeBottom = Math.round(buf.h * 0.86);
+
+  buf.skyGradient(horizonY, d.sky);
+  drawStarsAndMilkyWay(buf, horizonY - Math.round(14 * s), d.starAlpha, timeSec, false);
+  const cel = drawCelestial(buf, d, horizonY - Math.round(8 * s), timeSec);
+  drawClouds(buf, d, horizonY, timeSec);
+
+  if (weather === "storm" && lightningFlash > 0.3) {
+    let lx = buf.w * 0.28;
+    let ly = buf.h * 0.08;
+    for (let i = 0; i < 8; i++) {
+      const nx = lx + (hash2(i, Math.floor(timeSec * 4), 33) - 0.5) * 22 * s;
+      const ny = ly + 16 * s;
+      buf.line(lx, ly, nx, ny, [242, 248, 255], Math.max(1, Math.round(1.6 * s)));
+      lx = nx;
+      ly = ny;
+    }
+  }
+
+  drawAlpineMountains(buf, d, horizonY, 0.96, 1.04, 2.2);
+
+  // Mirror lake reflecting sky, mountains, and sun/moon sheen column
+  const waterTint = shade([30, 82, 134], d, 0.72);
+  for (let y = horizonY; y < lakeBottom; y++) {
+    const t = (y - horizonY) / Math.max(1, lakeBottom - horizonY);
+    const mirrorY = clamp(horizonY - 1 - Math.round((y - horizonY) * 0.88), 0, horizonY - 1);
+    const ripple = Math.round(Math.sin(y * 0.48 + timeSec * 2.5) * (1 + t * 1.9) * s);
+    for (let x = 0; x < buf.w; x++) {
+      const src = buf.get(clamp(x + ripple, 0, buf.w - 1), mirrorY);
+      buf.set(x, y, ditherPick(mixRgb(src, waterTint, 0.34 + t * 0.26), waterTint, t * 0.14, x, y));
+    }
+    if (!d.isHeavyCloud) {
+      const wobble = Math.abs(Math.sin(y * 0.72 + timeSec * 3.1));
+      const band = Math.max(4, Math.round((10 + t * 28) * s * (0.45 + 0.55 * wobble)));
+      const sheen = cel.isSun ? d.sunTint : ([218, 234, 255] as RGB);
+      for (let dx = -band; dx <= band; dx++) {
+        const px = Math.round(cel.cx + dx);
+        const f = 1 - Math.abs(dx) / Math.max(1, band);
+        if (f * 0.68 > bayerAt(px, y)) {
+          buf.blend(px, y, sheen, 0.22 + f * 0.36);
         }
       }
     }
-    drawDitherBand(ctx, 0, streetY - 60, w, 30, "rgba(0,0,0,0)", "rgba(56, 189, 248, 0.08)", 0.45);
   }
 
-  // Foreground hero skyscrapers
-  const buildings = [
-    { x: 0.01, w: 0.115, h: 0.46, col: "#1e2340", accent: "#22d3ee" },
-    { x: 0.135, w: 0.135, h: 0.62, col: "#171c36", accent: "#f43f5e" },
-    { x: 0.28, w: 0.105, h: 0.38, col: "#212747", accent: "#a855f7" },
-    { x: 0.395, w: 0.155, h: 0.68, col: "#141830", accent: "#22d3ee" },
-    { x: 0.56, w: 0.125, h: 0.5, col: "#1c2240", accent: "#facc15" },
-    { x: 0.695, w: 0.145, h: 0.58, col: "#161b33", accent: "#ec4899" },
-    { x: 0.85, w: 0.145, h: 0.43, col: "#1f2645", accent: "#38bdf8" },
+  // Far pine shoreline
+  const pineLit = shade(d.snowy ? [66, 110, 104] : [54, 126, 76], d, 0.68);
+  const pineMid = shade(d.snowy ? [40, 74, 76] : [30, 84, 56], d, 0.72);
+  const pineDark = shade([16, 44, 34], d, 0.75);
+  const snowCap = shade([238, 246, 255], d, 0.38);
+  const sunRight = d.isDay ? d.sunXNorm > 0 : true;
+  const shoreY = horizonY + Math.round(4 * s);
+
+  // Subtle curved mossy shore strip
+  for (let x = 0; x < buf.w; x++) {
+    const mound = Math.round((Math.sin(x * 0.025) * 4 + Math.cos(x * 0.06) * 2) * s);
+    buf.rect(x, shoreY - Math.round(6 * s) + mound, 1, Math.round(12 * s), shade([44, 68, 50], d, 0.72));
+  }
+  const shorePines = [18, 42, 68, 96, 128, 158, 326, 358, 392, 426, 456];
+  for (let i = 0; i < shorePines.length; i++) {
+    drawPineTree(
+      buf,
+      Math.round(shorePines[i] * s),
+      shoreY + Math.round(4 * s),
+      (34 + (i % 4) * 10) * s,
+      pineLit,
+      pineMid,
+      pineDark,
+      d.snowy,
+      snowCap,
+      sunRight,
+    );
+  }
+
+  // Hero Cozy Timber Cottage (Nordic / Studio Ghibli style)
+  const cx = Math.round(212 * s);
+  const cy = shoreY - Math.round(32 * s);
+  const cw = Math.round(92 * s);
+  const ch = Math.round(40 * s);
+  const woodLit = shade([168, 118, 76], d, 0.62);
+  const woodMid = shade([128, 86, 54], d, 0.68);
+  const woodDark = shade([84, 54, 34], d, 0.74);
+  const stoneCol = shade([122, 118, 126], d, 0.68);
+  const roofLit = d.snowy ? snowCap : shade([156, 66, 54], d, 0.62);
+  const roofShade = d.snowy ? shade([172, 194, 224], d, 0.45) : shade([96, 38, 36], d, 0.72);
+  const winGlow = clamp(d.lightGlow, 0, 1);
+
+  // Stone foundation
+  buf.rect(cx - Math.round(2 * s), cy + ch - Math.round(6 * s), cw + Math.round(4 * s), Math.round(8 * s), stoneCol);
+  // Log cabin walls
+  buf.rect(cx, cy, cw, ch - Math.round(5 * s), woodDark);
+  buf.rect(cx + Math.round(3 * s), cy, cw - Math.round(28 * s), ch - Math.round(5 * s), woodLit);
+  buf.rect(cx + cw - Math.round(26 * s), cy, Math.round(26 * s), ch - Math.round(5 * s), woodMid);
+  for (let wy = cy + Math.round(6 * s); wy < cy + ch - Math.round(6 * s); wy += Math.round(6 * s)) {
+    buf.rect(cx, wy, cw, 1, scaleRgb(woodDark, 0.78));
+  }
+
+  // Brick chimney + curling Bayer-dithered smoke puffs
+  const chimX = cx + Math.round(66 * s);
+  const chimY = cy - Math.round(34 * s);
+  buf.rect(chimX, chimY, Math.round(11 * s), Math.round(28 * s), shade([108, 86, 90], d, 0.7));
+  buf.rect(chimX - Math.round(2 * s), chimY, Math.round(15 * s), Math.round(4 * s), shade([82, 66, 70], d, 0.72));
+  for (let p = 0; p < 7; p++) {
+    const cycle = (timeSec * 0.36 + p / 7) % 1;
+    const smX = chimX + (6 + cycle * 32 + Math.sin(cycle * 6 + timeSec) * 5) * s;
+    const smY = chimY - (4 + cycle * 44) * s;
+    const smR = (4 + cycle * 9) * s;
+    buf.ditherEllipse(smX, smY, smR * 1.15, smR * 0.85, mixRgb([232, 238, 248], d.sky[3], 0.35), (1 - cycle) * 0.72);
+  }
+
+  // Pitched shingled A-frame roof with wide cozy eaves
+  const roofH = Math.round(28 * s);
+  const midX = cx + Math.round(cw * 0.5);
+  for (let ry = 0; ry < roofH; ry++) {
+    const halfW = Math.round((cw * 0.5 + 11 * s) * (ry / roofH));
+    const isShingleRow = ry % Math.max(3, Math.round(5 * s)) === 0;
+    buf.rect(midX - halfW, cy - roofH + ry, halfW, 1, isShingleRow ? scaleRgb(roofLit, 0.86) : roofLit);
+    buf.rect(midX, cy - roofH + ry, halfW + 1, 1, isShingleRow ? scaleRgb(roofShade, 0.84) : roofShade);
+  }
+  // Timber fascia beam under roof eaves
+  buf.rect(cx - Math.round(10 * s), cy - Math.round(1 * s), cw + Math.round(20 * s), Math.round(3 * s), woodDark);
+
+  // Cozy arched door
+  const doorX = cx + Math.round(14 * s);
+  const doorY = cy + Math.round(16 * s);
+  buf.rect(doorX - 1, doorY - 1, Math.round(16 * s) + 2, Math.round(22 * s) + 1, [42, 26, 18]);
+  buf.rect(doorX, doorY, Math.round(16 * s), Math.round(22 * s), shade([96, 54, 30], d, 0.7));
+  buf.rect(doorX + Math.round(11 * s), doorY + Math.round(11 * s), Math.max(2, Math.round(2.5 * s)), Math.max(2, Math.round(2.5 * s)), [244, 204, 108]);
+
+  // Glowing mullioned windows + attic dormer + warm reflection column on lake!
+  const winCol = mixRgb(shade([54, 78, 108], d, 0.5), [255, 208, 96], winGlow);
+  const winCore = mixRgb(winCol, [255, 250, 208], winGlow * 0.85);
+  const wins = [
+    { x: cx + Math.round(40 * s), y: cy + Math.round(12 * s), w: Math.round(16 * s), h: Math.round(14 * s) },
+    { x: cx + Math.round(66 * s), y: cy + Math.round(12 * s), w: Math.round(14 * s), h: Math.round(14 * s) },
+    { x: midX - Math.round(6 * s), y: cy - Math.round(17 * s), w: Math.round(12 * s), h: Math.round(10 * s) },
+  ];
+  for (const w of wins) {
+    if (winGlow > 0.14) {
+      buf.ditherHalo(w.x + w.w * 0.5, w.y + w.h * 0.5, w.w * 1.4, w.h * 1.4, [255, 198, 92], winGlow * 0.62);
+    }
+    buf.rect(w.x - 1, w.y - 1, w.w + 2, w.h + 2, [42, 26, 18]);
+    buf.rect(w.x, w.y, w.w, w.h, winCol);
+    buf.rect(w.x + 1, w.y + 1, w.w - 2, w.h - 2, winCore);
+    buf.rect(w.x + Math.floor(w.w / 2), w.y, 1, w.h, [46, 28, 18]);
+    buf.rect(w.x, w.y + Math.floor(w.h / 2), w.w, 1, [46, 28, 18]);
+    // Shimmering window reflection down into the lake
+    if (winGlow > 0.14) {
+      const refTop = shoreY + Math.round(8 * s);
+      const refH = Math.round(66 * s * winGlow);
+      for (let ry = 0; ry < refH; ry++) {
+        const wob = Math.round(Math.sin(ry * 0.55 + timeSec * 3.8) * 3.5 * s);
+        const fade = (1 - ry / refH) * winGlow * 0.58;
+        if (fade > bayerAt(w.x, refTop + ry)) {
+          buf.blendRect(w.x + wob, refTop + ry, w.w, 1, [255, 198, 94], fade);
+        }
+      }
+    }
+  }
+
+  // Wooden pier + glowing lantern post + bobbing rowboat moored by rope
+  const pierY = shoreY + Math.round(12 * s);
+  const pierX = cx - Math.round(66 * s);
+  const pierW = Math.round(68 * s);
+  buf.rect(pierX, pierY, pierW, Math.round(6 * s), woodDark);
+  buf.rect(pierX, pierY, pierW, Math.round(2.5 * s), woodLit);
+  for (let px = pierX + Math.round(6 * s); px < pierX + pierW; px += Math.round(20 * s)) {
+    buf.rect(px, pierY + Math.round(5 * s), Math.round(4 * s), Math.round(18 * s), scaleRgb(woodDark, 0.7));
+  }
+  // Pier lantern with rich dither halo
+  const postX = pierX + Math.round(4 * s);
+  buf.rect(postX, pierY - Math.round(18 * s), Math.round(3 * s), Math.round(18 * s), [40, 32, 30]);
+  if (winGlow > 0.12) {
+    buf.ditherHalo(postX + 1.5 * s, pierY - Math.round(18 * s), Math.round(18 * s), Math.round(18 * s), [255, 208, 102], winGlow * 0.78);
+    // Warm glow reflected on water directly under lantern
+    for (let ry = 0; ry < Math.round(42 * s * winGlow); ry++) {
+      const f = (1 - ry / (42 * s * winGlow)) * winGlow * 0.52;
+      const wob = Math.round(Math.sin(ry * 0.6 + timeSec * 4) * 2.5 * s);
+      buf.blendRect(postX - Math.round(4 * s) + wob, pierY + Math.round(18 * s) + ry, Math.round(10 * s), 1, [255, 208, 102], f);
+    }
+  }
+  buf.rect(postX - 1, pierY - Math.round(20 * s), Math.round(5 * s), Math.round(4 * s), winGlow > 0.2 ? [255, 242, 174] : [144, 152, 168]);
+
+  // Moored wooden rowboat gently bobbing
+  const boatX = pierX - Math.round(62 * s);
+  const boatY = pierY + Math.round((16 + Math.sin(timeSec * 2.0) * 1.8) * s);
+  buf.rect(boatX, boatY, Math.round(42 * s), Math.round(3 * s), woodLit);
+  buf.rect(boatX + Math.round(2 * s), boatY + Math.round(3 * s), Math.round(38 * s), Math.round(3 * s), woodMid);
+  buf.rect(boatX + Math.round(7 * s), boatY + Math.round(6 * s), Math.round(28 * s), Math.round(3 * s), woodDark);
+  buf.rect(boatX + Math.round(16 * s), boatY - Math.round(1 * s), Math.round(10 * s), Math.round(2 * s), woodLit);
+  buf.blendLine(boatX + Math.round(40 * s), boatY, postX, pierY + Math.round(4 * s), [204, 184, 154], 0.58);
+
+  // Foreground sakura/oak framing tree on right bank & dark pine on left edge
+  const sway = Math.sin(timeSec * 1.1) * 1.3 * s;
+  drawLayeredCanopyTree(
+    buf,
+    Math.round(356 * s),
+    shoreY + Math.round(8 * s),
+    1.18 * s,
+    shade([66, 40, 32], d, 0.72),
+    shade([112, 72, 54], d, 0.65),
+    shade([116, 46, 78], d, 0.72),
+    shade([182, 78, 122], d, 0.66),
+    shade([232, 134, 174], d, 0.6),
+    shade([255, 196, 220], d, 0.48),
+    shade([255, 226, 238], d, 0.4),
+    7,
+    sway,
+  );
+
+  // Foreground mossy lakebank & framing pine silhouettes
+  const bankLit = shade(d.snowy ? [226, 238, 250] : [64, 114, 68], d, 0.72);
+  const bankDark = shade(d.snowy ? [154, 178, 208] : [26, 56, 36], d, 0.8);
+  for (let x = 0; x < buf.w; x++) {
+    const curve = Math.round((Math.sin(x * 0.016) * 10 + Math.cos(x * 0.04) * 4) * s);
+    const topY = lakeBottom - Math.round(8 * s) + curve;
+    for (let y = topY; y < buf.h; y++) {
+      const depth = (y - topY) / Math.max(1, buf.h - topY);
+      const col =
+        depth < 0.3
+          ? ditherPick(bankLit, bankDark, depth * 3.1, x, y)
+          : ditherPick(bankDark, [12, 18, 28], clamp((depth - 0.3) * 1.1, 0, 1), x, y);
+      buf.set(x, y, col);
+    }
+  }
+  drawPineTree(buf, Math.round(24 * s), buf.h + Math.round(12 * s), 124 * s, pineLit, pineMid, pineDark, d.snowy, snowCap, sunRight, sway * 0.4);
+  drawPineTree(buf, Math.round(458 * s), buf.h + Math.round(14 * s), 108 * s, pineLit, pineMid, pineDark, d.snowy, snowCap, sunRight, sway * 0.4);
+
+  drawBirds(buf, d, timeSec, 4);
+  if (weather === "sunny" || weather === "night" || weather === "sakura") {
+    drawFireflies(buf, d.lightGlow, timeSec, 18, 0.56, 0.88, 202);
+  }
+  drawWeatherParticles(buf, weather, timeSec, horizonY);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Scene 3: Castle (Fairytale Cliffside Keep & Mirror Stone Arch Bridge)      */
+/* -------------------------------------------------------------------------- */
+
+function drawCastleGeometry(
+  buf: SceneBuffer,
+  d: DiurnalState,
+  horizonY: number,
+  timeSec: number,
+): { torches: Array<{ x: number; y: number }>; windows: Array<{ x: number; y: number; w: number; h: number }> } {
+  const s = buf.sx;
+  const cx = Math.round(246 * s);
+  const cliffTop = Math.round(horizonY - 26 * s);
+  const cliffLit = shade([108, 108, 126], d, 0.65);
+  const cliffDark = shade([52, 58, 78], d, 0.72);
+  const wallLit = shade([224, 218, 210], d, 0.58);
+  const wallMid = shade([178, 174, 178], d, 0.64);
+  const wallDark = shade([118, 118, 134], d, 0.7);
+  const roofLit = d.snowy ? shade([242, 248, 255], d, 0.35) : shade([62, 118, 146], d, 0.62);
+  const roofDark = d.snowy ? shade([176, 198, 224], d, 0.48) : shade([34, 70, 96], d, 0.72);
+  const winGlow = clamp(d.lightGlow, 0, 1);
+  const winCol = mixRgb(shade([56, 76, 108], d, 0.55), [255, 212, 102], winGlow);
+  const gold: RGB = [242, 198, 92];
+
+  // Layered rocky cliff island rising from lake
+  for (let x = cx - Math.round(92 * s); x <= cx + Math.round(92 * s); x++) {
+    const dist = Math.abs(x - cx) / (92 * s);
+    if (dist > 1) continue;
+    const hVal = Math.pow(1 - dist * dist, 0.65) + Math.sin(x * 0.14) * 0.08;
+    const topY = Math.round(horizonY - hVal * 32 * s);
+    for (let y = topY; y <= horizonY + Math.round(2 * s); y++) {
+      const lit = x < cx - 6 * s;
+      buf.set(x, y, ditherPick(lit ? cliffLit : cliffDark, cliffDark, (y - topY) / Math.max(1, 34 * s), x, y));
+    }
+  }
+
+  const drawTower = (
+    tx: number,
+    baseY: number,
+    tw: number,
+    th: number,
+    spireH: number,
+    withFlag: boolean,
+  ): Array<{ x: number; y: number; w: number; h: number }> => {
+    const wins: Array<{ x: number; y: number; w: number; h: number }> = [];
+    const half = Math.round(tw / 2);
+    buf.rect(tx - half, baseY - th, tw, th, wallMid);
+    buf.rect(tx - half, baseY - th, Math.round(tw * 0.44), th, wallLit);
+    buf.rect(tx + Math.round(tw * 0.22), baseY - th, Math.round(tw * 0.28), th, wallDark);
+    // Subtle masonry seams
+    for (let my = baseY - th + Math.round(6 * s); my < baseY; my += Math.round(6 * s)) {
+      buf.blendRect(tx - half, my, tw, 1, wallDark, 0.35);
+    }
+    // Corbel battlements rim
+    buf.rect(tx - half - Math.round(2 * s), baseY - th - Math.round(4 * s), tw + Math.round(4 * s), Math.round(4 * s), wallDark);
+    buf.rect(tx - half - Math.round(2 * s), baseY - th - Math.round(4 * s), Math.round(tw * 0.55), Math.round(3 * s), wallLit);
+    // Conical tiled spire
+    for (let ry = 0; ry < spireH; ry++) {
+      const rw = Math.round(((tw * 0.62 + 3 * s) * ry) / spireH);
+      buf.rect(tx - rw, baseY - th - Math.round(4 * s) - spireH + ry, rw, 1, roofLit);
+      buf.rect(tx, baseY - th - Math.round(4 * s) - spireH + ry, rw + 1, 1, roofDark);
+    }
+    // Gold finial
+    const apexY = baseY - th - Math.round(4 * s) - spireH;
+    buf.rect(tx, apexY - Math.round(5 * s), Math.max(1, Math.round(1.5 * s)), Math.round(5 * s), gold);
+    if (withFlag) {
+      const wave = Math.round(Math.sin(timeSec * 4.5 + tx * 0.1) * 1.5 * s);
+      buf.rect(tx + 1, apexY - Math.round(5 * s), Math.round(10 * s), Math.round(3 * s), [218, 72, 92]);
+      buf.rect(tx + Math.round(6 * s), apexY - Math.round(5 * s) + wave, Math.round(5 * s), Math.round(2 * s), [244, 114, 128]);
+    }
+    // Glowing arched windows
+    const wySteps = th > 48 * s ? 2 : 1;
+    for (let k = 0; k < wySteps; k++) {
+      const ww = Math.max(2, Math.round(4 * s));
+      const wh = Math.max(4, Math.round(7 * s));
+      const wx = tx - Math.floor(ww / 2);
+      const wy = baseY - th + Math.round((12 + k * 22) * s);
+      wins.push({ x: wx, y: wy, w: ww, h: wh });
+      if (winGlow > 0.14) {
+        buf.ditherHalo(tx, wy + wh * 0.5, ww * 2.2, wh * 1.8, [255, 204, 98], winGlow * 0.58);
+      }
+      buf.rect(wx, wy, ww, wh, winCol);
+    }
+    return wins;
+  };
+
+  // Curtain wall behind towers
+  buf.rect(cx - Math.round(62 * s), cliffTop - Math.round(26 * s), Math.round(124 * s), Math.round(28 * s), wallMid);
+  buf.rect(cx - Math.round(62 * s), cliffTop - Math.round(26 * s), Math.round(44 * s), Math.round(28 * s), wallLit);
+  buf.rect(cx + Math.round(28 * s), cliffTop - Math.round(26 * s), Math.round(34 * s), Math.round(28 * s), wallDark);
+  // Crenellations
+  for (let bx = cx - Math.round(62 * s); bx < cx + Math.round(62 * s); bx += Math.round(8 * s)) {
+    buf.rect(bx, cliffTop - Math.round(30 * s), Math.round(4 * s), Math.round(4 * s), bx < cx ? wallLit : wallDark);
+  }
+
+  const allWins: Array<{ x: number; y: number; w: number; h: number }> = [
+    ...drawTower(cx - Math.round(58 * s), cliffTop, Math.round(18 * s), Math.round(46 * s), Math.round(26 * s), true),
+    ...drawTower(cx - Math.round(26 * s), cliffTop, Math.round(20 * s), Math.round(62 * s), Math.round(30 * s), false),
+    ...drawTower(cx + Math.round(4 * s), cliffTop, Math.round(26 * s), Math.round(78 * s), Math.round(38 * s), true),
+    ...drawTower(cx + Math.round(36 * s), cliffTop, Math.round(18 * s), Math.round(54 * s), Math.round(28 * s), false),
+    ...drawTower(cx + Math.round(62 * s), cliffTop, Math.round(16 * s), Math.round(42 * s), Math.round(22 * s), true),
   ];
 
-  const winPalette = ["#fde68a", "#67e8f9", "#f9a8d4", "#fef08a", "#a7f3d0"];
+  // Warm arched castle gate
+  const gateW = Math.round(18 * s);
+  const gateH = Math.round(18 * s);
+  buf.rect(cx - Math.round(9 * s), cliffTop - gateH, gateW, gateH, shade([46, 36, 48], d, 0.72));
+  if (winGlow > 0.1) {
+    buf.ditherHalo(cx, cliffTop - gateH * 0.5, gateW * 1.4, gateH * 1.2, [255, 198, 92], winGlow * 0.55);
+    buf.rect(cx - Math.round(5 * s), cliffTop - Math.round(12 * s), Math.round(10 * s), Math.round(12 * s), mixRgb([120, 74, 42], [255, 206, 98], winGlow * 0.85));
+  }
 
-  buildings.forEach((b, bi) => {
-    const bx = Math.round(b.x * w);
-    const bw = Math.round(b.w * w);
-    const bh = Math.round(b.h * h);
+  // Grand 4-arch stone bridge spanning left shoreline to castle gate
+  const brTop = horizonY - Math.round(10 * s);
+  const brStart = Math.round(22 * s);
+  const brEnd = cx - Math.round(44 * s);
+  const brH = Math.round(11 * s);
+  buf.rect(brStart, brTop, brEnd - brStart, brH, wallMid);
+  buf.rect(brStart, brTop, brEnd - brStart, Math.round(2.5 * s), wallLit);
+  // Subtle crenellated parapet posts along bridge deck
+  for (let px = brStart; px < brEnd; px += Math.round(8 * s)) {
+    buf.rect(px, brTop - Math.round(2 * s), Math.round(4 * s), Math.round(2 * s), wallLit);
+  }
+  const arches = 4;
+  const archSpan = (brEnd - brStart) / arches;
+  const torches: Array<{ x: number; y: number }> = [];
+  const archBg = mixRgb(d.sky[3], d.mistCol, 0.55);
+  for (let i = 0; i < arches; i++) {
+    const acx = brStart + archSpan * (i + 0.5);
+    const ar = archSpan * 0.32;
+    const archH = Math.round(8 * s);
+    // Crisp semi-elliptical arch cutout strictly ABOVE the waterline!
+    for (let dx = -Math.ceil(ar); dx <= Math.ceil(ar); dx++) {
+      const norm = dx / ar;
+      if (Math.abs(norm) > 1) continue;
+      const cutH = Math.round(Math.sqrt(1 - norm * norm) * archH);
+      const colX = Math.round(acx + dx);
+      if (cutH > 0) {
+        buf.rect(colX, horizonY - cutH, 1, cutH, archBg);
+        // Dark voussoir stone rim tracing the arch curve
+        buf.set(colX, horizonY - cutH - 1, wallDark);
+      }
+    }
+    const tx = Math.round(brStart + archSpan * i + 4 * s);
+    torches.push({ x: tx, y: brTop - Math.round(6 * s) });
+  }
+  // Draw glowing bridge braziers
+  for (const t of torches) {
+    buf.rect(t.x, t.y, Math.max(2, Math.round(2.5 * s)), Math.round(6 * s), [48, 42, 48]);
+    if (winGlow > 0.1) {
+      buf.ditherHalo(t.x + s, t.y - s, Math.round(11 * s), Math.round(11 * s), [255, 190, 82], winGlow * 0.72);
+      buf.rect(t.x, t.y - Math.max(2, Math.round(2.5 * s)), Math.max(2, Math.round(2.5 * s)), Math.max(2, Math.round(2.5 * s)), [255, 232, 138]);
+    }
+  }
+
+  return { torches, windows: allWins };
+}
+
+function renderCastleScene(
+  buf: SceneBuffer,
+  d: DiurnalState,
+  weather: PixelWeatherKind,
+  timeSec: number,
+  lightningFlash: number,
+): void {
+  const s = buf.sx;
+  const horizonY = Math.round(buf.h * 0.58);
+
+  buf.skyGradient(horizonY, d.sky);
+  drawStarsAndMilkyWay(buf, horizonY - Math.round(16 * s), d.starAlpha, timeSec, true);
+  const cel = drawCelestial(buf, d, horizonY - Math.round(8 * s), timeSec, buf.w * 0.78);
+  drawClouds(buf, d, horizonY, timeSec);
+
+  if (weather === "storm" && lightningFlash > 0.3) {
+    let lx = buf.w * 0.72;
+    let ly = buf.h * 0.06;
+    for (let i = 0; i < 8; i++) {
+      const nx = lx + (hash2(i, Math.floor(timeSec * 4), 44) - 0.5) * 24 * s;
+      const ny = ly + 17 * s;
+      buf.line(lx, ly, nx, ny, [242, 248, 255], Math.max(1, Math.round(1.8 * s)));
+      lx = nx;
+      ly = ny;
+    }
+  }
+
+  drawAlpineMountains(buf, d, horizonY, 0.85, 0.92, 3.6);
+
+  // Soft mist cradling distant castle mountains
+  for (let y = horizonY - Math.round(18 * s); y < horizonY; y++) {
+    const t = (y - (horizonY - 18 * s)) / Math.max(1, 18 * s);
+    buf.blendRect(0, y, buf.w, 1, d.mistCol, t * 0.34);
+  }
+
+  // Paint hero castle + bridge above the water line
+  const { torches, windows } = drawCastleGeometry(buf, d, horizonY, timeSec);
+
+  // Full upside-down mirror lake reflection!
+  const waterTint = shade([28, 66, 118], d, 0.72);
+  for (let y = horizonY; y < buf.h; y++) {
+    const t = (y - horizonY) / Math.max(1, buf.h - horizonY);
+    const mirrorY = clamp(horizonY - 1 - Math.round((y - horizonY) * 0.92), 0, horizonY - 1);
+    const ripple = Math.round(Math.sin(y * 0.44 + timeSec * 2.5) * (1 + t * 2.2) * s);
+    for (let x = 0; x < buf.w; x++) {
+      const src = buf.get(clamp(x + ripple, 0, buf.w - 1), mirrorY);
+      buf.set(x, y, ditherPick(mixRgb(src, waterTint, 0.36 + t * 0.24), waterTint, t * 0.14, x, y));
+    }
+    if (!d.isHeavyCloud) {
+      const wob = Math.abs(Math.sin(y * 0.7 + timeSec * 3.0));
+      const band = Math.max(4, Math.round((12 + t * 32) * s * (0.45 + 0.55 * wob)));
+      const sheen = cel.isSun ? d.sunTint : ([220, 236, 255] as RGB);
+      for (let dx = -band; dx <= band; dx++) {
+        const px = Math.round(cel.cx + dx);
+        const f = 1 - Math.abs(dx) / Math.max(1, band);
+        if (f * 0.65 > bayerAt(px, y)) {
+          buf.blend(px, y, sheen, 0.2 + f * 0.32);
+        }
+      }
+    }
+  }
+
+  // Extra golden shimmer reflections from castle windows & bridge torches
+  const winGlow = clamp(d.lightGlow, 0, 1);
+  if (winGlow > 0.16) {
+    for (const src of [...torches.map((t) => ({ x: t.x, y: t.y, w: 3 * s })), ...windows.map((w) => ({ x: w.x, y: w.y, w: w.w }))]) {
+      const refH = Math.round(38 * s * winGlow);
+      for (let ry = 0; ry < refH; ry++) {
+        const py = horizonY + Math.round(4 * s) + ry;
+        if (py >= buf.h) break;
+        const wob = Math.round(Math.sin(ry * 0.65 + timeSec * 3.6 + src.x) * 2.5 * s);
+        const f = (1 - ry / refH) * winGlow * 0.45;
+        if (f > bayerAt(src.x | 0, py)) {
+          buf.blendRect(src.x + wob, py, Math.max(2, src.w), 1, [255, 206, 98], f);
+        }
+      }
+    }
+  }
+
+  // Foreground framing cliff corners & pines
+  const pineLit = shade(d.snowy ? [66, 110, 104] : [48, 106, 72], d, 0.72);
+  const pineMid = shade([28, 66, 50], d, 0.76);
+  const pineDark = shade([14, 34, 30], d, 0.8);
+  const snowCap = shade([238, 246, 255], d, 0.38);
+  const sunRight = d.isDay ? d.sunXNorm > 0 : true;
+  const fgBank = shade([22, 36, 40], d, 0.8);
+
+  for (let x = 0; x < Math.round(78 * s); x++) {
+    const t = x / (78 * s);
+    const yTop = Math.round(buf.h - (1 - t * t) * 48 * s);
+    buf.rect(x, yTop, 1, buf.h - yTop, fgBank);
+  }
+  for (let x = buf.w - Math.round(74 * s); x < buf.w; x++) {
+    const t = (buf.w - x) / (74 * s);
+    const yTop = Math.round(buf.h - (1 - t * t) * 42 * s);
+    buf.rect(x, yTop, 1, buf.h - yTop, fgBank);
+  }
+  drawPineTree(buf, Math.round(24 * s), buf.h + Math.round(8 * s), 92 * s, pineLit, pineMid, pineDark, d.snowy, snowCap, sunRight);
+  drawPineTree(buf, Math.round(454 * s), buf.h + Math.round(8 * s), 86 * s, pineLit, pineMid, pineDark, d.snowy, snowCap, sunRight);
+
+  drawBirds(buf, d, timeSec, 5);
+  if (weather === "sunny" || weather === "night" || weather === "sakura") {
+    drawFireflies(buf, d.lightGlow, timeSec, 14, 0.56, 0.9, 303);
+  }
+  drawWeatherParticles(buf, weather, timeSec, horizonY);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Scene 4: Cybercity (Rainy Neo-Tokyo Pixel Skyline — NO gibberish text!)    */
+/* -------------------------------------------------------------------------- */
+
+function renderCybercityScene(
+  buf: SceneBuffer,
+  d: DiurnalState,
+  weather: PixelWeatherKind,
+  timeSec: number,
+  lightningFlash: number,
+): void {
+  const s = buf.sx;
+  const streetY = Math.round(buf.h * 0.72);
+  const nightBias = clamp(Math.max(d.ambientStrength, 0.42), 0.42, 0.95);
+
+  // Atmospheric indigo-plum sky
+  const citySky: readonly RGB[] = [
+    mixRgb(d.sky[0], [10, 14, 34], nightBias * 0.65),
+    mixRgb(d.sky[1], [22, 24, 58], nightBias * 0.62),
+    mixRgb(d.sky[2], [44, 32, 78], nightBias * 0.55),
+    mixRgb(d.sky[3], [84, 48, 96], nightBias * 0.5),
+  ];
+  buf.skyGradient(streetY, citySky);
+  drawStarsAndMilkyWay(buf, Math.round(streetY * 0.58), Math.max(d.starAlpha, 0.35), timeSec, false);
+  drawCelestial(buf, d, Math.round(streetY * 0.85), timeSec, buf.w * 0.76);
+
+  if (weather === "storm" && lightningFlash > 0.3) {
+    let lx = buf.w * 0.24;
+    let ly = buf.h * 0.04;
+    for (let i = 0; i < 7; i++) {
+      const nx = lx + (hash2(i, Math.floor(timeSec * 4), 55) - 0.5) * 24 * s;
+      const ny = ly + 16 * s;
+      buf.line(lx, ly, nx, ny, [224, 240, 255], Math.max(1, Math.round(1.6 * s)));
+      lx = nx;
+      ly = ny;
+    }
+  }
+
+  // Far atmospheric silhouette skyline
+  const farCol = mixRgb(citySky[3], [22, 26, 52], 0.62);
+  for (let i = 0; i < 18; i++) {
+    const bx = Math.round(i * 28 * s);
+    const bw = Math.round((20 + hash2(i, 1, 701) * 18) * s);
+    const bh = Math.round((62 + hash2(i, 2, 701) * 92) * s);
+    buf.rect(bx, streetY - bh, bw, bh, farCol);
+    // Faint distant roof beacon
+    if (i % 4 === 0) {
+      const blink = Math.sin(timeSec * 3.5 + i) > 0;
+      buf.rect(bx + Math.floor(bw / 2), streetY - bh - Math.round(8 * s), 1, Math.round(8 * s), farCol);
+      if (blink) buf.circle(bx + Math.floor(bw / 2), streetY - bh - Math.round(8 * s), Math.max(1, s), [255, 92, 118]);
+    }
+  }
+
+  // Soft neon haze dividing far & midground skyline
+  for (let y = streetY - Math.round(42 * s); y < streetY; y++) {
+    const t = (y - (streetY - 42 * s)) / Math.max(1, 42 * s);
+    buf.blendRect(0, y, buf.w, 1, [68, 42, 98], t * 0.22);
+  }
+
+  const neonPalette: readonly RGB[] = [
+    [66, 226, 245], // cyan
+    [255, 96, 162], // sakura neon
+    [255, 194, 88], // warm amber
+    [136, 152, 255], // periwinkle
+    [82, 240, 178], // mint
+  ];
+
+  // Midground detailed skyscrapers with layered warm/cool pixel windows & iconic pixel emblems
+  const midTowers = [
+    { x: 0, w: 54, h: 148, tone: [20, 24, 48] as RGB, sign: 0 },
+    { x: 56, w: 46, h: 122, tone: [24, 28, 56] as RGB, sign: 1 },
+    { x: 106, w: 62, h: 172, tone: [18, 22, 44] as RGB, sign: 2 },
+    { x: 172, w: 48, h: 110, tone: [26, 28, 58] as RGB, sign: 0 },
+    { x: 224, w: 66, h: 186, tone: [16, 20, 42] as RGB, sign: 1 },
+    { x: 294, w: 50, h: 132, tone: [24, 26, 54] as RGB, sign: 4 },
+    { x: 348, w: 58, h: 158, tone: [18, 22, 46] as RGB, sign: 3 },
+    { x: 410, w: 72, h: 136, tone: [22, 26, 52] as RGB, sign: 2 },
+  ];
+
+  for (let idx = 0; idx < midTowers.length; idx++) {
+    const t = midTowers[idx];
+    const bx = Math.round(t.x * s);
+    const bw = Math.round(t.w * s);
+    const bh = Math.round(t.h * s);
     const by = streetY - bh;
 
-    px(ctx, bx, by, bw, bh, b.col);
-    // Crisp side edge rim highlights
-    px(ctx, bx, by, Math.max(1, Math.floor(detail * 0.7)), bh, "#313b63");
-    if (detail === 3) {
-      px(ctx, bx + bw - 2, by, 2, bh, "#0b0f21");
-      // Rooftop AC unit & satellite dish detail
-      px(ctx, bx + 4, by - 6, 10, 6, "#2c3554");
-      px(ctx, bx + bw - 14, by - 4, 8, 4, "#3b466b");
-    }
+    buf.rect(bx, by, bw, bh, t.tone);
+    // Crisp architectural rim highlight along side edge
+    buf.rect(bx, by, Math.max(1, Math.round(1.5 * s)), bh, scaleRgb(t.tone, 1.48));
+    buf.rect(bx + bw - Math.max(1, Math.round(2 * s)), by, Math.max(1, Math.round(2 * s)), bh, scaleRgb(t.tone, 0.72));
+    // Rooftop water tank / AC unit silhouette
+    buf.rect(bx + Math.round(bw * 0.22), by - Math.round(7 * s), Math.round(bw * 0.28), Math.round(7 * s), scaleRgb(t.tone, 1.15));
 
-    // Rooftop antenna + blinking beacon
-    const ax = bx + Math.round(bw / 2);
-    px(ctx, ax, by - 9 * detail, Math.max(1, detail - 1), 9 * detail, "#475569");
-    if (Math.floor((tick + bi * 9) / 14) % 2 === 0) {
-      px(ctx, ax - detail, by - 10 * detail, 3 * detail, 2 * detail, bi % 2 === 0 ? "#ef4444" : "#22d3ee");
-      if (detail >= 2) {
-        drawCircle(ctx, ax, by - 9 * detail, 3.5 * detail, bi % 2 === 0 ? "rgba(239,68,68,0.14)" : "rgba(34,211,238,0.14)");
+    // Cohesive warm/cool office window grid
+    const colStep = Math.max(5, Math.round(7 * s));
+    const rowStep = Math.max(6, Math.round(8 * s));
+    for (let wy = by + Math.round(10 * s); wy < streetY - Math.round(26 * s); wy += rowStep) {
+      for (let wx = bx + Math.round(5 * s); wx < bx + bw - Math.round(7 * s); wx += colStep) {
+        const seed = hash2(wx, wy, 900 + idx);
+        if (seed < 0.42) continue;
+        const winC: RGB =
+          seed > 0.86
+            ? [255, 224, 138]
+            : seed > 0.7
+              ? [255, 186, 126]
+              : seed > 0.56
+                ? [132, 224, 248]
+                : [198, 208, 255];
+        buf.rect(wx, wy, Math.max(2, Math.round(3.5 * s)), Math.max(2, Math.round(3.5 * s)), winC);
       }
     }
 
-    // Dense lit window grid
-    const stepX = detail === 1 ? 4 : detail === 2 ? 5 : 6;
-    const stepY = detail === 1 ? 5 : detail === 2 ? 6 : 7;
-    const ww = detail === 1 ? 2 : 3;
-    const wh = detail === 1 ? 3 : 4;
-
-    for (let wy = by + 6 * detail; wy < streetY - 6 * detail; wy += stepY) {
-      for (let wx = bx + 3 * detail; wx < bx + bw - 4 * detail; wx += stepX) {
-        const seed = hash(bi * 100 + wx * 3.1 + wy * 7.7);
-        const litThreshold = p.lightsOn ? 0.52 : 0.76;
-        if (seed > litThreshold) {
-          const flicker = seed > 0.94 && Math.floor(tick / 12 + wx) % 3 === 0;
-          if (!flicker) {
-            px(ctx, wx, wy, ww, wh, winPalette[Math.floor(seed * 100) % winPalette.length]);
-            if (detail === 3 && seed > 0.8) {
-              // Half-drawn window blind / desk shadow
-              px(ctx, wx, wy, ww, 1, "rgba(15, 23, 42, 0.45)");
-            }
-          }
-        }
-      }
-    }
-
-    // Glowing horizontal neon billboard with pixel lettering strokes!
-    const signY = by + Math.round((16 + (bi % 3) * 9) * detail);
-    const pulse = Math.floor((tick + bi * 7) / 16) % 4 !== 0;
-    if (signY < streetY - 14 * detail) {
-      const sh = 4 * detail;
-      if (pulse && p.lightsOn && detail >= 2) {
-        px(ctx, bx - 2, signY - 3, bw + 4, sh + 6, b.accent === "#22d3ee" ? "rgba(34,211,238,0.12)" : b.accent === "#f43f5e" ? "rgba(244,63,94,0.12)" : "rgba(250,204,21,0.12)");
-      }
-      px(ctx, bx + 2 * detail, signY, bw - 4 * detail, sh, "#0f172a");
-      px(ctx, bx + 2 * detail, signY, bw - 4 * detail, 1, pulse ? b.accent : "#334155");
-      px(ctx, bx + 2 * detail, signY + sh - 1, bw - 4 * detail, 1, pulse ? b.accent : "#334155");
-      if (detail >= 2) {
-        // Varied pixel glyphs inside neon billboard so each sign feels like real pixel typography!
-        const glyColor = pulse ? b.accent : "#475569";
-        const glyMidY = signY + Math.floor(sh * 0.25);
-        const glyH = Math.max(2, Math.floor(sh * 0.5));
-        let gx = bx + 4 * detail;
-        let gIdx = 0;
-        while (gx < bx + bw - 5 * detail) {
-          const pat = (bi * 5 + gIdx) % 4;
-          if (pat === 0) {
-            px(ctx, gx, glyMidY, 4, 1, glyColor);
-            px(ctx, gx, glyMidY + glyH - 1, 4, 1, glyColor);
-            px(ctx, gx, glyMidY, 1, glyH, glyColor);
-          } else if (pat === 1) {
-            px(ctx, gx, glyMidY, 1, glyH, glyColor);
-            px(ctx, gx + 3, glyMidY, 1, glyH, glyColor);
-            px(ctx, gx, glyMidY + Math.floor(glyH / 2), 4, 1, glyColor);
-          } else if (pat === 2) {
-            px(ctx, gx, glyMidY, 4, 1, glyColor);
-            px(ctx, gx + 2, glyMidY, 1, glyH, glyColor);
-          } else {
-            px(ctx, gx, glyMidY, 3, glyH, glyColor);
-            px(ctx, gx + 1, glyMidY + 1, 1, Math.max(1, glyH - 2), "#0f172a");
-          }
-          gx += 6;
-          gIdx += 1;
-        }
-      } else {
-        px(ctx, bx + 3, signY + 1, bw - 6, 2, pulse ? b.accent : "#334155");
-      }
-    }
-  });
-
-  // Pass 2: Vertical hanging neon signs drawn ABOVE all buildings so none ever clip!
-  if (detail === 3) {
-    const vSigns = [
-      { x: Math.round(0.275 * w), y: streetY - Math.round(0.46 * h), h: 38, col: "#ec4899" },
-      { x: Math.round(0.54 * w), y: streetY - Math.round(0.52 * h), h: 44, col: "#22d3ee" },
-      { x: Math.round(0.835 * w), y: streetY - Math.round(0.44 * h), h: 34, col: "#a855f7" },
-    ];
-    for (const vs of vSigns) {
-      px(ctx, vs.x - 2, vs.y - 2, 11, vs.h + 4, "rgba(0,0,0,0.4)");
-      px(ctx, vs.x, vs.y, 7, vs.h, "#0b1120");
-      px(ctx, vs.x + 1, vs.y + 1, 5, vs.h - 2, vs.col);
-      for (let gy = vs.y + 4; gy < vs.y + vs.h - 4; gy += 6) {
-        px(ctx, vs.x + 2, gy, 3, 2, "#0b1120");
-      }
+    // Tasteful vertical neon strip & geometric pixel emblem (NO gibberish letters!)
+    const nCol = neonPalette[t.sign];
+    const stripX = bx + (idx % 2 === 0 ? Math.round(bw - 8 * s) : Math.round(5 * s));
+    const stripY = by + Math.round(bh * 0.26);
+    const stripH = Math.round(bh * 0.44);
+    buf.ditherHalo(stripX + 2 * s, stripY + stripH * 0.5, Math.round(13 * s), stripH * 0.6, nCol, 0.52);
+    buf.rect(stripX, stripY, Math.max(2, Math.round(3.5 * s)), stripH, nCol);
+    // Tiny internal pixel bars suggesting stylized kanji / LED blocks cleanly
+    for (let k = 0; k < 4; k++) {
+      buf.rect(stripX, stripY + Math.round(((k + 0.5) / 4) * stripH), Math.max(2, Math.round(3.5 * s)), 1, [20, 24, 48]);
     }
   }
 
-  // 2-Tier Highway overpass / elevated rail deck in 32-bit!
-  if (detail === 3) {
-    const overY = streetY - 22;
-    px(ctx, 0, overY, w, 6, "#1f2937");
-    px(ctx, 0, overY + 6, w, 2, "#0b0f1c");
-    px(ctx, 0, overY, w, 1, "#38bdf8");
-    // Overhead flying car / monorail light streaks
-    for (let fc = 0; fc < 3; fc++) {
-      const fx = Math.round(((fc * 160 + tick * (2.6 + fc * 0.4)) % (w + 60)) - 30);
-      px(ctx, fx, overY - 4, 22, 3, "#a855f7");
-      px(ctx, fx + 18, overY - 5, 6, 4, "#f0abfc");
+  // Elevated monorail viaduct & sleek illuminated bullet train
+  const railY = Math.round(buf.h * 0.56);
+  buf.rect(0, railY, buf.w, Math.round(6 * s), [28, 32, 58]);
+  buf.rect(0, railY, buf.w, Math.max(1, Math.round(1.5 * s)), [94, 114, 158]);
+  // Support pillars descending cleanly behind shops
+  for (let px = Math.round(50 * s); px < buf.w; px += Math.round(108 * s)) {
+    buf.rect(px, railY + Math.round(6 * s), Math.round(8 * s), streetY - railY - Math.round(6 * s), [24, 28, 52]);
+  }
+  const trainW = Math.round(98 * s);
+  const trainH = Math.round(11 * s);
+  const tx = Math.round((((timeSec * 68) % (VW + 180)) - 110) * s);
+  buf.ditherHalo(tx + trainW * 0.5, railY - trainH * 0.5, trainW * 0.62, trainH * 1.4, [112, 224, 255], 0.3);
+  buf.rect(tx, railY - trainH, trainW - Math.round(6 * s), trainH, [224, 232, 246]);
+  // Tapered aerodynamic bullet nose
+  for (let dy = 0; dy < trainH; dy++) {
+    const ext = Math.round((dy / trainH) * 8 * s);
+    buf.rect(tx + trainW - Math.round(6 * s), railY - trainH + dy, ext, 1, dy < trainH * 0.45 ? [44, 62, 102] : [224, 232, 246]);
+  }
+  buf.rect(tx, railY - Math.round(3 * s), trainW, Math.round(2 * s), [255, 96, 162]);
+  for (let wx = tx + Math.round(6 * s); wx < tx + trainW - Math.round(14 * s); wx += Math.round(10 * s)) {
+    buf.rect(wx, railY - Math.round(8 * s), Math.round(6 * s), Math.round(3.5 * s), [255, 226, 146]);
+  }
+  // Headlight glow beam
+  buf.ditherHalo(tx + trainW + Math.round(3 * s), railY - Math.round(4 * s), Math.round(18 * s), Math.round(7 * s), [255, 246, 198], 0.72);
+
+  // Cozy Neo-Tokyo shopfronts with dark interiors, wooden mullions, paper lanterns & warm leaks
+  const shops = [
+    { x: 18, w: 68, awning: [198, 66, 86] as RGB, glow: [255, 192, 98] as RGB, lantern: [255, 98, 86] as RGB },
+    { x: 118, w: 76, awning: [38, 128, 158] as RGB, glow: [108, 224, 248] as RGB, lantern: [112, 228, 250] as RGB },
+    { x: 266, w: 70, awning: [208, 118, 56] as RGB, glow: [255, 208, 112] as RGB, lantern: [255, 204, 102] as RGB },
+    { x: 378, w: 80, awning: [142, 74, 162] as RGB, glow: [255, 146, 206] as RGB, lantern: [255, 126, 196] as RGB },
+  ];
+  for (const sh of shops) {
+    const sx = Math.round(sh.x * s);
+    const sw = Math.round(sh.w * s);
+    const sy = streetY - Math.round(28 * s);
+    const shH = Math.round(28 * s);
+    buf.ditherHalo(sx + sw * 0.5, sy + Math.round(16 * s), sw * 0.65, Math.round(22 * s), sh.glow, 0.36);
+    buf.rect(sx, sy, sw, shH, [18, 22, 42]);
+    // Striped shop awning
+    for (let ax = 0; ax < sw; ax += Math.max(4, Math.round(6 * s))) {
+      buf.rect(sx + ax, sy, Math.round(3 * s), Math.round(6 * s), sh.awning);
+      buf.rect(sx + ax + Math.round(3 * s), sy, Math.round(3 * s), Math.round(6 * s), [240, 236, 230]);
+    }
+    // Recessed cozy storefront glass with warm interior depth & counter silhouette
+    const gx = sx + Math.round(5 * s);
+    const gy = sy + Math.round(9 * s);
+    const gw = sw - Math.round(10 * s);
+    const gh = Math.round(16 * s);
+    const intBg = mixRgb([26, 24, 44], sh.glow, 0.56);
+    const intTop = mixRgb([36, 30, 56], sh.glow, 0.85);
+    buf.rect(gx, gy, gw, gh, intBg);
+    buf.rect(gx, gy, gw, Math.round(gh * 0.45), intTop);
+    // Warm counter bar + silhouette stools inside shop
+    buf.rect(gx, gy + Math.round(gh * 0.68), gw, Math.round(gh * 0.32), [30, 24, 42]);
+    for (let st = gx + Math.round(6 * s); st < gx + gw - Math.round(6 * s); st += Math.round(11 * s)) {
+      buf.rect(st, gy + Math.round(gh * 0.5), Math.round(4 * s), Math.round(gh * 0.45), [22, 18, 34]);
+    }
+    // Wooden window mullions
+    buf.rect(gx + Math.round(gw * 0.33), gy, Math.max(1, Math.round(1.5 * s)), gh, [28, 22, 38]);
+    buf.rect(gx + Math.round(gw * 0.66), gy, Math.max(1, Math.round(1.5 * s)), gh, [28, 22, 38]);
+    buf.rect(gx, gy + Math.round(gh * 0.44), gw, 1, [28, 22, 38]);
+    // Hanging glowing paper chochin lanterns under awning eaves
+    for (const lx of [sx + Math.round(8 * s), sx + sw - Math.round(12 * s)]) {
+      buf.rect(lx, sy + Math.round(6 * s), Math.round(5 * s), Math.round(7 * s), sh.lantern);
+      buf.rect(lx + 1, sy + Math.round(7 * s), Math.round(3 * s), Math.round(5 * s), mixRgb(sh.lantern, [255, 250, 232], 0.55));
     }
   }
 
-  // Wet cyberpunk asphalt deck
-  px(ctx, 0, streetY, w, h - streetY, "#0f1422");
-  px(ctx, 0, streetY, w, 2 * detail, "#38bdf8");
-  px(ctx, 0, streetY + 10 * detail, w, Math.max(1, detail - 1), "#334155");
-  for (let x = 0; x < w; x += 12 * detail) {
-    px(ctx, x, streetY + 11 * detail, 6 * detail, Math.max(1, detail - 1), "#facc15");
+  // Street curb & warm streetlamp cones
+  buf.rect(0, streetY - Math.round(2 * s), buf.w, Math.round(3 * s), [52, 58, 86]);
+  for (const lx of [98, 230, 358]) {
+    const px = Math.round(lx * s);
+    buf.rect(px, streetY - Math.round(34 * s), Math.max(2, Math.round(2.5 * s)), Math.round(34 * s), [38, 42, 68]);
+    buf.ditherHalo(px + s, streetY - Math.round(32 * s), Math.round(18 * s), Math.round(22 * s), [255, 214, 118], 0.65);
+    buf.rect(px - Math.round(2 * s), streetY - Math.round(35 * s), Math.round(6 * s), Math.round(3 * s), [255, 244, 198]);
   }
 
-  // Animated car light streaks (2 opposite lanes)
-  const laneCount = detail === 3 ? 5 : 4;
-  for (let c = 0; c < laneCount; c++) {
-    const cx = Math.round(((c * (w / laneCount) + tick * (1.8 + c * 0.25) * detail) % (w + 40 * detail)) - 20 * detail);
-    px(ctx, cx, streetY + 5 * detail, 10 * detail, 2 * detail, "#67e8f9");
-    px(ctx, cx + 8 * detail, streetY + 4 * detail, 3 * detail, 3 * detail, "#e0f2fe");
+  // Wet mirror asphalt reflecting ALL colorful neon signs, shopfronts & streetlights!
+  const roadBase: RGB = [16, 20, 40];
+  for (let y = streetY; y < buf.h; y++) {
+    const t = (y - streetY) / Math.max(1, buf.h - streetY);
+    const mirrorY = clamp(streetY - 1 - Math.round((y - streetY) * 1.15), 0, streetY - 1);
+    const ripple = Math.round(Math.sin(y * 0.6 + timeSec * 4.2) * (1.2 + t * 2.5) * s);
+    for (let x = 0; x < buf.w; x++) {
+      const src = buf.get(clamp(x + ripple, 0, buf.w - 1), mirrorY);
+      const puddle = Math.sin(x * 0.04) * Math.cos(y * 0.09) > -0.25 ? 0.56 : 0.28;
+      buf.set(x, y, ditherPick(mixRgb(roadBase, src, puddle * (1 - t * 0.28)), roadBase, t * 0.22, x, y));
+    }
   }
-  for (let c = 0; c < 3; c++) {
-    const cx = Math.round(w - (((c * (w / 3) + tick * (1.5 + c * 0.2) * detail) % (w + 40 * detail)) - 20 * detail));
-    px(ctx, cx, streetY + 16 * detail, 12 * detail, 2 * detail, "#f43f5e");
-    px(ctx, cx, streetY + 15 * detail, 3 * detail, 3 * detail, "#fecdd3");
+  // Subtle dashed crosswalk lane line
+  for (let x = Math.round(12 * s); x < buf.w; x += Math.round(36 * s)) {
+    buf.blendRect(x, streetY + Math.round(34 * s), Math.round(18 * s), Math.max(2, Math.round(2.5 * s)), [164, 178, 210], 0.34);
   }
 
-  // Mirror-wet neon puddle reflections (enhanced at 32-bit and during rain/storm!)
-  const reflectCount = weather === "rain" || weather === "storm" ? 36 * detail : detail === 3 ? 28 : 0;
-  for (let i = 0; i < reflectCount; i++) {
-    const rx = Math.floor(hash(i * 15.1) * w);
-    const ry = streetY + 3 * detail + (i % 4) * 4 * detail;
-    const rw = (4 + (i % 5) * 2) * (detail === 3 ? 1.5 : 1);
-    const col =
-      i % 3 === 0
-        ? "rgba(34,211,238,0.42)"
-        : i % 3 === 1
-          ? "rgba(244,63,94,0.42)"
-          : "rgba(250,204,21,0.32)";
-    px(ctx, rx, ry, rw, 1, col);
-  }
+  drawWeatherParticles(buf, weather, timeSec, streetY);
 }
 
-function drawWeatherEffects(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  weather: PixelWeatherKind,
-  tick: number,
-  detail: 1 | 2 | 3,
-) {
-  if (weather === "rain" || weather === "storm") {
-    const layers = detail === 1 ? 1 : detail === 2 ? 2 : 3;
-    for (let l = 0; l < layers; l++) {
-      const count = (weather === "storm" ? 68 : 40) * (detail === 1 ? 1 : l + 1 === layers ? 1.4 : 0.9);
-      const speed = (weather === "storm" ? 4.4 : 3.0) * (0.75 + l * 0.35) * detail * 0.65;
-      const dropLen = (weather === "storm" ? 6 : 4) * (l + 1) * 0.7;
-      const alpha = l === 0 ? 0.32 : l === 1 ? 0.52 : 0.76;
-      ctx.fillStyle = `rgba(186, 230, 253, ${alpha})`;
-
-      for (let i = 0; i < count; i++) {
-        const seed = l * 200 + i;
-        const rx = Math.round((((hash(seed * 19.3) * w - tick * speed * 0.32) % w) + w) % w);
-        const ry = Math.round((hash(seed * 23.7) * h + tick * speed) % h);
-        ctx.fillRect(rx, ry, 1, Math.round(dropLen));
-        if (detail >= 2) {
-          ctx.fillRect(rx - 1, ry + Math.round(dropLen * 0.45), 1, Math.round(dropLen * 0.55));
-        }
-      }
-    }
-
-    // Animated rain splash ripples near foreground
-    const splashCount = detail === 3 ? 18 : 8;
-    for (let i = 0; i < splashCount; i++) {
-      const phase = (tick + i * 7) % 16;
-      if (phase < 6) {
-        const sx = Math.floor(hash(i * 41.2) * (w - 16)) + 8;
-        const sy = Math.round(h * 0.76 + hash(i * 13.5) * (h * 0.2));
-        px(ctx, sx - phase, sy, 2, 1, "rgba(224,242,254,0.58)");
-        px(ctx, sx + phase, sy, 2, 1, "rgba(224,242,254,0.58)");
-      }
-    }
-
-    // Multi-branching pixel lightning bolt during storms!
-    if (weather === "storm") {
-      const boltCycle = tick % 110;
-      if (boltCycle >= 48 && boltCycle <= 55) {
-        const startX = Math.round(w * (Math.floor(tick / 110) % 2 === 0 ? 0.34 : 0.66));
-        let bx = startX;
-        const segs = 12;
-        const segH = Math.round((h * 0.72) / segs);
-        for (let seg = 0; seg < segs; seg++) {
-          const by = seg * segH;
-          const nextBx = bx + (seg % 2 === 0 ? 5 : -6) * detail;
-          // Cyan halo fringe
-          px(ctx, bx - detail, by, 3 * detail, segH, "rgba(186, 230, 253, 0.45)");
-          // Bright core
-          px(ctx, bx, by, Math.max(2, detail), segH, "#ffffff");
-          px(ctx, bx + 1, by, 1, segH, "#fef08a");
-
-          // Secondary branching fork in 16/32-bit
-          if (detail >= 2 && (seg === 3 || seg === 6)) {
-            const dir = seg === 3 ? -1 : 1;
-            let fx = bx;
-            for (let f = 0; f < 4; f++) {
-              fx += dir * (4 + f) * detail * 0.7;
-              px(ctx, fx, by + f * segH * 0.6, 1, segH * 0.6, "#e0f2fe");
-            }
-          }
-          bx = nextBx;
-        }
-        if (boltCycle === 48 || boltCycle === 50) {
-          px(ctx, 0, 0, w, h, "rgba(241, 245, 249, 0.32)");
-        }
-      }
-    }
-    return;
-  }
-
-  if (weather === "snow") {
-    const count = detail === 1 ? 52 : detail === 2 ? 96 : 160;
-    for (let i = 0; i < count; i++) {
-      const layer = i % 3;
-      const drift = Math.sin(tick * 0.05 + i) * (2 + layer * 2);
-      const sx = Math.round((((hash(i * 17.9) * w + tick * 0.28 * (layer + 1) * 0.5 + drift) % w) + w) % w);
-      const sy = Math.round((hash(i * 29.1) * h + tick * (0.45 + layer * 0.28) * detail * 0.6) % h);
-      const col = layer === 0 ? "#cbd5e1" : layer === 1 ? "#e0f2fe" : "#ffffff";
-
-      if (detail === 3 && i % 11 === 0) {
-        // Crisp 5x5 crystalline pixel snowflake
-        px(ctx, sx, sy, 1, 1, "#ffffff");
-        px(ctx, sx - 2, sy, 5, 1, "#e0f2fe");
-        px(ctx, sx, sy - 2, 1, 5, "#e0f2fe");
-        px(ctx, sx - 1, sy - 1, 1, 1, "#ffffff");
-        px(ctx, sx + 1, sy + 1, 1, 1, "#ffffff");
-      } else {
-        const size = layer === 2 ? (detail === 3 ? 2 : 2) : 1;
-        px(ctx, sx, sy, size, size, col);
-      }
-    }
-    return;
-  }
-
-  if (weather === "sakura") {
-    const count = detail === 1 ? 38 : detail === 2 ? 70 : 120;
-    for (let i = 0; i < count; i++) {
-      const sway = Math.sin(tick * 0.09 + i * 1.4) * 5 * detail * 0.6;
-      const sx = Math.round((((hash(i * 13.7) * w + tick * 0.52 * detail * 0.6 + sway) % w) + w) % w);
-      const sy = Math.round((hash(i * 31.3) * h + tick * (0.48 + (i % 3) * 0.16) * detail * 0.6) % h);
-      const col = i % 3 === 0 ? "#fbcfe8" : i % 3 === 1 ? "#f472b6" : "#fff1f2";
-      const rot = Math.floor(tick / 6 + i) % 4;
-      if (detail === 3 && i % 3 === 0) {
-        px(ctx, sx, sy, rot % 2 === 0 ? 3 : 2, 2, col);
-        px(ctx, sx + (rot < 2 ? 1 : -1), sy + 1, 2, 1, "#fff1f2");
-      } else {
-        px(ctx, sx, sy, 2, 1, col);
-        px(ctx, sx + (rot % 2), sy + 1, 1, 1, col);
-      }
-    }
-    return;
-  }
-
-  if (weather === "sunny") {
-    // Diagonal dithered volumetric sunbeams sweeping gently in 16/32-bit
-    if (detail >= 2) {
-      for (let b = 0; b < 3; b++) {
-        const bx = Math.round(w * (0.58 + b * 0.14));
-        for (let y = 0; y < h; y += 6) {
-          const ox = bx - Math.round(y * 0.55);
-          px(ctx, ox, y, 8 + b * 4, 6, "rgba(255, 250, 210, 0.055)");
-        }
-      }
-    }
-    // Floating golden pollen motes
-    const mCount = detail === 3 ? 28 : 12;
-    for (let i = 0; i < mCount; i++) {
-      const mx = Math.round((hash(i * 21.7) * w + Math.sin(tick * 0.04 + i) * 8 + w) % w);
-      const my = Math.round((hash(i * 17.1) * h * 0.72 + Math.cos(tick * 0.03 + i) * 4 + h) % h);
-      if (Math.floor((tick + i * 9) / 10) % 3 !== 0) {
-        px(ctx, mx, my, detail === 3 && i % 5 === 0 ? 2 : 1, 1, "rgba(254, 240, 138, 0.8)");
-      }
-    }
-    return;
-  }
-
-  if (weather === "night") {
-    // Wandering glowing fireflies across lower landscape
-    const fCount = detail === 1 ? 8 : detail === 2 ? 16 : 26;
-    for (let i = 0; i < fCount; i++) {
-      const fx = Math.round((hash(i * 14.3) * w + Math.sin(tick * 0.05 + i * 1.7) * 14 + w) % w);
-      const fy = Math.round(h * 0.62 + hash(i * 23.1) * h * 0.34 + Math.cos(tick * 0.07 + i) * 6);
-      const glow = Math.sin(tick * 0.14 + i * 2.3) > 0;
-      if (glow) {
-        if (detail >= 2) {
-          drawCircle(ctx, fx, fy, 3 * detail * 0.5, "rgba(254, 240, 138, 0.25)");
-        }
-        px(ctx, fx, fy, 1, 1, "#fef08a");
-      }
-    }
-  }
-}
+/* -------------------------------------------------------------------------- */
+/* React Component                                                            */
+/* -------------------------------------------------------------------------- */
 
 /**
- * Crisp pixel-art animated Canvas 2D landscape block reacting to bitDepth, weather, and time of day.
+ * Painterly animated Canvas 2D pixel landscape block supporting 8/16/32/64-bit presets,
+ * continuous 24h lighting (`hour`), Bayer 4x4 dithering, weather, and SSR/jsdom safety.
  */
 export function PixelScene({
   scene = "meadow",
   weather = "sunny",
   timeOfDay = "day",
+  hour,
   bitDepth = "32bit",
   width,
   height,
@@ -2255,10 +2352,9 @@ export function PixelScene({
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const [reducedMotion, setReducedMotion] = React.useState(false);
 
-  const presetRes = BIT_DEPTH_RESOLUTIONS[bitDepth];
+  const presetRes = SCENE_RESOLUTIONS[bitDepth];
   const resolvedWidth = width ?? presetRes.width;
   const resolvedHeight = height ?? presetRes.height;
-  const detail: 1 | 2 | 3 = bitDepth === "8bit" ? 1 : bitDepth === "16bit" ? 2 : 3;
 
   React.useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
@@ -2289,68 +2385,70 @@ export function PixelScene({
     if (!ctx) return;
 
     ctx.imageSmoothingEnabled = false;
-    const p = getPalette(timeOfDay, weather);
 
-    const drawFrame = (tick: number) => {
+    const buf = new SceneBuffer(resolvedWidth, resolvedHeight);
+    let imageData: ImageData | null = null;
+
+    const renderFrame = (timeSec: number) => {
       if (!ctx) return;
-      ctx.clearRect(0, 0, resolvedWidth, resolvedHeight);
-      drawSky(ctx, resolvedWidth, resolvedHeight, p, detail);
-      drawStars(ctx, resolvedWidth, resolvedHeight, tick, p, detail);
-      drawCelestial(ctx, resolvedWidth, resolvedHeight, p, timeOfDay, weather, tick, detail);
-      drawClouds(ctx, resolvedWidth, resolvedHeight, p, tick, weather, detail);
+      const lightningCycle = timeSec % 4.4;
+      const lightningFlash =
+        weather === "storm" && lightningCycle > 1.8 && lightningCycle < 2.02
+          ? Math.max(0, 1 - (lightningCycle - 1.8) / 0.22)
+          : 0;
+      const d = resolveDiurnalState(hour, timeOfDay, weather, lightningFlash);
 
+      buf.data.fill(0);
       if (scene === "meadow") {
-        drawMeadowScene(ctx, resolvedWidth, resolvedHeight, p, tick, weather, detail);
+        renderMeadowScene(buf, d, weather, timeSec, lightningFlash);
       } else if (scene === "cottage") {
-        drawCottageScene(ctx, resolvedWidth, resolvedHeight, p, tick, detail);
+        renderCottageScene(buf, d, weather, timeSec, lightningFlash);
       } else if (scene === "castle") {
-        drawCastleScene(ctx, resolvedWidth, resolvedHeight, p, tick, detail);
+        renderCastleScene(buf, d, weather, timeSec, lightningFlash);
       } else {
-        drawCybercityScene(ctx, resolvedWidth, resolvedHeight, p, tick, weather, detail);
+        renderCybercityScene(buf, d, weather, timeSec, lightningFlash);
       }
 
-      if (p.ambientWash) {
-        px(ctx, 0, 0, resolvedWidth, resolvedHeight, p.ambientWash);
+      if (typeof ctx.clearRect === "function") {
+        ctx.clearRect(0, 0, resolvedWidth, resolvedHeight);
       }
-
-      drawWeatherEffects(ctx, resolvedWidth, resolvedHeight, weather, tick, detail);
+      imageData = buf.flush(ctx, imageData);
     };
 
     if (!shouldAnimate) {
-      drawFrame(24);
+      renderFrame(2.4);
       return;
     }
 
     let rafId = 0;
-    let tick = 0;
-    let lastTime = 0;
+    let lastMs = 0;
+    const startMs = typeof performance !== "undefined" ? performance.now() : 0;
 
     const loop = (now: number) => {
-      if (now - lastTime >= 33) {
-        lastTime = now;
-        tick += 1;
-        drawFrame(tick);
+      if (now - lastMs >= 50) {
+        lastMs = now;
+        renderFrame((now - startMs) * 0.001);
       }
       rafId = window.requestAnimationFrame(loop);
     };
 
-    drawFrame(0);
+    renderFrame(0);
     rafId = window.requestAnimationFrame(loop);
 
     return () => {
       window.cancelAnimationFrame(rafId);
     };
-  }, [scene, weather, timeOfDay, resolvedWidth, resolvedHeight, detail, shouldAnimate]);
+  }, [scene, weather, timeOfDay, hour, resolvedWidth, resolvedHeight, shouldAnimate]);
 
   const fallbackBg = React.useMemo(
-    () => getFallbackBackground(timeOfDay, weather),
-    [timeOfDay, weather],
+    () => getFallbackBackground(hour, timeOfDay, weather),
+    [hour, timeOfDay, weather],
   );
 
   return (
     <div
       role="img"
-      aria-label={`Pixel ${scene} scene (${bitDepth}), ${weather} weather at ${timeOfDay}`}
+      aria-label={`Pixel ${scene} scene (${bitDepth}), ${weather} weather at ${hour !== undefined ? `${Math.round(hour)}h` : timeOfDay}`}
       data-scene={scene}
       data-weather={weather}
       data-time={timeOfDay}

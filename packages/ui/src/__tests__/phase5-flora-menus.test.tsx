@@ -336,6 +336,10 @@ describe("PixelTerrarium", () => {
       initialCount + 1,
     );
 
+    // Toggle 64-BIT mode in PixelTerrarium
+    fireEvent.click(screen.getByRole("button", { name: "64-BIT" }));
+    expect(root).toHaveAttribute("data-bit-depth", "64bit");
+
     // Toggle night & rain
     fireEvent.click(screen.getByRole("button", { name: "Day" }));
     expect(root).toHaveAttribute("data-time-of-day", "night");
