@@ -375,4 +375,61 @@ describe("PixelSceneComposer interactive studio", () => {
       String(initialCount - 1),
     );
   });
+
+  it("drags placed stamps smoothly with touch-none, ignores secondary pointers, and records undo", () => {
+    const { container } = render(
+      <PixelSceneComposer locale="en" defaultPreset="alpine-cabin" animated={false} />,
+    );
+    const stage = container.querySelector('[data-slot="composer-stage"]')!;
+    expect(stage.className).toContain("touch-none");
+    expect(stage.className).toContain("select-none");
+
+    vi.spyOn(stage, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 640,
+      height: 360,
+      right: 640,
+      bottom: 360,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    // Alpine cabin item sits at (33%, 85%) -> (211.2px, 306px); grab slightly above bottom anchor
+    const startX = 211;
+    const startY = 270;
+    fireEvent.pointerDown(stage, {
+      clientX: startX,
+      clientY: startY,
+      pointerId: 1,
+      button: 0,
+      pointerType: "touch",
+    });
+    expect(stage.getAttribute("data-dragging")).toBe("true");
+
+    // Stray second touch pointer must be ignored
+    fireEvent.pointerMove(stage, {
+      clientX: 500,
+      clientY: 100,
+      pointerId: 2,
+      pointerType: "touch",
+    });
+    expect(screen.getByText(/33%, 85%/)).toBeInTheDocument();
+
+    // Primary touch drag moves the stamp
+    fireEvent.pointerMove(stage, {
+      clientX: startX + 128, // +20%
+      clientY: startY - 36,  // -10%
+      pointerId: 1,
+      pointerType: "touch",
+    });
+    fireEvent.pointerUp(stage, { pointerId: 1, pointerType: "touch" });
+    expect(stage.getAttribute("data-dragging")).toBe("false");
+    expect(screen.getByText(/53%, 75%/)).toBeInTheDocument();
+
+    // Undo restores previous coordinates
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(screen.getByText(/33%, 85%/)).toBeInTheDocument();
+  });
 });

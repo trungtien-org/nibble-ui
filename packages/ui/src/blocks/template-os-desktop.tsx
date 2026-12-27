@@ -22,6 +22,7 @@ import {
   ImageIcon,
   LayersIcon,
   MusicIcon,
+  RefreshIcon,
   SettingsIcon,
   SparklesIcon,
   SunIcon,
@@ -87,6 +88,7 @@ const COPY = {
   en: {
     osName: "NIBBLE OS",
     desktopHint: "64-BIT LIVING DESKTOP",
+    resetLayout: "Reset Layout",
     controlCenter: "Controls",
     controlTitle: "System Control",
     lightLabel: "Wallpaper Hour",
@@ -154,6 +156,7 @@ const COPY = {
   vi: {
     osName: "NIBBLE OS",
     desktopHint: "DESKTOP SỐNG 64-BIT",
+    resetLayout: "Xếp lại",
     controlCenter: "Điều khiển",
     controlTitle: "Trung tâm điều khiển",
     lightLabel: "Giờ ánh sáng nền",
@@ -375,12 +378,48 @@ function getAppIcon(appId: OsAppId, size = 16): React.ReactNode {
   }
 }
 
-const WINDOW_SLOT_CLASSES: Record<OsAppId, string> = {
-  terminal: "md:left-24 md:top-5 md:w-[min(500px,45%)]",
-  player: "md:right-4 md:top-6 md:w-[min(390px,38%)]",
-  weather: "md:right-10 md:bottom-20 md:w-[320px]",
-  files: "md:left-24 md:bottom-20 md:w-[min(540px,52%)]",
+const WINDOW_WIDTH_CLASSES: Record<OsAppId, string> = {
+  terminal: "md:w-[min(500px,45%)]",
+  player: "md:w-[min(390px,38%)]",
+  weather: "md:w-[320px]",
+  files: "md:w-[min(540px,52%)]",
 };
+
+const WINDOW_DEFAULT_POS_CLASSES: Record<OsAppId, string> = {
+  terminal: "md:left-24 md:top-5",
+  player: "md:right-4 md:top-6",
+  weather: "md:right-10 md:bottom-20",
+  files: "md:left-24 md:bottom-20",
+};
+
+interface WindowPosition {
+  x: number;
+  y: number;
+}
+
+interface ActiveWindowDrag {
+  appId: OsAppId;
+  pointerId: number;
+  startClientX: number;
+  startClientY: number;
+  originX: number;
+  originY: number;
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+}
+
+function clampOsCoord(value: number, min: number, max: number): number {
+  if (max < min) return min;
+  return Math.min(max, Math.max(min, value));
+}
+
+function buildInitialWindowOrder(initialOpenApps: OsAppId[]): OsAppId[] {
+  const first = initialOpenApps[0];
+  if (!first || !APP_ORDER.includes(first)) return [...APP_ORDER];
+  return [...APP_ORDER.filter((id) => id !== first), first];
+}
 
 /**
  * Full-app Retro Pixel OS Desktop template with a 64-BIT animated wallpaper,
@@ -408,6 +447,13 @@ export function TemplateOsDesktop({
   const [activeApp, setActiveApp] = React.useState<OsAppId | null>(
     initialOpenApps[0] ?? null,
   );
+  const [windowOrder, setWindowOrder] = React.useState<OsAppId[]>(() =>
+    buildInitialWindowOrder(initialOpenApps),
+  );
+  const [windowPositions, setWindowPositions] = React.useState<
+    Partial<Record<OsAppId, WindowPosition>>
+  >({});
+  const [draggingApp, setDraggingApp] = React.useState<OsAppId | null>(null);
   const [controlOpen, setControlOpen] = React.useState(false);
   const [brightness, setBrightness] = React.useState(100);
   const [desktopVolume, setDesktopVolume] = React.useState(72);
@@ -419,13 +465,190 @@ export function TemplateOsDesktop({
     lines: COPY[locale].terminalBoot,
   }));
 
+  const desktopRef = React.useRef<HTMLDivElement | null>(null);
+  const windowsAreaRef = React.useRef<HTMLDivElement | null>(null);
+  const windowRefs = React.useRef<Partial<Record<OsAppId, HTMLDivElement | null>>>(
+    {},
+  );
+  const dragRef = React.useRef<ActiveWindowDrag | null>(null);
+
   const desktopFiles = React.useMemo(() => buildDesktopFiles(locale), [locale]);
+
+  const raiseWindow = React.useCallback((appId: OsAppId) => {
+    setWindowOrder((prev) => {
+      if (prev[prev.length - 1] === appId) return prev;
+      return [...prev.filter((id) => id !== appId), appId];
+    });
+    setActiveApp(appId);
+  }, []);
 
   const bringToFront = (appId: OsAppId) => {
     setOpenApps((prev) => (prev.includes(appId) ? prev : [...prev, appId]));
     setMinimizedApps((prev) => prev.filter((id) => id !== appId));
-    setActiveApp(appId);
+    raiseWindow(appId);
   };
+
+  const handleResetLayout = () => {
+    playSound("toggle");
+    setWindowPositions({});
+    setWindowOrder(buildInitialWindowOrder(openApps));
+    if (openApps.length > 0 && (!activeApp || !openApps.includes(activeApp))) {
+      setActiveApp(openApps[0]);
+    }
+  };
+
+  const handleWindowDragStart = (
+    appId: OsAppId,
+    event: React.PointerEvent<HTMLDivElement>,
+  ) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    raiseWindow(appId);
+
+    if (typeof window !== "undefined" && window.innerWidth < 768) return;
+
+    const desktopEl = desktopRef.current;
+    const areaEl = windowsAreaRef.current;
+    const winEl = windowRefs.current[appId];
+    if (!desktopEl || !areaEl || !winEl) return;
+
+    const desktopRect = desktopEl.getBoundingClientRect();
+    const areaRect = areaEl.getBoundingClientRect();
+    const winRect = winEl.getBoundingClientRect();
+    const titleBarEl = winEl.querySelector<HTMLElement>(
+      '[data-slot="window-titlebar"]',
+    );
+    const titleBarHeight = Math.max(
+      36,
+      titleBarEl?.getBoundingClientRect().height ?? 40,
+    );
+
+    const originX = winRect.left - areaRect.left;
+    const originY = winRect.top - areaRect.top;
+    const minX = desktopRect.left - areaRect.left;
+    const maxX = Math.max(
+      minX,
+      desktopRect.right - areaRect.left - winRect.width,
+    );
+    const minY = Math.max(0, desktopRect.top - areaRect.top);
+    const maxY = Math.max(
+      minY,
+      desktopRect.bottom - areaRect.top - titleBarHeight - 8,
+    );
+
+    event.preventDefault();
+    dragRef.current = {
+      appId,
+      pointerId: event.pointerId,
+      startClientX: event.clientX,
+      startClientY: event.clientY,
+      originX,
+      originY,
+      minX,
+      maxX,
+      minY,
+      maxY,
+    };
+    setDraggingApp(appId);
+  };
+
+  React.useEffect(() => {
+    if (!draggingApp) return;
+
+    const handlePointerMove = (event: PointerEvent) => {
+      const drag = dragRef.current;
+      if (!drag || event.pointerId !== drag.pointerId) return;
+
+      const nextX = Math.round(
+        clampOsCoord(
+          drag.originX + (event.clientX - drag.startClientX),
+          drag.minX,
+          drag.maxX,
+        ),
+      );
+      const nextY = Math.round(
+        clampOsCoord(
+          drag.originY + (event.clientY - drag.startClientY),
+          drag.minY,
+          drag.maxY,
+        ),
+      );
+
+      setWindowPositions((prev) => {
+        const curr = prev[drag.appId];
+        if (curr && curr.x === nextX && curr.y === nextY) return prev;
+        return { ...prev, [drag.appId]: { x: nextX, y: nextY } };
+      });
+    };
+
+    const handlePointerUp = (event: PointerEvent) => {
+      const drag = dragRef.current;
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      dragRef.current = null;
+      setDraggingApp(null);
+    };
+
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
+    };
+  }, [draggingApp]);
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (Object.keys(windowPositions).length === 0) return;
+
+    const handleResize = () => {
+      if (window.innerWidth < 768) return;
+      const desktopEl = desktopRef.current;
+      const areaEl = windowsAreaRef.current;
+      if (!desktopEl || !areaEl) return;
+
+      const desktopRect = desktopEl.getBoundingClientRect();
+      const areaRect = areaEl.getBoundingClientRect();
+
+      setWindowPositions((prev) => {
+        let changed = false;
+        const next: Partial<Record<OsAppId, WindowPosition>> = { ...prev };
+        for (const id of Object.keys(prev) as OsAppId[]) {
+          const curr = prev[id];
+          const winEl = windowRefs.current[id];
+          if (!curr || !winEl) continue;
+          const winRect = winEl.getBoundingClientRect();
+          const titleBarEl = winEl.querySelector<HTMLElement>(
+            '[data-slot="window-titlebar"]',
+          );
+          const titleBarHeight = Math.max(
+            36,
+            titleBarEl?.getBoundingClientRect().height ?? 40,
+          );
+          const minX = desktopRect.left - areaRect.left;
+          const maxX = Math.max(
+            minX,
+            desktopRect.right - areaRect.left - winRect.width,
+          );
+          const minY = Math.max(0, desktopRect.top - areaRect.top);
+          const maxY = Math.max(
+            minY,
+            desktopRect.bottom - areaRect.top - titleBarHeight - 8,
+          );
+          const clampedX = Math.round(clampOsCoord(curr.x, minX, maxX));
+          const clampedY = Math.round(clampOsCoord(curr.y, minY, maxY));
+          if (clampedX !== curr.x || clampedY !== curr.y) {
+            next[id] = { x: clampedX, y: clampedY };
+            changed = true;
+          }
+        }
+        return changed ? next : prev;
+      });
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [windowPositions]);
 
   const handleDockToggle = (appId: OsAppId) => {
     const isOpen = openApps.includes(appId);
@@ -451,10 +674,13 @@ export function TemplateOsDesktop({
   const handleCloseApp = (appId: OsAppId) => {
     playSound("close");
     const nextOpen = openApps.filter((id) => id !== appId);
+    const nextMin = minimizedApps.filter((id) => id !== appId);
     setOpenApps(nextOpen);
-    setMinimizedApps((prev) => prev.filter((id) => id !== appId));
+    setMinimizedApps(nextMin);
     if (activeApp === appId) {
-      const nextVisible = nextOpen.find((id) => !minimizedApps.includes(id));
+      const nextVisible = [...windowOrder]
+        .reverse()
+        .find((id) => nextOpen.includes(id) && !nextMin.includes(id));
       setActiveApp(nextVisible ?? nextOpen[0] ?? null);
     }
   };
@@ -706,7 +932,7 @@ export function TemplateOsDesktop({
           </div>
         </div>
 
-        {/* Clock & Quick Control Center */}
+        {/* Clock, Reset Layout & Quick Control Center */}
         <div className="flex shrink-0 items-center gap-1.5">
           <span
             data-slot="os-clock"
@@ -715,6 +941,17 @@ export function TemplateOsDesktop({
             <ClockIcon size={12} aria-hidden="true" />
             <span>{formatHourClock(hour)}</span>
           </span>
+          <button
+            type="button"
+            data-slot="reset-layout-btn"
+            aria-label={t.resetLayout}
+            title={t.resetLayout}
+            onClick={handleResetLayout}
+            className="nb-surface nb-interactive inline-flex items-center gap-1 bg-[var(--nb-surface-alt)] px-2 py-0.5 nb-font-display text-[11px] font-bold text-[var(--nb-fg)]"
+          >
+            <RefreshIcon size={12} aria-hidden="true" />
+            <span className="hidden sm:inline">{t.resetLayout}</span>
+          </button>
           <button
             type="button"
             aria-expanded={controlOpen}
@@ -738,7 +975,12 @@ export function TemplateOsDesktop({
 
       {/* Main Living Desktop Canvas */}
       <div
-        className="relative flex min-h-[540px] w-full flex-col justify-between overflow-hidden md:h-[680px]"
+        ref={desktopRef}
+        data-slot="os-desktop-canvas"
+        className={cn(
+          "relative flex min-h-[540px] w-full flex-col justify-between overflow-hidden md:h-[680px]",
+          draggingApp && "select-none",
+        )}
         style={{ filter: `brightness(${brightnessFactor})` }}
       >
         {/* 64-BIT Animated Wallpaper Layer (aspect-preserving cover) */}
@@ -796,7 +1038,11 @@ export function TemplateOsDesktop({
         </div>
 
         {/* Unified Responsive Windows Area (single mount per app for shared audio/shell state) */}
-        <div className="relative z-10 flex flex-1 flex-col gap-2.5 p-2.5 pb-4 md:block md:p-0">
+        <div
+          ref={windowsAreaRef}
+          data-slot="os-windows-area"
+          className="relative z-10 flex flex-1 flex-col gap-2.5 p-2.5 pb-4 md:block md:p-0"
+        >
           {/* Mobile Tab Bar for Open Apps (< md) */}
           {openApps.length > 0 && (
             <div
@@ -851,18 +1097,41 @@ export function TemplateOsDesktop({
             const isMin = minimizedApps.includes(appId);
             const isActive = activeApp === appId;
             const isMobileSelected = activeMobileApp === appId;
+            const pos = windowPositions[appId];
+            const zIndex = 20 + Math.max(0, windowOrder.indexOf(appId));
+            const isDragging = draggingApp === appId;
+            const windowStyle: React.CSSProperties = {
+              zIndex,
+              ...(pos
+                ? ({
+                    "--os-win-x": `${pos.x}px`,
+                    "--os-win-y": `${pos.y}px`,
+                  } as React.CSSProperties)
+                : {}),
+            };
 
             return (
               <div
                 key={appId}
+                ref={(node) => {
+                  windowRefs.current[appId] = node;
+                }}
                 data-slot="os-window"
                 data-app-id={appId}
                 data-active={isActive ? "true" : "false"}
-                onMouseDown={() => setActiveApp(appId)}
+                data-dragging={isDragging ? "true" : "false"}
+                data-z-index={zIndex}
+                data-pos-x={pos ? pos.x : undefined}
+                data-pos-y={pos ? pos.y : undefined}
+                onPointerDown={() => raiseWindow(appId)}
+                style={windowStyle}
                 className={cn(
-                  "relative w-full min-w-0 transition-opacity md:absolute",
-                  WINDOW_SLOT_CLASSES[appId],
-                  isActive ? "z-30" : "z-20",
+                  "relative w-full min-w-0 md:absolute",
+                  !isDragging && "transition-opacity",
+                  WINDOW_WIDTH_CLASSES[appId],
+                  pos
+                    ? "md:left-[var(--os-win-x)] md:top-[var(--os-win-y)]"
+                    : WINDOW_DEFAULT_POS_CLASSES[appId],
                   isMin
                     ? "hidden"
                     : isMobileSelected
@@ -874,6 +1143,8 @@ export function TemplateOsDesktop({
                   title={t.apps[appId].title}
                   icon={getAppIcon(appId, 14)}
                   maximizable={false}
+                  draggableTitleBar
+                  onTitleBarPointerDown={(e) => handleWindowDragStart(appId, e)}
                   onClose={() => handleCloseApp(appId)}
                   statusBar={
                     <>

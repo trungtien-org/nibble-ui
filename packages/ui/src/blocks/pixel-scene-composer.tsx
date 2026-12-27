@@ -1347,13 +1347,17 @@ export function PixelSceneComposer({
   const [armedStamp, setArmedStamp] = React.useState<PixelStampId | null>(null);
   const [category, setCategory] = React.useState<PixelStampCategory | "all">("all");
   const [isDragOver, setIsDragOver] = React.useState<boolean>(false);
+  const [isDraggingStamp, setIsDraggingStamp] = React.useState<boolean>(false);
   const [copied, setCopied] = React.useState<boolean>(false);
 
   const stageRef = React.useRef<HTMLDivElement | null>(null);
   const dragStateRef = React.useRef<{
     uid: string;
+    pointerId: number;
     offsetX: number;
     offsetY: number;
+    startX: number;
+    startY: number;
     moved: boolean;
     snapshot: ComposedStampItem[];
   } | null>(null);
@@ -1569,6 +1573,7 @@ export function PixelSceneComposer({
   };
 
   const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
     const pos = toStagePercent(e.clientX, e.clientY);
     if (!pos) return;
 
@@ -1582,11 +1587,15 @@ export function PixelSceneComposer({
       setSelectedUid(hit.uid);
       dragStateRef.current = {
         uid: hit.uid,
+        pointerId: e.pointerId,
         offsetX: hit.x - pos.x,
         offsetY: hit.y - pos.y,
+        startX: hit.x,
+        startY: hit.y,
         moved: false,
         snapshot: items.map((i) => ({ ...i })),
       };
+      setIsDraggingStamp(true);
       if (typeof e.currentTarget.setPointerCapture === "function") {
         try {
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -1601,24 +1610,45 @@ export function PixelSceneComposer({
 
   const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const drag = dragStateRef.current;
-    if (!drag) return;
+    if (!drag || e.pointerId !== drag.pointerId) return;
     const pos = toStagePercent(e.clientX, e.clientY);
     if (!pos) return;
-    drag.moved = true;
     const nextX = clamp(Math.round((pos.x + drag.offsetX) * 10) / 10, 2, 98);
     const nextY = clamp(Math.round((pos.y + drag.offsetY) * 10) / 10, 10, 99);
+    if (
+      !drag.moved &&
+      Math.abs(nextX - drag.startX) < 0.25 &&
+      Math.abs(nextY - drag.startY) < 0.25
+    ) {
+      return;
+    }
+    drag.moved = true;
     setItems((prev) =>
       prev.map((it) => (it.uid === drag.uid ? { ...it, x: nextX, y: nextY } : it)),
     );
   };
 
-  const handleStagePointerUp = () => {
+  const handleStagePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     const drag = dragStateRef.current;
-    if (drag?.moved) {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    if (
+      typeof e.currentTarget.hasPointerCapture === "function" &&
+      typeof e.currentTarget.releasePointerCapture === "function"
+    ) {
+      try {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // ignore synthetic pointer events
+      }
+    }
+    if (drag.moved) {
       setHistory((h) => [...h.slice(-24), drag.snapshot]);
       setActivePreset(null);
     }
     dragStateRef.current = null;
+    setIsDraggingStamp(false);
   };
 
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
@@ -1818,6 +1848,8 @@ export function PixelSceneComposer({
           <div
             ref={stageRef}
             data-slot="composer-stage"
+            data-dragging={isDraggingStamp ? "true" : "false"}
+            draggable={false}
             onPointerDown={handleStagePointerDown}
             onPointerMove={handleStagePointerMove}
             onPointerUp={handleStagePointerUp}
@@ -1826,8 +1858,12 @@ export function PixelSceneComposer({
             onDragLeave={() => setIsDragOver(false)}
             onDrop={handleDrop}
             className={cn(
-              "relative touch-none",
-              armedStamp ? "cursor-crosshair" : "cursor-grab active:cursor-grabbing",
+              "relative touch-none select-none",
+              armedStamp
+                ? "cursor-crosshair"
+                : isDraggingStamp
+                  ? "cursor-grabbing"
+                  : "cursor-grab active:cursor-grabbing",
               isDragOver && "ring-4 ring-[var(--nb-accent)]",
             )}
           >
@@ -2101,7 +2137,7 @@ export function PixelSceneComposer({
             </div>
 
             {/* 3-Column Draggable Stamp Tray */}
-            <div className="grid max-h-[300px] grid-cols-3 gap-1.5 overflow-y-auto pr-0.5 lg:max-h-[416px]">
+            <div className="grid max-h-[300px] touch-pan-y grid-cols-3 gap-1.5 overflow-y-auto pr-0.5 lg:max-h-[416px]">
               {filteredCatalog.map((meta) => {
                 const armed = armedStamp === meta.id;
                 return (
@@ -2120,7 +2156,7 @@ export function PixelSceneComposer({
                     }}
                     onClick={() => setArmedStamp((curr) => (curr === meta.id ? null : meta.id))}
                     className={cn(
-                      "nb-interactive group flex flex-col items-center gap-1 border-2 p-1 text-center cursor-grab active:cursor-grabbing",
+                      "nb-interactive group flex select-none flex-col items-center gap-1 border-2 p-1 text-center cursor-grab active:cursor-grabbing",
                       armed
                         ? "border-[var(--nb-accent)] bg-[var(--nb-surface-alt)]"
                         : "border-[var(--nb-border)] bg-[var(--nb-surface)]",

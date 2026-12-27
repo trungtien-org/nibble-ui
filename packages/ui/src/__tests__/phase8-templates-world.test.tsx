@@ -1,8 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { NibbleProvider } from "../provider/NibbleProvider";
+import { PixelWindow } from "../blocks/pixel-window";
 import { TemplateOsDesktop } from "../blocks/template-os-desktop";
 import { TemplateRpgPortfolio } from "../blocks/template-rpg-portfolio";
 
@@ -133,6 +134,156 @@ describe("TemplateOsDesktop", () => {
     expect(
       screen.getByText("Wallpaper scene switched to 'castle'."),
     ).toBeTruthy();
+  });
+
+  it("supports PixelWindow optional draggableTitleBar and ignores control button pointerDown", () => {
+    const onTitleBarPointerDown = vi.fn();
+    const { container } = renderWithProvider(
+      <PixelWindow
+        title="DRAG.EXE"
+        draggableTitleBar
+        onTitleBarPointerDown={onTitleBarPointerDown}
+      >
+        <div>Body</div>
+      </PixelWindow>,
+    );
+
+    const titlebar = container.querySelector('[data-slot="window-titlebar"]')!;
+    expect(titlebar.className).toContain("cursor-grab");
+    expect(titlebar.className).toContain("touch-none");
+    expect(titlebar.className).toContain("select-none");
+
+    // Clicking titlebar triggers handler
+    fireEvent.pointerDown(titlebar, { button: 0, pointerId: 1 });
+    expect(onTitleBarPointerDown).toHaveBeenCalledTimes(1);
+
+    // Clicking minimize / maximize / close buttons must NOT trigger drag
+    fireEvent.pointerDown(
+      screen.getByRole("button", { name: "Minimize DRAG.EXE" }),
+      { button: 0, pointerId: 1 },
+    );
+    fireEvent.pointerDown(
+      screen.getByRole("button", { name: "Maximize DRAG.EXE" }),
+      { button: 0, pointerId: 1 },
+    );
+    fireEvent.pointerDown(
+      screen.getByRole("button", { name: "Close DRAG.EXE" }),
+      { button: 0, pointerId: 1 },
+    );
+    expect(onTitleBarPointerDown).toHaveBeenCalledTimes(1);
+  });
+
+  it("drags windows freely with clamping, updates z-order, and resets layout", () => {
+    const mockRect = (left: number, top: number, width: number, height: number): DOMRect =>
+      ({
+        left,
+        top,
+        width,
+        height,
+        right: left + width,
+        bottom: top + height,
+        x: left,
+        y: top,
+        toJSON: () => ({}),
+      }) as DOMRect;
+
+    const { container } = renderWithProvider(<TemplateOsDesktop locale="en" />);
+    const desktop = container.querySelector('[data-slot="os-desktop-canvas"]')!;
+    const area = container.querySelector('[data-slot="os-windows-area"]')!;
+    const termWin = container.querySelector(
+      '[data-slot="os-window"][data-app-id="terminal"]',
+    ) as HTMLElement;
+    const playerWin = container.querySelector(
+      '[data-slot="os-window"][data-app-id="player"]',
+    ) as HTMLElement;
+    const termTitlebar = termWin.querySelector('[data-slot="window-titlebar"]')!;
+    const playerTitlebar = playerWin.querySelector(
+      '[data-slot="window-titlebar"]',
+    )!;
+
+    vi.spyOn(desktop, "getBoundingClientRect").mockReturnValue(
+      mockRect(0, 0, 1200, 680),
+    );
+    vi.spyOn(area, "getBoundingClientRect").mockReturnValue(
+      mockRect(0, 28, 1200, 580),
+    );
+    vi.spyOn(termWin, "getBoundingClientRect").mockReturnValue(
+      mockRect(96, 48, 500, 380),
+    );
+    vi.spyOn(termTitlebar, "getBoundingClientRect").mockReturnValue(
+      mockRect(96, 48, 500, 36),
+    );
+    vi.spyOn(playerWin, "getBoundingClientRect").mockReturnValue(
+      mockRect(794, 52, 390, 380),
+    );
+    vi.spyOn(playerTitlebar, "getBoundingClientRect").mockReturnValue(
+      mockRect(794, 52, 390, 36),
+    );
+
+    // Terminal starts on top because initialOpenApps[0] === "terminal"
+    const initialTermZ = Number(termWin.getAttribute("data-z-index"));
+    const initialPlayerZ = Number(playerWin.getAttribute("data-z-index"));
+    expect(initialTermZ).toBeGreaterThan(initialPlayerZ);
+
+    // Drag terminal by (+180, +90)
+    fireEvent.pointerDown(termTitlebar, {
+      clientX: 200,
+      clientY: 60,
+      button: 0,
+      pointerId: 10,
+      pointerType: "mouse",
+    });
+    expect(termWin.getAttribute("data-dragging")).toBe("true");
+
+    fireEvent.pointerMove(window, {
+      clientX: 380,
+      clientY: 150,
+      pointerId: 10,
+    });
+    expect(termWin.getAttribute("data-pos-x")).toBe("276");
+    expect(termWin.getAttribute("data-pos-y")).toBe("110");
+    expect(termWin.style.getPropertyValue("--os-win-x")).toBe("276px");
+    expect(termWin.style.getPropertyValue("--os-win-y")).toBe("110px");
+
+    // Drag way outside top-left to verify clamping keeps window inside desktop
+    fireEvent.pointerMove(window, {
+      clientX: -500,
+      clientY: -500,
+      pointerId: 10,
+    });
+    expect(termWin.getAttribute("data-pos-x")).toBe("0");
+    expect(termWin.getAttribute("data-pos-y")).toBe("0");
+
+    // Drag way outside bottom-right to verify right edge & titlebar remain inside desktop
+    fireEvent.pointerMove(window, {
+      clientX: 2000,
+      clientY: 2000,
+      pointerId: 10,
+    });
+    expect(termWin.getAttribute("data-pos-x")).toBe("700");
+    expect(termWin.getAttribute("data-pos-y")).toBe("608");
+
+    fireEvent.pointerUp(window, { pointerId: 10 });
+    expect(termWin.getAttribute("data-dragging")).toBe("false");
+
+    // Dragging/focusing player raises it above terminal
+    fireEvent.pointerDown(playerTitlebar, {
+      clientX: 850,
+      clientY: 65,
+      button: 0,
+      pointerId: 11,
+      pointerType: "mouse",
+    });
+    fireEvent.pointerUp(window, { pointerId: 11 });
+    expect(Number(playerWin.getAttribute("data-z-index"))).toBeGreaterThan(
+      Number(termWin.getAttribute("data-z-index")),
+    );
+
+    // Reset Layout restores default unpositioned slots
+    fireEvent.click(screen.getByRole("button", { name: "Reset Layout" }));
+    expect(termWin.getAttribute("data-pos-x")).toBeNull();
+    expect(termWin.getAttribute("data-pos-y")).toBeNull();
+    expect(termWin.style.getPropertyValue("--os-win-x")).toBe("");
   });
 });
 

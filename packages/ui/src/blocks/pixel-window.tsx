@@ -28,6 +28,10 @@ export interface PixelWindowProps
   defaultMinimized?: boolean;
   defaultMaximized?: boolean;
   onClose?: () => void;
+  /** Optional pointer-down handler on the titlebar (ignores clicks on window control buttons). */
+  onTitleBarPointerDown?: React.PointerEventHandler<HTMLDivElement>;
+  /** Enables grab cursor and touch-none drag behavior on the titlebar when not maximized. */
+  draggableTitleBar?: boolean;
   statusBar?: React.ReactNode;
   menuBar?: React.ReactNode;
   children: React.ReactNode;
@@ -46,6 +50,8 @@ export function PixelWindow({
   defaultMinimized = false,
   defaultMaximized = false,
   onClose,
+  onTitleBarPointerDown,
+  draggableTitleBar = false,
   statusBar,
   menuBar,
   children,
@@ -92,6 +98,21 @@ export function PixelWindow({
     setMinimized(false);
   };
 
+  const handleTitleBarPointerDown: React.PointerEventHandler<HTMLDivElement> = (
+    event,
+  ) => {
+    if (!onTitleBarPointerDown) return;
+    const target = event.target as HTMLElement | null;
+    if (
+      target?.closest(
+        "button, a, input, select, textarea, [role='button']",
+      )
+    ) {
+      return;
+    }
+    onTitleBarPointerDown(event);
+  };
+
   if (closed) {
     return (
       <div
@@ -128,7 +149,16 @@ export function PixelWindow({
       )}
       {...rest}
     >
-      <div className="nb-titlebar min-h-[2.25rem] select-none">
+      <div
+        data-slot="window-titlebar"
+        onPointerDown={handleTitleBarPointerDown}
+        className={cn(
+          "nb-titlebar min-h-[2.25rem] select-none",
+          draggableTitleBar &&
+            !maximized &&
+            "cursor-grab active:cursor-grabbing touch-none",
+        )}
+      >
         <div className="flex min-w-0 items-center gap-2">
           {icon !== null && (
             <span className="inline-flex shrink-0" aria-hidden="true">
