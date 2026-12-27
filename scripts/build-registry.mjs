@@ -111,6 +111,7 @@ function collectBaseItems() {
     "lib/sound.ts",
     "lib/pixel-engine.ts",
     "lib/pixel-stamps.ts",
+    "lib/use-viewport-animation.ts",
     "provider/NibbleProvider.tsx",
   ].map((relPath) => ({
     path: `nibble-ui/${relPath}`,

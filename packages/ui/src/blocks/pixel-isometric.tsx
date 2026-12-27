@@ -12,6 +12,7 @@ import * as React from "react";
 import { cn } from "../lib/cn";
 import { BAYER_4X4 } from "../lib/pixel-engine";
 import type { PixelBitDepth } from "../lib/types";
+import { startViewportRafLoop } from "../lib/use-viewport-animation";
 import { usePixelSound } from "../provider/NibbleProvider";
 
 /* -------------------------------------------------------------------------- */
@@ -2473,10 +2474,6 @@ export function PixelIsometricWeather({
     if (!ctx) return;
     ctx.imageSmoothingEnabled = false;
 
-    let rafId: number | null = null;
-    const startMs = performance.now();
-    let lastDrawMs = -Infinity;
-
     const draw = (timeSec: number) => {
       const pixels = renderIsometricDiorama(condition, timeSec, dims.w, dims.h);
       if (typeof ctx.createImageData === "function" && typeof ctx.putImageData === "function") {
@@ -2486,25 +2483,16 @@ export function PixelIsometricWeather({
       }
     };
 
-    // Draw initial frame immediately
-    draw(1.4);
-
-    if (!animated) {
-      return;
-    }
-
-    const tick = (now: number) => {
-      if (now - lastDrawMs >= 33) {
-        lastDrawMs = now;
-        draw((now - startMs) / 1000 + 1.4);
-      }
-      rafId = window.requestAnimationFrame(tick);
-    };
-    rafId = window.requestAnimationFrame(tick);
-
-    return () => {
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
-    };
+    return startViewportRafLoop({
+      element: canvas,
+      enabled: animated,
+      targetFps: 24,
+      initialTime: 1.4,
+      timeOffset: 1.4,
+      onFrame: (timeSec) => {
+        draw(timeSec);
+      },
+    });
   }, [condition, dims.w, dims.h, animated]);
 
   const selectCondition = (next: IsometricCondition) => {

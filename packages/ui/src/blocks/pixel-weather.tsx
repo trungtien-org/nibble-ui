@@ -12,6 +12,7 @@ import * as React from "react";
 import { cn } from "../lib/cn";
 import { BAYER_4X4 } from "../lib/pixel-engine";
 import type { PixelBitDepth } from "../lib/types";
+import { startViewportRafLoop, useViewportAnimation } from "../lib/use-viewport-animation";
 import { usePixelSound } from "../provider/NibbleProvider";
 
 export type PixelWeatherKind =
@@ -970,12 +971,17 @@ export function PixelWeather({
     forecast ?? (locale === "vi" ? DEFAULT_FORECAST_VI : DEFAULT_FORECAST_EN);
 
   const canvasRes = WEATHER_CANVAS_RES[bitDepth];
+  const { isActive: isViewportActive } = useViewportAnimation(canvasRef, {
+    enabled: animated,
+    targetFps: 20,
+    markAttribute: false,
+  });
 
   React.useEffect(() => {
-    if (!animated) return;
+    if (!animated || !isViewportActive) return;
     const id = window.setInterval(() => setFrame((prev) => (prev + 1) % 2), 620);
     return () => window.clearInterval(id);
-  }, [animated]);
+  }, [animated, isViewportActive]);
 
   // Animated Bayer-dithered alpine hero canvas
   React.useEffect(() => {
@@ -998,24 +1004,15 @@ export function PixelWeather({
       cachedImg = renderWeatherHeroCanvas(ctx, canvasRes.w, canvasRes.h, weather, t, data, cachedImg);
     };
 
-    if (!animated) {
-      draw(2.0);
-      return;
-    }
-
-    let rafId = 0;
-    let lastMs = 0;
-    const startMs = typeof performance !== "undefined" ? performance.now() : 0;
-    const loop = (now: number) => {
-      if (now - lastMs >= 55) {
-        lastMs = now;
-        draw((now - startMs) * 0.001);
-      }
-      rafId = window.requestAnimationFrame(loop);
-    };
-    draw(0);
-    rafId = window.requestAnimationFrame(loop);
-    return () => window.cancelAnimationFrame(rafId);
+    return startViewportRafLoop({
+      element: canvas,
+      enabled: animated,
+      targetFps: 20,
+      initialTime: animated ? 0 : 2.0,
+      onFrame: (t) => {
+        draw(t);
+      },
+    });
   }, [weather, canvasRes.w, canvasRes.h, animated]);
 
   const hourlyTemps = preset.hourlyOffsets.map((off) => resolvedTempC + off);

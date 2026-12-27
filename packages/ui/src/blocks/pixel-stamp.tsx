@@ -19,6 +19,7 @@ import {
   type PixelStampId,
   type PixelStampMeta,
 } from "../lib/pixel-stamps";
+import { startViewportRafLoop } from "../lib/use-viewport-animation";
 
 /* -------------------------------------------------------------------------- */
 /* Public Types & PNG Export Helper                                           */
@@ -180,31 +181,17 @@ export function PixelStamp({
       });
     };
 
-    if (typeof time === "number") {
-      renderFrame(time);
-      return;
-    }
+    const canAnimate = typeof time !== "number" && animated && !prefersReducedMotion();
 
-    const canAnimate = animated && !prefersReducedMotion();
-    if (!canAnimate) {
-      renderFrame(0);
-      return;
-    }
-
-    let rafId = 0;
-    const start = typeof performance !== "undefined" ? performance.now() : 0;
-
-    const tick = (now: number) => {
-      const elapsed = Math.max(0, (now - start) / 1000);
-      renderFrame(elapsed);
-      rafId = window.requestAnimationFrame(tick);
-    };
-
-    renderFrame(0);
-    rafId = window.requestAnimationFrame(tick);
-    return () => {
-      window.cancelAnimationFrame(rafId);
-    };
+    return startViewportRafLoop({
+      element: canvas,
+      enabled: canAnimate,
+      targetFps: 15,
+      initialTime: typeof time === "number" ? time : 0,
+      onFrame: (elapsed) => {
+        renderFrame(elapsed);
+      },
+    });
   }, [stamp, resolution, hour, animated, flipX, time]);
 
   return (

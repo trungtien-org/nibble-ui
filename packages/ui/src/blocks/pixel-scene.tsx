@@ -12,6 +12,7 @@ import * as React from "react";
 import { cn } from "../lib/cn";
 import { BAYER_4X4 } from "../lib/pixel-engine";
 import type { PixelBitDepth } from "../lib/types";
+import { startViewportRafLoop } from "../lib/use-viewport-animation";
 
 export type PixelSceneKind = "meadow" | "cottage" | "castle" | "cybercity";
 export type PixelTimeOfDay = "dawn" | "day" | "sunset" | "night";
@@ -2752,29 +2753,15 @@ export function PixelScene({
       imageData = buf.flush(ctx, imageData);
     };
 
-    if (!shouldAnimate) {
-      renderFrame(2.4);
-      return;
-    }
-
-    let rafId = 0;
-    let lastMs = 0;
-    const startMs = typeof performance !== "undefined" ? performance.now() : 0;
-
-    const loop = (now: number) => {
-      if (now - lastMs >= 50) {
-        lastMs = now;
-        renderFrame((now - startMs) * 0.001);
-      }
-      rafId = window.requestAnimationFrame(loop);
-    };
-
-    renderFrame(0);
-    rafId = window.requestAnimationFrame(loop);
-
-    return () => {
-      window.cancelAnimationFrame(rafId);
-    };
+    return startViewportRafLoop({
+      element: canvas,
+      enabled: shouldAnimate,
+      targetFps: 24,
+      initialTime: shouldAnimate ? 0 : 2.4,
+      onFrame: (timeSec) => {
+        renderFrame(timeSec);
+      },
+    });
   }, [scene, weather, timeOfDay, hour, resolvedWidth, resolvedHeight, shouldAnimate]);
 
   const fallbackBg = React.useMemo(

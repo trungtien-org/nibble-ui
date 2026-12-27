@@ -57,6 +57,17 @@ export {
   type DrawPixelStampOptions,
   type RenderPixelStampBufferOptions,
 } from "./lib/pixel-stamps";
+export {
+  DEFAULT_VIEWPORT_ROOT_MARGIN,
+  observeCanvasVisibility,
+  observeTabVisibility,
+  shouldAnimateTab,
+  startViewportRafLoop,
+  useViewportAnimation,
+  type StartViewportRafOptions,
+  type UseViewportAnimationOptions,
+  type UseViewportAnimationResult,
+} from "./lib/use-viewport-animation";
 
 export {
   NibbleProvider,

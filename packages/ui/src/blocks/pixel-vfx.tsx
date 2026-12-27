@@ -11,6 +11,7 @@
 import * as React from "react";
 import { cn } from "../lib/cn";
 import { BAYER_4X4 } from "../lib/pixel-engine";
+import { useViewportAnimation } from "../lib/use-viewport-animation";
 import { usePixelSound } from "../provider/NibbleProvider";
 
 /* -------------------------------------------------------------------------- */
@@ -2122,16 +2123,21 @@ export function PixelVfxStudio({
   const [stages, setStages] = React.useState<PixelVfxStageFlags>(DEFAULT_STAGES);
   const [lastFormat, setLastFormat] = React.useState<PixelVfxExportFormat>("strip");
   const [exportStatus, setExportStatus] = React.useState<string | null>(null);
+  const rootRef = React.useRef<HTMLDivElement | null>(null);
+  const { isActive: isViewportActive } = useViewportAnimation(rootRef, {
+    enabled: playing,
+    targetFps: fps,
+  });
 
-  // Playback timer
+  // Playback timer (freezes automatically when off-screen or tab is hidden)
   React.useEffect(() => {
-    if (!playing) return;
+    if (!playing || !isViewportActive) return;
     const ms = Math.max(20, Math.round(1000 / fps));
     const id = window.setInterval(() => {
       setFrameIndex((prev) => (prev + 1) % frames);
     }, ms);
     return () => window.clearInterval(id);
-  }, [playing, fps, frames]);
+  }, [playing, isViewportActive, fps, frames]);
 
   // Keep frameIndex in bounds if frameCount shrinks
   React.useEffect(() => {
@@ -2261,6 +2267,7 @@ export function PixelVfxStudio({
 
   return (
     <div
+      ref={rootRef}
       data-slot="pixel-vfx-studio"
       data-effect={effect}
       data-category={PIXEL_VFX_EFFECT_CATEGORY[effect]}

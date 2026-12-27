@@ -12,6 +12,7 @@ import * as React from "react";
 import { cn } from "../lib/cn";
 import { BAYER_4X4 } from "../lib/pixel-engine";
 import type { PixelBitDepth } from "../lib/types";
+import { startViewportRafLoop } from "../lib/use-viewport-animation";
 import { usePixelSound } from "../provider/NibbleProvider";
 
 /* -------------------------------------------------------------------------- */
@@ -3571,25 +3572,16 @@ export function PixelPainting({
       ctx.putImageData(img, 0, 0);
     };
 
-    render(2.4);
-    if (!playing) return;
-
-    let rafId: number | null = null;
-    const startMs = performance.now();
-    let lastMs = -Infinity;
-
-    const loop = (now: number) => {
-      if (now - lastMs >= 16) {
-        lastMs = now;
-        render((now - startMs) / 1000 + 2.4);
-      }
-      rafId = window.requestAnimationFrame(loop);
-    };
-    rafId = window.requestAnimationFrame(loop);
-
-    return () => {
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
-    };
+    return startViewportRafLoop({
+      element: canvas,
+      enabled: playing,
+      targetFps: 24,
+      initialTime: 2.4,
+      timeOffset: 2.4,
+      onFrame: (timeSec) => {
+        render(timeSec);
+      },
+    });
   }, [scene, dims.w, dims.h, playing]);
 
   const handleSceneSelect = (next: PixelPaintingScene) => {

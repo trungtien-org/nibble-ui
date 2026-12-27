@@ -12,6 +12,7 @@ import * as React from "react";
 import { cn } from "../lib/cn";
 import { BAYER_4X4, drawDitherBand } from "../lib/pixel-engine";
 import type { PixelBitDepth } from "../lib/types";
+import { startViewportRafLoop } from "../lib/use-viewport-animation";
 import { usePixelSound } from "../provider/NibbleProvider";
 
 /* -------------------------------------------------------------------------- */
@@ -2580,21 +2581,18 @@ export function PixelLivingCard({
     const imageData = ctx.createImageData(w, h);
     const buf = new PixelBuffer(w, h, imageData.data);
 
-    let rafId = 0;
-    let lastTs = 0;
     let simTime = 0;
     let autoEmitAccum = 0;
+    const shouldRun = (animated && !reducedMotion) || (isPlaying && !reducedMotion);
 
-    const renderFrame = (ts: number) => {
-      if (lastTs === 0) lastTs = ts;
-      const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
-      lastTs = ts;
+    const renderFrame = (dtRaw: number) => {
+      const dt = Math.min(0.05, Math.max(0, dtRaw));
 
       if (animated && !reducedMotion) {
         simTime += dt;
       }
 
-      if (isPlaying && !reducedMotion && !draggingRef.current) {
+      if (isPlaying && !reducedMotion && !draggingRef.current && dt > 0) {
         const nextHour = wrapHour(hourRef.current + dt * 1.15);
         hourRef.current = nextHour;
         autoEmitAccum += dt;
@@ -2624,19 +2622,17 @@ export function PixelLivingCard({
       }
 
       ctx.putImageData(imageData, 0, 0);
-
-      if ((animated && !reducedMotion) || (isPlaying && !reducedMotion)) {
-        rafId = window.requestAnimationFrame(renderFrame);
-      }
     };
 
-    renderFrame(0);
-
-    return () => {
-      if (rafId) {
-        window.cancelAnimationFrame(rafId);
-      }
-    };
+    return startViewportRafLoop({
+      element: canvas,
+      enabled: shouldRun,
+      targetFps: 24,
+      initialTime: 0,
+      onFrame: (_elapsed, _nowMs, dtSec) => {
+        renderFrame(dtSec);
+      },
+    });
   }, [
     activeWorld,
     animated,

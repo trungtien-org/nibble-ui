@@ -19,6 +19,7 @@ import {
 } from "../icons/PixelIcon";
 import { cn } from "../lib/cn";
 import type { PixelBitDepth } from "../lib/types";
+import { startViewportRafLoop } from "../lib/use-viewport-animation";
 import { usePixelSound } from "../provider/NibbleProvider";
 
 /* -------------------------------------------------------------------------- */
@@ -2227,26 +2228,15 @@ export function PixelScenicCanvas({
       }
     };
 
-    if (!shouldAnimate) {
-      renderFrame(2.4);
-      return;
-    }
-
-    let rafId = 0;
-    const startAt = typeof performance !== "undefined" ? performance.now() : Date.now();
-
-    const tick = (now: number) => {
-      const elapsed = Math.max(0, (now - startAt) / 1000);
-      renderFrame(elapsed);
-      rafId = window.requestAnimationFrame(tick);
-    };
-
-    renderFrame(0);
-    rafId = window.requestAnimationFrame(tick);
-
-    return () => {
-      window.cancelAnimationFrame(rafId);
-    };
+    return startViewportRafLoop({
+      element: canvas,
+      enabled: shouldAnimate,
+      targetFps: 24,
+      initialTime: shouldAnimate ? 0 : 2.4,
+      onFrame: (elapsed) => {
+        renderFrame(elapsed);
+      },
+    });
   }, [variant, w, h, shouldAnimate]);
 
   return (

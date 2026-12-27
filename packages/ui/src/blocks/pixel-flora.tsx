@@ -11,6 +11,7 @@
 import * as React from "react";
 import { cn } from "../lib/cn";
 import type { PixelBitDepth } from "../lib/types";
+import { startViewportRafLoop } from "../lib/use-viewport-animation";
 import { usePixelSound } from "../provider/NibbleProvider";
 
 export type { PixelBitDepth };
@@ -2113,24 +2114,15 @@ function TerrariumBackdropCanvas({
       ctx!.putImageData(img, 0, 0);
     };
 
-    if (!animated) {
-      draw(1.5);
-      return;
-    }
-
-    let rafId = 0;
-    let lastMs = 0;
-    const startMs = typeof performance !== "undefined" ? performance.now() : 0;
-    const loop = (now: number) => {
-      if (now - lastMs >= 75) {
-        lastMs = now;
-        draw((now - startMs) * 0.001);
-      }
-      rafId = window.requestAnimationFrame(loop);
-    };
-    draw(0);
-    rafId = window.requestAnimationFrame(loop);
-    return () => window.cancelAnimationFrame(rafId);
+    return startViewportRafLoop({
+      element: canvas,
+      enabled: animated,
+      targetFps: 20,
+      initialTime: animated ? 0 : 1.5,
+      onFrame: (timeSec) => {
+        draw(timeSec);
+      },
+    });
   }, [isNight, raining, w, h, animated]);
 
   return (

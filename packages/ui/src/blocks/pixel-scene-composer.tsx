@@ -19,6 +19,12 @@ import {
   type PixelStampCategory,
   type PixelStampId,
 } from "../lib/pixel-stamps";
+import {
+  observeCanvasVisibility,
+  observeTabVisibility,
+  shouldAnimateTab,
+  startViewportRafLoop,
+} from "../lib/use-viewport-animation";
 import { usePixelSound } from "../provider/NibbleProvider";
 
 /* -------------------------------------------------------------------------- */
@@ -1138,9 +1144,10 @@ export function PixelComposedScene({
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const { width, height, baseSize } = getCanvasDims(resolution);
 
-  // Keep latest props in a ref so the 60fps loop doesn't restart on every drag pixel
+  // Keep latest props in a ref so the 24fps loop doesn't restart on every drag pixel
   const stateRef = React.useRef({ items, backdrop, hour, weather, resolution, width, height, baseSize });
   stateRef.current = { items, backdrop, hour, weather, resolution, width, height, baseSize };
+  const lastTimeRef = React.useRef<number>(typeof time === "number" ? time : 0);
 
   React.useEffect(() => {
     const canvas = canvasRef.current;
@@ -1149,6 +1156,7 @@ export function PixelComposedScene({
     if (!ctx) return;
 
     const paint = (t: number) => {
+      lastTimeRef.current = t;
       const s = stateRef.current;
       renderSceneFrame(ctx, s.width, s.height, s.baseSize, {
         items: s.items,
@@ -1160,34 +1168,21 @@ export function PixelComposedScene({
       });
     };
 
-    if (typeof time === "number") {
-      paint(time);
-      return;
-    }
+    const canAnimate = typeof time !== "number" && animated && !prefersReducedMotion();
 
-    const canAnimate = animated && !prefersReducedMotion();
-    if (!canAnimate) {
-      paint(0);
-      return;
-    }
-
-    let rafId = 0;
-    const start = typeof performance !== "undefined" ? performance.now() : 0;
-    const tick = (now: number) => {
-      paint(Math.max(0, (now - start) / 1000));
-      rafId = window.requestAnimationFrame(tick);
-    };
-
-    paint(0);
-    rafId = window.requestAnimationFrame(tick);
-    return () => {
-      window.cancelAnimationFrame(rafId);
-    };
+    return startViewportRafLoop({
+      element: canvas,
+      enabled: canAnimate,
+      targetFps: 24,
+      initialTime: typeof time === "number" ? time : 0,
+      onFrame: (elapsedSec) => {
+        paint(elapsedSec);
+      },
+    });
   }, [animated, time, resolution]);
 
-  // Repaint immediately when props update in static/reduced-motion mode
+  // Repaint immediately when props update (even while paused, throttled, or frozen off-screen)
   React.useEffect(() => {
-    if (animated && !prefersReducedMotion() && typeof time !== "number") return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -1198,7 +1193,7 @@ export function PixelComposedScene({
       hour,
       weather,
       resolution,
-      time: typeof time === "number" ? time : 0,
+      time: typeof time === "number" ? time : lastTimeRef.current,
     });
   }, [items, backdrop, hour, weather, resolution, width, height, baseSize, animated, time]);
 
@@ -1379,19 +1374,63 @@ export function PixelSceneComposer({
     onSceneChange?.({ items, backdrop, hour, weather, resolution });
   }, [items, backdrop, hour, weather, resolution, onSceneChange]);
 
-  // Day-night auto cycle
+  // Day-night auto cycle (viewport- and tab-aware, throttled to 24fps)
   React.useEffect(() => {
     if (!isPlayingCycle || prefersReducedMotion()) return;
-    let rafId = 0;
-    let last = typeof performance !== "undefined" ? performance.now() : 0;
-    const step = (now: number) => {
-      const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
-      last = now;
-      setHour((prev) => wrapHour(prev + dt * 1.4));
-      rafId = window.requestAnimationFrame(step);
+    const minIntervalMs = 1000 / 24 - 0.5;
+    let disposed = false;
+    let rafId: number | null = null;
+    let inViewport = typeof IntersectionObserver === "undefined";
+    let tabVisible = shouldAnimateTab();
+    let active = false;
+    let lastMs = -Infinity;
+
+    const cancelRaf = () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
     };
-    rafId = window.requestAnimationFrame(step);
-    return () => window.cancelAnimationFrame(rafId);
+
+    const step = (now: number) => {
+      if (disposed || !active) return;
+      if (lastMs === -Infinity) {
+        lastMs = now;
+      } else if (now - lastMs >= minIntervalMs) {
+        const dt = Math.min(0.1, Math.max(0, (now - lastMs) / 1000));
+        lastMs = now;
+        setHour((prev) => wrapHour(prev + dt * 1.4));
+      }
+      if (!disposed && active) {
+        rafId = window.requestAnimationFrame(step);
+      }
+    };
+
+    const sync = () => {
+      if (disposed) return;
+      const shouldRun = inViewport && tabVisible;
+      if (shouldRun === active) return;
+      active = shouldRun;
+      if (active) {
+        lastMs = -Infinity;
+        rafId = window.requestAnimationFrame(step);
+      } else {
+        cancelRaf();
+      }
+    };
+
+    const stage = stageRef.current;
+    const stopVis = stage ? observeCanvasVisibility(stage, (v) => { inViewport = v; sync(); }) : () => { inViewport = true; sync(); };
+    const stopTab = observeTabVisibility((v) => { tabVisible = v; sync(); });
+    sync();
+
+    return () => {
+      disposed = true;
+      active = false;
+      cancelRaf();
+      stopVis();
+      stopTab();
+    };
   }, [isPlayingCycle]);
 
   const pushHistory = React.useCallback((prev: ComposedStampItem[]) => {
