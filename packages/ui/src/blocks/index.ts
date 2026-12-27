@@ -266,3 +266,11 @@ export {
   type ExportComposedScenePngOptions,
   type PixelSceneComposerProps,
 } from "./pixel-scene-composer";
+export {
+  TemplateAiWorkspace,
+  type TemplateAiWorkspaceProps,
+} from "./template-ai-workspace";
+export {
+  TemplateOpsDashboard,
+  type TemplateOpsDashboardProps,
+} from "./template-ops-dashboard";
