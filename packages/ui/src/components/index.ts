@@ -338,6 +338,7 @@ export {
   type AnnouncementBarProps,
   type AnnouncementVariant,
 } from "./announcement-bar";
+export {
   ContextMenu,
   ContextMenuTrigger,
   ContextMenuPortal,

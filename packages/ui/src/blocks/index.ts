@@ -117,6 +117,7 @@ export {
   type DecodeTextTag,
   type DecodeTextTrigger,
 } from "./decode-text";
+export {
   PixelWeather,
   type PixelWeatherProps,
   type PixelWeatherKind,
@@ -135,6 +136,7 @@ export {
   type PixelCharacterAction,
 } from "./pixel-character";
 export { PixelWorld, type PixelWorldProps } from "./pixel-world";
+export {
   DotMatrixDisplay,
   DotMatrixCard,
   DOT_MATRIX_FONT,
@@ -165,6 +167,7 @@ export {
   type AvatarGroupStatus,
   type AvatarGroupSize,
 } from "./control-center";
+export {
   PixelFlora,
   PixelTerrarium,
   PIXEL_FLORA_NAMES,

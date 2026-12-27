@@ -74,6 +74,10 @@
           "type": "registry:lib"
         },
         {
+          "path": "nibble-ui/lib/pixel-engine.ts",
+          "type": "registry:lib"
+        },
+        {
           "path": "nibble-ui/provider/NibbleProvider.tsx",
           "type": "registry:ui"
         }
@@ -120,6 +124,26 @@
       ]
     },
     {
+      "name": "action-button",
+      "type": "registry:ui",
+      "title": "Action & Hold Buttons",
+      "description": "Stateful ActionButton (idle → loading → success/error → idle) and tactile press-and-hold HoldButton with pixel progress fill.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/action-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "alert-dialog",
       "type": "registry:ui",
       "title": "Alert Dialog",
@@ -157,6 +181,46 @@
       "files": [
         {
           "path": "nibble-ui/components/alert.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "animated-number",
+      "type": "registry:ui",
+      "title": "Animated Number & Countdown",
+      "description": "Odometer-style AnimatedNumber with tabular-nums and reduced-motion support, plus 4-tile mechanical pixel Countdown timer.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/animated-number.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "announcement-bar",
+      "type": "registry:ui",
+      "title": "Announcement Bar",
+      "description": "Responsive pixel announcement banner with variants, optional ticking countdown badge, CTA link/button, and persistent dismiss.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/announcement-bar.tsx",
           "type": "registry:ui"
         }
       ]
@@ -307,6 +371,47 @@
       ]
     },
     {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "Code Block & JSON Inspector",
+      "description": "Pixel CodeBlock with line numbers, highlight lines, collapse toggle, and copy feedback, plus recursive JsonInspector tree with path copying.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/code-block.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "Searchable single or multi-select pixel combobox with grouped options, removable tag chips, clear button, and full keyboard navigation.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/combobox.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "command-menu",
       "type": "registry:ui",
       "title": "Command Menu",
@@ -324,6 +429,28 @@
       "files": [
         {
           "path": "nibble-ui/components/command-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "Context Menu & Menubar",
+      "description": "Pixel right-click context menu and classic OS menubar (File / Edit / View / Help) powered by Base UI with submenus, checkboxes, radio groups, shortcuts, and destructive actions.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/context-menu.tsx",
           "type": "registry:ui"
         }
       ]
@@ -478,6 +605,25 @@
       ]
     },
     {
+      "name": "otp-input",
+      "type": "registry:ui",
+      "title": "OTP Input",
+      "description": "Multi-slot pixel verification code input with paste distribution, Backspace/Arrow navigation, masked mode, and mobile-safe sizing.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/otp-input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "pagination",
       "type": "registry:ui",
       "title": "Pagination",
@@ -493,6 +639,26 @@
       "files": [
         {
           "path": "nibble-ui/components/pagination.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pixel-art",
+      "type": "registry:ui",
+      "title": "Pixel Art Primitives",
+      "description": "Reusable micro-pixel composition primitives: PixelSprite (static, animated, or multi-layer ASCII sprites), PixelDither (theme-reactive ordered dither and scanline overlays), and PixelFrame (stepped micro-pixel containers).",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/pixel-art.tsx",
           "type": "registry:ui"
         }
       ]
@@ -539,6 +705,46 @@
       ]
     },
     {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio Group & Segmented Control",
+      "description": "Accessible Base UI RadioGroup (default & card modes) and keyboard-navigable SegmentedControl in multi-era pixel styling.",
+      "dependencies": [
+        "@base-ui/react",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/radio-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "secret-field",
+      "type": "registry:ui",
+      "title": "Secret Field",
+      "description": "API key and token display field with mask toggle, clipboard copy feedback, and optional async rotate action.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/secret-field.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
@@ -578,6 +784,26 @@
       "files": [
         {
           "path": "nibble-ui/components/sheet.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton & Empty State",
+      "description": "Reduced-motion-safe pixel Skeleton loaders (rect, text, avatar, card) and crisp grid-backed EmptyState component.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/components/skeleton.tsx",
           "type": "registry:ui"
         }
       ]
@@ -767,6 +993,48 @@
       ]
     },
     {
+      "name": "ai-agent",
+      "type": "registry:block",
+      "title": "AI Agent Suite",
+      "description": "Pixel AI agent blocks: ChatComposer with auto-grow, model picker, quick prompts & streaming stop; collapsible ToolCallCard; RPG ApprovalPrompt; and segmented ContextWindow meter.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/ai-agent.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "app-shell",
+      "type": "registry:block",
+      "title": "App Shell",
+      "description": "Responsive pixel application shell with collapsible icon-rail sidebar, mobile drawer, topbar slots, and contained embed mode for previews.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/app-shell.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "arcade-dock",
       "type": "registry:block",
       "title": "Arcade Dock",
@@ -782,6 +1050,27 @@
       "files": [
         {
           "path": "nibble-ui/blocks/arcade-dock.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "control-center",
+      "type": "registry:block",
+      "title": "Pixel Control Center & Avatar Group",
+      "description": "Retro OS Control Center with a 2x2 quick-toggle grid and draggable vertical Brightness/Volume pixel sliders, plus a stacked AvatarGroup with +N overflow and invite.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/control-center.tsx",
           "type": "registry:block"
         }
       ]
@@ -849,6 +1138,48 @@
       ]
     },
     {
+      "name": "decode-text",
+      "type": "registry:block",
+      "title": "Decode Text",
+      "description": "Pixel glyph scramble-to-resolve text animation with zero layout shift, Unicode/Vietnamese safety, mount/hover/manual triggers, and reduced-motion support.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/decode-text.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "dot-matrix",
+      "type": "registry:block",
+      "title": "Dot Matrix Display & Card",
+      "description": "Teenage Engineering-inspired 5x7 LED dot-matrix display and telemetry card with bar, wave, and grid dot-matrix visualizations.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/dot-matrix.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "inventory-grid",
       "type": "registry:block",
       "title": "Inventory Grid",
@@ -910,6 +1241,27 @@
       ]
     },
     {
+      "name": "pixel-character",
+      "type": "registry:block",
+      "title": "Pixel Character",
+      "description": "Six original 16x16 multi-color pixel art game characters (knight, mage, robot, cat, slime, astronaut) with 5 animated actions, speech bubbles, mini HP bars, and accent tinting.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-character.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "pixel-chart",
       "type": "registry:block",
       "title": "Pixel Chart",
@@ -926,6 +1278,68 @@
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-chart.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "pixel-flora",
+      "type": "registry:block",
+      "title": "Pixel Flora & Terrarium",
+      "description": "Reusable library of 25 vibrant multicolor 16x16/24x24 crisp-edge pixel nature & critter sprites (trees, flowers, cottage, campfire, pond, butterfly, bird, bee, firefly, frog, duck) with subtle pixel-stepped living animations plus an interactive PixelTerrarium garden builder.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-flora.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "pixel-folder-deck",
+      "type": "registry:block",
+      "title": "Pixel Folder & Card Deck",
+      "description": "Interactive pixel folder that fans out peeking cards on hover, focus, or click, paired with a tactile stacked card deck supporting clicks and arrow-key flipping.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-folder-deck.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "pixel-liquid",
+      "type": "registry:block",
+      "title": "Pixel Liquid Meter",
+      "description": "Tactile dither-pixel liquid vessel with a pouring pixel faucet, graduated left ruler, checkerboard wave surface, bubbles, and Undo/+1 controls.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-liquid.tsx",
           "type": "registry:block"
         }
       ]
@@ -952,6 +1366,48 @@
       ]
     },
     {
+      "name": "pixel-scene",
+      "type": "registry:block",
+      "title": "Pixel Scene",
+      "description": "Crisp pixel-art animated HTML5 Canvas 2D landscape scenes (meadow, cottage, castle, cybercity) reacting dynamically to weather and time of day, with SSR/jsdom-safe fallbacks.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-scene.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "pixel-weather",
+      "type": "registry:block",
+      "title": "Pixel Weather",
+      "description": "Interactive 6-mode pixel weather widget (sunny, rain, storm, snow, night, sakura) with animated 32x32 crisp pixel icons, °C/°F toggle, 5-day forecast, and theme-adaptive pixel framing.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-weather.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "pixel-window",
       "type": "registry:block",
       "title": "Pixel Window",
@@ -968,6 +1424,30 @@
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-window.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "pixel-world",
+      "type": "registry:block",
+      "title": "Pixel World",
+      "description": "Interactive living pixel diorama combining PixelScene, PixelWeather, and PixelCharacter with live scene/weather/time/character switching, D-Pad & keyboard movement, and EN/VI labels.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons",
+        "pixel-scene",
+        "pixel-weather",
+        "pixel-character"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-world.tsx",
           "type": "registry:block"
         }
       ]
@@ -1052,6 +1532,27 @@
       "files": [
         {
           "path": "nibble-ui/blocks/timeline.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "uptime-heatmap",
+      "type": "registry:block",
+      "title": "Uptime Bar & Pixel Heatmap",
+      "description": "Service status uptime bar (30-60 days) with day detail inspector and GitHub-style pixel contribution heatmap with 5 theme-aware intensity levels.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider",
+        "pixel-icons"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/uptime-heatmap.tsx",
           "type": "registry:block"
         }
       ]

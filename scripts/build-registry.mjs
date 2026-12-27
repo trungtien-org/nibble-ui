@@ -109,6 +109,7 @@ function collectBaseItems() {
     "lib/types.ts",
     "lib/cn.ts",
     "lib/sound.ts",
+    "lib/pixel-engine.ts",
     "provider/NibbleProvider.tsx",
   ].map((relPath) => ({
     path: `nibble-ui/${relPath}`,
