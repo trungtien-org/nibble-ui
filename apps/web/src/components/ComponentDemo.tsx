@@ -1,0 +1,823 @@
+import * as React from "react";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Checkbox,
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogPopup,
+  DialogPortal,
+  DialogTitle,
+  DialogTrigger,
+  HeartIcon,
+  Input,
+  Kbd,
+  NibbleProvider,
+  PixelWindow,
+  Progress,
+  RetroTerminal,
+  RpgDialog,
+  SearchIcon,
+  SparklesIcon,
+  StatBar,
+  Switch,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  Textarea,
+  type NibbleMode,
+  type NibbleTheme,
+  useNibble,
+} from "nibble-ui";
+import { THEME_ERAS } from "../data/themes";
+import { useI18n } from "../i18n";
+import { HeroPortraitSvg } from "./BrandMark";
+import { CodeBlock } from "./CodeBlock";
+
+export interface DemoRenderResult {
+  stage: React.ReactNode;
+  controls: React.ReactNode;
+  code: string;
+}
+
+export function PreviewStage({ name }: { name: string }) {
+  const { theme: pageTheme, mode: pageMode, crtEnabled: pageCrt, playSound } = useNibble();
+  const { t } = useI18n();
+  const [stageTheme, setStageTheme] = React.useState<NibbleTheme>(pageTheme);
+  const [stageMode, setStageMode] = React.useState<NibbleMode>(pageMode);
+  const [stageCrt, setStageCrt] = React.useState<boolean>(pageCrt);
+  const [synced, setSynced] = React.useState(true);
+
+  React.useEffect(() => {
+    if (synced) {
+      setStageTheme(pageTheme);
+      setStageMode(pageMode);
+      setStageCrt(pageCrt);
+    }
+  }, [synced, pageTheme, pageMode, pageCrt]);
+
+  const handleSync = () => {
+    setSynced(true);
+    setStageTheme(pageTheme);
+    setStageMode(pageMode);
+    setStageCrt(pageCrt);
+    playSound("confirm");
+  };
+
+  const demo = useComponentDemo(name);
+
+  return (
+    <div className="nb-frame overflow-hidden">
+      {/* Stage toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b-[length:var(--nb-border-width)] border-[var(--nb-border)] bg-[var(--nb-surface-alt)] px-3 py-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {THEME_ERAS.map((era) => {
+            const active = stageTheme === era.id;
+            return (
+              <button
+                key={era.id}
+                type="button"
+                onClick={() => {
+                  setSynced(false);
+                  setStageTheme(era.id);
+                  playSound("click");
+                }}
+                aria-pressed={active}
+                className={`nb-font-display cursor-pointer border-2 px-2 py-0.5 text-[11px] font-bold uppercase ${
+                  active
+                    ? "border-[var(--nb-border)] bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
+                    : "border-transparent bg-[var(--nb-surface)] text-[var(--nb-fg)] hover:border-[var(--nb-border)]"
+                }`}
+              >
+                {era.shortLabel}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              setSynced(false);
+              setStageMode((m) => (m === "light" ? "dark" : "light"));
+              playSound("toggle");
+            }}
+            className="nb-surface nb-interactive px-2 py-0.5 text-[11px] font-bold uppercase"
+          >
+            {stageMode === "light" ? t.common.light : t.common.dark}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSynced(false);
+              setStageCrt((c) => !c);
+              playSound("blip");
+            }}
+            className={`nb-surface nb-interactive px-2 py-0.5 text-[11px] font-bold uppercase ${
+              stageCrt ? "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!" : ""
+            }`}
+          >
+            CRT: {stageCrt ? t.common.on : t.common.off}
+          </button>
+          <button
+            type="button"
+            onClick={handleSync}
+            className="nb-surface nb-interactive px-2 py-0.5 text-[11px] font-bold"
+          >
+            {synced ? `✓ ${t.common.synced}` : t.common.syncPage}
+          </button>
+        </div>
+      </div>
+
+      {/* Preview / Code Tabs */}
+      <Tabs defaultValue="preview" className="w-full">
+        <div className="flex items-center justify-between border-b-2 border-[var(--nb-border)]/40 bg-[var(--nb-surface)] px-3 py-2">
+          <TabsList>
+            <TabsTrigger value="preview">{t.common.preview}</TabsTrigger>
+            <TabsTrigger value="code">{t.common.code}</TabsTrigger>
+          </TabsList>
+          <span className="hidden text-[11px] text-[var(--nb-muted)] sm:inline">
+            {stageTheme} · {stageMode}
+          </span>
+        </div>
+
+        <TabsContent value="preview" className="mt-0">
+          <NibbleProvider
+            target="self"
+            theme={stageTheme}
+            mode={stageMode}
+            defaultCrtEnabled={false}
+          >
+            <div
+              data-nibble-crt={stageCrt ? "true" : "false"}
+              className="flex min-h-[260px] flex-col items-center justify-center p-6 sm:p-10"
+              style={{
+                backgroundColor: "var(--nb-bg)",
+                color: "var(--nb-fg)",
+              }}
+            >
+              <div className="flex w-full max-w-2xl flex-col items-center justify-center">
+                {demo.stage}
+              </div>
+            </div>
+          </NibbleProvider>
+
+          {demo.controls && (
+            <div className="border-t-[length:var(--nb-border-width)] border-[var(--nb-border)] bg-[var(--nb-surface-alt)] px-4 py-3">
+              <div className="nb-font-display mb-2 text-[11px] font-bold uppercase tracking-wider text-[var(--nb-muted)]">
+                {t.common.controls}
+              </div>
+              <div className="flex flex-wrap items-center gap-4 text-xs">
+                {demo.controls}
+              </div>
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="code" className="mt-0 p-4">
+          <CodeBlock code={demo.code} label={`${name}.tsx`} />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
+
+function ControlSelect({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: string[];
+  onChange: (next: string) => void;
+}) {
+  return (
+    <label className="inline-flex items-center gap-2 font-medium text-[var(--nb-fg)]">
+      <span className="text-[var(--nb-muted)]">{label}:</span>
+      <select
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="nb-inset h-8 cursor-pointer px-2 text-xs font-bold"
+      >
+        {options.map((opt) => (
+          <option key={opt} value={opt}>
+            {opt}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function useComponentDemo(name: string): DemoRenderResult {
+  const { locale } = useI18n();
+  const isVi = locale === "vi";
+
+  // Shared interactive states
+  const [btnVariant, setBtnVariant] = React.useState<
+    "primary" | "secondary" | "outline" | "ghost" | "danger"
+  >("primary");
+  const [btnSize, setBtnSize] = React.useState<"sm" | "md" | "lg" | "icon">("md");
+  const [btnLoading, setBtnLoading] = React.useState(false);
+  const [btnDisabled, setBtnDisabled] = React.useState(false);
+
+  const [badgeVariant, setBadgeVariant] = React.useState<
+    "default" | "accent" | "success" | "warning" | "danger" | "outline"
+  >("accent");
+
+  const [cardVariant, setCardVariant] = React.useState<
+    "default" | "elevated" | "flat"
+  >("elevated");
+
+  const [inputSize, setInputSize] = React.useState<"sm" | "md" | "lg">("md");
+  const [inputError, setInputError] = React.useState(false);
+  const [inputDisabled, setInputDisabled] = React.useState(false);
+
+  const [taError, setTaError] = React.useState(false);
+  const [taResize, setTaResize] = React.useState<"none" | "vertical">("vertical");
+
+  const [chkChecked, setChkChecked] = React.useState(true);
+  const [chkIndeterminate, setChkIndeterminate] = React.useState(false);
+  const [chkDisabled, setChkDisabled] = React.useState(false);
+
+  const [swChecked, setSwChecked] = React.useState(true);
+  const [swSize, setSwSize] = React.useState<"sm" | "md">("md");
+  const [swDisabled, setSwDisabled] = React.useState(false);
+
+  const [progValue, setProgValue] = React.useState(68);
+  const [progSegmented, setProgSegmented] = React.useState(true);
+  const [progVariant, setProgVariant] = React.useState<
+    "accent" | "success" | "warning" | "danger"
+  >("accent");
+
+  const [kbdSize, setKbdSize] = React.useState<"sm" | "md">("md");
+
+  const [winMin, setWinMin] = React.useState(true);
+  const [winMax, setWinMax] = React.useState(true);
+  const [winClose, setWinClose] = React.useState(true);
+
+  const [rpgKey, setRpgKey] = React.useState(0);
+  const [rpgSpeed, setRpgSpeed] = React.useState(22);
+
+  const [statKind, setStatKind] = React.useState<"hp" | "mp" | "xp" | "custom">("hp");
+  const [statValue, setStatValue] = React.useState(75);
+
+  const [termCrt, setTermCrt] = React.useState(true);
+  const [termCopyable, setTermCopyable] = React.useState(true);
+  const [termInteractive, setTermInteractive] = React.useState(true);
+
+  switch (name) {
+    case "button":
+      return {
+        stage: (
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Button
+              variant={btnVariant}
+              size={btnSize}
+              loading={btnLoading}
+              disabled={btnDisabled}
+            >
+              {btnSize === "icon" ? (
+                <HeartIcon size={16} />
+              ) : isVi ? (
+                "Bắt đầu chơi"
+              ) : (
+                "Start Game"
+              )}
+            </Button>
+          </div>
+        ),
+        controls: (
+          <>
+            <ControlSelect
+              label="variant"
+              value={btnVariant}
+              options={["primary", "secondary", "outline", "ghost", "danger"]}
+              onChange={(v) => setBtnVariant(v as typeof btnVariant)}
+            />
+            <ControlSelect
+              label="size"
+              value={btnSize}
+              options={["sm", "md", "lg", "icon"]}
+              onChange={(v) => setBtnSize(v as typeof btnSize)}
+            />
+            <Checkbox
+              label="loading"
+              checked={btnLoading}
+              onCheckedChange={setBtnLoading}
+            />
+            <Checkbox
+              label="disabled"
+              checked={btnDisabled}
+              onCheckedChange={setBtnDisabled}
+            />
+          </>
+        ),
+        code: `import { Button } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <Button variant="${btnVariant}" size="${btnSize}"${btnLoading ? " loading" : ""}${btnDisabled ? " disabled" : ""}>\n      ${btnSize === "icon" ? "<HeartIcon size={16} />" : isVi ? "Bắt đầu chơi" : "Start Game"}\n    </Button>\n  );\n}`,
+      };
+
+    case "badge":
+      return {
+        stage: (
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Badge variant={badgeVariant}>
+              {badgeVariant.toUpperCase()}
+            </Badge>
+            <Badge variant="success">{isVi ? "TRỰC TUYẾN" : "ONLINE"}</Badge>
+            <Badge variant="warning">{isVi ? "THẤP HP" : "LOW HP"}</Badge>
+          </div>
+        ),
+        controls: (
+          <ControlSelect
+            label="variant"
+            value={badgeVariant}
+            options={["default", "accent", "success", "warning", "danger", "outline"]}
+            onChange={(v) => setBadgeVariant(v as typeof badgeVariant)}
+          />
+        ),
+        code: `import { Badge } from "nibble-ui";\n\nexport function Demo() {\n  return <Badge variant="${badgeVariant}">${badgeVariant.toUpperCase()}</Badge>;\n}`,
+      };
+
+    case "card":
+      return {
+        stage: (
+          <Card variant={cardVariant} className="w-full max-w-sm">
+            <CardHeader>
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle>{isVi ? "Nhiệm vụ: Đền Pixel" : "Quest: Pixel Shrine"}</CardTitle>
+                <Badge variant="accent">LV.12</Badge>
+              </div>
+              <CardDescription>
+                {isVi
+                  ? "Khôi phục pha lê 8-bit và mở khóa 5 thời đại giao diện."
+                  : "Restore the 8-bit crystal to unlock all 5 interface eras."}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Progress
+                value={72}
+                showValue
+                label={isVi ? "Tiến độ" : "Progress"}
+                variant="success"
+              />
+            </CardContent>
+            <CardFooter className="justify-end">
+              <Button variant="outline" size="sm">
+                {isVi ? "Chi tiết" : "Details"}
+              </Button>
+              <Button size="sm">{isVi ? "Nhận" : "Accept"}</Button>
+            </CardFooter>
+          </Card>
+        ),
+        controls: (
+          <ControlSelect
+            label="variant"
+            value={cardVariant}
+            options={["default", "elevated", "flat"]}
+            onChange={(v) => setCardVariant(v as typeof cardVariant)}
+          />
+        ),
+        code: `import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, Button } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <Card variant="${cardVariant}">\n      <CardHeader>\n        <CardTitle>Quest: Pixel Shrine</CardTitle>\n        <CardDescription>Restore the 8-bit crystal.</CardDescription>\n      </CardHeader>\n      <CardContent>...</CardContent>\n      <CardFooter>\n        <Button size="sm">Accept</Button>\n      </CardFooter>\n    </Card>\n  );\n}`,
+      };
+
+    case "input":
+      return {
+        stage: (
+          <div className="w-full max-w-sm space-y-2">
+            <Input
+              size={inputSize}
+              error={inputError}
+              disabled={inputDisabled}
+              placeholder={isVi ? "Tìm vật phẩm hoặc lệnh..." : "Search items or commands..."}
+              leading={<SearchIcon size={14} />}
+              trailing={<Kbd size="sm">⌘K</Kbd>}
+            />
+          </div>
+        ),
+        controls: (
+          <>
+            <ControlSelect
+              label="size"
+              value={inputSize}
+              options={["sm", "md", "lg"]}
+              onChange={(v) => setInputSize(v as typeof inputSize)}
+            />
+            <Checkbox
+              label="error"
+              checked={inputError}
+              onCheckedChange={setInputError}
+            />
+            <Checkbox
+              label="disabled"
+              checked={inputDisabled}
+              onCheckedChange={setInputDisabled}
+            />
+          </>
+        ),
+        code: `import { Input, SearchIcon, Kbd } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <Input\n      size="${inputSize}"${inputError ? "\n      error" : ""}${inputDisabled ? "\n      disabled" : ""}\n      placeholder="Search items..."\n      leading={<SearchIcon size={14} />}\n      trailing={<Kbd size="sm">⌘K</Kbd>}\n    />\n  );\n}`,
+      };
+
+    case "textarea":
+      return {
+        stage: (
+          <div className="w-full max-w-md">
+            <Textarea
+              error={taError}
+              resize={taResize}
+              placeholder={
+                isVi
+                  ? "Nhập nhật ký phiêu lưu bằng tiếng Việt có dấu: Ă, Â, Đ, Ê, Ô, Ơ, Ư..."
+                  : "Write your adventure log entry..."
+              }
+            />
+          </div>
+        ),
+        controls: (
+          <>
+            <ControlSelect
+              label="resize"
+              value={taResize}
+              options={["vertical", "none"]}
+              onChange={(v) => setTaResize(v as typeof taResize)}
+            />
+            <Checkbox label="error" checked={taError} onCheckedChange={setTaError} />
+          </>
+        ),
+        code: `import { Textarea } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <Textarea\n      resize="${taResize}"${taError ? "\n      error" : ""}\n      placeholder="Write your adventure log..."\n    />\n  );\n}`,
+      };
+
+    case "checkbox":
+      return {
+        stage: (
+          <div className="flex flex-col gap-3">
+            <Checkbox
+              label={isVi ? "Bật lưu tự động sau mỗi trận" : "Enable auto-save after battles"}
+              checked={chkChecked}
+              indeterminate={chkIndeterminate}
+              disabled={chkDisabled}
+              onCheckedChange={(checked) => {
+                setChkIndeterminate(false);
+                setChkChecked(checked);
+              }}
+            />
+          </div>
+        ),
+        controls: (
+          <>
+            <Checkbox
+              label="indeterminate"
+              checked={chkIndeterminate}
+              onCheckedChange={setChkIndeterminate}
+            />
+            <Checkbox
+              label="disabled"
+              checked={chkDisabled}
+              onCheckedChange={setChkDisabled}
+            />
+          </>
+        ),
+        code: `import { Checkbox } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <Checkbox\n      label="Enable auto-save"${chkIndeterminate ? "\n      indeterminate" : ""}${chkDisabled ? "\n      disabled" : ""}\n      defaultChecked={${chkChecked}}\n    />\n  );\n}`,
+      };
+
+    case "switch":
+      return {
+        stage: (
+          <Switch
+            size={swSize}
+            checked={swChecked}
+            disabled={swDisabled}
+            onCheckedChange={setSwChecked}
+            label={isVi ? "Chế độ Hardcore" : "Hardcore mode"}
+          />
+        ),
+        controls: (
+          <>
+            <ControlSelect
+              label="size"
+              value={swSize}
+              options={["sm", "md"]}
+              onChange={(v) => setSwSize(v as typeof swSize)}
+            />
+            <Checkbox
+              label="disabled"
+              checked={swDisabled}
+              onCheckedChange={setSwDisabled}
+            />
+          </>
+        ),
+        code: `import { Switch } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <Switch\n      size="${swSize}"${swDisabled ? "\n      disabled" : ""}\n      defaultChecked={${swChecked}}\n      label="Hardcore mode"\n    />\n  );\n}`,
+      };
+
+    case "tabs":
+      return {
+        stage: (
+          <div className="w-full max-w-md">
+            <Tabs defaultValue="stats">
+              <TabsList>
+                <TabsTrigger value="stats">{isVi ? "Chỉ số" : "Stats"}</TabsTrigger>
+                <TabsTrigger value="gear">{isVi ? "Trang bị" : "Gear"}</TabsTrigger>
+                <TabsTrigger value="quests">{isVi ? "Nhiệm vụ" : "Quests"}</TabsTrigger>
+              </TabsList>
+              <TabsContent value="stats" className="nb-surface p-4 text-xs">
+                STR 42 · DEX 28 · INT 35 · LCK 19
+              </TabsContent>
+              <TabsContent value="gear" className="nb-surface p-4 text-xs">
+                {isVi
+                  ? "Kiếm Pixel +3 · Khiên CRT · Giày 8-Bit"
+                  : "Pixel Blade +3 · CRT Shield · 8-Bit Boots"}
+              </TabsContent>
+              <TabsContent value="quests" className="nb-surface p-4 text-xs">
+                {isVi
+                  ? "Khám phá đủ 5 thời đại theme trong Nibble UI."
+                  : "Explore all 5 theme eras in Nibble UI."}
+              </TabsContent>
+            </Tabs>
+          </div>
+        ),
+        controls: null,
+        code: `import { Tabs, TabsList, TabsTrigger, TabsContent } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <Tabs defaultValue="stats">\n      <TabsList>\n        <TabsTrigger value="stats">Stats</TabsTrigger>\n        <TabsTrigger value="gear">Gear</TabsTrigger>\n      </TabsList>\n      <TabsContent value="stats">STR 42 · INT 35</TabsContent>\n      <TabsContent value="gear">Pixel Blade +3</TabsContent>\n    </Tabs>\n  );\n}`,
+      };
+
+    case "dialog":
+      return {
+        stage: (
+          <Dialog>
+            <DialogTrigger render={<Button />}>
+              <SparklesIcon size={14} />
+              {isVi ? "Mở hộp thoại" : "Open Dialog"}
+            </DialogTrigger>
+            <DialogPortal>
+              <DialogBackdrop />
+              <DialogPopup>
+                <DialogHeader closeLabel={isVi ? "Đóng" : "Close"}>
+                  <DialogTitle>{isVi ? "Lưu tiến độ?" : "Save Progress?"}</DialogTitle>
+                  <DialogDescription>
+                    {isVi
+                      ? "Ghi đè dữ liệu tại khe băng #1."
+                      : "Overwrite saved data in cartridge slot #1."}
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="p-4 text-sm leading-relaxed">
+                  {isVi
+                    ? "Bạn đang ở cấp 12 — Lâu đài Pixel. Mọi thiết lập theme sẽ được giữ nguyên."
+                    : "You are at Level 12 — Pixel Citadel. Your active theme preferences will be preserved."}
+                </div>
+                <DialogFooter>
+                  <DialogClose render={<Button variant="outline" size="sm" />}>
+                    {isVi ? "Hủy" : "Cancel"}
+                  </DialogClose>
+                  <DialogClose render={<Button size="sm" />}>
+                    {isVi ? "Lưu ngay" : "Save Slot"}
+                  </DialogClose>
+                </DialogFooter>
+              </DialogPopup>
+            </DialogPortal>
+          </Dialog>
+        ),
+        controls: null,
+        code: `import { Dialog, DialogTrigger, DialogPortal, DialogBackdrop, DialogPopup, DialogHeader, DialogTitle, DialogFooter, DialogClose, Button } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <Dialog>\n      <DialogTrigger render={<Button />}>Open Dialog</DialogTrigger>\n      <DialogPortal>\n        <DialogBackdrop />\n        <DialogPopup>\n          <DialogHeader>\n            <DialogTitle>Save Progress?</DialogTitle>\n          </DialogHeader>\n          <div className="p-4">Overwrite slot #1?</div>\n          <DialogFooter>\n            <DialogClose render={<Button variant="outline" size="sm" />}>Cancel</DialogClose>\n            <DialogClose render={<Button size="sm" />}>Save</DialogClose>\n          </DialogFooter>\n        </DialogPopup>\n      </DialogPortal>\n    </Dialog>\n  );\n}`,
+      };
+
+    case "progress":
+      return {
+        stage: (
+          <div className="w-full max-w-md space-y-4">
+            <Progress
+              value={progValue}
+              segmented={progSegmented}
+              variant={progVariant}
+              showValue
+              label={isVi ? "Đang tải dữ liệu" : "Loading Assets"}
+            />
+          </div>
+        ),
+        controls: (
+          <>
+            <label className="inline-flex items-center gap-2 font-medium">
+              <span className="text-[var(--nb-muted)]">value: {progValue}</span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={progValue}
+                onChange={(e) => setProgValue(Number(e.target.value))}
+                className="w-28 accent-[var(--nb-accent)]"
+              />
+            </label>
+            <ControlSelect
+              label="variant"
+              value={progVariant}
+              options={["accent", "success", "warning", "danger"]}
+              onChange={(v) => setProgVariant(v as typeof progVariant)}
+            />
+            <Checkbox
+              label="segmented"
+              checked={progSegmented}
+              onCheckedChange={setProgSegmented}
+            />
+          </>
+        ),
+        code: `import { Progress } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <Progress\n      value={${progValue}}\n      variant="${progVariant}"\n      segmented={${progSegmented}}\n      showValue\n      label="Loading Assets"\n    />\n  );\n}`,
+      };
+
+    case "kbd":
+      return {
+        stage: (
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <Kbd size={kbdSize}>⌘</Kbd>
+            <span>+</span>
+            <Kbd size={kbdSize}>K</Kbd>
+            <span className="mx-2 text-[var(--nb-muted)]">/</span>
+            <Kbd size={kbdSize}>↑</Kbd>
+            <Kbd size={kbdSize}>↓</Kbd>
+            <Kbd size={kbdSize}>Enter</Kbd>
+            <Kbd size={kbdSize}>Esc</Kbd>
+          </div>
+        ),
+        controls: (
+          <ControlSelect
+            label="size"
+            value={kbdSize}
+            options={["sm", "md"]}
+            onChange={(v) => setKbdSize(v as typeof kbdSize)}
+          />
+        ),
+        code: `import { Kbd } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <div className="flex items-center gap-2">\n      <Kbd size="${kbdSize}">⌘</Kbd>\n      <Kbd size="${kbdSize}">K</Kbd>\n    </div>\n  );\n}`,
+      };
+
+    case "pixel-window":
+      return {
+        stage: (
+          <div className="w-full max-w-md">
+            <PixelWindow
+              title="README.TXT"
+              minimizable={winMin}
+              maximizable={winMax}
+              closable={winClose}
+              menuBar={
+                <div className="flex gap-3 text-[11px] font-bold">
+                  <span>{isVi ? "Tệp" : "File"}</span>
+                  <span>{isVi ? "Sửa" : "Edit"}</span>
+                  <span>{isVi ? "Xem" : "View"}</span>
+                </div>
+              }
+              statusBar={<span>{isVi ? "UTF-8 · Sẵn sàng" : "UTF-8 · Ready"}</span>}
+            >
+              <p className="text-xs leading-relaxed">
+                {isVi
+                  ? "Thử bấm thu gọn (_), phóng to (□) hoặc đóng (×) cửa sổ này."
+                  : "Try minimizing (_), maximizing (□), or closing (×) this retro window."}
+              </p>
+            </PixelWindow>
+          </div>
+        ),
+        controls: (
+          <>
+            <Checkbox label="minimizable" checked={winMin} onCheckedChange={setWinMin} />
+            <Checkbox label="maximizable" checked={winMax} onCheckedChange={setWinMax} />
+            <Checkbox label="closable" checked={winClose} onCheckedChange={setWinClose} />
+          </>
+        ),
+        code: `import { PixelWindow } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <PixelWindow\n      title="README.TXT"\n      minimizable={${winMin}}\n      maximizable={${winMax}}\n      closable={${winClose}}\n      menuBar={<span>File  Edit  View</span>}\n      statusBar={<span>Ready</span>}\n    >\n      <p>Retro OS window content.</p>\n    </PixelWindow>\n  );\n}`,
+      };
+
+    case "rpg-dialog":
+      return {
+        stage: (
+          <div className="w-full max-w-lg space-y-3">
+            <RpgDialog
+              key={rpgKey}
+              speaker={isVi ? "HIỆP SĨ PIXEL" : "PIXEL KNIGHT"}
+              portrait={<HeroPortraitSvg size={48} />}
+              speed={rpgSpeed}
+              text={
+                isVi
+                  ? "Chào lữ khách! Hãy chọn một thời đại để rèn lại giao diện của bạn."
+                  : "Greetings, traveler! Choose an era to reforge your interface."
+              }
+              choices={[
+                { id: "sword", label: isVi ? "Rèn thanh kiếm 8-Bit" : "Forge the 8-Bit blade" },
+                { id: "shield", label: isVi ? "Nâng cấp khiên RPG" : "Upgrade the RPG shield" },
+              ]}
+            />
+            <div className="flex justify-end">
+              <Button size="sm" variant="outline" onClick={() => setRpgKey((k) => k + 1)}>
+                {isVi ? "Phát lại" : "Replay"}
+              </Button>
+            </div>
+          </div>
+        ),
+        controls: (
+          <label className="inline-flex items-center gap-2 font-medium">
+            <span className="text-[var(--nb-muted)]">speed: {rpgSpeed}ms</span>
+            <input
+              type="range"
+              min={0}
+              max={60}
+              step={2}
+              value={rpgSpeed}
+              onChange={(e) => {
+                setRpgSpeed(Number(e.target.value));
+                setRpgKey((k) => k + 1);
+              }}
+              className="w-28 accent-[var(--nb-accent)]"
+            />
+          </label>
+        ),
+        code: `import { RpgDialog } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <RpgDialog\n      speaker="PIXEL KNIGHT"\n      portraitEmoji="🛡️"\n      speed={${rpgSpeed}}\n      text="Greetings, traveler! Choose an era."\n      choices={[\n        { id: "sword", label: "Forge the 8-Bit blade" },\n        { id: "shield", label: "Upgrade the RPG shield" },\n      ]}\n      onSelectChoice={(id) => console.log(id)}\n    />\n  );\n}`,
+      };
+
+    case "stat-bar":
+      return {
+        stage: (
+          <div className="w-full max-w-md space-y-3">
+            <StatBar
+              label={statKind.toUpperCase()}
+              value={statValue}
+              max={100}
+              kind={statKind}
+            />
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="danger" onClick={() => setStatValue((v) => Math.max(0, v - 25))}>
+                -25
+              </Button>
+              <Button size="sm" variant="secondary" onClick={() => setStatValue((v) => Math.min(100, v + 25))}>
+                +25
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => setStatValue(20)}>
+                Set 20 (Low)
+              </Button>
+            </div>
+          </div>
+        ),
+        controls: (
+          <>
+            <ControlSelect
+              label="kind"
+              value={statKind}
+              options={["hp", "mp", "xp", "custom"]}
+              onChange={(v) => setStatKind(v as typeof statKind)}
+            />
+            <label className="inline-flex items-center gap-2 font-medium">
+              <span className="text-[var(--nb-muted)]">value: {statValue}</span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={statValue}
+                onChange={(e) => setStatValue(Number(e.target.value))}
+                className="w-28 accent-[var(--nb-accent)]"
+              />
+            </label>
+          </>
+        ),
+        code: `import { StatBar } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <StatBar\n      label="${statKind.toUpperCase()}"\n      value={${statValue}}\n      max={100}\n      kind="${statKind}"\n    />\n  );\n}`,
+      };
+
+    case "retro-terminal":
+      return {
+        stage: (
+          <div className="w-full max-w-lg">
+            <RetroTerminal
+              crt={termCrt}
+              copyable={termCopyable}
+              interactive={termInteractive}
+            />
+          </div>
+        ),
+        controls: (
+          <>
+            <Checkbox label="crt" checked={termCrt} onCheckedChange={setTermCrt} />
+            <Checkbox label="copyable" checked={termCopyable} onCheckedChange={setTermCopyable} />
+            <Checkbox
+              label="interactive"
+              checked={termInteractive}
+              onCheckedChange={setTermInteractive}
+            />
+          </>
+        ),
+        code: `import { RetroTerminal } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <RetroTerminal\n      crt={${termCrt}}\n      copyable={${termCopyable}}\n      interactive={${termInteractive}}\n    />\n  );\n}`,
+      };
+
+    default:
+      return {
+        stage: <div className="text-sm text-[var(--nb-muted)]">No demo</div>,
+        controls: null,
+        code: "",
+      };
+  }
+}

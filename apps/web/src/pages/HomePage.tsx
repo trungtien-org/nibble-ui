@@ -1,0 +1,683 @@
+import * as React from "react";
+import {
+  Badge,
+  BoltIcon,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  CheckIcon,
+  ChevronRightIcon,
+  CoinIcon,
+  Kbd,
+  NibbleProvider,
+  PixelWindow,
+  Progress,
+  RetroTerminal,
+  RpgDialog,
+  ShieldIcon,
+  SparklesIcon,
+  StatBar,
+  Switch,
+  SwordIcon,
+  TerminalIcon,
+  TrophyIcon,
+  useNibble,
+} from "nibble-ui";
+import { HeroPortraitSvg, WizardPortraitSvg } from "../components/BrandMark";
+import { InstallTabs } from "../components/InstallTabs";
+import { THEME_ERAS, pickText } from "../data/themes";
+import { useI18n } from "../i18n";
+import { Link } from "../lib/router";
+
+interface RpgNode {
+  speaker: { en: string; vi: string };
+  portrait: "hero" | "wizard";
+  text: { en: string; vi: string };
+  choices: Array<{ id: string; next: string; label: { en: string; vi: string } }>;
+}
+
+const RPG_SCRIPT: Record<string, RpgNode> = {
+  start: {
+    speaker: { en: "ARCHIVE MAGE", vi: "PHÁP SƯ LƯU TRỮ" },
+    portrait: "wizard",
+    text: {
+      en: "Welcome, builder! Five pixel eras await inside this single React API. Where shall we quest first?",
+      vi: "Chào mừng nhà phát triển! Năm thời đại pixel đang chờ trong một API React duy nhất. Bạn muốn bắt đầu từ đâu?",
+    },
+    choices: [
+      {
+        id: "themes",
+        next: "themes",
+        label: { en: "Explore the 5 pixel eras", vi: "Khám phá 5 thời đại pixel" },
+      },
+      {
+        id: "registry",
+        next: "registry",
+        label: { en: "Ask about shadcn Registry & llms.txt", vi: "Hỏi về shadcn Registry & llms.txt" },
+      },
+    ],
+  },
+  themes: {
+    speaker: { en: "PIXEL KNIGHT", vi: "HIỆP SĨ PIXEL" },
+    portrait: "hero",
+    text: {
+      en: "With data-nibble-theme, every card, window, and button shifts from 8-Bit Arcade to Game Boy DMG, JRPG, Win98, or Neo!",
+      vi: "Chỉ cần data-nibble-theme, mọi thẻ, cửa sổ và nút bấm sẽ biến hình từ 8-Bit sang Game Boy, JRPG, Win98 hay Neo!",
+    },
+    choices: [
+      {
+        id: "try_studio",
+        next: "end",
+        label: { en: "Forge custom tokens in Theme Studio", vi: "Rèn token riêng trong Theme Studio" },
+      },
+      {
+        id: "back",
+        next: "start",
+        label: { en: "Back to start", vi: "Quay lại đầu" },
+      },
+    ],
+  },
+  registry: {
+    speaker: { en: "ARCHIVE MAGE", vi: "PHÁP SƯ LƯU TRỮ" },
+    portrait: "wizard",
+    text: {
+      en: "All 18 items compile into /r/*.json and /llms.txt automatically — ready for CLI copy-paste or AI coding agents!",
+      vi: "Toàn bộ 18 mục tự động xuất ra /r/*.json và /llms.txt — sẵn sàng cài qua CLI hoặc nạp thẳng cho trợ lý AI!",
+    },
+    choices: [
+      {
+        id: "back",
+        next: "start",
+        label: { en: "Choose another path", vi: "Chọn nhánh khác" },
+      },
+      {
+        id: "finish",
+        next: "end",
+        label: { en: "Accept the quest!", vi: "Nhận nhiệm vụ ngay!" },
+      },
+    ],
+  },
+  end: {
+    speaker: { en: "PIXEL KNIGHT", vi: "HIỆP SĨ PIXEL" },
+    portrait: "hero",
+    text: {
+      en: "Quest accepted! Scroll down to test StatBar, PixelWindow, and RetroTerminal — or press Ctrl+K anytime.",
+      vi: "Đã nhận nhiệm vụ! Cuộn xuống để thử StatBar, PixelWindow và RetroTerminal — hoặc nhấn Ctrl+K bất cứ lúc nào.",
+    },
+    choices: [
+      {
+        id: "restart",
+        next: "start",
+        label: { en: "Replay story", vi: "Bắt đầu lại câu chuyện" },
+      },
+    ],
+  },
+};
+
+export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
+  const {
+    theme,
+    setTheme,
+    mode,
+    crtEnabled,
+    setCrtEnabled,
+    soundEnabled,
+    setSoundEnabled,
+    playSound,
+  } = useNibble();
+  const { locale, t } = useI18n();
+
+  // Hero Mini HUD state
+  const [hudHp, setHudHp] = React.useState(82);
+  const [hudMp, setHudMp] = React.useState(65);
+  const [hudXp, setHudXp] = React.useState(45);
+
+  // Bento RpgDialog state
+  const [rpgNodeId, setRpgNodeId] = React.useState("start");
+  const [rpgReplayKey, setRpgReplayKey] = React.useState(0);
+
+  // Bento StatBar state
+  const [statHp, setStatHp] = React.useState(70);
+  const [statMp, setStatMp] = React.useState(60);
+  const [statXp, setStatXp] = React.useState(35);
+
+  // Bento RetroTerminal quick command injection
+  const [termKey, setTermKey] = React.useState(0);
+  const [termPresetLines, setTermPresetLines] = React.useState<
+    Array<{ id: string; type: "input" | "output" | "error" | "system"; text: string }>
+  >([
+    { id: "b1", type: "system", text: "Nibble OS v0.1.0 — Connected." },
+    {
+      id: "b2",
+      type: "system",
+      text: "Type 'help', 'about', 'theme rpg', or 'theme win98'.",
+    },
+  ]);
+
+  const currentRpg = RPG_SCRIPT[rpgNodeId] ?? RPG_SCRIPT.start!;
+
+  const runQuickTerminalCmd = (cmd: string) => {
+    const [head, arg] = cmd.split(" ");
+    if (head === "clear") {
+      setTermPresetLines([]);
+      setTermKey((k) => k + 1);
+      playSound("toggle");
+      return;
+    }
+    const nextLines = [...termPresetLines, { id: `q-in-${Date.now()}`, type: "input" as const, text: cmd }];
+    if (head === "theme" && arg && ["8bit", "gameboy", "rpg", "win98", "neo"].includes(arg)) {
+      setTheme(arg as typeof theme);
+      nextLines.push({
+        id: `q-out-${Date.now()}`,
+        type: "system",
+        text: `Switched theme to '${arg}'.`,
+      });
+      playSound("confirm");
+    } else if (head === "help") {
+      nextLines.push({
+        id: `q-out-${Date.now()}`,
+        type: "output",
+        text: "Commands: help | clear | theme [8bit|gameboy|rpg|win98|neo] | about | whoami",
+      });
+      playSound("blip");
+    } else if (head === "about") {
+      nextLines.push({
+        id: `q-out-${Date.now()}`,
+        type: "output",
+        text: "Nibble UI — Multi-era pixel components for React 19 & Tailwind v4.",
+      });
+      playSound("blip");
+    }
+    setTermPresetLines(nextLines.slice(-10));
+    setTermKey((k) => k + 1);
+  };
+
+  return (
+    <div className="mx-auto max-w-7xl space-y-16 px-4 py-10 sm:px-6 lg:py-14">
+      {/* HERO */}
+      <section className="grid items-center gap-10 lg:grid-cols-12">
+        <div className="space-y-6 lg:col-span-6">
+          <div className="inline-flex items-center gap-2">
+            <Badge variant="accent">
+              <SparklesIcon size={12} />
+              {t.home.heroBadge}
+            </Badge>
+          </div>
+
+          <h1 className="nb-font-display text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.4rem]">
+            <span className="block">{t.home.heroTitleLine1}</span>
+            <span className="block" style={{ color: "var(--nb-accent)" }}>
+              {t.home.heroTitleLine2}
+            </span>
+          </h1>
+
+          <p className="max-w-xl text-sm leading-relaxed text-[var(--nb-muted)] sm:text-base">
+            {t.home.heroSubtitle}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <Link to="/docs/components" className="no-underline">
+              <Button size="lg">
+                <SwordIcon size={16} />
+                {t.home.ctaComponents}
+              </Button>
+            </Link>
+            <Link to="/themes" className="no-underline">
+              <Button variant="outline" size="lg">
+                <SparklesIcon size={16} />
+                {t.home.ctaStudio}
+              </Button>
+            </Link>
+          </div>
+
+          <div className="max-w-lg pt-1">
+            <InstallTabs defaultTab="npm" />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--nb-muted)]">
+            <span>{t.home.hudPressHint}</span>
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              className="inline-flex cursor-pointer items-center gap-1 bg-transparent p-0 text-[var(--nb-fg)] hover:underline"
+            >
+              <Kbd size="sm">⌘</Kbd>
+              <Kbd size="sm">K</Kbd>
+            </button>
+          </div>
+        </div>
+
+        {/* Hero Interactive Mini Pixel Desktop / Game HUD */}
+        <div className="lg:col-span-6">
+          <PixelWindow
+            title={t.home.hudTitle}
+            icon={<ShieldIcon size={14} />}
+            statusBar={
+              <>
+                <span className="font-mono text-[11px]">{t.home.hudStatusLeft}</span>
+                <span className="font-mono text-[11px]">{t.home.hudStatusRight}</span>
+              </>
+            }
+          >
+            <div className="space-y-4 p-1">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[var(--nb-border)]/30 pb-3">
+                <div className="flex items-center gap-3">
+                  <div className="nb-inset flex h-14 w-14 shrink-0 items-center justify-center bg-[var(--nb-surface-alt)]">
+                    <HeroPortraitSvg size={44} />
+                  </div>
+                  <div>
+                    <div className="nb-font-display text-sm font-bold uppercase tracking-wide">
+                      {t.home.hudSubtitle}
+                    </div>
+                    <div className="mt-1 flex flex-wrap gap-1.5">
+                      <Badge variant="success">{theme.toUpperCase()}</Badge>
+                      <Badge variant="outline">{mode.toUpperCase()}</Badge>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 text-xs font-bold">
+                  <CoinIcon size={16} style={{ color: "var(--nb-warning)" }} />
+                  <span className="nb-font-mono">1,337</span>
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
+                <StatBar label="HP" value={hudHp} max={100} kind="hp" />
+                <StatBar label="MP" value={hudMp} max={100} kind="mp" />
+                <Progress
+                  label={t.home.hudQuestLabel}
+                  value={hudXp}
+                  variant="warning"
+                  showValue
+                  segments={10}
+                />
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  variant="danger"
+                  onClick={() => setHudHp((v) => Math.max(0, v - 25))}
+                >
+                  {t.home.hudDamage}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    setHudHp((v) => Math.min(100, v + 25));
+                    setHudMp((v) => Math.min(100, v + 15));
+                  }}
+                >
+                  {t.home.hudHeal}
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={() => setHudXp((v) => (v >= 100 ? 15 : Math.min(100, v + 30)))}
+                >
+                  <TrophyIcon size={14} />
+                  {t.home.hudXp}
+                </Button>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-[var(--nb-border)]/30 pt-3">
+                <Switch
+                  size="sm"
+                  label={t.home.hudCrtLabel}
+                  checked={crtEnabled}
+                  onCheckedChange={setCrtEnabled}
+                />
+                <Switch
+                  size="sm"
+                  label={t.home.hudSfxLabel}
+                  checked={soundEnabled}
+                  onCheckedChange={(checked) => {
+                    setSoundEnabled(checked);
+                    if (checked) window.setTimeout(() => playSound("confirm"), 20);
+                  }}
+                />
+              </div>
+            </div>
+          </PixelWindow>
+        </div>
+      </section>
+
+      {/* BENTO SHOWCASE — 4 SIGNATURE BLOCKS */}
+      <section className="space-y-6">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div className="space-y-2">
+            <Badge variant="accent">{t.home.bentoBadge}</Badge>
+            <h2 className="nb-font-display text-2xl font-bold tracking-tight sm:text-3xl">
+              {t.home.bentoTitle}
+            </h2>
+            <p className="max-w-2xl text-sm text-[var(--nb-muted)]">
+              {t.home.bentoSubtitle}
+            </p>
+          </div>
+          <Link to="/docs/blocks" className="shrink-0 no-underline">
+            <Button variant="outline" size="sm">
+              {t.common.viewAll}
+              <ChevronRightIcon size={14} />
+            </Button>
+          </Link>
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-2">
+          {/* 1. RpgDialog */}
+          <Card variant="elevated" className="justify-between">
+            <CardHeader>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <CardTitle>{t.home.rpgTitle}</CardTitle>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setRpgNodeId("start");
+                    setRpgReplayKey((k) => k + 1);
+                  }}
+                >
+                  {t.home.rpgReplay}
+                </Button>
+              </div>
+              <CardDescription>{t.home.rpgBranchTag}</CardDescription>
+            </CardHeader>
+            <CardContent className="pt-0 pb-5">
+              <RpgDialog
+                key={`${rpgNodeId}-${rpgReplayKey}-${locale}`}
+                speaker={pickText(currentRpg.speaker, locale)}
+                portrait={
+                  currentRpg.portrait === "wizard" ? (
+                    <WizardPortraitSvg size={48} />
+                  ) : (
+                    <HeroPortraitSvg size={48} />
+                  )
+                }
+                text={pickText(currentRpg.text, locale)}
+                speed={18}
+                choices={currentRpg.choices.map((c) => ({
+                  id: c.id,
+                  label: pickText(c.label, locale),
+                }))}
+                onSelectChoice={(choiceId) => {
+                  const chosen = currentRpg.choices.find((c) => c.id === choiceId);
+                  if (chosen) {
+                    setRpgNodeId(chosen.next);
+                    setRpgReplayKey((k) => k + 1);
+                  }
+                }}
+              />
+            </CardContent>
+          </Card>
+
+          {/* 2. StatBar */}
+          <Card variant="elevated" className="justify-between">
+            <CardHeader>
+              <CardTitle>{t.home.statTitle}</CardTitle>
+              <CardDescription>{t.home.statHint}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4 pb-5">
+              <StatBar label="HP" value={statHp} max={100} kind="hp" />
+              <StatBar label="MP" value={statMp} max={100} kind="mp" />
+              <StatBar label="XP" value={statXp} max={100} kind="xp" />
+              <div className="flex flex-wrap gap-2 pt-1">
+                <Button
+                  size="sm"
+                  variant="danger"
+                  onClick={() => setStatHp((v) => Math.max(0, v - 25))}
+                >
+                  {t.home.statDamage}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => setStatHp((v) => Math.min(100, v + 20))}
+                >
+                  {t.home.statHeal}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setStatMp((v) => Math.max(0, v - 25))}
+                >
+                  <BoltIcon size={14} />
+                  {t.home.statCast}
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={() => setStatXp((v) => (v >= 100 ? 0 : Math.min(100, v + 35)))}
+                >
+                  {t.home.statGainXp}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    setStatHp(70);
+                    setStatMp(60);
+                    setStatXp(35);
+                  }}
+                >
+                  {t.home.statReset}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* 3. PixelWindow */}
+          <Card variant="elevated" className="justify-between">
+            <CardHeader>
+              <CardTitle>{t.home.winTitle}</CardTitle>
+              <CardDescription>{t.home.winHint}</CardDescription>
+            </CardHeader>
+            <CardContent className="pb-5">
+              <PixelWindow
+                title="WORKSPACE.WIN"
+                menuBar={
+                  <div className="flex gap-3 text-[11px] font-bold">
+                    <span>{t.home.winMenuFile}</span>
+                    <span>{t.home.winMenuEdit}</span>
+                    <span>{t.home.winMenuView}</span>
+                  </div>
+                }
+                statusBar={<span>{t.home.winStatus}</span>}
+              >
+                <div className="space-y-2 p-1">
+                  <div className="nb-font-display text-sm font-bold">
+                    {t.home.winBodyTitle}
+                  </div>
+                  <p className="text-xs leading-relaxed text-[var(--nb-muted)]">
+                    {t.home.winBodyText}
+                  </p>
+                </div>
+              </PixelWindow>
+            </CardContent>
+          </Card>
+
+          {/* 4. RetroTerminal */}
+          <Card variant="elevated" className="justify-between">
+            <CardHeader>
+              <CardTitle>{t.home.termTitle}</CardTitle>
+              <CardDescription>{t.home.termHint}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3 pb-5">
+              <RetroTerminal
+                key={termKey}
+                title="NIBBLE_SHELL.SH"
+                initialLines={termPresetLines}
+              />
+              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                <span className="font-bold text-[var(--nb-muted)]">
+                  {t.home.termQuickLabel}
+                </span>
+                {["help", "theme rpg", "theme win98", "theme gameboy", "about", "clear"].map(
+                  (cmd) => (
+                    <button
+                      key={cmd}
+                      type="button"
+                      onClick={() => runQuickTerminalCmd(cmd)}
+                      className="nb-surface nb-interactive cursor-pointer px-2 py-0.5 font-mono text-[11px] font-bold"
+                    >
+                      {cmd}
+                    </button>
+                  ),
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
+      {/* 5-ERA THEME CARDS */}
+      <section className="space-y-6">
+        <div className="space-y-2">
+          <Badge variant="outline">{t.home.erasBadge}</Badge>
+          <h2 className="nb-font-display text-2xl font-bold tracking-tight sm:text-3xl">
+            {t.home.erasTitle}
+          </h2>
+          <p className="max-w-2xl text-sm text-[var(--nb-muted)]">
+            {t.home.erasSubtitle}
+          </p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {THEME_ERAS.map((era) => {
+            const active = era.id === theme;
+            const swatches = era.swatches[mode];
+            return (
+              <NibbleProvider key={era.id} target="self" theme={era.id} mode={mode}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTheme(era.id);
+                    playSound("confirm");
+                  }}
+                  aria-pressed={active}
+                  className="nb-frame nb-interactive flex h-full w-full cursor-pointer flex-col justify-between gap-3 p-4 text-left"
+                  style={
+                    active
+                      ? { outline: "3px solid var(--nb-accent)", outlineOffset: "2px" }
+                      : undefined
+                  }
+                >
+                  <div className="w-full space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="nb-font-display text-xs font-bold uppercase tracking-wider opacity-80">
+                        {era.eraTag}
+                      </span>
+                      {active ? (
+                        <CheckIcon size={14} style={{ color: "var(--nb-accent)" }} />
+                      ) : null}
+                    </div>
+                    <div className="nb-font-display text-lg font-bold leading-tight">
+                      {pickText(era.name, locale)}
+                    </div>
+                    <p className="text-[11px] leading-relaxed" style={{ color: "var(--nb-muted)" }}>
+                      {pickText(era.traits, locale)}
+                    </p>
+                  </div>
+
+                  <div className="w-full space-y-2.5 pt-1">
+                    <div className="grid grid-cols-4 gap-1">
+                      {swatches.map((hex) => (
+                        <span
+                          key={hex}
+                          className="h-5 border border-black/40"
+                          style={{ backgroundColor: hex }}
+                        />
+                      ))}
+                    </div>
+                    <div
+                      className="nb-font-display px-2 py-1 text-center text-[11px] font-bold uppercase"
+                      style={{
+                        backgroundColor: "var(--nb-accent)",
+                        color: "var(--nb-accent-fg)",
+                      }}
+                    >
+                      {active ? t.home.erasActive : t.home.erasApply}
+                    </div>
+                  </div>
+                </button>
+              </NibbleProvider>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* DUAL DISTRIBUTION */}
+      <section className="space-y-6">
+        <div className="space-y-2">
+          <Badge variant="success">{t.home.distBadge}</Badge>
+          <h2 className="nb-font-display text-2xl font-bold tracking-tight sm:text-3xl">
+            {t.home.distTitle}
+          </h2>
+          <p className="max-w-2xl text-sm text-[var(--nb-muted)]">
+            {t.home.distSubtitle}
+          </p>
+        </div>
+
+        <div className="grid gap-5 md:grid-cols-3">
+          <Card variant="elevated">
+            <CardHeader>
+              <Badge variant="default" className="w-fit">
+                NPM
+              </Badge>
+              <CardTitle className="mt-1">{t.home.distNpmTitle}</CardTitle>
+              <CardDescription>{t.home.distNpmDesc}</CardDescription>
+            </CardHeader>
+            <CardContent className="pt-0 pb-5">
+              <div className="nb-inset p-2.5 font-mono text-xs">
+                npm i nibble-ui
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card variant="elevated">
+            <CardHeader>
+              <Badge variant="accent" className="w-fit">
+                REGISTRY
+              </Badge>
+              <CardTitle className="mt-1">{t.home.distRegistryTitle}</CardTitle>
+              <CardDescription>{t.home.distRegistryDesc}</CardDescription>
+            </CardHeader>
+            <CardContent className="pt-0 pb-5">
+              <a
+                href="/r/registry.json"
+                target="_blank"
+                rel="noreferrer"
+                className="nb-surface nb-interactive inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-[var(--nb-fg)] no-underline"
+              >
+                <TerminalIcon size={13} />
+                /r/registry.json
+              </a>
+            </CardContent>
+          </Card>
+
+          <Card variant="elevated">
+            <CardHeader>
+              <Badge variant="warning" className="w-fit">
+                AI READY
+              </Badge>
+              <CardTitle className="mt-1">{t.home.distAiTitle}</CardTitle>
+              <CardDescription>{t.home.distAiDesc}</CardDescription>
+            </CardHeader>
+            <CardContent className="pt-0 pb-5">
+              <a
+                href="/llms.txt"
+                target="_blank"
+                rel="noreferrer"
+                className="nb-surface nb-interactive inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-[var(--nb-fg)] no-underline"
+              >
+                <SparklesIcon size={13} />
+                /llms.txt
+              </a>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+    </div>
+  );
+}

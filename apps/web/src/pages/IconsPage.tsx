@@ -1,0 +1,145 @@
+import * as React from "react";
+import {
+  Badge,
+  CheckIcon,
+  Input,
+  PIXEL_ICONS,
+  PIXEL_ICON_NAMES,
+  SearchIcon,
+  useNibble,
+} from "nibble-ui";
+import { DocsLayout } from "../components/DocsLayout";
+import { useI18n } from "../i18n";
+import { copyToClipboard } from "../lib/copy";
+
+const ICON_SIZES = [16, 24, 32] as const;
+
+export function IconsPage() {
+  const { t } = useI18n();
+  const { playSound } = useNibble();
+  const [query, setQuery] = React.useState("");
+  const [size, setSize] = React.useState<(typeof ICON_SIZES)[number]>(24);
+  const [copiedName, setCopiedName] = React.useState<string | null>(null);
+  const timerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const filtered = React.useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return PIXEL_ICON_NAMES;
+    return PIXEL_ICON_NAMES.filter((name) => name.toLowerCase().includes(q));
+  }, [query]);
+
+  const handleCopyIcon = async (name: string) => {
+    const snippet = `<${name} size={20} />`;
+    await copyToClipboard(snippet);
+    setCopiedName(name);
+    playSound("confirm");
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setCopiedName(null), 1800);
+  };
+
+  return (
+    <DocsLayout>
+      <div className="space-y-6">
+        <header className="space-y-3 border-b-2 border-[var(--nb-border)]/40 pb-6">
+          <Badge variant="accent">{t.icons.badge}</Badge>
+          <h1 className="nb-font-display text-3xl font-bold tracking-tight sm:text-4xl">
+            {t.icons.title}
+          </h1>
+          <p className="max-w-2xl text-sm leading-relaxed text-[var(--nb-muted)]">
+            {t.icons.subtitle}
+          </p>
+        </header>
+
+        {/* Controls */}
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="w-full sm:max-w-sm">
+            <Input
+              size="sm"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t.icons.searchPlaceholder}
+              leading={<SearchIcon size={14} />}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-xs font-bold text-[var(--nb-muted)]">
+              {t.icons.sizeLabel}:
+            </span>
+            <div className="inline-flex border-2 border-[var(--nb-border)] bg-[var(--nb-surface-alt)] p-0.5">
+              {ICON_SIZES.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => {
+                    setSize(s);
+                    playSound("click");
+                  }}
+                  aria-pressed={size === s}
+                  className={`nb-font-display cursor-pointer px-2.5 py-1 text-xs font-bold ${
+                    size === s
+                      ? "bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
+                      : "text-[var(--nb-fg)] hover:bg-[var(--nb-surface)]"
+                  }`}
+                >
+                  {s}px
+                </button>
+              ))}
+            </div>
+            <Badge variant="outline">
+              {filtered.length} {t.icons.countLabel}
+            </Badge>
+          </div>
+        </div>
+
+        <div className="flex min-h-[28px] items-center justify-between gap-2 text-xs text-[var(--nb-muted)]">
+          <span>{t.icons.clickHint}</span>
+          {copiedName ? (
+            <Badge variant="success">
+              <CheckIcon size={12} />
+              {t.icons.copiedPrefix}: &lt;{copiedName} size=&#123;20&#125; /&gt;
+            </Badge>
+          ) : null}
+        </div>
+
+        {/* Grid */}
+        {filtered.length === 0 ? (
+          <div className="nb-surface py-12 text-center text-sm text-[var(--nb-muted)]">
+            {t.common.noResults}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-8">
+            {filtered.map((name) => {
+              const Icon = PIXEL_ICONS[name];
+              const isCopied = copiedName === name;
+              return (
+                <button
+                  key={name}
+                  type="button"
+                  onClick={() => {
+                    void handleCopyIcon(name);
+                  }}
+                  title={`Click to copy <${name} size={20} />`}
+                  className={`nb-frame nb-interactive flex min-h-[96px] cursor-pointer flex-col items-center justify-center gap-2.5 p-3 text-center ${
+                    isCopied ? "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!" : ""
+                  }`}
+                >
+                  {isCopied ? <CheckIcon size={size} /> : <Icon size={size} />}
+                  <span className="w-full truncate font-mono text-[10px]">
+                    {name.replace(/Icon$/, "")}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </DocsLayout>
+  );
+}

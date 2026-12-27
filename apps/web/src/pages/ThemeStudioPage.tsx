@@ -1,0 +1,400 @@
+import * as React from "react";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Checkbox,
+  Input,
+  NibbleProvider,
+  PixelWindow,
+  Progress,
+  RpgDialog,
+  StatBar,
+  Switch,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  Textarea,
+  type NibbleMode,
+  type NibbleTheme,
+  useNibble,
+} from "nibble-ui";
+import { HeroPortraitSvg } from "../components/BrandMark";
+import { CodeBlock } from "../components/CodeBlock";
+import {
+  ACCENT_PRESETS,
+  THEME_ERAS,
+  THEME_MAP,
+  getContrastText,
+  pickText,
+} from "../data/themes";
+import { useI18n } from "../i18n";
+
+const UNIT_OPTIONS = [2, 3, 4] as const;
+
+export function ThemeStudioPage() {
+  const { theme: pageTheme, mode: pageMode, setTheme: setPageTheme, setMode: setPageMode, playSound } =
+    useNibble();
+  const { locale, t } = useI18n();
+
+  const [baseTheme, setBaseTheme] = React.useState<NibbleTheme>(pageTheme);
+  const [studioMode, setStudioMode] = React.useState<NibbleMode>(pageMode);
+  const [accentHex, setAccentHex] = React.useState<string>(
+    THEME_MAP[pageTheme].swatches[pageMode][3],
+  );
+  const [unit, setUnit] = React.useState<(typeof UNIT_OPTIONS)[number]>(3);
+  const [crt, setCrt] = React.useState(false);
+
+  const accentFg = React.useMemo(() => getContrastText(accentHex), [accentHex]);
+
+  const handleSelectEra = (nextEra: NibbleTheme) => {
+    setBaseTheme(nextEra);
+    setAccentHex(THEME_MAP[nextEra].swatches[studioMode][3]);
+    playSound("click");
+  };
+
+  const handleSelectMode = (nextMode: NibbleMode) => {
+    setStudioMode(nextMode);
+    setAccentHex(THEME_MAP[baseTheme].swatches[nextMode][3]);
+    playSound("toggle");
+  };
+
+  const handleReset = () => {
+    setAccentHex(THEME_MAP[baseTheme].swatches[studioMode][3]);
+    setUnit(baseTheme === "win98" || baseTheme === "neo" ? 2 : 3);
+    setCrt(false);
+    playSound("blip");
+  };
+
+  const cssOverride = React.useMemo(() => {
+    const lines = [
+      `/* Nibble UI Custom Theme Override */`,
+      `[data-nibble-theme="${baseTheme}"][data-nibble-mode="${studioMode}"] {`,
+      `  --nb-unit: ${unit}px;`,
+      `  --nb-accent: ${accentHex};`,
+      `  --nb-accent-fg: ${accentFg};`,
+      `}`,
+    ];
+    if (crt) {
+      lines.push(
+        ``,
+        `/* Enable CRT scanlines via attribute */`,
+        `/* <NibbleProvider defaultTheme="${baseTheme}" defaultMode="${studioMode}" defaultCrtEnabled> */`,
+      );
+    }
+    return lines.join("\n");
+  }, [baseTheme, studioMode, unit, accentHex, accentFg, crt]);
+
+  return (
+    <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:py-10">
+      {/* Header */}
+      <header className="space-y-3 border-b-2 border-[var(--nb-border)]/40 pb-6">
+        <Badge variant="accent">{t.studio.badge}</Badge>
+        <h1 className="nb-font-display text-3xl font-bold tracking-tight sm:text-4xl">
+          {t.studio.title}
+        </h1>
+        <p className="max-w-2xl text-sm leading-relaxed text-[var(--nb-muted)]">
+          {t.studio.subtitle}
+        </p>
+      </header>
+
+      <div className="grid gap-8 lg:grid-cols-12">
+        {/* Controls Column */}
+        <div className="space-y-5 lg:col-span-4">
+          <Card variant="elevated">
+            <CardContent className="space-y-5 p-5">
+              {/* Base Theme */}
+              <div className="space-y-2">
+                <div className="nb-font-display text-xs font-bold uppercase tracking-wider text-[var(--nb-muted)]">
+                  {t.studio.baseThemeLabel}
+                </div>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2">
+                  {THEME_ERAS.map((era) => {
+                    const active = baseTheme === era.id;
+                    return (
+                      <button
+                        key={era.id}
+                        type="button"
+                        onClick={() => handleSelectEra(era.id)}
+                        aria-pressed={active}
+                        className={`nb-surface nb-interactive nb-font-display cursor-pointer px-2.5 py-2 text-xs font-bold uppercase ${
+                          active ? "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!" : ""
+                        }`}
+                      >
+                        {era.shortLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Mode */}
+              <div className="space-y-2">
+                <div className="nb-font-display text-xs font-bold uppercase tracking-wider text-[var(--nb-muted)]">
+                  {t.studio.modeLabel}
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {(["light", "dark"] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => handleSelectMode(m)}
+                      aria-pressed={studioMode === m}
+                      className={`nb-surface nb-interactive nb-font-display cursor-pointer px-3 py-2 text-xs font-bold uppercase ${
+                        studioMode === m
+                          ? "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!"
+                          : ""
+                      }`}
+                    >
+                      {m === "light" ? t.common.light : t.common.dark}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Accent picker + 8 presets */}
+              <div className="space-y-2.5">
+                <div className="nb-font-display text-xs font-bold uppercase tracking-wider text-[var(--nb-muted)]">
+                  {t.studio.accentLabel}
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    value={accentHex}
+                    onChange={(event) => setAccentHex(event.target.value)}
+                    aria-label={t.studio.accentLabel}
+                    className="nb-inset h-10 w-14 shrink-0 cursor-pointer p-1"
+                  />
+                  <Input
+                    size="sm"
+                    value={accentHex}
+                    onChange={(event) => setAccentHex(event.target.value)}
+                    aria-label="Accent hex code"
+                  />
+                </div>
+                <div className="text-[11px] font-bold text-[var(--nb-muted)]">
+                  {t.studio.presetsLabel}
+                </div>
+                <div className="grid grid-cols-4 gap-2">
+                  {ACCENT_PRESETS.map((preset) => {
+                    const active = accentHex.toLowerCase() === preset.hex.toLowerCase();
+                    return (
+                      <button
+                        key={preset.hex}
+                        type="button"
+                        onClick={() => {
+                          setAccentHex(preset.hex);
+                          playSound("click");
+                        }}
+                        title={`${preset.name} (${preset.hex})`}
+                        aria-label={`${preset.name} ${preset.hex}`}
+                        className="nb-interactive h-8 cursor-pointer border-2 border-[var(--nb-border)]"
+                        style={{
+                          backgroundColor: preset.hex,
+                          outline: active ? "2px solid var(--nb-fg)" : "none",
+                          outlineOffset: "2px",
+                        }}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Pixel Unit */}
+              <div className="space-y-2">
+                <div className="nb-font-display text-xs font-bold uppercase tracking-wider text-[var(--nb-muted)]">
+                  {t.studio.unitLabel}
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {UNIT_OPTIONS.map((u) => (
+                    <button
+                      key={u}
+                      type="button"
+                      onClick={() => {
+                        setUnit(u);
+                        playSound("click");
+                      }}
+                      aria-pressed={unit === u}
+                      className={`nb-surface nb-interactive nb-font-mono cursor-pointer py-2 text-xs font-bold ${
+                        unit === u ? "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!" : ""
+                      }`}
+                    >
+                      {u}px
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* CRT Toggle */}
+              <div className="border-t-2 border-[var(--nb-border)]/30 pt-4">
+                <Switch
+                  label={t.studio.crtLabel}
+                  checked={crt}
+                  onCheckedChange={setCrt}
+                />
+              </div>
+
+              {/* Actions */}
+              <div className="flex flex-col gap-2 border-t-2 border-[var(--nb-border)]/30 pt-4">
+                <Button
+                  size="sm"
+                  className="w-full"
+                  onClick={() => {
+                    setPageTheme(baseTheme);
+                    setPageMode(studioMode);
+                    playSound("confirm");
+                  }}
+                >
+                  {t.studio.applyToPage}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="w-full"
+                  onClick={handleReset}
+                >
+                  {t.common.reset}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Live Preview Playground */}
+        <div className="space-y-5 lg:col-span-8">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="nb-font-display text-xl font-bold">
+                {t.studio.playgroundTitle}
+              </h2>
+              <p className="text-xs text-[var(--nb-muted)]">
+                {t.studio.playgroundHint}
+              </p>
+            </div>
+            <Badge variant="outline">
+              {pickText(THEME_MAP[baseTheme].name, locale)} · {studioMode.toUpperCase()} · {unit}px
+            </Badge>
+          </div>
+
+          <NibbleProvider target="self" theme={baseTheme} mode={studioMode}>
+            <div
+              data-nibble-crt={crt ? "true" : "false"}
+              className="nb-frame overflow-hidden p-5 sm:p-6"
+              style={
+                {
+                  "--nb-unit": `${unit}px`,
+                  "--nb-accent": accentHex,
+                  "--nb-accent-fg": accentFg,
+                  backgroundColor: "var(--nb-bg)",
+                  color: "var(--nb-fg)",
+                } as React.CSSProperties
+              }
+            >
+              <div className="space-y-5">
+                {/* Buttons & Badges row */}
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <Button size="sm">Primary</Button>
+                  <Button size="sm" variant="secondary">
+                    Secondary
+                  </Button>
+                  <Button size="sm" variant="outline">
+                    Outline
+                  </Button>
+                  <Button size="sm" variant="danger">
+                    Danger
+                  </Button>
+                  <Badge variant="accent">ACCENT</Badge>
+                  <Badge variant="success">OK</Badge>
+                  <Badge variant="warning">XP</Badge>
+                </div>
+
+                {/* Tabs + Form + Stats */}
+                <Tabs defaultValue="ui">
+                  <TabsList>
+                    <TabsTrigger value="ui">{t.studio.sampleTabUi}</TabsTrigger>
+                    <TabsTrigger value="stats">{t.studio.sampleTabStats}</TabsTrigger>
+                  </TabsList>
+
+                  <TabsContent value="ui" className="mt-4">
+                    <div className="grid gap-4 md:grid-cols-2">
+                      <Card>
+                        <CardHeader className="pb-2">
+                          <CardTitle className="text-sm">
+                            {t.studio.sampleFormTitle}
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-3 pb-4">
+                          <div className="space-y-1">
+                            <span className="text-xs font-bold">
+                              {t.studio.sampleInputLabel}
+                            </span>
+                            <Input
+                              size="sm"
+                              placeholder={t.studio.sampleInputPlaceholder}
+                            />
+                          </div>
+                          <Textarea
+                            rows={2}
+                            className="min-h-0 text-xs"
+                            placeholder={t.studio.sampleTextareaPlaceholder}
+                          />
+                          <div className="flex flex-wrap gap-4 pt-1">
+                            <Checkbox defaultChecked label={t.studio.sampleCheckbox} />
+                            <Switch size="sm" defaultChecked label={t.studio.sampleSwitch} />
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      <PixelWindow
+                        title={t.studio.sampleWindowTitle}
+                        statusBar={<span>{unit}px · {accentHex}</span>}
+                      >
+                        <div className="space-y-3 p-1">
+                          <p className="text-xs leading-relaxed">
+                            {t.studio.sampleWindowBody}
+                          </p>
+                          <Progress value={76} showValue label="SYNC" />
+                        </div>
+                      </PixelWindow>
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="stats" className="mt-4">
+                    <div className="nb-surface space-y-3 p-4">
+                      <StatBar label="HP" value={84} max={100} kind="hp" />
+                      <StatBar label="MP" value={22} max={100} kind="mp" />
+                      <StatBar label="XP" value={63} max={100} kind="xp" />
+                    </div>
+                  </TabsContent>
+                </Tabs>
+
+                {/* RPG Dialog */}
+                <RpgDialog
+                  speaker={t.studio.sampleDialogSpeaker}
+                  portrait={<HeroPortraitSvg size={48} />}
+                  text={t.studio.sampleDialogText}
+                  speed={0}
+                />
+              </div>
+            </div>
+          </NibbleProvider>
+
+          {/* Generated CSS Override (wide column so full selector is visible) */}
+          <Card variant="elevated">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base">{t.studio.cssOutputTitle}</CardTitle>
+              <p className="text-xs text-[var(--nb-muted)]">{t.studio.cssOutputDesc}</p>
+            </CardHeader>
+            <CardContent className="pt-0 pb-4">
+              <CodeBlock code={cssOverride} label="nibble-override.css" />
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
