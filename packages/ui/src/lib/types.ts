@@ -1,6 +1,7 @@
 export type NibbleTheme = "8bit" | "gameboy" | "rpg" | "win98" | "neo";
 export type NibbleMode = "light" | "dark";
 export type NibbleDensity = "micro" | "crisp" | "classic" | "chunky";
+export type PixelBitDepth = "8bit" | "16bit" | "32bit";
 export type NibbleSoundKind =
   | "click"
   | "confirm"
@@ -44,6 +45,12 @@ export const NIBBLE_DENSITIES: readonly NibbleDensity[] = [
   "classic",
   "chunky",
 ];
+
+export const NIBBLE_BIT_DEPTHS: readonly PixelBitDepth[] = [
+  "8bit",
+  "16bit",
+  "32bit",
+] as const;
 
 export interface ChiptuneNote {
   freq: number;

@@ -3,13 +3,15 @@
  * name="pixel-world"
  * type="block"
  * title="Pixel World"
- * description="Interactive living pixel diorama combining PixelScene, PixelWeather, and PixelCharacter with live scene/weather/time/character switching, D-Pad & keyboard movement, and EN/VI labels."
+ * description="Interactive living pixel diorama combining PixelScene, PixelWeather, and PixelCharacter with live 8-BIT/16-BIT/32-BIT resolution switching, scene/weather/time/character controls, D-Pad & keyboard movement, and EN/VI labels."
  * dependencies="clsx,tailwind-merge"
  * registryDependencies="nibble-styles,nibble-provider,pixel-icons,pixel-scene,pixel-weather,pixel-character"
  */
 
 import * as React from "react";
 import { cn } from "../lib/cn";
+import { BIT_DEPTH_RESOLUTIONS } from "../lib/pixel-engine";
+import type { PixelBitDepth } from "../lib/types";
 import { usePixelSound } from "../provider/NibbleProvider";
 import {
   PixelCharacter,
@@ -30,12 +32,25 @@ export interface PixelWorldProps
   defaultWeather?: PixelWeatherKind;
   defaultTimeOfDay?: PixelTimeOfDay;
   defaultCharacter?: PixelCharacterKind;
+  bitDepth?: PixelBitDepth;
+  defaultBitDepth?: PixelBitDepth;
+  onBitDepthChange?: (bitDepth: PixelBitDepth) => void;
   locale?: "en" | "vi";
   interactive?: boolean;
   showControls?: boolean;
   location?: string;
   className?: string;
 }
+
+const BIT_DEPTH_OPTIONS: readonly {
+  id: PixelBitDepth;
+  label: string;
+  res: string;
+}[] = [
+  { id: "8bit", label: "8-BIT", res: "160×90" },
+  { id: "16bit", label: "16-BIT", res: "320×180" },
+  { id: "32bit", label: "32-BIT", res: "480×270" },
+];
 
 const SCENES: readonly { id: PixelSceneKind; en: string; vi: string }[] = [
   { id: "meadow", en: "Meadow", vi: "Bãi cỏ" },
@@ -124,6 +139,9 @@ export function PixelWorld({
   defaultWeather = "sunny",
   defaultTimeOfDay = "day",
   defaultCharacter = "knight",
+  bitDepth: controlledBitDepth,
+  defaultBitDepth = "32bit",
+  onBitDepthChange,
   locale = "en",
   interactive = true,
   showControls = true,
@@ -137,6 +155,22 @@ export function PixelWorld({
   const [weather, setWeather] = React.useState<PixelWeatherKind>(defaultWeather);
   const [timeOfDay, setTimeOfDay] = React.useState<PixelTimeOfDay>(defaultTimeOfDay);
   const [character, setCharacter] = React.useState<PixelCharacterKind>(defaultCharacter);
+  const [internalBitDepth, setInternalBitDepth] =
+    React.useState<PixelBitDepth>(defaultBitDepth);
+
+  const bitDepth = controlledBitDepth ?? internalBitDepth;
+  const activeRes = BIT_DEPTH_RESOLUTIONS[bitDepth];
+
+  const handleSelectBitDepth = React.useCallback(
+    (next: PixelBitDepth) => {
+      if (controlledBitDepth === undefined) {
+        setInternalBitDepth(next);
+      }
+      playSound("toggle");
+      onBitDepthChange?.(next);
+    },
+    [controlledBitDepth, onBitDepthChange, playSound],
+  );
 
   const [posX, setPosX] = React.useState<number>(48);
   const [facing, setFacing] = React.useState<"left" | "right">("right");
@@ -259,6 +293,7 @@ export function PixelWorld({
       data-weather={weather}
       data-time={timeOfDay}
       data-character={character}
+      data-bit-depth={bitDepth}
       className={cn(
         "nb-frame overflow-hidden bg-[var(--nb-surface)] text-[var(--nb-fg)]",
         className,
@@ -306,6 +341,7 @@ export function PixelWorld({
           scene={scene}
           weather={weather}
           timeOfDay={timeOfDay}
+          bitDepth={bitDepth}
           className="w-full min-h-[200px] border-0 border-b-2 border-[var(--nb-border)]"
         >
           {/* Compact top-left live HUD */}
@@ -315,6 +351,9 @@ export function PixelWorld({
             </span>
             <span className="border border-[var(--nb-border)] bg-[var(--nb-surface)]/90 px-1.5 py-0.5 text-[10px] font-bold text-[var(--nb-fg)]">
               {characterLabel}
+            </span>
+            <span className="border border-[var(--nb-border)] bg-[var(--nb-surface)]/90 px-1.5 py-0.5 text-[10px] font-bold text-[var(--nb-fg)]">
+              {activeRes.width}×{activeRes.height}
             </span>
           </div>
 
@@ -341,6 +380,7 @@ export function PixelWorld({
           <div className="absolute top-2 right-2 z-20 max-h-[calc(100%-1rem)] w-[min(320px,calc(100%-1rem))] overflow-y-auto">
             <PixelWeather
               weather={weather}
+              bitDepth={bitDepth}
               onWeatherChange={setWeather}
               location={worldLocation}
               locale={locale}
@@ -353,6 +393,35 @@ export function PixelWorld({
       {/* Controls deck */}
       {showControls ? (
         <div className="flex flex-col gap-3 bg-[var(--nb-surface-alt)] p-3">
+          {/* Bit-depth resolution switcher */}
+          <fieldset className="border-2 border-[var(--nb-border)] bg-[var(--nb-surface)] p-2">
+            <legend className="nb-font-display px-1 text-[10px] font-bold uppercase text-[var(--nb-muted)]">
+              {locale === "vi" ? "Độ phân giải Pixel" : "Pixel Bit Depth"}
+            </legend>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {BIT_DEPTH_OPTIONS.map((opt) => {
+                const active = bitDepth === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => handleSelectBitDepth(opt.id)}
+                    className={cn(
+                      "nb-interactive inline-flex items-center gap-1.5 border-2 border-[var(--nb-border)] px-2.5 py-1 text-[11px] font-bold",
+                      active
+                        ? "bg-[var(--nb-accent)] text-[var(--nb-accent-fg)] shadow-[2px_2px_0_0_var(--nb-shadow-color)]"
+                        : "bg-[var(--nb-surface-alt)] text-[var(--nb-fg)]",
+                    )}
+                  >
+                    <span className="nb-font-display tracking-wide">{opt.label}</span>
+                    <span className="text-[10px] opacity-80">{opt.res}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
           <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
             {/* Scenes */}
             <fieldset className="border-2 border-[var(--nb-border)] bg-[var(--nb-surface)] p-2">

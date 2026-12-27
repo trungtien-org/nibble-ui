@@ -6,8 +6,20 @@
  * ordered-dither patterns.
  */
 
+import type { PixelBitDepth } from "./types";
+
 export type PixelPalette = Record<string, string>;
 export type PixelGrid = readonly string[];
+
+/** Logical pixel canvas resolutions for each era bit-depth preset. */
+export const BIT_DEPTH_RESOLUTIONS: Record<
+  PixelBitDepth,
+  { width: number; height: number }
+> = {
+  "8bit": { width: 160, height: 90 },
+  "16bit": { width: 320, height: 180 },
+  "32bit": { width: 480, height: 270 },
+};
 
 export interface PixelRun {
   x: number;
@@ -98,6 +110,64 @@ export function ditherMatrixAt(
   const value = table[positiveMod(y, size)][positiveMod(x, size)];
   const threshold = (value + 0.5) / (size * size);
   return level > threshold;
+}
+
+/**
+ * Draw a crisp ordered-dither transition band on a 2D canvas context using `BAYER_4X4`.
+ * `ratio` is normalized to `[0, 1]` representing coverage of `colorB` over `colorA`.
+ * Coalesces horizontal runs per row to minimize `fillRect` calls at 16-bit and 32-bit resolutions.
+ */
+export function drawDitherBand(
+  ctx: Pick<CanvasRenderingContext2D, "fillStyle" | "fillRect">,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  colorA: string,
+  colorB: string,
+  ratio = 0.5,
+): void {
+  const rx = Math.floor(x);
+  const ry = Math.floor(y);
+  const rw = Math.max(0, Math.round(w));
+  const rh = Math.max(0, Math.round(h));
+  if (rw === 0 || rh === 0) return;
+
+  const clamped = Math.max(0, Math.min(1, ratio));
+  if (clamped <= 0) {
+    ctx.fillStyle = colorA;
+    ctx.fillRect(rx, ry, rw, rh);
+    return;
+  }
+  if (clamped >= 1) {
+    ctx.fillStyle = colorB;
+    ctx.fillRect(rx, ry, rw, rh);
+    return;
+  }
+
+  ctx.fillStyle = colorA;
+  ctx.fillRect(rx, ry, rw, rh);
+  ctx.fillStyle = colorB;
+
+  for (let dy = 0; dy < rh; dy++) {
+    const py = ry + dy;
+    const row = BAYER_4X4[positiveMod(py, 4)];
+    let runStart = -1;
+    for (let dx = 0; dx < rw; dx++) {
+      const px = rx + dx;
+      const threshold = (row[positiveMod(px, 4)] + 0.5) / 16;
+      const on = clamped > threshold;
+      if (on && runStart === -1) {
+        runStart = px;
+      } else if (!on && runStart !== -1) {
+        ctx.fillRect(runStart, py, px - runStart, 1);
+        runStart = -1;
+      }
+    }
+    if (runStart !== -1) {
+      ctx.fillRect(runStart, py, rx + rw - runStart, 1);
+    }
+  }
 }
 
 /**
