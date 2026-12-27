@@ -290,3 +290,72 @@ html[data-nibble-crt="true"]::after {
     animation: none;
   }
 }
+
+/* --- Phase 4 Data-Flow Pipe Animations & Helpers --- */
+@keyframes nb-flow-move-x {
+  0% {
+    left: -10px;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    left: calc(100% + 2px);
+    opacity: 0;
+  }
+}
+
+@keyframes nb-flow-move-y {
+  0% {
+    top: -10px;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    top: calc(100% + 2px);
+    opacity: 0;
+  }
+}
+
+.nb-flow-packet {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background-color: var(--nb-accent);
+  border: 1px solid var(--nb-border);
+  pointer-events: none;
+  animation: nb-flow-move-x 1.1s steps(10, end) infinite;
+}
+
+.nb-flow-packet--vertical {
+  animation-name: nb-flow-move-y;
+}
+
+.nb-flow-packet--success {
+  background-color: var(--nb-success);
+}
+
+.nb-flow-packet--error {
+  background-color: var(--nb-danger);
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nb-flow-packet {
+    animation: none;
+    left: calc(50% - 4px);
+    opacity: 1;
+  }
+  .nb-flow-packet--vertical {
+    top: calc(50% - 4px);
+  }
+}
