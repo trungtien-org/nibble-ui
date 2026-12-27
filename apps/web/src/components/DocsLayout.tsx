@@ -27,8 +27,11 @@ export function DocsLayout({ children }: { children: React.ReactNode }) {
         <SidebarLink to="/docs/icons" active={pathname === "/docs/icons"}>
           {t.sidebar.pixelIcons}
         </SidebarLink>
-        <SidebarLink to="/docs/skills" active={pathname === "/docs/skills"}>
+        <SidebarLink to="/skills" active={pathname === "/skills" || pathname === "/docs/skills"}>
           <span>AI Skills &amp; MCP</span>
+          <Badge variant="accent" className="shrink-0 px-1 py-0 text-[9px]">
+            12
+          </Badge>
         </SidebarLink>
         <SidebarLink to="/world" active={pathname === "/world"}>
           {t.sidebar.pixelWorld}

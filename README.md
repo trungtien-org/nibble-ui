@@ -109,8 +109,10 @@ npx @nibble-ui/cli init
 npx @nibble-ui/cli list
 npx @nibble-ui/cli add button date-picker data-table data-flow kanban-board
 npx @nibble-ui/cli add file-dropzone --dry-run
+npx @nibble-ui/cli skill list
+npx @nibble-ui/cli skill add all
+npx @nibble-ui/cli skill add pixel-dither --claude
 npx @nibble-ui/cli skill --install
-npx @nibble-ui/cli skill --install --claude
 npx @nibble-ui/cli mcp
 ```
 
@@ -230,9 +232,10 @@ Import from `"nibble-ui"` or tree-shake from `"nibble-ui/icons"`:
 
 - **Theme Studio & Pixel World (`apps/web`):** Preview and toggle all 5 themes × 4 micro-pixel densities × Light/Dark + `PixelCursor` + `Dawn` / `Morning Haze` sky palettes + CRT + sound live. Explore `/world` (4 scrubbable 24h `PixelLivingCard` worlds, `PixelSceneComposer` drag-and-drop 64-BIT studio, 64-BIT `PixelWorld`, `PixelTerrarium`, 36 `PixelStamp` library, 25 `PixelFlora` + 6 `PixelCharacter` with 1-click JSX/SVG/PNG export, `PixelPainting` gallery, `PixelVfxStudio`, `PixelIsometricWeather`, and `PixelScenicFooter`).
 - **1-Click Icon Exporter (`/docs/icons`):** Browse and filter all 113 icons with live `Copy JSX`, crisp `Copy SVG`, and 128×128 `Download PNG`.
-- **Built-in stdio MCP Server & AI Skills Pack (`/docs/skills`):**
-  - Install skill: `npx skills add trungtien-org/nibble-ui` or `npx @nibble-ui/cli skill --install` (`--claude` for `.claude/skills/nibble-ui`).
-  - Run MCP server: `npx -y @nibble-ui/cli mcp` (exposes 6 tools: `list_components`, `search_components`, `get_component`, `list_themes_and_tokens`, `get_pixel_art_guide`, `generate_pixel_vfx_spec` + 3 resources).
+- **Built-in stdio MCP Server & Agent Skills Hub (`/skills` & `/docs/skills`):**
+  - **12 modular `nbl-*` skills** (`6 executable` zero-dependency Node 22 scripts + `6 playbooks`) across 3 categories (`pixel-art`, `ui-architecture`, `tooling-audit`).
+  - Install full pack or single skills: `npx skills add trungtien-org/nibble-ui`, `npx @nibble-ui/cli skill add all`, or `npx @nibble-ui/cli skill add <slug>` (append `--claude` for `.claude/skills/`).
+  - Run MCP server: `npx -y @nibble-ui/cli mcp` (exposes **8 tools**: `list_components`, `search_components`, `get_component`, `list_themes_and_tokens`, `get_pixel_art_guide`, `generate_pixel_vfx_spec`, `list_skills`, `get_skill` + 3 resources).
   - Serve static AI index at `https://trungtien-org.github.io/nibble-ui/llms.txt`.
 
 ## Development Scripts / Lệnh phát triển
@@ -249,8 +252,8 @@ npm run build           # Full build: packages/ui -> packages/cli -> registry ->
 
 - `packages/ui` — Core npm package (`nibble-ui`): tokens, 5 themes, 4 micro-pixel densities, `PixelCursor`, `NibbleProvider`, Web Audio synth, 113 pixel icons, 43 components, 38 blocks (incl. 4 full-app templates, 8/16/32/64-bit HD art), 36 pixel stamps (32/64px), 25 flora sprites
 - `packages/cli` — CLI (`@nibble-ui/cli`: `init | add | list | skill | mcp`) with zero-dependency stdio MCP server
-- `skills/nibble-ui` — Open-source AI Skills Pack (`SKILL.md` + 5 reference guides)
-- `apps/web` — Bilingual EN/VI showcase, docs, `/world` living pixel showcase, `/docs/icons` JSX/SVG/PNG exporter, `/docs/skills` AI & MCP hub, Connected Data-Flow Studio, and Theme Studio (Vite 6 + React 19 + Tailwind CSS v4)
+- `skills/` — Open-source AI Skills Pack: `skills/catalog.json`, 12 modular `nbl-*` skills (6 executable scripts + 6 playbooks), and `skills/nibble-ui` overview pack
+- `apps/web` — Bilingual EN/VI showcase, docs, `/world` living pixel showcase, `/docs/icons` JSX/SVG/PNG exporter, `/skills` & `/docs/skills` Pixel Agent Skills Hub, Connected Data-Flow Studio, and Theme Studio (Vite 6 + React 19 + Tailwind CSS v4)
 - `scripts/build-registry.mjs` — Scans `@registry` JSDoc pragmas and relative imports to emit shadcn-compatible registry JSON and `llms.txt`
 - `.github/workflows` — CI (`ci.yml`) and GitHub Pages docs deploy (`pages.yml`)
 
