@@ -1,5 +1,7 @@
 import * as React from "react";
 import {
+  Avatar,
+  AvatarFallback,
   Badge,
   Button,
   Card,
@@ -9,18 +11,27 @@ import {
   CardTitle,
   Checkbox,
   ChevronRightIcon,
+  CrtOverlay,
   Input,
   Kbd,
   PixelWindow,
   Progress,
   RpgDialog,
   SearchIcon,
+  ShieldIcon,
+  Slider,
+  SparklesIcon,
+  Spinner,
   StatBar,
   Switch,
+  SwordIcon,
   Tabs,
   TabsList,
   TabsTrigger,
+  TerminalIcon,
   Textarea,
+  Toggle,
+  ToggleGroup,
 } from "nibble-ui";
 import { DocsLayout } from "../components/DocsLayout";
 import { BASE_COMPONENTS, SIGNATURE_BLOCKS, type CatalogItem } from "../data/catalog";
@@ -143,6 +154,142 @@ function renderThumbnail(name: string): React.ReactNode {
           </div>
         </div>
       );
+    case "select":
+      return (
+        <div className="nb-inset flex w-44 items-center justify-between px-2.5 py-1.5 text-xs">
+          <span>16-Bit RPG</span>
+          <span className="text-[var(--nb-muted)]">▾</span>
+        </div>
+      );
+    case "slider":
+      return (
+        <div className="w-44">
+          <Slider defaultValue={65} segmented label="VOL" showValue />
+        </div>
+      );
+    case "accordion":
+      return (
+        <div className="nb-frame w-48 overflow-hidden text-[11px]">
+          <div className="flex items-center justify-between border-b-2 border-[var(--nb-border)] bg-[var(--nb-surface-alt)] px-2 py-1 font-bold">
+            <span>FAQ #1</span>
+            <span>▾</span>
+          </div>
+          <div className="px-2 py-1.5 text-[var(--nb-muted)]">5 pixel eras</div>
+        </div>
+      );
+    case "tooltip":
+      return (
+        <div className="flex flex-col items-center gap-1.5">
+          <div className="nb-surface bg-[var(--nb-fg)]! px-2 py-0.5 text-[10px] font-bold text-[var(--nb-bg)]!">
+            Tooltip hint
+          </div>
+          <Button size="sm" variant="outline">
+            Hover
+          </Button>
+        </div>
+      );
+    case "toast":
+      return (
+        <div className="nb-frame flex w-48 items-center gap-2 p-2 text-[11px]">
+          <span className="inline-block h-2.5 w-2.5 shrink-0 bg-[var(--nb-success)]" />
+          <div className="min-w-0 flex-1 truncate font-bold">Saved Slot #1!</div>
+        </div>
+      );
+    case "avatar":
+      return (
+        <div className="flex items-center gap-3">
+          <Avatar size="sm" status="offline">
+            <AvatarFallback>8B</AvatarFallback>
+          </Avatar>
+          <Avatar size="md" status="online">
+            <AvatarFallback>PK</AvatarFallback>
+          </Avatar>
+          <Avatar size="lg" status="busy">
+            <AvatarFallback>MG</AvatarFallback>
+          </Avatar>
+        </div>
+      );
+    case "toggle-group":
+      return (
+        <ToggleGroup size="sm" defaultValue={["grid"]}>
+          <Toggle value="grid">Grid</Toggle>
+          <Toggle value="list">List</Toggle>
+        </ToggleGroup>
+      );
+    case "spinner":
+      return (
+        <div className="flex items-center gap-5">
+          <Spinner variant="dots" size="sm" />
+          <Spinner variant="blocks" size="md" />
+          <Spinner variant="orbit" size="md" />
+        </div>
+      );
+    case "command-menu":
+      return (
+        <div className="nb-frame w-48 overflow-hidden text-[10px]">
+          <div className="flex items-center gap-1.5 border-b border-[var(--nb-border)] bg-[var(--nb-surface-alt)] px-2 py-1 text-[var(--nb-muted)]">
+            <SearchIcon size={10} />
+            <span>Type command...</span>
+          </div>
+          <div className="bg-[var(--nb-accent)] px-2 py-1 font-bold text-[var(--nb-accent-fg)]">
+            ▸ Save Game
+          </div>
+        </div>
+      );
+    case "pixel-player":
+      return (
+        <div className="nb-frame w-full max-w-[260px] overflow-hidden">
+          <div className="nb-titlebar py-1 text-[10px]">
+            <span>PIXEL PLAYER</span>
+            <span>01/03</span>
+          </div>
+          <div className="flex h-12 items-end gap-1 bg-[var(--nb-bg)] p-2">
+            {[35, 70, 55, 90, 40, 80, 60, 45, 75, 50].map((h, i) => (
+              <div
+                key={i}
+                className="flex-1 bg-[var(--nb-accent)]"
+                style={{ height: `${h}%` }}
+              />
+            ))}
+          </div>
+        </div>
+      );
+    case "inventory-grid":
+      return (
+        <div className="grid grid-cols-4 gap-1.5">
+          <div className="flex h-10 w-10 items-center justify-center border-2 border-[var(--nb-muted)] bg-[var(--nb-surface)]">
+            <SwordIcon size={16} />
+          </div>
+          <div className="flex h-10 w-10 items-center justify-center border-2 border-[var(--nb-info)] bg-[var(--nb-surface)] text-[var(--nb-info)]">
+            <ShieldIcon size={16} />
+          </div>
+          <div className="flex h-10 w-10 items-center justify-center border-2 border-[#9333ea] bg-[var(--nb-surface)] text-[#9333ea]">
+            <SparklesIcon size={16} />
+          </div>
+          <div className="h-10 w-10 border border-dashed border-[var(--nb-border)]/40 bg-[var(--nb-surface-alt)]/50" />
+        </div>
+      );
+    case "arcade-dock":
+      return (
+        <div className="nb-frame inline-flex items-end gap-1.5 px-2.5 py-2">
+          <span className="nb-surface inline-flex h-7 w-7 items-center justify-center">
+            <SwordIcon size={12} />
+          </span>
+          <span className="nb-surface inline-flex h-9 w-9 items-center justify-center bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!">
+            <ShieldIcon size={16} />
+          </span>
+          <span className="nb-surface inline-flex h-7 w-7 items-center justify-center">
+            <TerminalIcon size={12} />
+          </span>
+        </div>
+      );
+    case "crt-overlay":
+      return (
+        <div className="nb-frame relative w-48 overflow-hidden bg-[var(--nb-surface)] px-3 py-4 text-center text-[11px] font-bold">
+          <span className="relative z-10">CRT PHOSPHOR</span>
+          <CrtOverlay enabled intensity="heavy" phosphor="green" scope="container" />
+        </div>
+      );
     default:
       return null;
   }
@@ -214,10 +361,17 @@ export function CatalogPage({ mode }: { mode: "components" | "blocks" }) {
                 </div>
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between gap-2">
-                    <CardTitle>{item.title}</CardTitle>
-                    <Badge variant="outline" className="text-[10px]">
-                      {item.name}
-                    </Badge>
+                    <CardTitle className="truncate">{item.title}</CardTitle>
+                    <div className="flex shrink-0 items-center gap-1">
+                      {item.isNew ? (
+                        <Badge variant="accent" className="px-1.5 py-0 text-[9px]">
+                          NEW
+                        </Badge>
+                      ) : null}
+                      <Badge variant="outline" className="text-[10px]">
+                        {item.name}
+                      </Badge>
+                    </div>
                   </div>
                   <CardDescription className="line-clamp-2 text-xs">
                     {pickText(item.summary, locale)}

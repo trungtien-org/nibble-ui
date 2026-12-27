@@ -1,4 +1,5 @@
 import type { LocalizedText } from "./themes";
+import { PHASE2_BLOCKS, PHASE2_COMPONENTS } from "./catalog-phase2";
 
 export type CatalogKind = "component" | "block";
 
@@ -13,6 +14,7 @@ export interface CatalogItem {
   name: string;
   title: string;
   kind: CatalogKind;
+  isNew?: boolean;
   exportsList: string[];
   summary: LocalizedText;
   dependencies: string[];
@@ -21,7 +23,7 @@ export interface CatalogItem {
   props: PropDoc[];
 }
 
-export const CATALOG_ITEMS: readonly CatalogItem[] = [
+const PHASE1_ITEMS: readonly CatalogItem[] = [
   {
     name: "button",
     title: "Button",
@@ -1105,8 +1107,20 @@ export const CATALOG_ITEMS: readonly CatalogItem[] = [
   },
 ];
 
-export const BASE_COMPONENTS = CATALOG_ITEMS.filter((item) => item.kind === "component");
-export const SIGNATURE_BLOCKS = CATALOG_ITEMS.filter((item) => item.kind === "block");
+export const BASE_COMPONENTS: readonly CatalogItem[] = [
+  ...PHASE1_ITEMS.filter((item) => item.kind === "component"),
+  ...PHASE2_COMPONENTS,
+];
+
+export const SIGNATURE_BLOCKS: readonly CatalogItem[] = [
+  ...PHASE1_ITEMS.filter((item) => item.kind === "block"),
+  ...PHASE2_BLOCKS,
+];
+
+export const CATALOG_ITEMS: readonly CatalogItem[] = [
+  ...BASE_COMPONENTS,
+  ...SIGNATURE_BLOCKS,
+];
 
 export function getCatalogItem(name: string): CatalogItem | undefined {
   return CATALOG_ITEMS.find((item) => item.name === name);

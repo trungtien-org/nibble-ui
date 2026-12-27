@@ -4,6 +4,7 @@ import { DocsLayout } from "../components/DocsLayout";
 import { InstallTabs } from "../components/InstallTabs";
 import { CORE_CSS_TOKENS, THEME_ERAS, pickText } from "../data/themes";
 import { useI18n } from "../i18n";
+import { assetUrl } from "../lib/router";
 
 const PROVIDER_SNIPPET = `import { NibbleProvider, Button } from "nibble-ui";
 import "nibble-ui/styles.css";
@@ -191,12 +192,12 @@ export function DocsPage() {
           <h2 className="nb-font-display text-xl font-bold">{t.docs.aiTitle}</h2>
           <p className="text-sm text-[var(--nb-muted)]">{t.docs.aiDesc}</p>
           <div className="flex flex-wrap gap-3">
-            <a href="/r/registry.json" target="_blank" rel="noreferrer" className="no-underline">
+            <a href={assetUrl("/r/registry.json")} target="_blank" rel="noreferrer" className="no-underline">
               <Button variant="outline" size="sm">
                 /r/registry.json
               </Button>
             </a>
-            <a href="/llms.txt" target="_blank" rel="noreferrer" className="no-underline">
+            <a href={assetUrl("/llms.txt")} target="_blank" rel="noreferrer" className="no-underline">
               <Button variant="outline" size="sm">
                 /llms.txt
               </Button>

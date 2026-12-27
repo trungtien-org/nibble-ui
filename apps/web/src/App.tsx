@@ -1,15 +1,46 @@
 import * as React from "react";
+import { Spinner } from "nibble-ui";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { SearchModal } from "./components/SearchModal";
 import { RouterProvider, useRouter } from "./lib/router";
-import { CatalogPage } from "./pages/CatalogPage";
-import { ComponentDetailPage } from "./pages/ComponentDetailPage";
-import { DocsPage } from "./pages/DocsPage";
-import { HomePage } from "./pages/HomePage";
-import { IconsPage } from "./pages/IconsPage";
-import { NotFoundPage } from "./pages/NotFoundPage";
-import { ThemeStudioPage } from "./pages/ThemeStudioPage";
+
+const HomePage = React.lazy(() =>
+  import("./pages/HomePage").then((m) => ({ default: m.HomePage })),
+);
+const DocsPage = React.lazy(() =>
+  import("./pages/DocsPage").then((m) => ({ default: m.DocsPage })),
+);
+const CatalogPage = React.lazy(() =>
+  import("./pages/CatalogPage").then((m) => ({ default: m.CatalogPage })),
+);
+const ComponentDetailPage = React.lazy(() =>
+  import("./pages/ComponentDetailPage").then((m) => ({
+    default: m.ComponentDetailPage,
+  })),
+);
+const IconsPage = React.lazy(() =>
+  import("./pages/IconsPage").then((m) => ({ default: m.IconsPage })),
+);
+const ThemeStudioPage = React.lazy(() =>
+  import("./pages/ThemeStudioPage").then((m) => ({ default: m.ThemeStudioPage })),
+);
+const NotFoundPage = React.lazy(() =>
+  import("./pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })),
+);
+
+function PageLoader() {
+  return (
+    <div className="flex min-h-[45vh] items-center justify-center p-10">
+      <div className="nb-surface flex items-center gap-3 px-5 py-3">
+        <Spinner variant="blocks" size="md" label="Loading page..." />
+        <span className="nb-font-display text-xs font-bold uppercase tracking-wider text-[var(--nb-muted)]">
+          Loading...
+        </span>
+      </div>
+    </div>
+  );
+}
 
 function AppShell() {
   const { route } = useRouter();
@@ -51,7 +82,9 @@ function AppShell() {
   return (
     <div className="flex min-h-screen flex-col">
       <Header onOpenSearch={() => setSearchOpen(true)} />
-      <div className="flex-1">{renderPage()}</div>
+      <div className="flex-1">
+        <React.Suspense fallback={<PageLoader />}>{renderPage()}</React.Suspense>
+      </div>
       <Footer />
       <SearchModal open={searchOpen} onOpenChange={setSearchOpen} />
     </div>

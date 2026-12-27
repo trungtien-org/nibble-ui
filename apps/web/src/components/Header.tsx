@@ -13,6 +13,7 @@ import {
   VolumeOnIcon,
   useNibble,
 } from "nibble-ui";
+import { SIGNATURE_BLOCKS } from "../data/catalog";
 import { THEME_ERAS } from "../data/themes";
 import { useI18n } from "../i18n";
 import { Link, useRouter } from "../lib/router";
@@ -42,6 +43,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
     setMobileOpen(false);
   }, [pathname]);
 
+  const isBlockDetail = SIGNATURE_BLOCKS.some((b) => pathname === `/docs/components/${b.name}`);
   const navItems = [
     { to: "/docs", label: t.nav.docs, active: pathname === "/docs" },
     {
@@ -49,19 +51,12 @@ export function Header({ onOpenSearch }: HeaderProps) {
       label: t.nav.components,
       active:
         pathname === "/docs/components" ||
-        (pathname.startsWith("/docs/components/") &&
-          !["pixel-window", "rpg-dialog", "stat-bar", "retro-terminal"].some((b) =>
-            pathname.endsWith(`/${b}`),
-          )),
+        (pathname.startsWith("/docs/components/") && !isBlockDetail),
     },
     {
       to: "/docs/blocks",
       label: t.nav.blocks,
-      active:
-        pathname === "/docs/blocks" ||
-        ["pixel-window", "rpg-dialog", "stat-bar", "retro-terminal"].some((b) =>
-          pathname.endsWith(`/${b}`),
-        ),
+      active: pathname === "/docs/blocks" || isBlockDetail,
     },
     { to: "/themes", label: t.nav.themeStudio, active: pathname === "/themes" },
   ];

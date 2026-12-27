@@ -10,10 +10,38 @@ export type RouteMatch =
   | { page: "themes" }
   | { page: "not-found"; path: string };
 
+function getBasePrefix(): string {
+  const raw = import.meta.env.BASE_URL || "/";
+  if (raw === "/" || raw === "./") return "";
+  return raw.replace(/\/+$/, "");
+}
+
 function normalizePath(pathname: string): string {
   if (!pathname) return "/";
   const cleaned = pathname.replace(/\/+$/, "");
   return cleaned === "" ? "/" : cleaned;
+}
+
+export function stripBase(pathname: string): string {
+  const base = getBasePrefix();
+  const normalized = normalizePath(pathname);
+  if (!base) return normalized;
+  if (normalized === base) return "/";
+  if (normalized.startsWith(`${base}/`)) {
+    return normalizePath(normalized.slice(base.length));
+  }
+  return normalized;
+}
+
+export function withBase(path: string): string {
+  const base = getBasePrefix();
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  if (!base) return normalized;
+  return normalized === "/" ? `${base}/` : `${base}${normalized}`;
+}
+
+export function assetUrl(path: string): string {
+  return withBase(path);
 }
 
 export function matchRoute(pathname: string): RouteMatch {
@@ -49,12 +77,12 @@ const RouterContext = React.createContext<RouterContextValue>({
 
 export function RouterProvider({ children }: { children: React.ReactNode }) {
   const [pathname, setPathname] = React.useState<string>(() =>
-    typeof window !== "undefined" ? normalizePath(window.location.pathname) : "/",
+    typeof window !== "undefined" ? stripBase(window.location.pathname) : "/",
   );
 
   React.useEffect(() => {
     const onPopState = () => {
-      setPathname(normalizePath(window.location.pathname));
+      setPathname(stripBase(window.location.pathname));
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -64,11 +92,12 @@ export function RouterProvider({ children }: { children: React.ReactNode }) {
     (to: string, options?: { replace?: boolean }) => {
       const [rawPath = "/", hash = ""] = to.split("#");
       const nextPath = normalizePath(rawPath || "/");
-      const fullTarget = hash ? `${nextPath}#${hash}` : nextPath;
+      const browserPath = withBase(nextPath);
+      const fullTarget = hash ? `${browserPath}#${hash}` : browserPath;
 
       if (typeof window !== "undefined") {
         const current = normalizePath(window.location.pathname);
-        if (current !== nextPath || window.location.hash !== (hash ? `#${hash}` : "")) {
+        if (current !== normalizePath(browserPath) || window.location.hash !== (hash ? `#${hash}` : "")) {
           if (options?.replace) {
             window.history.replaceState({}, "", fullTarget);
           } else {
@@ -129,5 +158,6 @@ export function Link({ to, replace, onClick, target, ...props }: LinkProps) {
     navigate(to, { replace });
   };
 
-  return <a href={to} target={target} onClick={handleClick} {...props} />;
+  const resolvedHref = /^(https?:|mailto:|tel:|#)/.test(to) ? to : withBase(to);
+  return <a href={resolvedHref} target={target} onClick={handleClick} {...props} />;
 }

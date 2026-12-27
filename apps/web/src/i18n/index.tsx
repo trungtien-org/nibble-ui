@@ -90,6 +90,8 @@ export interface Messages {
     bentoBadge: string;
     bentoTitle: string;
     bentoSubtitle: string;
+    bentoGroupClassic: string;
+    bentoGroupArcade: string;
     rpgTitle: string;
     rpgReplay: string;
     rpgBranchTag: string;
@@ -111,6 +113,18 @@ export interface Messages {
     termTitle: string;
     termHint: string;
     termQuickLabel: string;
+    playerTitle: string;
+    playerHint: string;
+    inventoryTitle: string;
+    inventoryHint: string;
+    dockTitle: string;
+    dockHint: string;
+    dockActiveLabel: string;
+    crtTitle: string;
+    crtHint: string;
+    crtSampleTitle: string;
+    crtSampleDesc: string;
+    crtClicksLabel: string;
     erasBadge: string;
     erasTitle: string;
     erasSubtitle: string;
@@ -295,14 +309,14 @@ const EN: Messages = {
   sidebar: {
     gettingStarted: "Getting Started",
     overview: "Overview & Setup",
-    baseComponents: "Base Components (11)",
-    signatureBlocks: "Signature Blocks (4)",
+    baseComponents: "Base Components (20)",
+    signatureBlocks: "Signature Blocks (8)",
     pixelIcons: "Pixel Icons (32)",
     tools: "Customize",
     themeStudio: "Theme Studio",
   },
   home: {
-    heroBadge: "REACT 19 · TAILWIND V4 · 5 PIXEL ERAS",
+    heroBadge: "20 COMPONENTS · 8 SIGNATURE BLOCKS · 5 ERAS",
     heroTitleLine1: "One pixel API.",
     heroTitleLine2: "Five nostalgic eras.",
     heroSubtitle:
@@ -321,9 +335,11 @@ const EN: Messages = {
     hudQuestLabel: "Build Progress",
     hudPressHint: "Quick jump:",
     bentoBadge: "LIVE PLAYGROUND",
-    bentoTitle: "Play with 4 Signature Blocks",
+    bentoTitle: "Play with All 8 Signature Blocks",
     bentoSubtitle:
-      "Not static screenshots — click choices, drop HP below 25%, minimize windows, and run real commands right here.",
+      "Not static screenshots — branch RPG dialogue, drop HP below 25%, play real 8-bit chiptune audio, filter loot by rarity, magnify dock icons, and tune CRT phosphor overlays live.",
+    bentoGroupClassic: "Classic HUD & OS",
+    bentoGroupArcade: "Arcade & Audio",
     rpgTitle: "1. RpgDialog — Branching Quest",
     rpgReplay: "Replay",
     rpgBranchTag: "Interactive dialogue",
@@ -346,6 +362,18 @@ const EN: Messages = {
     termTitle: "4. RetroTerminal — Live Shell",
     termHint: "Try typing commands below or click a quick chip to switch the whole site theme.",
     termQuickLabel: "Try:",
+    playerTitle: "5. PixelPlayer — 8-Bit Chiptune Synth",
+    playerHint: "Press Play for real Web Audio square/triangle chiptune tracks with animated equalizer bars.",
+    inventoryTitle: "6. InventoryGrid — 4-Tier Loot",
+    inventoryHint: "Filter by rarity, hover/click slots to inspect stats, and toggle Equip status.",
+    dockTitle: "7. ArcadeDock — Stepped Magnification",
+    dockHint: "Hover or focus icons to step from 1× → 1.15× → 1.35× with pixel tooltips.",
+    dockActiveLabel: "Active slot:",
+    crtTitle: "8. CrtOverlay — Scanline & Phosphor",
+    crtHint: "Toggle scanline intensity and phosphor tint while controls stay 100% clickable.",
+    crtSampleTitle: "CRT_MONITOR.SYS",
+    crtSampleDesc: "Pointer-events are strictly none — click below to verify pass-through.",
+    crtClicksLabel: "Pass-through clicks:",
     erasBadge: "5-ERA THEME ENGINE",
     erasTitle: "Click any era to morph the entire page",
     erasSubtitle:
@@ -361,7 +389,7 @@ const EN: Messages = {
       "Includes pre-compiled dist/styles.css with all 5 themes and primitives. Zero Tailwind setup required.",
     distRegistryTitle: "shadcn Registry JSON",
     distRegistryDesc:
-      "18 installable registry items generated from @registry JSDoc pragmas inside /r/registry.json.",
+      "31 installable registry items (3 base + 20 ui + 8 blocks) generated from @registry JSDoc pragmas inside /r/registry.json.",
     distAiTitle: "AI-Ready llms.txt",
     distAiDesc:
       "Structured documentation index exposing APIs, theme tokens, and registry URLs for AI assistants.",
@@ -389,7 +417,7 @@ const EN: Messages = {
       "Override any CSS custom property on :root or a scoped container to customize your palette and pixel scale.",
     aiTitle: "Registry JSON & AI Guide",
     aiDesc:
-      "All 18 registry items (3 foundation, 11 base components, 4 signature blocks) are served statically with an AI-ready index.",
+      "All 31 registry items (3 base foundation, 20 base components, 8 signature blocks) are served statically with an AI-ready index.",
     diacriticsTitle: "Vietnamese Pixel Typography Check",
     diacriticsSample:
       "Tiếng Việt sắc nét trên cả 5 thời đại: Ă, Â, Đ, Ê, Ô, Ơ, Ư · “Chào mừng người chơi đến với Nibble UI!”",
@@ -397,10 +425,10 @@ const EN: Messages = {
   catalog: {
     componentsTitle: "Base Components",
     componentsSubtitle:
-      "11 accessible, keyboard-friendly React 19 primitives built on Base UI & Nibble CSS tokens.",
+      "20 accessible, keyboard-friendly React 19 primitives built on Base UI & Nibble CSS tokens.",
     blocksTitle: "Signature Blocks",
     blocksSubtitle:
-      "4 interactive retro blocks designed for games, developer tools, dashboards, and nostalgic web apps.",
+      "8 interactive retro blocks designed for games, audio players, developer tools, dashboards, and nostalgic web apps.",
     filterPlaceholder: "Filter by name or description...",
     baseTag: "BASE UI",
     blockTag: "BLOCK",
@@ -412,7 +440,7 @@ const EN: Messages = {
     propsTitle: "Props Reference",
     tokensTitle: "Related CSS Tokens",
     notFoundTitle: "Component not found",
-    notFoundDesc: "The requested component or block does not exist in Phase 1.",
+    notFoundDesc: "The requested component or block does not exist in the catalog.",
     viewCatalog: "Browse Components",
   },
   icons: {
@@ -547,14 +575,14 @@ const VI: Messages = {
   sidebar: {
     gettingStarted: "Bắt đầu",
     overview: "Tổng quan & Cài đặt",
-    baseComponents: "Base Components (11)",
-    signatureBlocks: "Signature Blocks (4)",
+    baseComponents: "Base Components (20)",
+    signatureBlocks: "Signature Blocks (8)",
     pixelIcons: "Pixel Icons (32)",
     tools: "Tùy biến",
     themeStudio: "Theme Studio",
   },
   home: {
-    heroBadge: "REACT 19 · TAILWIND V4 · 5 THỜI ĐẠI PIXEL",
+    heroBadge: "20 COMPONENTS · 8 SIGNATURE BLOCKS · 5 THỜI ĐẠI",
     heroTitleLine1: "Một API pixel.",
     heroTitleLine2: "Năm thời đại hoài cổ.",
     heroSubtitle:
@@ -573,9 +601,11 @@ const VI: Messages = {
     hudQuestLabel: "Tiến độ build",
     hudPressHint: "Tìm nhanh:",
     bentoBadge: "TRẢI NGHIỆM TRỰC TIẾP",
-    bentoTitle: "Chơi thử 4 Signature Blocks",
+    bentoTitle: "Chơi thử cả 8 Signature Blocks",
     bentoSubtitle:
-      "Không phải ảnh tĩnh — bấm chọn hội thoại rẽ nhánh, giảm HP xuống dưới 25%, thu gọn cửa sổ và gõ lệnh terminal ngay tại đây.",
+      "Không phải ảnh tĩnh — chọn hội thoại rẽ nhánh, giảm HP dưới 25%, phát nhạc chiptune 8-bit thật, lọc trang bị 4 độ hiếm, phóng to dock từng nấc và bật/tắt phosphor CRT ngay tại đây.",
+    bentoGroupClassic: "HUD & OS Cổ điển",
+    bentoGroupArcade: "Arcade & Âm thanh",
     rpgTitle: "1. RpgDialog — Hội thoại rẽ nhánh",
     rpgReplay: "Phát lại",
     rpgBranchTag: "Tương tác trực tiếp",
@@ -598,6 +628,18 @@ const VI: Messages = {
     termTitle: "4. RetroTerminal — Terminal CRT",
     termHint: "Gõ lệnh trực tiếp bên dưới hoặc bấm chip gợi ý để đổi theme toàn trang.",
     termQuickLabel: "Thử nhanh:",
+    playerTitle: "5. PixelPlayer — Nhạc 8-Bit Chiptune",
+    playerHint: "Bấm Play để nghe tổng hợp Web Audio thật kèm visualizer cột pixel nhảy sống động.",
+    inventoryTitle: "6. InventoryGrid — Túi đồ 4 độ hiếm",
+    inventoryHint: "Lọc theo độ hiếm, bấm/di chuột xem chỉ số và bật/tắt nút Trang bị.",
+    dockTitle: "7. ArcadeDock — Phóng to từng nấc",
+    dockHint: "Di chuột hoặc focus để phóng nấc 1× → 1.15× → 1.35× kèm tooltip pixel.",
+    dockActiveLabel: "Đang chọn:",
+    crtTitle: "8. CrtOverlay — Scanline & Phosphor",
+    crtHint: "Chọn độ đậm scanline và ánh phosphor — nút bên dưới vẫn bấm mượt 100%.",
+    crtSampleTitle: "CRT_MONITOR.SYS",
+    crtSampleDesc: "pointer-events: none tuyệt đối — bấm thử nút bên dưới để kiểm tra.",
+    crtClicksLabel: "Lượt bấm xuyên lớp:",
     erasBadge: "HỆ THỐNG 5 THEME",
     erasTitle: "Bấm bất kỳ thẻ nào để đổi toàn trang",
     erasSubtitle:
@@ -613,7 +655,7 @@ const VI: Messages = {
       "Kèm sẵn dist/styles.css đã biên dịch đủ 5 theme và primitive. Không cần cấu hình Tailwind.",
     distRegistryTitle: "shadcn Registry JSON",
     distRegistryDesc:
-      "18 mục registry sinh tự động từ JSDoc @registry, phục vụ trực tiếp tại /r/registry.json.",
+      "31 mục registry (3 base + 20 ui + 8 blocks) sinh tự động từ JSDoc @registry, phục vụ trực tiếp tại /r/registry.json.",
     distAiTitle: "llms.txt sẵn sàng cho AI",
     distAiDesc:
       "Chỉ mục tài liệu có cấu trúc cung cấp API, CSS token và URL registry cho AI coding agent.",
@@ -641,7 +683,7 @@ const VI: Messages = {
       "Ghi đè bất kỳ biến CSS nào trên :root hoặc container riêng để tùy chỉnh bảng màu và tỉ lệ pixel.",
     aiTitle: "Registry JSON & Hướng dẫn AI",
     aiDesc:
-      "Toàn bộ 18 mục registry (3 nền tảng, 11 base component, 4 signature block) được xuất tĩnh kèm chỉ mục cho AI.",
+      "Toàn bộ 31 mục registry (3 nền tảng, 20 base component, 8 signature block) được xuất tĩnh kèm chỉ mục cho AI.",
     diacriticsTitle: "Kiểm tra dấu tiếng Việt",
     diacriticsSample:
       "Tiếng Việt sắc nét trên cả 5 thời đại: Ă, Â, Đ, Ê, Ô, Ơ, Ư · “Chào mừng người chơi đến với Nibble UI!”",
@@ -649,10 +691,10 @@ const VI: Messages = {
   catalog: {
     componentsTitle: "Base Components",
     componentsSubtitle:
-      "11 component React 19 nền tảng, hỗ trợ bàn phím và truy cập chuẩn, xây trên Base UI & token Nibble.",
+      "20 component React 19 nền tảng, hỗ trợ bàn phím và truy cập chuẩn, xây trên Base UI & token Nibble.",
     blocksTitle: "Signature Blocks",
     blocksSubtitle:
-      "4 block retro tương tác đặc trưng cho game, công cụ lập trình viên, dashboard và ứng dụng hoài cổ.",
+      "8 block retro tương tác đặc trưng cho game, trình phát nhạc, công cụ lập trình viên, dashboard và ứng dụng hoài cổ.",
     filterPlaceholder: "Lọc theo tên hoặc mô tả...",
     baseTag: "BASE UI",
     blockTag: "BLOCK",
@@ -664,7 +706,7 @@ const VI: Messages = {
     propsTitle: "Bảng Props",
     tokensTitle: "CSS Tokens liên quan",
     notFoundTitle: "Không tìm thấy component",
-    notFoundDesc: "Component hoặc block bạn yêu cầu không có trong Phase 1.",
+    notFoundDesc: "Component hoặc block bạn yêu cầu không có trong danh mục.",
     viewCatalog: "Xem danh sách Components",
   },
   icons: {

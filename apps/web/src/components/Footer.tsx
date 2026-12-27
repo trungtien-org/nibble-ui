@@ -1,6 +1,6 @@
 import { GithubIcon, HeartIcon } from "nibble-ui";
 import { useI18n } from "../i18n";
-import { Link } from "../lib/router";
+import { Link, assetUrl } from "../lib/router";
 import { BrandMark } from "./BrandMark";
 
 export function Footer() {
@@ -52,10 +52,10 @@ export function Footer() {
             {t.footer.resources}
           </div>
           <div className="flex flex-col gap-1.5 text-[var(--nb-muted)]">
-            <a href="/r/registry.json" target="_blank" rel="noreferrer" className="hover:text-[var(--nb-fg)]">
+            <a href={assetUrl("/r/registry.json")} target="_blank" rel="noreferrer" className="hover:text-[var(--nb-fg)]">
               {t.footer.registryJson} (/r/registry.json)
             </a>
-            <a href="/llms.txt" target="_blank" rel="noreferrer" className="hover:text-[var(--nb-fg)]">
+            <a href={assetUrl("/llms.txt")} target="_blank" rel="noreferrer" className="hover:text-[var(--nb-fg)]">
               {t.footer.llmsTxt} (/llms.txt)
             </a>
             <a

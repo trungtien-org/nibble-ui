@@ -41,7 +41,12 @@ export function DocsLayout({ children }: { children: React.ReactNode }) {
             to={`/docs/components/${item.name}`}
             active={pathname === `/docs/components/${item.name}`}
           >
-            {item.title}
+            <span className="truncate">{item.title}</span>
+            {item.isNew ? (
+              <Badge variant="accent" className="shrink-0 px-1 py-0 text-[9px]">
+                NEW
+              </Badge>
+            ) : null}
           </SidebarLink>
         ))}
       </div>
@@ -61,10 +66,12 @@ export function DocsLayout({ children }: { children: React.ReactNode }) {
             to={`/docs/components/${item.name}`}
             active={pathname === `/docs/components/${item.name}`}
           >
-            <span>{item.title}</span>
-            <Badge variant="accent" className="px-1 py-0 text-[9px]">
-              NEW
-            </Badge>
+            <span className="truncate">{item.title}</span>
+            {item.isNew ? (
+              <Badge variant="accent" className="shrink-0 px-1 py-0 text-[9px]">
+                NEW
+              </Badge>
+            ) : null}
           </SidebarLink>
         ))}
       </div>

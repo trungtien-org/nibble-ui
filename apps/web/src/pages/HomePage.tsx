@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  ArcadeDock,
   Badge,
   BoltIcon,
   Button,
@@ -11,8 +12,11 @@ import {
   CheckIcon,
   ChevronRightIcon,
   CoinIcon,
+  CrtOverlay,
+  InventoryGrid,
   Kbd,
   NibbleProvider,
+  PixelPlayer,
   PixelWindow,
   Progress,
   RetroTerminal,
@@ -24,13 +28,17 @@ import {
   SwordIcon,
   TerminalIcon,
   TrophyIcon,
+  type CrtIntensity,
+  type CrtPhosphor,
+  type InventoryItem,
   useNibble,
 } from "nibble-ui";
 import { HeroPortraitSvg, WizardPortraitSvg } from "../components/BrandMark";
 import { InstallTabs } from "../components/InstallTabs";
+import { createSampleDockItems, createSampleInventory } from "../components/Phase2Demos";
 import { THEME_ERAS, pickText } from "../data/themes";
 import { useI18n } from "../i18n";
-import { Link } from "../lib/router";
+import { Link, assetUrl } from "../lib/router";
 
 interface RpgNode {
   speaker: { en: string; vi: string };
@@ -84,8 +92,8 @@ const RPG_SCRIPT: Record<string, RpgNode> = {
     speaker: { en: "ARCHIVE MAGE", vi: "PHÁP SƯ LƯU TRỮ" },
     portrait: "wizard",
     text: {
-      en: "All 18 items compile into /r/*.json and /llms.txt automatically — ready for CLI copy-paste or AI coding agents!",
-      vi: "Toàn bộ 18 mục tự động xuất ra /r/*.json và /llms.txt — sẵn sàng cài qua CLI hoặc nạp thẳng cho trợ lý AI!",
+      en: "All 31 items compile into /r/*.json and /llms.txt automatically — ready for CLI copy-paste or AI coding agents!",
+      vi: "Toàn bộ 31 mục tự động xuất ra /r/*.json và /llms.txt — sẵn sàng cài qua CLI hoặc nạp thẳng cho trợ lý AI!",
     },
     choices: [
       {
@@ -149,13 +157,34 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
   const [termPresetLines, setTermPresetLines] = React.useState<
     Array<{ id: string; type: "input" | "output" | "error" | "system"; text: string }>
   >([
-    { id: "b1", type: "system", text: "Nibble OS v0.1.0 — Connected." },
+    { id: "b1", type: "system", text: "Nibble OS v0.2.0 — Connected." },
     {
       id: "b2",
       type: "system",
       text: "Type 'help', 'about', 'theme rpg', or 'theme win98'.",
     },
   ]);
+
+  // Bento Phase 2: InventoryGrid, ArcadeDock, CrtOverlay
+  const isVi = locale === "vi";
+  const [bentoInventory, setBentoInventory] = React.useState<InventoryItem[]>(() =>
+    createSampleInventory(isVi),
+  );
+  React.useEffect(() => {
+    setBentoInventory((prev) => {
+      const equippedMap = new Map(prev.map((i) => [i.id, i.equipped]));
+      return createSampleInventory(isVi).map((item) => ({
+        ...item,
+        equipped: equippedMap.get(item.id) ?? item.equipped,
+      }));
+    });
+  }, [isVi]);
+
+  const [bentoDockActive, setBentoDockActive] = React.useState("quests");
+  const [bentoCrtEnabled, setBentoCrtEnabled] = React.useState(true);
+  const [bentoCrtIntensity, setBentoCrtIntensity] = React.useState<CrtIntensity>("medium");
+  const [bentoCrtPhosphor, setBentoCrtPhosphor] = React.useState<CrtPhosphor>("green");
+  const [bentoCrtClicks, setBentoCrtClicks] = React.useState(0);
 
   const currentRpg = RPG_SCRIPT[rpgNodeId] ?? RPG_SCRIPT.start!;
 
@@ -346,8 +375,8 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
         </div>
       </section>
 
-      {/* BENTO SHOWCASE — 4 SIGNATURE BLOCKS */}
-      <section className="space-y-6">
+      {/* BENTO SHOWCASE — ALL 8 SIGNATURE BLOCKS */}
+      <section id="bento-showcase" className="space-y-8">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div className="space-y-2">
             <Badge variant="accent">{t.home.bentoBadge}</Badge>
@@ -358,15 +387,35 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
               {t.home.bentoSubtitle}
             </p>
           </div>
-          <Link to="/docs/blocks" className="shrink-0 no-underline">
-            <Button variant="outline" size="sm">
-              {t.common.viewAll}
-              <ChevronRightIcon size={14} />
-            </Button>
-          </Link>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <a href="#bento-classic" className="no-underline">
+              <Button variant="outline" size="sm">
+                {t.home.bentoGroupClassic}
+              </Button>
+            </a>
+            <a href="#bento-arcade" className="no-underline">
+              <Button variant="outline" size="sm">
+                {t.home.bentoGroupArcade}
+              </Button>
+            </a>
+            <Link to="/docs/blocks" className="no-underline">
+              <Button size="sm">
+                {t.common.viewAll}
+                <ChevronRightIcon size={14} />
+              </Button>
+            </Link>
+          </div>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-2">
+        {/* Group 1: Classic HUD & OS (4 Blocks) */}
+        <div id="bento-classic" className="space-y-4 scroll-mt-24">
+          <div className="flex items-center gap-2 border-b-2 border-[var(--nb-border)]/30 pb-2">
+            <Badge variant="outline">01–04</Badge>
+            <h3 className="nb-font-display text-lg font-bold tracking-wide uppercase">
+              {t.home.bentoGroupClassic}
+            </h3>
+          </div>
+          <div className="grid gap-6 lg:grid-cols-2">
           {/* 1. RpgDialog */}
           <Card variant="elevated" className="justify-between">
             <CardHeader>
@@ -528,6 +577,170 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
               </div>
             </CardContent>
           </Card>
+          </div>
+        </div>
+
+        {/* Group 2: Arcade & Audio (4 Phase 2 Blocks) */}
+        <div id="bento-arcade" className="space-y-4 scroll-mt-24">
+          <div className="flex items-center gap-2 border-b-2 border-[var(--nb-border)]/30 pb-2">
+            <Badge variant="accent">05–08 · NEW</Badge>
+            <h3 className="nb-font-display text-lg font-bold tracking-wide uppercase">
+              {t.home.bentoGroupArcade}
+            </h3>
+          </div>
+          <div className="grid gap-6 lg:grid-cols-2">
+            {/* 5. PixelPlayer */}
+            <Card variant="elevated" className="justify-between">
+              <CardHeader>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <CardTitle>{t.home.playerTitle}</CardTitle>
+                  <Link to="/docs/components/pixel-player" className="no-underline">
+                    <Button variant="ghost" size="sm">
+                      {t.common.openDemo} →
+                    </Button>
+                  </Link>
+                </div>
+                <CardDescription>{t.home.playerHint}</CardDescription>
+              </CardHeader>
+              <CardContent className="flex justify-center pt-0 pb-5">
+                <PixelPlayer className="max-w-full" />
+              </CardContent>
+            </Card>
+
+            {/* 6. InventoryGrid */}
+            <Card variant="elevated" className="justify-between">
+              <CardHeader>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <CardTitle>{t.home.inventoryTitle}</CardTitle>
+                  <Link to="/docs/components/inventory-grid" className="no-underline">
+                    <Button variant="ghost" size="sm">
+                      {t.common.openDemo} →
+                    </Button>
+                  </Link>
+                </div>
+                <CardDescription>{t.home.inventoryHint}</CardDescription>
+              </CardHeader>
+              <CardContent className="pt-0 pb-5">
+                <InventoryGrid
+                  title={isVi ? "TÚI ĐỒ HIỆP SĨ" : "HERO INVENTORY"}
+                  items={bentoInventory}
+                  columns={4}
+                  totalSlots={8}
+                  onEquip={(item) =>
+                    setBentoInventory((prev) =>
+                      prev.map((entry) =>
+                        entry.id === item.id
+                          ? { ...entry, equipped: !entry.equipped }
+                          : entry,
+                      ),
+                    )
+                  }
+                />
+              </CardContent>
+            </Card>
+
+            {/* 7. ArcadeDock */}
+            <Card variant="elevated" className="justify-between">
+              <CardHeader>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <CardTitle>{t.home.dockTitle}</CardTitle>
+                  <Link to="/docs/components/arcade-dock" className="no-underline">
+                    <Button variant="ghost" size="sm">
+                      {t.common.openDemo} →
+                    </Button>
+                  </Link>
+                </div>
+                <CardDescription>{t.home.dockHint}</CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-col items-center justify-center gap-4 pt-6 pb-6">
+                <div className="max-w-full overflow-x-auto px-2 pt-8 pb-2">
+                  <ArcadeDock
+                    items={createSampleDockItems(isVi)}
+                    activeId={bentoDockActive}
+                    onSelect={(item) => setBentoDockActive(item.id)}
+                  />
+                </div>
+                <div className="flex items-center gap-2 text-xs text-[var(--nb-muted)]">
+                  <span>{t.home.dockActiveLabel}</span>
+                  <Badge variant="accent">{bentoDockActive.toUpperCase()}</Badge>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* 8. CrtOverlay */}
+            <Card variant="elevated" className="justify-between">
+              <CardHeader>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <CardTitle>{t.home.crtTitle}</CardTitle>
+                  <Link to="/docs/components/crt-overlay" className="no-underline">
+                    <Button variant="ghost" size="sm">
+                      {t.common.openDemo} →
+                    </Button>
+                  </Link>
+                </div>
+                <CardDescription>{t.home.crtHint}</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3 pt-0 pb-5">
+                <div className="nb-frame relative overflow-hidden bg-[var(--nb-bg)] p-5">
+                  <div className="relative z-10 space-y-2.5 text-center">
+                    <Badge variant="outline">{t.home.crtSampleTitle}</Badge>
+                    <p className="mx-auto max-w-sm text-xs leading-relaxed text-[var(--nb-muted)]">
+                      {t.home.crtSampleDesc}
+                    </p>
+                    <Button size="sm" onClick={() => setBentoCrtClicks((c) => c + 1)}>
+                      {t.home.crtClicksLabel} {bentoCrtClicks}
+                    </Button>
+                  </div>
+                  <CrtOverlay
+                    enabled={bentoCrtEnabled}
+                    intensity={bentoCrtIntensity}
+                    phosphor={bentoCrtPhosphor}
+                    scope="container"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <Switch
+                    size="sm"
+                    label="CRT"
+                    checked={bentoCrtEnabled}
+                    onCheckedChange={setBentoCrtEnabled}
+                  />
+                  <div className="flex flex-wrap gap-1">
+                    {(["subtle", "medium", "heavy"] as const).map((lvl) => (
+                      <button
+                        key={lvl}
+                        type="button"
+                        onClick={() => setBentoCrtIntensity(lvl)}
+                        className={`nb-surface nb-interactive cursor-pointer px-2 py-0.5 text-[10px] font-bold uppercase ${
+                          bentoCrtIntensity === lvl
+                            ? "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!"
+                            : ""
+                        }`}
+                      >
+                        {lvl}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {(["none", "green", "amber", "cyan"] as const).map((p) => (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => setBentoCrtPhosphor(p)}
+                        className={`nb-surface nb-interactive cursor-pointer px-2 py-0.5 text-[10px] font-bold uppercase ${
+                          bentoCrtPhosphor === p
+                            ? "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!"
+                            : ""
+                        }`}
+                      >
+                        {p}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </section>
 
@@ -645,7 +858,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
             </CardHeader>
             <CardContent className="pt-0 pb-5">
               <a
-                href="/r/registry.json"
+                href={assetUrl("/r/registry.json")}
                 target="_blank"
                 rel="noreferrer"
                 className="nb-surface nb-interactive inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-[var(--nb-fg)] no-underline"
@@ -666,7 +879,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
             </CardHeader>
             <CardContent className="pt-0 pb-5">
               <a
-                href="/llms.txt"
+                href={assetUrl("/llms.txt")}
                 target="_blank"
                 rel="noreferrer"
                 className="nb-surface nb-interactive inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-[var(--nb-fg)] no-underline"

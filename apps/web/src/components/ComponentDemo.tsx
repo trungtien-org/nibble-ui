@@ -44,6 +44,7 @@ import { THEME_ERAS } from "../data/themes";
 import { useI18n } from "../i18n";
 import { HeroPortraitSvg } from "./BrandMark";
 import { CodeBlock } from "./CodeBlock";
+import { usePhase2Demo } from "./Phase2Demos";
 
 export interface DemoRenderResult {
   stage: React.ReactNode;
@@ -226,6 +227,7 @@ function ControlSelect({
 function useComponentDemo(name: string): DemoRenderResult {
   const { locale } = useI18n();
   const isVi = locale === "vi";
+  const phase2Demo = usePhase2Demo(name);
 
   // Shared interactive states
   const [btnVariant, setBtnVariant] = React.useState<
@@ -279,6 +281,10 @@ function useComponentDemo(name: string): DemoRenderResult {
   const [termCrt, setTermCrt] = React.useState(true);
   const [termCopyable, setTermCopyable] = React.useState(true);
   const [termInteractive, setTermInteractive] = React.useState(true);
+
+  if (phase2Demo) {
+    return phase2Demo;
+  }
 
   switch (name) {
     case "button":
