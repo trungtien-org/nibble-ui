@@ -174,19 +174,31 @@ describe("PixelScene", () => {
 });
 
 describe("PixelCharacter", () => {
-  it("renders all 6 characters with crisp 16x16 SVG sprites", () => {
+  it("renders all 6 characters with crisp 32x32 default SVG sprites and 16x16 8bit mode", () => {
     for (const character of ALL_CHARACTERS) {
       const { container, unmount } = render(
         <PixelCharacter character={character} accentColor="#ff00aa" size={64} />,
       );
       const root = container.firstElementChild as HTMLElement;
       expect(root).toHaveAttribute("data-character", character);
-      const svg = root.querySelector('svg[viewBox="0 0 16 16"]');
+      expect(root).toHaveAttribute("data-bit-depth", "32bit");
+      const svg = root.querySelector('svg[viewBox="0 0 32 32"]');
       expect(svg).not.toBeNull();
       expect(svg?.getAttribute("shape-rendering")).toBe("crispEdges");
-      expect(svg?.querySelectorAll("rect").length).toBeGreaterThan(30);
-      expect(svg?.querySelector('rect[fill="#ff00aa"]')).not.toBeNull();
+      expect(svg?.querySelectorAll("path").length).toBeGreaterThanOrEqual(6);
+      expect(svg?.querySelector('path[fill="#ff00aa"]')).not.toBeNull();
       unmount();
+
+      const legacy = render(
+        <PixelCharacter character={character} bitDepth="8bit" accentColor="#ff00aa" size={64} />,
+      );
+      const legacyRoot = legacy.container.firstElementChild as HTMLElement;
+      expect(legacyRoot).toHaveAttribute("data-bit-depth", "8bit");
+      const legacySvg = legacyRoot.querySelector('svg[viewBox="0 0 16 16"]');
+      expect(legacySvg).not.toBeNull();
+      expect(legacySvg?.getAttribute("shape-rendering")).toBe("crispEdges");
+      expect(legacySvg?.querySelector('path[fill="#ff00aa"]')).not.toBeNull();
+      legacy.unmount();
     }
   });
 

@@ -278,10 +278,8 @@ describe("PixelFlora", () => {
       const svg = container.querySelector("svg");
       expect(svg, `${name} svg`).not.toBeNull();
       expect(svg).toHaveAttribute("shape-rendering", "crispEdges");
-      expect(svg).toHaveAttribute(
-        "viewBox",
-        `0 0 ${meta.gridSize} ${meta.gridSize}`,
-      );
+      expect(svg).toHaveAttribute("data-bit-depth", "32bit");
+      expect(svg).toHaveAttribute("viewBox", "0 0 32 32");
       expect(svg).toHaveAttribute("width", "48");
       expect(svg).toHaveAttribute("height", "48");
       expect(svg?.getAttribute("class")).toContain(
@@ -292,6 +290,17 @@ describe("PixelFlora", () => {
       expect(paths.length, `${name} should be multicolor`).toBeGreaterThanOrEqual(
         3,
       );
+
+      const legacy = render(
+        <PixelFlora name={name} bitDepth="8bit" size={48} animated />,
+      );
+      const legacySvg = legacy.container.querySelector("svg");
+      expect(legacySvg).toHaveAttribute("data-bit-depth", "8bit");
+      expect(legacySvg).toHaveAttribute(
+        "viewBox",
+        `0 0 ${meta.gridSize} ${meta.gridSize}`,
+      );
+      legacy.unmount();
     }
 
     const { container } = render(<PixelFlora name="tulip" animated={false} />);
