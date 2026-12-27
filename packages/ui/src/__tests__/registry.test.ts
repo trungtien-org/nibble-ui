@@ -180,5 +180,120 @@ describe("nibble-ui CLI commands", () => {
     const skillPath = path.join(projectDir, ".agents/skills/nibble-ui/SKILL.md");
     expect(fs.existsSync(skillPath)).toBe(true);
     expect(fs.readFileSync(skillPath, "utf8")).toContain("Nibble UI");
+
+    // add --dry-run writes nothing to disk
+    const dryProjectDir = makeTempDir("nibble-dry-");
+    const dryOut = runCli(
+      "add",
+      "pixel-window",
+      "--cwd",
+      dryProjectDir,
+      "--registry",
+      fixtureRegistry,
+      "--dry-run",
+    );
+    expect(dryOut).toContain("[dry-run] Would add");
+    expect(dryOut).toContain("src/styles/tokens.css");
+    expect(dryOut).toContain("src/components/nibble-ui/blocks/pixel-window.tsx");
+    expect(dryOut).toContain("clsx, tailwind-merge");
+    expect(fs.readdirSync(dryProjectDir)).toHaveLength(0);
+  });
+});
+
+describe("generated registry import consistency", () => {
+  it("resolves every relative import and declares every npm dependency transitively", () => {
+    const regDir = path.join(REPO_ROOT, "apps/web/public/r");
+    const indexPath = path.join(regDir, "registry.json");
+    expect(fs.existsSync(indexPath)).toBe(true);
+
+    interface RegFile {
+      path: string;
+      target?: string;
+      content: string;
+    }
+    interface RegItem {
+      name: string;
+      dependencies?: string[];
+      registryDependencies?: string[];
+      files?: RegFile[];
+    }
+
+    const index = JSON.parse(fs.readFileSync(indexPath, "utf8")) as {
+      homepage: string;
+      items: Array<{ name: string }>;
+    };
+    expect(index.homepage).toBe("https://trungtien-org.github.io/nibble-ui");
+
+    const allItems = new Map<string, RegItem>();
+    for (const meta of index.items) {
+      const payload = JSON.parse(
+        fs.readFileSync(path.join(regDir, `${meta.name}.json`), "utf8"),
+      ) as RegItem;
+      allItems.set(meta.name, payload);
+    }
+
+    const collect = (name: string) => {
+      const files = new Map<string, string>();
+      const deps = new Set<string>();
+      const seen = new Set<string>();
+
+      const visit = (itemName: string) => {
+        if (seen.has(itemName)) return;
+        seen.add(itemName);
+        const item = allItems.get(itemName);
+        if (!item) throw new Error(`Missing registryDependency: ${itemName}`);
+        for (const dep of item.dependencies ?? []) deps.add(dep);
+        for (const rd of item.registryDependencies ?? []) visit(rd);
+        for (const file of item.files ?? []) {
+          const target = (file.target ?? path.posix.join("src/components", file.path)).replace(
+            /\\/g,
+            "/",
+          );
+          files.set(target, file.content);
+        }
+      };
+
+      visit(name);
+      return { files, deps };
+    };
+
+    const issues: string[] = [];
+    for (const [name] of allItems) {
+      const { files, deps } = collect(name);
+      for (const [target, content] of files) {
+        if (!/\.(ts|tsx)$/.test(target)) continue;
+
+        const relRe = /(?:from|import)\s+["'](\.[^"']+)["']/g;
+        let match: RegExpExecArray | null;
+        while ((match = relRe.exec(content)) !== null) {
+          const spec = match[1];
+          const base = path.posix.normalize(path.posix.join(path.posix.dirname(target), spec));
+          const candidates = [
+            base,
+            `${base}.ts`,
+            `${base}.tsx`,
+            `${base}/index.ts`,
+            `${base}/index.tsx`,
+          ];
+          if (!candidates.some((c) => files.has(c))) {
+            issues.push(`[${name}] ${target} -> unresolved import "${spec}"`);
+          }
+        }
+
+        const pkgRe = /(?:from|import)\s+["']([^."'/][^"']*)["']/g;
+        while ((match = pkgRe.exec(content)) !== null) {
+          const spec = match[1];
+          const pkg = spec.startsWith("@")
+            ? spec.split("/").slice(0, 2).join("/")
+            : spec.split("/")[0];
+          if (pkg === "react" || pkg === "react-dom") continue;
+          if (!deps.has(pkg)) {
+            issues.push(`[${name}] ${target} -> undeclared npm dep "${pkg}"`);
+          }
+        }
+      }
+    }
+
+    expect(issues).toEqual([]);
   });
 });

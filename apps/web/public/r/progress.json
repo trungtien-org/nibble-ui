@@ -9,7 +9,8 @@
     "tailwind-merge"
   ],
   "registryDependencies": [
-    "nibble-styles"
+    "nibble-styles",
+    "nibble-provider"
   ],
   "files": [
     {

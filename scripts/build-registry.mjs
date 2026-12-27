@@ -21,7 +21,10 @@ const REGISTRY_DIR = path.join(PUBLIC_DIR, "r");
 const ITEM_SCHEMA = "https://ui.shadcn.com/schema/registry-item.json";
 const REGISTRY_SCHEMA = "https://ui.shadcn.com/schema/registry.json";
 
-const DEFAULT_BASE_URL = process.env.NIBBLE_REGISTRY_BASE_URL || "https://nibble-ui.dev";
+const DEFAULT_BASE_URL = (
+  process.env.NIBBLE_REGISTRY_BASE_URL ||
+  "https://trungtien-org.github.io/nibble-ui"
+).replace(/\/+$/, "");
 
 /**
  * Parses @registry pragma key="value" attributes from a source file's JSDoc block.
@@ -142,6 +145,26 @@ function collectBaseItems() {
   ];
 }
 
+function inferRegistryDeps(content, declared) {
+  const deps = new Set(declared);
+  const importRe = /(?:from|import)\s+["'](\.[^"']+)["']/g;
+  let match;
+  while ((match = importRe.exec(content)) !== null) {
+    const spec = match[1];
+    if (spec.startsWith("../lib/") || spec.startsWith("../provider/")) {
+      deps.add("nibble-provider");
+    } else if (spec.startsWith("../icons")) {
+      deps.add("pixel-icons");
+    } else if (spec.startsWith("../components/")) {
+      const target = spec.slice("../components/".length).split("/")[0];
+      if (target && target !== "index") {
+        deps.add(target.replace(/\.(ts|tsx)$/, ""));
+      }
+    }
+  }
+  return Array.from(deps);
+}
+
 function scanDirectoryItems(subdir, defaultType) {
   const dir = path.join(UI_SRC, subdir);
   if (!fs.existsSync(dir)) return [];
@@ -168,6 +191,10 @@ function scanDirectoryItems(subdir, defaultType) {
     }
 
     const type = toRegistryType(pragma.type || defaultType);
+    const registryDependencies = inferRegistryDeps(
+      content,
+      splitCsv(pragma.registryDependencies),
+    );
     items.push({
       $schema: ITEM_SCHEMA,
       name: pragma.name,
@@ -175,7 +202,7 @@ function scanDirectoryItems(subdir, defaultType) {
       title: pragma.title || pragma.name,
       description: pragma.description || "",
       dependencies: splitCsv(pragma.dependencies),
-      registryDependencies: splitCsv(pragma.registryDependencies),
+      registryDependencies,
       files: [
         {
           path: `nibble-ui/${subdir}/${file}`,

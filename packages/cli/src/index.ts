@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const DEFAULT_REGISTRY_URL = "https://nibble-ui.dev/r";
+const DEFAULT_REGISTRY_URL = "https://trungtien-org.github.io/nibble-ui/r";
 const COMPONENTS_CONFIG_FILE = "components.json";
 const BASE_ITEM_NAMES = new Set([
   "nibble-styles",
@@ -37,6 +37,7 @@ interface ParsedArgs {
   cwd: string;
   yes: boolean;
   overwrite: boolean;
+  dryRun: boolean;
   out?: string;
   install: boolean;
   format: "skill" | "llms";
@@ -80,10 +81,14 @@ interface ComponentsConfig {
 
 function parseArgs(argv: string[]): ParsedArgs {
   const positionals: string[] = [];
-  let registry = process.env.NIBBLE_REGISTRY_URL || undefined;
+  const envBase = process.env.NIBBLE_REGISTRY_BASE_URL?.replace(/\/+$/, "");
+  let registry =
+    process.env.NIBBLE_REGISTRY_URL ||
+    (envBase ? `${envBase}/r` : undefined);
   let cwd = process.cwd();
   let yes = false;
   let overwrite = false;
+  let dryRun = false;
   let out: string | undefined;
   let install = false;
   let format: "skill" | "llms" = "skill";
@@ -103,6 +108,8 @@ function parseArgs(argv: string[]): ParsedArgs {
       yes = true;
     } else if (arg === "--overwrite" || arg === "-o") {
       overwrite = true;
+    } else if (arg === "--dry-run") {
+      dryRun = true;
     } else if (arg === "--install") {
       install = true;
     } else if (arg === "--help" || arg === "-h") {
@@ -113,6 +120,7 @@ function parseArgs(argv: string[]): ParsedArgs {
         cwd,
         yes,
         overwrite,
+        dryRun,
         out,
         install,
         format,
@@ -125,6 +133,7 @@ function parseArgs(argv: string[]): ParsedArgs {
         cwd,
         yes,
         overwrite,
+        dryRun,
         out,
         install,
         format,
@@ -137,7 +146,18 @@ function parseArgs(argv: string[]): ParsedArgs {
   }
 
   const command = positionals.shift() || "help";
-  return { command, positionals, registry, cwd, yes, overwrite, out, install, format };
+  return {
+    command,
+    positionals,
+    registry,
+    cwd,
+    yes,
+    overwrite,
+    dryRun,
+    out,
+    install,
+    format,
+  };
 }
 
 function isRemoteRegistry(registry: string): boolean {
@@ -279,7 +299,7 @@ function printHelp(): void {
 
 Usage:
   nibble-ui init [--cwd <dir>] [--registry <url|path>] [-y] [-o]
-  nibble-ui add <name...> [--cwd <dir>] [--registry <url|path>] [-y] [-o]
+  nibble-ui add <name...> [--cwd <dir>] [--registry <url|path>] [--dry-run] [-y] [-o]
   nibble-ui list [--cwd <dir>] [--registry <url|path>]
   nibble-ui skill [--install | --out <file>] [--format skill|llms] [--cwd <dir>] [--registry <url|path>] [-o]
   nibble-ui --version | --help
@@ -295,6 +315,7 @@ Flags:
   --cwd <dir>                Target project directory (default: current directory)
   -y, --yes                  Accept defaults non-interactively
   -o, --overwrite            Overwrite existing files
+  --dry-run                  Preview files and dependencies for add without writing to disk
   --out <file>               Output file path for skill command
   --install                  Install SKILL.md to .agents/skills/nibble-ui/SKILL.md
   --format <skill|llms>      Output format for skill command (default: skill)
@@ -415,7 +436,7 @@ async function handleList(args: ParsedArgs): Promise<void> {
 
 async function handleAdd(args: ParsedArgs): Promise<void> {
   if (args.positionals.length === 0) {
-    console.error("Usage: nibble-ui add <name...> [--registry <url|path>] [-y] [-o]");
+    console.error("Usage: nibble-ui add <name...> [--registry <url|path>] [--dry-run] [-y] [-o]");
     process.exitCode = 1;
     return;
   }
@@ -446,9 +467,17 @@ async function handleAdd(args: ParsedArgs): Promise<void> {
 
       if (exists && !args.overwrite) {
         console.log(
-          `[nibble-ui] Skipped existing ${targetRel} (use --overwrite / -o to replace)`,
+          `[nibble-ui] ${args.dryRun ? "[dry-run] Would skip existing" : "Skipped existing"} ${targetRel} (use --overwrite / -o to replace)`,
         );
         skippedCount += 1;
+        continue;
+      }
+
+      if (args.dryRun) {
+        console.log(
+          `[nibble-ui] [dry-run] Would ${exists ? "update" : "add"} ${targetRel}`,
+        );
+        writtenCount += 1;
         continue;
       }
 
@@ -468,7 +497,9 @@ async function handleAdd(args: ParsedArgs): Promise<void> {
   }
 
   console.log(
-    `[nibble-ui] Done (${writtenCount} written, ${skippedCount} skipped, ${visited.size} items resolved).`,
+    args.dryRun
+      ? `[nibble-ui] Dry run complete (${writtenCount} would be written, ${skippedCount} would be skipped, ${visited.size} items resolved).`
+      : `[nibble-ui] Done (${writtenCount} written, ${skippedCount} skipped, ${visited.size} items resolved).`,
   );
 
   if (requiredDeps.size > 0) {

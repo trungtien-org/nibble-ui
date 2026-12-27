@@ -2,12 +2,38 @@
   "name": "@nibble-ui/cli",
   "version": "0.1.0",
   "description": "CLI for scaffolding and installing Nibble UI components and registry items",
+  "license": "MIT",
+  "author": "trungtien-org",
+  "homepage": "https://trungtien-org.github.io/nibble-ui/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/trungtien-org/nibble-ui.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/trungtien-org/nibble-ui/issues"
+  },
+  "keywords": [
+    "nibble-ui",
+    "cli",
+    "shadcn",
+    "registry",
+    "pixel",
+    "retro",
+    "react",
+    "tailwindcss"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "bin": {
     "nibble-ui": "./dist/index.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsup",

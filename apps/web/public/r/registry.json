@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "nibble-ui",
-  "homepage": "https://nibble-ui.dev",
+  "homepage": "https://trungtien-org.github.io/nibble-ui",
   "items": [
     {
       "name": "nibble-styles",
@@ -109,7 +109,8 @@
       ],
       "registryDependencies": [
         "nibble-styles",
-        "pixel-icons"
+        "pixel-icons",
+        "nibble-provider"
       ],
       "files": [
         {
@@ -129,7 +130,8 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles"
+        "nibble-styles",
+        "nibble-provider"
       ],
       "files": [
         {
@@ -149,7 +151,8 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles"
+        "nibble-styles",
+        "nibble-provider"
       ],
       "files": [
         {
@@ -189,7 +192,8 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles"
+        "nibble-styles",
+        "nibble-provider"
       ],
       "files": [
         {
@@ -231,7 +235,8 @@
       ],
       "registryDependencies": [
         "nibble-styles",
-        "pixel-icons"
+        "pixel-icons",
+        "nibble-provider"
       ],
       "files": [
         {
@@ -252,7 +257,8 @@
       ],
       "registryDependencies": [
         "nibble-styles",
-        "pixel-icons"
+        "pixel-icons",
+        "nibble-provider"
       ],
       "files": [
         {
@@ -272,7 +278,8 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles"
+        "nibble-styles",
+        "nibble-provider"
       ],
       "files": [
         {
@@ -292,7 +299,8 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles"
+        "nibble-styles",
+        "nibble-provider"
       ],
       "files": [
         {
@@ -311,7 +319,8 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles"
+        "nibble-styles",
+        "nibble-provider"
       ],
       "files": [
         {
@@ -332,7 +341,8 @@
       ],
       "registryDependencies": [
         "nibble-styles",
-        "pixel-icons"
+        "pixel-icons",
+        "nibble-provider"
       ],
       "files": [
         {
@@ -352,7 +362,8 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles"
+        "nibble-styles",
+        "nibble-provider"
       ],
       "files": [
         {
@@ -371,7 +382,8 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles"
+        "nibble-styles",
+        "nibble-provider"
       ],
       "files": [
         {
@@ -411,7 +423,8 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles"
+        "nibble-styles",
+        "nibble-provider"
       ],
       "files": [
         {
@@ -430,7 +443,8 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles"
+        "nibble-styles",
+        "nibble-provider"
       ],
       "files": [
         {
@@ -491,7 +505,8 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles"
+        "nibble-styles",
+        "nibble-provider"
       ],
       "files": [
         {
@@ -530,7 +545,8 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles"
+        "nibble-styles",
+        "nibble-provider"
       ],
       "files": [
         {

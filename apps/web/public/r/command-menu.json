@@ -11,7 +11,8 @@
   ],
   "registryDependencies": [
     "nibble-styles",
-    "pixel-icons"
+    "pixel-icons",
+    "nibble-provider"
   ],
   "files": [
     {
