@@ -284,3 +284,42 @@ export {
   type TemplateRpgPortfolioProps,
   type PortfolioDialogNodeId,
 } from "./template-rpg-portfolio";
+export {
+  PixelSpriteEditor,
+  SPRITE_EDITOR_PALETTES,
+  createStarterFrames,
+  floodFillPixels,
+  buildSpriteSvg,
+  buildPixelSpriteJsx,
+  buildAsepriteJson,
+  buildSpritePngDataUrl,
+  type PixelSpriteEditorProps,
+  type SpriteEditorGridSize,
+  type SpriteEditorTool,
+  type SpriteEditorPaletteId,
+  type SpriteEditorPalette,
+  type SpriteEditorLocale,
+  type SpriteStarterId,
+} from "./pixel-sprite-editor";
+export {
+  PixelSoundStudio,
+  SOUND_STUDIO_PRESETS,
+  playSynthParams,
+  buildSynthJsSnippet,
+  type PixelSoundStudioProps,
+  type SynthWaveform,
+  type SynthPresetId,
+  type SynthParams,
+  type SynthPreset,
+  type SoundStudioLocale,
+} from "./pixel-sound-studio";
+export {
+  PixelFocusTimer,
+  DEFAULT_FOCUS_DURATIONS,
+  formatTimerSeconds,
+  type PixelFocusTimerProps,
+  type FocusTimerMode,
+  type FocusTimerVisual,
+  type FocusTimerLocale,
+  type FocusTimerDurations,
+} from "./pixel-focus-timer";
