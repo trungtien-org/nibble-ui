@@ -239,7 +239,7 @@ describe("PixelIsometricWeather", () => {
 });
 
 describe("PixelPainting", () => {
-  it("switches across all 8 paintings (including cosmic & mythic additions) and bitDepth presets", () => {
+  it("switches across all 9 paintings (including twin-horizon-sea) and bitDepth presets", () => {
     const onSceneChange = vi.fn();
     const { container } = render(
       <NibbleProvider>
@@ -288,6 +288,11 @@ describe("PixelPainting", () => {
     expect(root).toHaveAttribute("data-scene", "hex-wave-orb");
     expect(screen.getByText("NO. 08")).toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole("button", { name: "Sun & Moon Sea" }));
+    expect(root).toHaveAttribute("data-scene", "twin-horizon-sea");
+    expect(onSceneChange).toHaveBeenCalledWith("twin-horizon-sea");
+    expect(screen.getByText("NO. 09")).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole("button", { name: "64bit" }));
     expect(root).toHaveAttribute("data-bit-depth", "64bit");
     expect(container.querySelector("canvas")).toHaveAttribute("width", "480");
@@ -307,6 +312,7 @@ describe("PixelPainting", () => {
     ["world-tree-star", "Cây Thế Giới"],
     ["sky-island", "Đảo Thiên Không"],
     ["eclipse-citadel", "Tháp Nhật Thực"],
+    ["twin-horizon-sea", "Biển Nhật Nguyệt"],
   ] as const)(
     "renders %s at 64bit (480x300) with rich non-empty pixel output and Vietnamese label",
     (scene, expectedTitleVi) => {
@@ -348,6 +354,52 @@ describe("PixelPainting", () => {
       }
     },
   );
+
+  it("renders twin-horizon-sea at 64bit with distinct warm sunset left and cool moonlit right hemispheres", () => {
+    const mockCtx = {
+      imageSmoothingEnabled: true,
+      createImageData: vi.fn((w: number, h: number) => ({
+        data: new Uint8ClampedArray(w * h * 4),
+      })),
+      putImageData: vi.fn(),
+    };
+    const origGetContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = vi.fn(
+      () => mockCtx,
+    ) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+
+    try {
+      const { container } = render(
+        <PixelPainting scene="twin-horizon-sea" bitDepth="64bit" locale="vi" animated={false} />,
+      );
+      expect(container.querySelector('[data-slot="pixel-painting"]')).toHaveAttribute(
+        "data-scene",
+        "twin-horizon-sea",
+      );
+      expect(screen.getByText("NO. 09")).toBeInTheDocument();
+      expect(screen.getByText("9/9 · Độ phân giải")).toBeInTheDocument();
+      expect(mockCtx.putImageData).toHaveBeenCalledTimes(1);
+      const { data } = mockCtx.putImageData.mock.calls[0][0] as { data: Uint8ClampedArray };
+      const w = 480;
+      const h = 300;
+      let leftWarm = 0;
+      let rightCool = 0;
+      for (let y = 0; y < h; y += 4) {
+        for (let x = 0; x < w * 0.4; x += 4) {
+          const p = (y * w + x) * 4;
+          if (data[p] > data[p + 2] + 35) leftWarm++;
+        }
+        for (let x = Math.floor(w * 0.6); x < w; x += 4) {
+          const p = (y * w + x) * 4;
+          if (data[p + 2] > data[p] + 20) rightCool++;
+        }
+      }
+      expect(leftWarm).toBeGreaterThan(200);
+      expect(rightCool).toBeGreaterThan(200);
+    } finally {
+      HTMLCanvasElement.prototype.getContext = origGetContext;
+    }
+  });
 
   it("respects prefers-reduced-motion by skipping the animation loop", () => {
     const rafSpy = vi.spyOn(window, "requestAnimationFrame");
