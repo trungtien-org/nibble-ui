@@ -21,6 +21,9 @@ export function DocsLayout({ children }: { children: React.ReactNode }) {
         <SidebarLink to="/docs/icons" active={pathname === "/docs/icons"}>
           {t.sidebar.pixelIcons}
         </SidebarLink>
+        <SidebarLink to="/world" active={pathname === "/world"}>
+          {t.sidebar.pixelWorld}
+        </SidebarLink>
         <SidebarLink to="/themes" active={pathname === "/themes"}>
           {t.sidebar.themeStudio}
         </SidebarLink>

@@ -1,8 +1,8 @@
 # Nibble UI
 
-Multi-era pixel component library for React 19 & Tailwind CSS v4 — one unified API that transforms across **5 iconic pixel eras** (`8bit`, `gameboy`, `rpg`, `win98`, `neo`) in both Light and Dark modes, with optional CRT scanlines, 8-bit Web Audio synthesis, **32 base components**, **14 signature blocks**, and **113 crisp 16×16 pixel SVG icons** across **9 categories** (**49 registry items**).
+Multi-era pixel component library for React 19 & Tailwind CSS v4 — one unified API that transforms across **5 iconic pixel eras** (`8bit`, `gameboy`, `rpg`, `win98`, `neo`) × **4 micro-pixel densities** (`micro` 1px, `crisp` 2px, `classic` 3px, `chunky` 4px) in both Light and Dark modes, with optional CRT scanlines, 8-bit Web Audio synthesis, **43 base components**, **27 signature blocks**, **113 crisp 16×16 pixel SVG icons** across **9 categories**, and **25 living flora/critter sprites** (**73 registry items**).
 
-Thư viện component pixel đa thời đại cho React 19 & Tailwind CSS v4 — một API duy nhất biến hình qua **5 phong cách pixel kinh điển** (`8bit`, `gameboy`, `rpg`, `win98`, `neo`) ở cả chế độ Sáng/Tối, hỗ trợ CRT scanlines, âm thanh Web Audio 8-bit, **32 base components**, **14 signature blocks**, và **113 pixel SVG icons (16×16)** chia làm **9 danh mục** (**49 registry items**) tối ưu typography tiếng Việt.
+Thư viện component pixel đa thời đại cho React 19 & Tailwind CSS v4 — một API duy nhất biến hình qua **5 phong cách pixel kinh điển** (`8bit`, `gameboy`, `rpg`, `win98`, `neo`) × **4 mật độ micro-pixel** (`micro` 1px, `crisp` 2px, `classic` 3px, `chunky` 4px) ở cả chế độ Sáng/Tối, hỗ trợ CRT scanlines, âm thanh Web Audio 8-bit, **43 base components**, **27 signature blocks**, **113 pixel SVG icons (16×16)** chia làm **9 danh mục**, và **25 sprite thiên nhiên/sinh vật sống động** (**73 registry items**) tối ưu typography tiếng Việt.
 
 - **Docs & Theme Studio:** https://trungtien-org.github.io/nibble-ui/
 - **Registry Index:** https://trungtien-org.github.io/nibble-ui/r/registry.json
@@ -22,6 +22,7 @@ Thư viện component pixel đa thời đại cho React 19 & Tailwind CSS v4 —
 Control themes, modes, CRT overlay, and sound via `<NibbleProvider>` (`target="root"` or scoped `target="self"`):
 - `data-nibble-theme`: `"8bit" | "gameboy" | "rpg" | "win98" | "neo"`
 - `data-nibble-mode`: `"light" | "dark"`
+- `data-nibble-density`: `"micro" | "crisp" | "classic" | "chunky"` (`1px / 2px / 3px / 4px`)
 - `data-nibble-crt`: `"true" | "false"`
 
 ## Installation / Cài đặt
@@ -114,26 +115,29 @@ Override registry URL or local folder with `--registry <url|path>`, `NIBBLE_REGI
 
 ### Option 3: shadcn CLI Registry JSON
 
-All **49 items** (3 foundation + 32 base components + 14 signature blocks) are published as shadcn-compatible JSON at `https://trungtien-org.github.io/nibble-ui/r/{name}.json`:
+All **73 items** (3 foundation + 43 base components + 27 signature blocks) are published as shadcn-compatible JSON at `https://trungtien-org.github.io/nibble-ui/r/{name}.json`:
 
 ```bash
 npx shadcn@latest add https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json
 npx shadcn@latest add https://trungtien-org.github.io/nibble-ui/r/data-flow.json
 ```
 
-## Components & Blocks Catalog (49 Registry Items)
+## Components & Blocks Catalog (73 Registry Items)
 
 ### Foundation (3 registry items)
-- `nibble-styles` — Core `--nb-*` tokens, primitive classes (`.nb-surface`, `.nb-frame`, `.nb-inset`, `.nb-interactive`, `.nb-titlebar`), CRT overlay, and all 5 themes
-- `nibble-provider` — `NibbleProvider`, `useNibble`, `usePixelSound`, `cn`, and SSR-safe 8-bit Web Audio synth (`playPixelSound`, `createChiptunePlayer`)
+- `nibble-styles` — Core `--nb-*` tokens, 4 micro-pixel densities (`micro`, `crisp`, `classic`, `chunky`), primitive classes (`.nb-surface`, `.nb-frame`, `.nb-inset`, `.nb-interactive`, `.nb-titlebar`), CRT overlay, and all 5 themes
+- `nibble-provider` — `NibbleProvider`, `useNibble`, `usePixelSound`, `cn`, pixel engine utilities (`BAYER_4X4`, `parsePixelGrid`), and SSR-safe 8-bit Web Audio synth (`playPixelSound`, `createChiptunePlayer`)
 - `pixel-icons` — **113** hand-crafted crisp-edge 16×16 SVG icons across **9 categories** (`PIXEL_ICON_CATEGORIES`, `PIXEL_ICON_META`)
 
-### 32 Base Components (`@base-ui/react` + CVA)
+### 43 Base Components (`@base-ui/react` + CVA)
 | Registry name | Export(s) | Description |
 |---|---|---|
 | `accordion` | `Accordion` | Collapsible pixel accordion with rotating `ChevronDownIcon` |
+| `action-button` | `ActionButton`, `HoldButton` | Async state action button + safety press-and-hold destructive button |
 | `alert` | `Alert` | Inline alert & full-width banner with 5 semantic variants and dismiss state |
 | `alert-dialog` | `AlertDialog` | Accessible confirmation modal with 4 semantic tones and 8-bit SFX |
+| `animated-number` | `AnimatedNumber`, `Countdown` | Tabular rolling number counter and countdown timer |
+| `announcement-bar` | `AnnouncementBar` | Dismissible announcement ribbon with CTA and countdown |
 | `avatar` | `Avatar` | Sharp square pixel avatar with fallback & status indicator |
 | `badge` | `Badge` | Semantic status badge across all 5 themes |
 | `breadcrumb` | `Breadcrumb` | Wrapping semantic breadcrumb trail with pixel chevron separators |
@@ -141,7 +145,10 @@ npx shadcn@latest add https://trungtien-org.github.io/nibble-ui/r/data-flow.json
 | `calendar` | `Calendar` | Single/range pixel calendar with ISO input, event dots & EN/VI locale |
 | `card` | `Card` | Default, elevated, and flat frame card container |
 | `checkbox` | `Checkbox` | Accessible checkbox with indeterminate state & toggle FX |
+| `code-block` | `CodeBlock`, `JsonInspector` | Collapsible code display with line highlights & interactive JSON tree |
+| `combobox` | `Combobox` | Searchable single/multi-select combobox with option groups and chips |
 | `command-menu` | `CommandMenu` | Keyboard-first command palette (`Cmd/Ctrl+K`) |
+| `context-menu` | `ContextMenu`, `Menubar` | Right-click context menu & desktop top menubar |
 | `date-picker` | `DatePicker` | Popover date picker with ISO string support, Today & Clear shortcuts |
 | `dialog` | `Dialog` | Modal dialog with themed titlebar & close button |
 | `dropdown-menu` | `DropdownMenu` | Keyboard-navigable action menu with groups & destructive items |
@@ -149,11 +156,16 @@ npx shadcn@latest add https://trungtien-org.github.io/nibble-ui/r/data-flow.json
 | `form-field` | `FormField`, `PasswordInput`, `SearchInput`, `NumberInput` | Accessible field wrapper and real-app input primitives |
 | `input` | `Input` | Recessed pixel text input with leading/trailing slots & `clearable` |
 | `kbd` | `Kbd` | Raised mechanical pixel keycap indicator |
+| `otp-input` | `OtpInput` | Multi-slot OTP input with paste distribution & masked mode |
 | `pagination` | `Pagination` | Smart ellipsis pagination with compact mobile mode |
+| `pixel-art` | `PixelSprite`, `PixelDither`, `PixelFrame` | ASCII/layered sprites, ordered Bayer dither overlays & stepped frames |
 | `popover` | `Popover` | Anchored Base UI pixel popover overlay |
 | `progress` | `Progress` | Segmented or continuous progress bar |
+| `radio-group` | `RadioGroup`, `RadioGroupItem`, `SegmentedControl` | Classic/card radio groups and keyboard-navigable segmented control |
+| `secret-field` | `SecretField` | Masked API key field with reveal, copy & async rotation |
 | `select` | `Select`, `SimpleSelect` | Accessible dropdown select + one-line `SimpleSelect` wrapper |
 | `sheet` | `Sheet` | Slide-in drawer panel (`left`, `right`, `bottom`) |
+| `skeleton` | `Skeleton`, `EmptyState` | Stepped pixel loading placeholders & empty state panels |
 | `slider` | `Slider` | Square-thumb pixel slider with segmented track & readout |
 | `spinner` | `Spinner` | Pure pixel spinner (`dots`, `blocks`, `orbit`) |
 | `switch` | `Switch` | Mechanical pixel toggle switch with optional FX |
@@ -164,23 +176,36 @@ npx shadcn@latest add https://trungtien-org.github.io/nibble-ui/r/data-flow.json
 | `toggle-group` | `ToggleGroup` | Single or multi-select pixel toggle group |
 | `tooltip` | `Tooltip` | Composable tooltip & `SimpleTooltip` wrapper |
 
-### 14 Signature Blocks
+### 27 Signature Blocks
 | Registry name | Export(s) | Description |
 |---|---|---|
+| `ai-agent` | `ChatComposer`, `ToolCallCard`, `ApprovalPrompt`, `ContextWindow` | Complete retro AI chat, tool trace, risk approval & context bar kit |
+| `app-shell` | `AppShell` | Responsive sidebar/header app layout with `contained` preview support |
 | `arcade-dock` | `ArcadeDock` | Icon launcher dock with stepped magnification (`1x`/`1.15x`/`1.35x`) & keyboard nav |
+| `control-center` | `PixelControlCenter`, `AvatarGroup` | 2×2 OS quick-toggles, vertical Brightness/Volume sliders & stacked avatars |
 | `crt-overlay` | `CrtOverlay` | Non-interactive CRT scanline overlay with intensity, phosphor tint & vignette |
 | `data-flow` | `DataFlow` | Animated pipeline diagram with `initialPayload`, `transform()` & JSON inspector |
 | `data-table` | `DataTable` | Searchable, sortable, selectable pixel table with pagination & auto `row.id` |
+| `decode-text` | `DecodeText` | Cipher-scramble glyph decoder for retro headings & labels |
+| `dot-matrix` | `DotMatrixDisplay`, `DotMatrixCard` | 5×7 LED dot-matrix typography & telemetry cards |
 | `inventory-grid` | `InventoryGrid` | RPG equipment grid with 4 rarity tiers, filters, detail inspector & equip SFX |
 | `kanban-board` | `KanbanBoard`, `DraggableFrame` | Drag-drop Kanban board + bounded floating draggable panel |
 | `notification-center` | `NotificationCenter` | Bell popover & inline inbox with unread badge, filters & actions |
+| `pixel-character` | `PixelCharacter` | 6 animated companions with 5 actions, speech bubble & HP bar |
 | `pixel-chart` | `PixelChart` | Crisp-edge segmented Bar & stepped Line SVG chart with tooltips |
+| `pixel-flora` | `PixelFlora`, `PixelTerrarium` | **25** multicolor living flora/critter sprites + interactive garden builder |
+| `pixel-folder-deck` | `PixelFolder`, `PixelCardDeck` | Fanning OS folder and clickable/keyboard stacked card deck |
+| `pixel-liquid` | `PixelLiquidMeter` | Dithered pouring liquid meter with faucet animation & Undo |
 | `pixel-player` | `PixelPlayer` | Winamp-inspired 8-bit chiptune player with visualizer & real Web Audio synth |
+| `pixel-scene` | `PixelScene` | Layered pixel dioramas (meadow, cottage, castle, cybercity) × 4 times × 6 weather |
+| `pixel-weather` | `PixelWeather` | Animated 6-state weather widget with °C/°F toggle & EN/VI forecast |
 | `pixel-window` | `PixelWindow` | Retro OS window frame with minimize/maximize/close, `menuBar` & `statusBar` |
+| `pixel-world` | `PixelWorld` | Interactive living world uniting scenes, characters & weather in EN/VI |
 | `retro-terminal` | `RetroTerminal` | Interactive CRT terminal with command history, blinking cursor & built-in commands |
 | `rpg-dialog` | `RpgDialog` | 16-bit JRPG dialogue box with typewriter reveal, portrait & keyboard choices |
 | `stat-bar` | `StatBar` | Segmented HP/MP/XP/custom meter with low-threshold warning blink |
 | `timeline` | `Stepper`, `ActivityFeed` | Responsive workflow Stepper & filterable ActivityFeed timeline |
+| `uptime-heatmap` | `UptimeBar`, `PixelHeatmap` | 30–90 day uptime status bar & GitHub-style contribution heatmap |
 
 ### 113 Pixel Icons (16×16 · 9 Categories)
 Import from `"nibble-ui"` or tree-shake from `"nibble-ui/icons"`:
@@ -189,7 +214,7 @@ Import from `"nibble-ui"` or tree-shake from `"nibble-ui/icons"`:
 
 ## Theme Studio & AI Readiness
 
-- **Theme Studio (`apps/web`):** Preview and toggle all 5 themes × Light/Dark + CRT + sound live, interact with all 14 signature blocks (including the connected Form → `DataFlow` → `DataTable` / `PixelChart` / `NotificationCenter` / `KanbanBoard` app), copy installation snippets, and inspect generated CSS variables.
+- **Theme Studio & Pixel World (`apps/web`):** Preview and toggle all 5 themes × 4 micro-pixel densities × Light/Dark + CRT + sound live, explore `/world` (`PixelWorld`, `PixelTerrarium`, 25 `PixelFlora` sprites, Tactile Delight Lab), interact with all 27 signature blocks, copy installation snippets, and inspect generated CSS overrides.
 - **`llms.txt` & Skill:** Run `npx @nibble-ui/cli skill --install` to add `.agents/skills/nibble-ui/SKILL.md`, or point AI coding agents at `https://trungtien-org.github.io/nibble-ui/llms.txt`.
 
 ## Development Scripts / Lệnh phát triển
@@ -204,9 +229,9 @@ npm run build           # Full build: packages/ui -> packages/cli -> registry ->
 
 ## Structure / Cấu trúc
 
-- `packages/ui` — Core npm package (`nibble-ui`): tokens, 5 themes, `NibbleProvider`, Web Audio synth, 113 pixel icons, 32 components, 14 blocks
+- `packages/ui` — Core npm package (`nibble-ui`): tokens, 5 themes, 4 micro-pixel densities, `NibbleProvider`, Web Audio synth, 113 pixel icons, 43 components, 27 blocks, 25 flora sprites
 - `packages/cli` — CLI (`@nibble-ui/cli`: `init | add | list | skill`)
-- `apps/web` — Bilingual EN/VI showcase, docs, 113-icon gallery, Connected Data-Flow Studio, and Theme Studio (Vite 6 + React 19 + Tailwind CSS v4)
+- `apps/web` — Bilingual EN/VI showcase, docs, `/world` Pixel World & Tactile Delight Lab, 113-icon gallery, Connected Data-Flow Studio, and Theme Studio (Vite 6 + React 19 + Tailwind CSS v4)
 - `scripts/build-registry.mjs` — Scans `@registry` JSDoc pragmas and relative imports to emit shadcn-compatible registry JSON and `llms.txt`
 - `.github/workflows` — CI (`ci.yml`) and GitHub Pages docs deploy (`pages.yml`)
 

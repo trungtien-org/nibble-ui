@@ -8,6 +8,7 @@ import {
   CardTitle,
   Checkbox,
   Input,
+  NIBBLE_DENSITIES,
   NibbleProvider,
   PixelWindow,
   Progress,
@@ -19,6 +20,7 @@ import {
   TabsList,
   TabsTrigger,
   Textarea,
+  type NibbleDensity,
   type NibbleMode,
   type NibbleTheme,
   useNibble,
@@ -34,21 +36,34 @@ import {
 } from "../data/themes";
 import { useI18n } from "../i18n";
 
-const UNIT_OPTIONS = [2, 3, 4] as const;
+const DENSITY_SPEC: Record<NibbleDensity, { unit: number; px: number; border: number; label: string }> = {
+  micro: { unit: 1, px: 1, border: 1, label: "micro" },
+  crisp: { unit: 2, px: 1, border: 2, label: "crisp" },
+  classic: { unit: 3, px: 2, border: 2, label: "classic" },
+  chunky: { unit: 4, px: 2, border: 3, label: "chunky" },
+};
 
 export function ThemeStudioPage() {
-  const { theme: pageTheme, mode: pageMode, setTheme: setPageTheme, setMode: setPageMode, playSound } =
-    useNibble();
+  const {
+    theme: pageTheme,
+    mode: pageMode,
+    density: pageDensity,
+    setTheme: setPageTheme,
+    setMode: setPageMode,
+    setDensity: setPageDensity,
+    playSound,
+  } = useNibble();
   const { locale, t } = useI18n();
 
   const [baseTheme, setBaseTheme] = React.useState<NibbleTheme>(pageTheme);
   const [studioMode, setStudioMode] = React.useState<NibbleMode>(pageMode);
+  const [studioDensity, setStudioDensity] = React.useState<NibbleDensity>(pageDensity);
   const [accentHex, setAccentHex] = React.useState<string>(
     THEME_MAP[pageTheme].swatches[pageMode][3],
   );
-  const [unit, setUnit] = React.useState<(typeof UNIT_OPTIONS)[number]>(3);
   const [crt, setCrt] = React.useState(false);
 
+  const spec = DENSITY_SPEC[studioDensity];
   const accentFg = React.useMemo(() => getContrastText(accentHex), [accentHex]);
 
   const handleSelectEra = (nextEra: NibbleTheme) => {
@@ -65,7 +80,7 @@ export function ThemeStudioPage() {
 
   const handleReset = () => {
     setAccentHex(THEME_MAP[baseTheme].swatches[studioMode][3]);
-    setUnit(baseTheme === "win98" || baseTheme === "neo" ? 2 : 3);
+    setStudioDensity(baseTheme === "win98" || baseTheme === "neo" ? "crisp" : "classic");
     setCrt(false);
     playSound("blip");
   };
@@ -73,8 +88,10 @@ export function ThemeStudioPage() {
   const cssOverride = React.useMemo(() => {
     const lines = [
       `/* Nibble UI Custom Theme Override */`,
-      `[data-nibble-theme="${baseTheme}"][data-nibble-mode="${studioMode}"] {`,
-      `  --nb-unit: ${unit}px;`,
+      `[data-nibble-theme="${baseTheme}"][data-nibble-mode="${studioMode}"][data-nibble-density="${studioDensity}"] {`,
+      `  --nb-unit: ${spec.unit}px;`,
+      `  --nb-px: ${spec.px}px;`,
+      `  --nb-border-width: ${spec.border}px;`,
       `  --nb-accent: ${accentHex};`,
       `  --nb-accent-fg: ${accentFg};`,
       `}`,
@@ -83,11 +100,11 @@ export function ThemeStudioPage() {
       lines.push(
         ``,
         `/* Enable CRT scanlines via attribute */`,
-        `/* <NibbleProvider defaultTheme="${baseTheme}" defaultMode="${studioMode}" defaultCrtEnabled> */`,
+        `/* <NibbleProvider defaultTheme="${baseTheme}" defaultMode="${studioMode}" defaultDensity="${studioDensity}" defaultCrtEnabled> */`,
       );
     }
     return lines.join("\n");
-  }, [baseTheme, studioMode, unit, accentHex, accentFg, crt]);
+  }, [baseTheme, studioMode, studioDensity, spec, accentHex, accentFg, crt]);
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:py-10">
@@ -204,28 +221,32 @@ export function ThemeStudioPage() {
                 </div>
               </div>
 
-              {/* Pixel Unit */}
+              {/* Micro-Pixel Density */}
               <div className="space-y-2">
                 <div className="nb-font-display text-xs font-bold uppercase tracking-wider text-[var(--nb-muted)]">
                   {t.studio.unitLabel}
                 </div>
-                <div className="grid grid-cols-3 gap-2">
-                  {UNIT_OPTIONS.map((u) => (
-                    <button
-                      key={u}
-                      type="button"
-                      onClick={() => {
-                        setUnit(u);
-                        playSound("click");
-                      }}
-                      aria-pressed={unit === u}
-                      className={`nb-surface nb-interactive nb-font-mono cursor-pointer py-2 text-xs font-bold ${
-                        unit === u ? "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!" : ""
-                      }`}
-                    >
-                      {u}px
-                    </button>
-                  ))}
+                <div className="grid grid-cols-2 gap-2">
+                  {NIBBLE_DENSITIES.map((d) => {
+                    const ds = DENSITY_SPEC[d];
+                    const active = studioDensity === d;
+                    return (
+                      <button
+                        key={d}
+                        type="button"
+                        onClick={() => {
+                          setStudioDensity(d);
+                          playSound("click");
+                        }}
+                        aria-pressed={active}
+                        className={`nb-surface nb-interactive nb-font-mono cursor-pointer px-2 py-2 text-[11px] font-bold uppercase ${
+                          active ? "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!" : ""
+                        }`}
+                      >
+                        {ds.unit}px {ds.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -246,6 +267,7 @@ export function ThemeStudioPage() {
                   onClick={() => {
                     setPageTheme(baseTheme);
                     setPageMode(studioMode);
+                    setPageDensity(studioDensity);
                     playSound("confirm");
                   }}
                 >
@@ -276,17 +298,19 @@ export function ThemeStudioPage() {
               </p>
             </div>
             <Badge variant="outline">
-              {pickText(THEME_MAP[baseTheme].name, locale)} · {studioMode.toUpperCase()} · {unit}px
+              {pickText(THEME_MAP[baseTheme].name, locale)} · {studioMode.toUpperCase()} · {spec.unit}px {studioDensity}
             </Badge>
           </div>
 
-          <NibbleProvider target="self" theme={baseTheme} mode={studioMode}>
+          <NibbleProvider target="self" theme={baseTheme} mode={studioMode} density={studioDensity}>
             <div
               data-nibble-crt={crt ? "true" : "false"}
               className="nb-frame overflow-hidden p-5 sm:p-6"
               style={
                 {
-                  "--nb-unit": `${unit}px`,
+                  "--nb-unit": `${spec.unit}px`,
+                  "--nb-px": `${spec.px}px`,
+                  "--nb-border-width": `${spec.border}px`,
                   "--nb-accent": accentHex,
                   "--nb-accent-fg": accentFg,
                   backgroundColor: "var(--nb-bg)",
@@ -351,7 +375,7 @@ export function ThemeStudioPage() {
 
                       <PixelWindow
                         title={t.studio.sampleWindowTitle}
-                        statusBar={<span>{unit}px · {accentHex}</span>}
+                        statusBar={<span>{spec.unit}px/{spec.px}px · {accentHex}</span>}
                       >
                         <div className="space-y-3 p-1">
                           <p className="text-xs leading-relaxed">

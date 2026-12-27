@@ -1,12 +1,21 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const base = process.env.VITE_BASE_PATH || "/";
 
 export default defineConfig({
   base,
   plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: {
+      "nibble-ui/icons": path.resolve(__dirname, "../../packages/ui/src/icons/index.ts"),
+      "nibble-ui": path.resolve(__dirname, "../../packages/ui/src/index.ts"),
+    },
+  },
   server: {
     port: 5173,
   },
@@ -20,11 +29,26 @@ export default defineConfig({
           if (id.includes("node_modules/@base-ui")) {
             return "base-ui";
           }
-          if (id.includes("/packages/ui/src/icons/") || id.includes("/packages/ui/dist/icons")) {
+          if (id.includes("/packages/ui/src/icons/")) {
             return "nibble-icons";
           }
-          if (id.includes("/packages/ui/")) {
-            return "nibble-ui";
+          if (
+            id.includes("/packages/ui/src/blocks/pixel-flora") ||
+            id.includes("/packages/ui/src/blocks/pixel-scene") ||
+            id.includes("/packages/ui/src/blocks/pixel-character") ||
+            id.includes("/packages/ui/src/blocks/pixel-world") ||
+            id.includes("/packages/ui/src/blocks/pixel-weather")
+          ) {
+            return "nibble-world";
+          }
+          if (id.includes("/packages/ui/src/blocks/")) {
+            return "nibble-blocks";
+          }
+          if (id.includes("/packages/ui/src/components/")) {
+            return "nibble-components";
+          }
+          if (id.includes("/packages/ui/src/")) {
+            return "nibble-core";
           }
           return undefined;
         },

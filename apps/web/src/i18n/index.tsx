@@ -9,6 +9,7 @@ export interface Messages {
     components: string;
     blocks: string;
     icons: string;
+    world: string;
     themeStudio: string;
     search: string;
     github: string;
@@ -66,6 +67,7 @@ export interface Messages {
     baseComponents: string;
     signatureBlocks: string;
     pixelIcons: string;
+    pixelWorld: string;
     tools: string;
     themeStudio: string;
   };
@@ -232,6 +234,20 @@ export interface Messages {
     sampleTabUi: string;
     sampleTabStats: string;
   };
+  world: {
+    badge: string;
+    title: string;
+    subtitle: string;
+    densityLabel: string;
+    worldTitle: string;
+    worldSubtitle: string;
+    terrariumTitle: string;
+    terrariumSubtitle: string;
+    floraGridTitle: string;
+    floraGridHint: string;
+    tactileTitle: string;
+    tactileSubtitle: string;
+  };
   search: {
     title: string;
     description: string;
@@ -268,6 +284,7 @@ const EN: Messages = {
     components: "Components",
     blocks: "Blocks",
     icons: "Icons",
+    world: "Pixel World",
     themeStudio: "Theme Studio",
     search: "Search",
     github: "GitHub",
@@ -322,14 +339,15 @@ const EN: Messages = {
   sidebar: {
     gettingStarted: "Getting Started",
     overview: "Overview & Setup",
-    baseComponents: "Base Components (32)",
-    signatureBlocks: "Signature Blocks (14)",
+    baseComponents: "Base Components (43)",
+    signatureBlocks: "Signature Blocks (27)",
     pixelIcons: "Pixel Icons (113)",
+    pixelWorld: "Pixel World",
     tools: "Customize",
     themeStudio: "Theme Studio",
   },
   home: {
-    heroBadge: "32 COMPONENTS · 14 SIGNATURE BLOCKS · 113 ICONS · 5 ERAS",
+    heroBadge: "43 COMPONENTS · 27 BLOCKS · 113 ICONS · 25 FLORA · 4 DENSITIES",
     heroTitleLine1: "One pixel API.",
     heroTitleLine2: "Five nostalgic eras.",
     heroSubtitle:
@@ -348,7 +366,7 @@ const EN: Messages = {
     hudQuestLabel: "Build Progress",
     hudPressHint: "Quick jump:",
     bentoBadge: "LIVE PLAYGROUND",
-    bentoTitle: "Play with All 14 Signature Blocks",
+    bentoTitle: "Play with All 27 Signature Blocks",
     bentoSubtitle:
       "Not static screenshots — branch RPG dialogue, play real 8-bit chiptune audio, and submit real forms through an animated DataFlow pipeline that updates DataTable, PixelChart, NotificationCenter, and Kanban live.",
     bentoGroupClassic: "Classic HUD & OS",
@@ -411,7 +429,7 @@ const EN: Messages = {
       "Includes pre-compiled dist/styles.css with all 5 themes and primitives. Zero Tailwind setup required.",
     distRegistryTitle: "shadcn Registry JSON",
     distRegistryDesc:
-      "49 installable registry items (3 base + 32 ui + 14 blocks) generated from @registry JSDoc pragmas inside /r/registry.json.",
+      "73 installable registry items (3 base + 43 ui + 27 blocks) generated from @registry JSDoc pragmas inside /r/registry.json.",
     distAiTitle: "AI-Ready llms.txt",
     distAiDesc:
       "Structured documentation index exposing APIs, theme tokens, and registry URLs for AI assistants.",
@@ -439,7 +457,7 @@ const EN: Messages = {
       "Override any CSS custom property on :root or a scoped container to customize your palette and pixel scale.",
     aiTitle: "Registry JSON & AI Guide",
     aiDesc:
-      "All 49 registry items (3 base foundation, 32 base components, 14 signature blocks) are served statically with an AI-ready index.",
+      "All 73 registry items (3 base foundation, 43 base components, 27 signature blocks) are served statically with an AI-ready index.",
     diacriticsTitle: "Vietnamese Pixel Typography Check",
     diacriticsSample:
       "Tiếng Việt sắc nét trên cả 5 thời đại: Ă, Â, Đ, Ê, Ô, Ơ, Ư · “Chào mừng người chơi đến với Nibble UI!”",
@@ -447,10 +465,10 @@ const EN: Messages = {
   catalog: {
     componentsTitle: "Base Components",
     componentsSubtitle:
-      "32 accessible, keyboard-friendly React 19 primitives built on Base UI & Nibble CSS tokens.",
+      "43 accessible, keyboard-friendly React 19 primitives built on Base UI & Nibble CSS tokens.",
     blocksTitle: "Signature Blocks",
     blocksSubtitle:
-      "14 interactive retro blocks designed for real apps, data flows, tables, charts, games, audio players, and nostalgic interfaces.",
+      "27 interactive retro blocks for real apps, AI agents, living pixel worlds, data flows, tactile toys, and nostalgic interfaces.",
     filterPlaceholder: "Filter by name or description...",
     baseTag: "BASE UI",
     blockTag: "BLOCK",
@@ -497,7 +515,7 @@ const EN: Messages = {
     modeLabel: "Color Mode",
     accentLabel: "Accent Color (--nb-accent)",
     presetsLabel: "Pixel Presets",
-    unitLabel: "Pixel Grid Unit (--nb-unit)",
+    unitLabel: "Micro-Pixel Density (--nb-unit)",
     crtLabel: "CRT Scanlines Overlay",
     applyToPage: "Apply era to page",
     playgroundTitle: "Live Preview Playground",
@@ -518,6 +536,21 @@ const EN: Messages = {
     sampleWindowBody: "PixelWindow reflects your active border unit, bevels, and accent override in real time.",
     sampleTabUi: "UI Kit",
     sampleTabStats: "Stats",
+  },
+  world: {
+    badge: "LIVING PIXEL WORLD · 25 FLORA · 4 DENSITIES",
+    title: "Pixel World & Tactile Lab",
+    subtitle:
+      "Explore interactive pixel dioramas, plant 25 animated flora & critter sprites in the terrarium, tune 4 micro-pixel densities (1px–4px), and play with tactile retro toys.",
+    densityLabel: "Micro-Pixel Density",
+    worldTitle: "1. PixelWorld — Living Diorama Stage",
+    worldSubtitle: "Switch 4 landscapes, 6 weather systems, 4 times of day, and 6 animated companions in EN/VI.",
+    terrariumTitle: "2. PixelTerrarium — Interactive Garden",
+    terrariumSubtitle: "Click anywhere on the lawn to place trees, flowers, bees, fireflies, frogs, or ducks — toggle day/night and rain.",
+    floraGridTitle: "25 Living PixelFlora Sprites",
+    floraGridHint: "Filter by category and click any sprite to copy its JSX snippet.",
+    tactileTitle: "3. Tactile Pixel Delight Lab",
+    tactileSubtitle: "DotMatrix telemetry cards, dithered liquid meter, fanning folders, card decks, control center, and standalone weather.",
   },
   search: {
     title: "Quick Search",
@@ -555,6 +588,7 @@ const VI: Messages = {
     components: "Components",
     blocks: "Blocks",
     icons: "Icons",
+    world: "Thế giới Pixel",
     themeStudio: "Theme Studio",
     search: "Tìm kiếm",
     github: "GitHub",
@@ -609,14 +643,15 @@ const VI: Messages = {
   sidebar: {
     gettingStarted: "Bắt đầu",
     overview: "Tổng quan & Cài đặt",
-    baseComponents: "Base Components (32)",
-    signatureBlocks: "Signature Blocks (14)",
+    baseComponents: "Base Components (43)",
+    signatureBlocks: "Signature Blocks (27)",
     pixelIcons: "Pixel Icons (113)",
+    pixelWorld: "Thế giới Pixel",
     tools: "Tùy biến",
     themeStudio: "Theme Studio",
   },
   home: {
-    heroBadge: "32 COMPONENTS · 14 SIGNATURE BLOCKS · 113 ICONS · 5 THỜI ĐẠI",
+    heroBadge: "43 COMPONENTS · 27 BLOCKS · 113 ICONS · 25 FLORA · 4 MẬT ĐỘ",
     heroTitleLine1: "Một API pixel.",
     heroTitleLine2: "Năm thời đại hoài cổ.",
     heroSubtitle:
@@ -635,7 +670,7 @@ const VI: Messages = {
     hudQuestLabel: "Tiến độ build",
     hudPressHint: "Tìm nhanh:",
     bentoBadge: "TRẢI NGHIỆM TRỰC TIẾP",
-    bentoTitle: "Chơi thử cả 14 Signature Blocks",
+    bentoTitle: "Chơi thử cả 27 Signature Blocks",
     bentoSubtitle:
       "Không phải ảnh tĩnh — chọn hội thoại rẽ nhánh, phát nhạc chiptune thật, và gửi form qua pipeline DataFlow động để tự động cập nhật DataTable, PixelChart, NotificationCenter và Kanban.",
     bentoGroupClassic: "HUD & OS Cổ điển",
@@ -698,7 +733,7 @@ const VI: Messages = {
       "Kèm sẵn dist/styles.css đã biên dịch đủ 5 theme và primitive. Không cần cấu hình Tailwind.",
     distRegistryTitle: "shadcn Registry JSON",
     distRegistryDesc:
-      "49 mục registry (3 base + 32 ui + 14 blocks) sinh tự động từ JSDoc @registry, phục vụ trực tiếp tại /r/registry.json.",
+      "73 mục registry (3 base + 43 ui + 27 blocks) sinh tự động từ JSDoc @registry, phục vụ trực tiếp tại /r/registry.json.",
     distAiTitle: "llms.txt sẵn sàng cho AI",
     distAiDesc:
       "Chỉ mục tài liệu có cấu trúc cung cấp API, CSS token và URL registry cho AI coding agent.",
@@ -726,7 +761,7 @@ const VI: Messages = {
       "Ghi đè bất kỳ biến CSS nào trên :root hoặc container riêng để tùy chỉnh bảng màu và tỉ lệ pixel.",
     aiTitle: "Registry JSON & Hướng dẫn AI",
     aiDesc:
-      "Toàn bộ 49 mục registry (3 nền tảng, 32 base component, 14 signature block) được xuất tĩnh kèm chỉ mục cho AI.",
+      "Toàn bộ 73 mục registry (3 nền tảng, 43 base component, 27 signature block) được xuất tĩnh kèm chỉ mục cho AI.",
     diacriticsTitle: "Kiểm tra dấu tiếng Việt",
     diacriticsSample:
       "Tiếng Việt sắc nét trên cả 5 thời đại: Ă, Â, Đ, Ê, Ô, Ơ, Ư · “Chào mừng người chơi đến với Nibble UI!”",
@@ -734,10 +769,10 @@ const VI: Messages = {
   catalog: {
     componentsTitle: "Base Components",
     componentsSubtitle:
-      "32 component React 19 nền tảng, hỗ trợ bàn phím và truy cập chuẩn, xây trên Base UI & token Nibble.",
+      "43 component React 19 nền tảng, hỗ trợ bàn phím và truy cập chuẩn, xây trên Base UI & token Nibble.",
     blocksTitle: "Signature Blocks",
     blocksSubtitle:
-      "14 block retro tương tác cho ứng dụng thực tế, data flow, bảng dữ liệu, biểu đồ, game, nhạc 8-bit và giao diện hoài cổ.",
+      "27 block retro tương tác cho ứng dụng thực tế, AI agent, thế giới pixel sống, data flow, đồ chơi tương tác và giao diện hoài cổ.",
     filterPlaceholder: "Lọc theo tên hoặc mô tả...",
     baseTag: "BASE UI",
     blockTag: "BLOCK",
@@ -784,7 +819,7 @@ const VI: Messages = {
     modeLabel: "Chế độ màu",
     accentLabel: "Màu nhấn (--nb-accent)",
     presetsLabel: "Bảng màu gợi ý",
-    unitLabel: "Đơn vị lưới pixel (--nb-unit)",
+    unitLabel: "Mật độ Micro-Pixel (--nb-unit)",
     crtLabel: "Lớp phủ quét CRT",
     applyToPage: "Áp dụng cho toàn trang",
     playgroundTitle: "Vùng xem trước trực tiếp",
@@ -805,6 +840,21 @@ const VI: Messages = {
     sampleWindowBody: "PixelWindow phản ánh ngay đơn vị viền, bevel và màu nhấn bạn đang tùy chỉnh.",
     sampleTabUi: "Bộ UI",
     sampleTabStats: "Chỉ số",
+  },
+  world: {
+    badge: "THẾ GIỚI PIXEL SỐNG · 25 FLORA · 4 MẬT ĐỘ",
+    title: "Thế giới Pixel & Phòng thí nghiệm Tactile",
+    subtitle:
+      "Khám phá bối cảnh pixel sống động, tự tay trồng 25 loài cây & sinh vật trong terrarium, thử 4 mật độ micro-pixel (1px–4px) và trải nghiệm các widget đồ chơi cổ điển.",
+    densityLabel: "Mật độ Micro-Pixel",
+    worldTitle: "1. PixelWorld — Sân khấu Thế giới Sống",
+    worldSubtitle: "Đổi nhanh 4 cảnh, 6 thời tiết, 4 buổi trong ngày và 6 nhân vật chạy nhảy nói chuyện song ngữ EN/VI.",
+    terrariumTitle: "2. PixelTerrarium — Khu vườn Sinh vật",
+    terrariumSubtitle: "Bấm bất kỳ đâu trên bãi cỏ để trồng cây, hoa, ong, bướm, đom đóm, vịt hoặc ếch — bật/tắt mưa và ngày/đêm.",
+    floraGridTitle: "25 Sprites Thiên nhiên & Sinh vật",
+    floraGridHint: "Lọc theo danh mục và bấm vào bất kỳ sprite nào để chép nhanh mã JSX.",
+    tactileTitle: "3. Tactile Pixel Delight Lab",
+    tactileSubtitle: "Thẻ cảm biến DotMatrix, bình rót nước dither, thư mục mở bung, bộ bài lật, trung tâm điều khiển và thời tiết.",
   },
   search: {
     title: "Tìm kiếm nhanh",

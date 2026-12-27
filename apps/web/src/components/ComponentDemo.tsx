@@ -22,6 +22,7 @@ import {
   HeartIcon,
   Input,
   Kbd,
+  NIBBLE_DENSITIES,
   NibbleProvider,
   PixelWindow,
   Progress,
@@ -36,6 +37,7 @@ import {
   TabsList,
   TabsTrigger,
   Textarea,
+  type NibbleDensity,
   type NibbleMode,
   type NibbleTheme,
   useNibble,
@@ -67,20 +69,70 @@ const PHASE4_NAMES = new Set([
   "kanban-board",
 ]);
 
+const PHASE5_NAMES = new Set([
+  "pixel-art",
+  "otp-input",
+  "radio-group",
+  "combobox",
+  "action-button",
+  "secret-field",
+  "skeleton",
+  "animated-number",
+  "code-block",
+  "announcement-bar",
+  "context-menu",
+  "app-shell",
+  "uptime-heatmap",
+  "ai-agent",
+  "decode-text",
+  "pixel-weather",
+  "pixel-scene",
+  "pixel-character",
+  "pixel-world",
+  "dot-matrix",
+  "pixel-liquid",
+  "pixel-folder-deck",
+  "control-center",
+  "pixel-flora",
+]);
+
+const DENSITY_PX: Record<NibbleDensity, string> = {
+  micro: "1px",
+  crisp: "2px",
+  classic: "3px",
+  chunky: "4px",
+};
+
 const LazyPhase4Stage = React.lazy(() =>
   import("./Phase4Demos").then((m) => ({
     default: function Phase4StageInner({ name }: { name: string }) {
       const demo = m.usePhase4Demo(name);
-      return <Phase4StageView demo={demo} name={name} />;
+      return <ManagedStageView demo={demo} name={name} />;
     },
   })),
 );
 
-function Phase4StageView({ demo, name }: { demo: DemoRenderResult; name: string }) {
-  const { theme: pageTheme, mode: pageMode, crtEnabled: pageCrt, playSound } = useNibble();
+const LazyPhase5Stage = React.lazy(() =>
+  import("./Phase5Demos").then((m) => ({
+    default: function Phase5StageInner({ name }: { name: string }) {
+      const demo = m.usePhase5Demo(name);
+      return <ManagedStageView demo={demo} name={name} />;
+    },
+  })),
+);
+
+function ManagedStageView({ demo, name }: { demo: DemoRenderResult; name: string }) {
+  const {
+    theme: pageTheme,
+    mode: pageMode,
+    density: pageDensity,
+    crtEnabled: pageCrt,
+    playSound,
+  } = useNibble();
   const { t } = useI18n();
   const [stageTheme, setStageTheme] = React.useState<NibbleTheme>(pageTheme);
   const [stageMode, setStageMode] = React.useState<NibbleMode>(pageMode);
+  const [stageDensity, setStageDensity] = React.useState<NibbleDensity>(pageDensity);
   const [stageCrt, setStageCrt] = React.useState<boolean>(pageCrt);
   const [synced, setSynced] = React.useState(true);
 
@@ -88,9 +140,10 @@ function Phase4StageView({ demo, name }: { demo: DemoRenderResult; name: string 
     if (synced) {
       setStageTheme(pageTheme);
       setStageMode(pageMode);
+      setStageDensity(pageDensity);
       setStageCrt(pageCrt);
     }
-  }, [synced, pageTheme, pageMode, pageCrt]);
+  }, [synced, pageTheme, pageMode, pageDensity, pageCrt]);
 
   return (
     <PreviewStageShell
@@ -98,11 +151,17 @@ function Phase4StageView({ demo, name }: { demo: DemoRenderResult; name: string 
       demo={demo}
       stageTheme={stageTheme}
       stageMode={stageMode}
+      stageDensity={stageDensity}
       stageCrt={stageCrt}
       synced={synced}
       onTheme={(id) => {
         setSynced(false);
         setStageTheme(id);
+        playSound("click");
+      }}
+      onDensity={(d) => {
+        setSynced(false);
+        setStageDensity(d);
         playSound("click");
       }}
       onToggleMode={() => {
@@ -119,6 +178,7 @@ function Phase4StageView({ demo, name }: { demo: DemoRenderResult; name: string 
         setSynced(true);
         setStageTheme(pageTheme);
         setStageMode(pageMode);
+        setStageDensity(pageDensity);
         setStageCrt(pageCrt);
         playSound("confirm");
       }}
@@ -134,6 +194,19 @@ export interface DemoRenderResult {
 }
 
 export function PreviewStage({ name }: { name: string }) {
+  if (PHASE5_NAMES.has(name)) {
+    return (
+      <React.Suspense
+        fallback={
+          <div className="nb-frame flex min-h-[260px] items-center justify-center p-8 text-xs font-bold text-[var(--nb-muted)]">
+            Loading demo...
+          </div>
+        }
+      >
+        <LazyPhase5Stage name={name} />
+      </React.Suspense>
+    );
+  }
   if (PHASE4_NAMES.has(name)) {
     return (
       <React.Suspense
@@ -155,9 +228,11 @@ function PreviewStageShell({
   demo,
   stageTheme,
   stageMode,
+  stageDensity,
   stageCrt,
   synced,
   onTheme,
+  onDensity,
   onToggleMode,
   onToggleCrt,
   onSync,
@@ -167,9 +242,11 @@ function PreviewStageShell({
   demo: DemoRenderResult;
   stageTheme: NibbleTheme;
   stageMode: NibbleMode;
+  stageDensity: NibbleDensity;
   stageCrt: boolean;
   synced: boolean;
   onTheme: (id: NibbleTheme) => void;
+  onDensity: (d: NibbleDensity) => void;
   onToggleMode: () => void;
   onToggleCrt: () => void;
   onSync: () => void;
@@ -201,6 +278,27 @@ function PreviewStageShell({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
+          <div className="inline-flex items-center gap-0.5 border border-[var(--nb-border)]/50 bg-[var(--nb-surface)] p-0.5">
+            {NIBBLE_DENSITIES.map((d) => {
+              const active = stageDensity === d;
+              return (
+                <button
+                  key={d}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onDensity(d)}
+                  title={`${d} (${DENSITY_PX[d]})`}
+                  className={`nb-font-mono cursor-pointer px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                    active
+                      ? "bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
+                      : "text-[var(--nb-fg)] hover:bg-[var(--nb-surface-alt)]"
+                  }`}
+                >
+                  {DENSITY_PX[d]}
+                </button>
+              );
+            })}
+          </div>
           <button
             type="button"
             onClick={onToggleMode}
@@ -235,7 +333,7 @@ function PreviewStageShell({
             <TabsTrigger value="code">{t.common.code}</TabsTrigger>
           </TabsList>
           <span className="hidden text-[11px] text-[var(--nb-muted)] sm:inline">
-            {stageTheme} · {stageMode}
+            {stageTheme} · {stageMode} · {stageDensity} ({DENSITY_PX[stageDensity]})
           </span>
         </div>
 
@@ -244,6 +342,7 @@ function PreviewStageShell({
             target="self"
             theme={stageTheme}
             mode={stageMode}
+            density={stageDensity}
             defaultCrtEnabled={false}
           >
             <div
@@ -281,56 +380,8 @@ function PreviewStageShell({
 }
 
 function CorePreviewStage({ name }: { name: string }) {
-  const { theme: pageTheme, mode: pageMode, crtEnabled: pageCrt, playSound } = useNibble();
-  const { t } = useI18n();
-  const [stageTheme, setStageTheme] = React.useState<NibbleTheme>(pageTheme);
-  const [stageMode, setStageMode] = React.useState<NibbleMode>(pageMode);
-  const [stageCrt, setStageCrt] = React.useState<boolean>(pageCrt);
-  const [synced, setSynced] = React.useState(true);
-
-  React.useEffect(() => {
-    if (synced) {
-      setStageTheme(pageTheme);
-      setStageMode(pageMode);
-      setStageCrt(pageCrt);
-    }
-  }, [synced, pageTheme, pageMode, pageCrt]);
-
   const demo = useComponentDemo(name);
-
-  return (
-    <PreviewStageShell
-      name={name}
-      demo={demo}
-      stageTheme={stageTheme}
-      stageMode={stageMode}
-      stageCrt={stageCrt}
-      synced={synced}
-      onTheme={(id) => {
-        setSynced(false);
-        setStageTheme(id);
-        playSound("click");
-      }}
-      onToggleMode={() => {
-        setSynced(false);
-        setStageMode((m) => (m === "light" ? "dark" : "light"));
-        playSound("toggle");
-      }}
-      onToggleCrt={() => {
-        setSynced(false);
-        setStageCrt((c) => !c);
-        playSound("blip");
-      }}
-      onSync={() => {
-        setSynced(true);
-        setStageTheme(pageTheme);
-        setStageMode(pageMode);
-        setStageCrt(pageCrt);
-        playSound("confirm");
-      }}
-      t={t}
-    />
-  );
+  return <ManagedStageView demo={demo} name={name} />;
 }
 
 function ControlSelect({

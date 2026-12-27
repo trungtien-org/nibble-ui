@@ -109,7 +109,7 @@ function makeInitialNotifs(isVi: boolean): NotificationItem[] {
     },
     {
       id: "init-2",
-      title: isVi ? "Registry đồng bộ 49 items" : "49 registry items synced",
+      title: isVi ? "Registry đồng bộ 73 items" : "73 registry items synced",
       message: "/r/registry.json · /llms.txt",
       timestamp: "3m",
       kind: "success",
@@ -154,7 +154,7 @@ export function ConnectedAppShowcase() {
 
   // Form state
   const [taskTitle, setTaskTitle] = React.useState(
-    isVi ? "Xuất bản bản v0.4" : "Launch v0.4 Showcase",
+    isVi ? "Xuất bản bản v0.5" : "Launch v0.5 Showcase",
   );
   const [dueDate, setDueDate] = React.useState<Date | null>(() => new Date(2026, 11, 30));
   const [priority, setPriority] = React.useState<string>("high");
@@ -170,7 +170,7 @@ export function ConnectedAppShowcase() {
   );
   const [columns, setColumns] = React.useState<KanbanColumn[]>(() => makeInitialBoard(isVi));
   const [flowPayload, setFlowPayload] = React.useState<Record<string, unknown>>({
-    title: isVi ? "Xuất bản bản v0.4" : "Launch v0.4 Showcase",
+    title: isVi ? "Xuất bản bản v0.5" : "Launch v0.5 Showcase",
     dueDate: "2026-12-30",
     priority: "high",
     tags: ["release", "pixel"],

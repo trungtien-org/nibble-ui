@@ -6,6 +6,7 @@ export type RouteMatch =
   | { page: "components" }
   | { page: "blocks" }
   | { page: "icons" }
+  | { page: "world" }
   | { page: "detail"; name: string }
   | { page: "themes" }
   | { page: "not-found"; path: string };
@@ -51,6 +52,7 @@ export function matchRoute(pathname: string): RouteMatch {
   if (path === "/docs/components") return { page: "components" };
   if (path === "/docs/blocks") return { page: "blocks" };
   if (path === "/docs/icons") return { page: "icons" };
+  if (path === "/world") return { page: "world" };
   if (path === "/themes") return { page: "themes" };
 
   if (path.startsWith("/docs/components/")) {

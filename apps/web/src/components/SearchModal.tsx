@@ -66,6 +66,7 @@ export function SearchModal({
       { id: "page-components", title: t.catalog.componentsTitle, subtitle: "/docs/components", to: "/docs/components" },
       { id: "page-blocks", title: t.catalog.blocksTitle, subtitle: "/docs/blocks", to: "/docs/blocks" },
       { id: "page-icons", title: t.icons.title, subtitle: "/docs/icons", to: "/docs/icons" },
+      { id: "page-world", title: t.nav.world, subtitle: "/world — PixelWorld, Terrarium & 25 Flora", to: "/world" },
       { id: "page-themes", title: t.nav.themeStudio, subtitle: "/themes", to: "/themes" },
     ];
 

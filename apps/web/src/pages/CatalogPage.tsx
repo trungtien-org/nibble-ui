@@ -399,7 +399,7 @@ function renderThumbnail(name: string): React.ReactNode {
     case "alert":
       return (
         <div className="nb-frame w-48 border-l-4 border-l-[var(--nb-success)] bg-[var(--nb-surface)] px-2.5 py-2 text-[10px] font-bold">
-          ✓ Synced 49 items!
+          ✓ Synced 73 items!
         </div>
       );
     case "alert-dialog":
@@ -503,6 +503,187 @@ function renderThumbnail(name: string): React.ReactNode {
               <div className="h-4 border border-[var(--nb-border)] bg-[var(--nb-surface-alt)]" />
             </div>
           ))}
+        </div>
+      );
+    case "pixel-art":
+      return (
+        <div className="flex items-center gap-3">
+          <span className="nb-frame flex h-12 w-12 items-center justify-center bg-[var(--nb-accent)] text-white font-bold text-lg">♥</span>
+          <div className="space-y-1 text-[10px]">
+            <div className="nb-font-display font-bold">Sprite · Dither</div>
+            <div className="text-[var(--nb-muted)]">1px–4px frame</div>
+          </div>
+        </div>
+      );
+    case "otp-input":
+      return (
+        <div className="flex gap-1.5 font-mono text-xs font-bold">
+          {["4", "8", "1", "·", "·", "·"].map((ch, i) => (
+            <span key={i} className="nb-inset flex h-8 w-7 items-center justify-center">{ch}</span>
+          ))}
+        </div>
+      );
+    case "radio-group":
+      return (
+        <div className="flex items-center gap-2 text-[10px] font-bold">
+          <span className="nb-frame bg-[var(--nb-accent)]! px-2.5 py-1 text-[var(--nb-accent-fg)]!">Pro ★</span>
+          <span className="nb-surface px-2.5 py-1 text-[var(--nb-muted)]">Free</span>
+        </div>
+      );
+    case "combobox":
+      return (
+        <div className="nb-inset flex w-48 items-center justify-between px-2.5 py-1.5 text-[11px]">
+          <span className="font-bold">16-Bit JRPG</span>
+          <span className="text-[var(--nb-muted)]">⌄</span>
+        </div>
+      );
+    case "action-button":
+      return (
+        <div className="flex items-center gap-2">
+          <Button size="sm">Save ✓</Button>
+          <Button size="sm" variant="danger">Hold…</Button>
+        </div>
+      );
+    case "secret-field":
+      return (
+        <div className="nb-inset flex w-48 items-center justify-between px-2.5 py-1.5 font-mono text-[10px]">
+          <span>nb_live_••••••</span>
+          <span className="font-bold text-[var(--nb-accent)]">COPY</span>
+        </div>
+      );
+    case "skeleton":
+      return (
+        <div className="w-48 space-y-1.5">
+          <div className="h-3 w-2/3 bg-[var(--nb-border)]/25" />
+          <div className="h-3 w-full bg-[var(--nb-border)]/20" />
+          <div className="h-3 w-1/2 bg-[var(--nb-border)]/15" />
+        </div>
+      );
+    case "animated-number":
+      return (
+        <div className="nb-frame px-4 py-2 text-center font-mono text-lg font-bold text-[var(--nb-accent)]">
+          12,840+
+        </div>
+      );
+    case "code-block":
+      return (
+        <div className="nb-frame w-48 overflow-hidden text-[9px] font-mono">
+          <div className="border-b border-[var(--nb-border)] bg-[var(--nb-surface-alt)] px-2 py-0.5 font-bold">App.tsx</div>
+          <div className="bg-[#0f1419] p-2 text-[#b7f7c2]">1  &lt;PixelWorld /&gt;</div>
+        </div>
+      );
+    case "announcement-bar":
+      return (
+        <div className="nb-frame w-48 bg-[var(--nb-accent)]! px-2.5 py-1.5 text-[10px] font-bold text-[var(--nb-accent-fg)]!">
+          ★ v0.5.0 is live!
+        </div>
+      );
+    case "context-menu":
+      return (
+        <div className="nb-frame w-44 overflow-hidden text-[10px]">
+          <div className="flex justify-between bg-[var(--nb-accent)] px-2 py-1 font-bold text-[var(--nb-accent-fg)]">
+            <span>Copy</span><span>⌘C</span>
+          </div>
+          <div className="px-2 py-1">Duplicate</div>
+        </div>
+      );
+    case "app-shell":
+      return (
+        <div className="nb-frame flex h-16 w-48 overflow-hidden text-[9px]">
+          <div className="w-12 border-r border-[var(--nb-border)] bg-[var(--nb-surface-alt)] p-1 font-bold">NAV</div>
+          <div className="flex-1 p-1.5 text-[var(--nb-muted)]">AppShell</div>
+        </div>
+      );
+    case "uptime-heatmap":
+      return (
+        <div className="flex w-48 flex-col gap-1.5">
+          <div className="flex gap-0.5">
+            {Array.from({ length: 18 }).map((_, i) => (
+              <span key={i} className={`h-4 flex-1 ${i === 10 ? "bg-[var(--nb-warning)]" : "bg-[var(--nb-success)]"}`} />
+            ))}
+          </div>
+          <div className="grid grid-cols-10 gap-0.5">
+            {Array.from({ length: 20 }).map((_, i) => (
+              <span key={i} className="h-2.5 bg-[var(--nb-accent)]" style={{ opacity: 0.2 + ((i * 3) % 5) * 0.2 }} />
+            ))}
+          </div>
+        </div>
+      );
+    case "ai-agent":
+      return (
+        <div className="nb-frame w-48 space-y-1 p-2 text-[9px]">
+          <div className="flex justify-between font-bold"><span>tool_call</span><span className="text-[var(--nb-success)]">OK</span></div>
+          <div className="nb-inset px-2 py-1 text-[var(--nb-muted)]">Ask agent...</div>
+        </div>
+      );
+    case "decode-text":
+      return (
+        <div className="nb-font-mono text-sm font-bold tracking-widest text-[var(--nb-accent)]">
+          N1BB#E_U1
+        </div>
+      );
+    case "pixel-weather":
+      return (
+        <div className="nb-frame flex w-48 items-center justify-between px-3 py-2 text-xs font-bold">
+          <span>24°C · SAKURA</span>
+          <SparklesIcon size={16} />
+        </div>
+      );
+    case "pixel-scene":
+      return (
+        <div className="nb-frame flex h-16 w-48 flex-col justify-end overflow-hidden bg-gradient-to-b from-[#1a2248] to-[#3b4b7a] p-2">
+          <div className="h-4 w-full bg-[#2f6f4e]" />
+        </div>
+      );
+    case "pixel-character":
+      return (
+        <div className="nb-frame px-3 py-2 text-[10px] font-bold">
+          KNIGHT · WALK · HP 82%
+        </div>
+      );
+    case "pixel-world":
+      return (
+        <div className="nb-frame flex h-16 w-48 flex-col items-center justify-center bg-gradient-to-b from-[#17203d] to-[#2e5d4c] text-[10px] font-bold text-white">
+          <span>PIXEL WORLD</span>
+          <span className="text-[8px] opacity-80">4 Scenes · 6 Weather</span>
+        </div>
+      );
+    case "dot-matrix":
+      return (
+        <div className="nb-frame bg-[#111] px-4 py-2 font-mono text-sm font-bold tracking-[0.2em] text-[var(--nb-accent)]">
+          20:26
+        </div>
+      );
+    case "pixel-liquid":
+      return (
+        <div className="nb-frame relative flex h-14 w-24 items-end overflow-hidden border-2 border-[var(--nb-border)]">
+          <div className="h-8 w-full bg-cyan-500/80 text-center text-[9px] font-bold text-white">5/8</div>
+        </div>
+      );
+    case "pixel-folder-deck":
+      return (
+        <div className="flex items-end gap-2">
+          <div className="nb-frame h-12 w-16 bg-[var(--nb-accent)]! p-1 text-[8px] font-bold text-[var(--nb-accent-fg)]!">FOLDER</div>
+          <div className="nb-frame h-12 w-16 bg-[var(--nb-surface)] p-1 text-[8px] font-bold">DECK</div>
+        </div>
+      );
+    case "control-center":
+      return (
+        <div className="grid w-40 grid-cols-3 gap-1">
+          <div className="col-span-2 grid grid-cols-2 gap-1">
+            <span className="nb-surface h-5 bg-[var(--nb-accent)]!" />
+            <span className="nb-surface h-5" />
+            <span className="nb-surface h-5" />
+            <span className="nb-surface h-5 bg-[var(--nb-accent)]!" />
+          </div>
+          <span className="nb-inset h-11 bg-[var(--nb-accent)]/60!" />
+        </div>
+      );
+    case "pixel-flora":
+      return (
+        <div className="nb-frame flex items-center gap-2 bg-[#c7e8b5] px-3 py-2 text-[10px] font-bold text-[#1f3b1f]">
+          <span>25 FLORA</span>
+          <span className="text-[9px] opacity-80">TERRARIUM</span>
         </div>
       );
     default:

@@ -45,10 +45,11 @@ export function Header({ onOpenSearch }: HeaderProps) {
 
   const isBlockDetail = SIGNATURE_BLOCKS.some((b) => pathname === `/docs/components/${b.name}`);
   const navItems = [
-    { to: "/docs", label: t.nav.docs, active: pathname === "/docs" },
+    { to: "/docs", label: t.nav.docs, shortLabel: t.nav.docs, active: pathname === "/docs" },
     {
       to: "/docs/components",
       label: t.nav.components,
+      shortLabel: t.nav.components,
       active:
         pathname === "/docs/components" ||
         (pathname.startsWith("/docs/components/") && !isBlockDetail),
@@ -56,9 +57,21 @@ export function Header({ onOpenSearch }: HeaderProps) {
     {
       to: "/docs/blocks",
       label: t.nav.blocks,
+      shortLabel: t.nav.blocks,
       active: pathname === "/docs/blocks" || isBlockDetail,
     },
-    { to: "/themes", label: t.nav.themeStudio, active: pathname === "/themes" },
+    {
+      to: "/world",
+      label: t.nav.world,
+      shortLabel: t.nav.world,
+      active: pathname === "/world",
+    },
+    {
+      to: "/themes",
+      label: t.nav.themeStudio,
+      shortLabel: "Themes",
+      active: pathname === "/themes",
+    },
   ];
 
   const handleToggleMode = () => {
@@ -103,13 +116,14 @@ export function Header({ onOpenSearch }: HeaderProps) {
               <Link
                 key={item.to}
                 to={item.to}
-                className={`nb-font-display whitespace-nowrap border-2 px-1.5 py-1 text-[10px] font-bold uppercase tracking-wide no-underline transition-colors lg:px-2.5 lg:text-xs ${
+                className={`nb-font-display whitespace-nowrap border-2 px-1.5 py-1 text-[10px] font-bold uppercase tracking-tight no-underline transition-colors lg:px-2 lg:text-xs lg:tracking-wide ${
                   item.active
                     ? "border-[var(--nb-border)] bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
                     : "border-transparent text-[var(--nb-fg)] hover:border-[var(--nb-border)] hover:bg-[var(--nb-surface-alt)]"
                 }`}
               >
-                {item.label}
+                <span className="xl:hidden">{item.shortLabel}</span>
+                <span className="hidden xl:inline">{item.label}</span>
               </Link>
             ))}
           </nav>
