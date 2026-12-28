@@ -677,7 +677,7 @@ export function usePhase4Demo(name: string): Phase4DemoResult {
             <Checkbox label="banner" checked={alertBanner} onCheckedChange={setAlertBanner} />
           </>
         ),
-        code: `import { Alert, AlertTitle, AlertDescription } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <Alert variant="${alertVariant}"${alertBanner ? " banner" : ""} dismissible>\n      <AlertTitle>System Status Update</AlertTitle>\n      <AlertDescription>All 49 registry items are up to date.</AlertDescription>\n    </Alert>\n  );\n}`,
+        code: `import { Alert, AlertTitle, AlertDescription } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <Alert variant="${alertVariant}"${alertBanner ? " banner" : ""} dismissible>\n      <AlertTitle>System Status Update</AlertTitle>\n      <AlertDescription>All 113 registry items are up to date.</AlertDescription>\n    </Alert>\n  );\n}`,
       };
       break;
 

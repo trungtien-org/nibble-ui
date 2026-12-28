@@ -139,7 +139,7 @@ const SAMPLE_JSON = {
   version: "0.7.0",
   stats: {
     baseComponents: 51,
-    signatureBlocks: 49,
+    signatureBlocks: 59,
     pixelIcons: 113,
     floraSprites: 25,
     pixelStamps: 36,
@@ -598,8 +598,8 @@ export function usePhase5Demo(name: string): DemoRenderResult {
               icon={<SparklesIcon size={14} />}
               message={
                 isVi
-                  ? "Nibble UI đã cập nhật — 51 Components, 49 Blocks (4 Templates · 5 RPG Realms), 9 Tranh 64-BIT, 16 VFX & 12 Skills!"
-                  : "Nibble UI updated — 51 Components, 49 Blocks (4 Templates · 5 RPG Realms), 9 Paintings, 16 VFX & 12 Skills!"
+                  ? "Nibble UI đã cập nhật — 51 Components, 59 Blocks (4 Templates · 5 RPG Realms), 9 Tranh 64-BIT, 16 VFX & 12 Skills!"
+                  : "Nibble UI updated — 51 Components, 59 Blocks (4 Templates · 5 RPG Realms), 9 Paintings, 16 VFX & 12 Skills!"
               }
               countdownSec={1800}
               actionLabel={isVi ? "Khám phá" : "Explore"}

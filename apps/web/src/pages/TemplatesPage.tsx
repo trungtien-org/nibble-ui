@@ -595,7 +595,7 @@ export function TemplatesPage() {
           </div>
           <Link to="/docs/blocks" className="no-underline">
             <Button size="sm" variant="outline">
-              {isVi ? "Xem cả 49 Blocks" : "Browse All 49 Blocks"}
+              {isVi ? "Xem cả 59 Blocks" : "Browse All 59 Blocks"}
               <ChevronRightIcon size={13} />
             </Button>
           </Link>
