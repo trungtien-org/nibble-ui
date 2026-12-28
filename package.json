@@ -1,7 +1,7 @@
 {
   "name": "nibble-ui-monorepo",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.13.0",
   "description": "Nibble UI — Multi-era pixel component library for React 19 & Tailwind CSS v4",
   "engines": {
     "node": ">=22"

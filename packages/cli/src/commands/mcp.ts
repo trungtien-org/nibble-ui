@@ -13,7 +13,7 @@ import {
 const MCP_PROTOCOL_VERSION = "2024-11-05";
 const SERVER_INFO = {
   name: "nibble-ui-mcp",
-  version: "0.1.0",
+  version: "0.13.0",
 };
 
 const BASE_ITEM_NAMES = new Set([

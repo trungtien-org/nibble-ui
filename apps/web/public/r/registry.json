@@ -1403,6 +1403,46 @@
       ]
     },
     {
+      "name": "pixel-arcade-404",
+      "type": "registry:block",
+      "title": "Pixel Arcade 404",
+      "description": "Playable 8-bit Brick Breaker mini-game inside a retro 404 screen with mobile controls and viewport auto-freeze.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-arcade-404.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "pixel-auth-card",
+      "type": "registry:block",
+      "title": "Pixel Auth Card",
+      "description": "Complete pixel authentication card with Sign In, Sign Up, and Password Reset flows plus validation.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-auth-card.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "pixel-character",
       "type": "registry:block",
       "title": "Pixel Character",
@@ -1591,6 +1631,26 @@
       ]
     },
     {
+      "name": "pixel-leaderboard",
+      "type": "registry:block",
+      "title": "Pixel Leaderboard",
+      "description": "Arcade and RPG leaderboard with pixel medals, rank deltas, season filters, and score meters.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-leaderboard.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "pixel-liquid",
       "type": "registry:block",
       "title": "Pixel Liquid Meter",
@@ -1627,6 +1687,26 @@
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-living-card.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "pixel-marketing-showcase",
+      "type": "registry:block",
+      "title": "Pixel Feature Bento & Testimonials",
+      "description": "Asymmetric pixel feature bento grid and 8-bit star-rated customer testimonial wall.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-marketing-showcase.tsx",
           "type": "registry:block"
         }
       ]
@@ -1693,6 +1773,26 @@
       ]
     },
     {
+      "name": "pixel-pricing-table",
+      "type": "registry:block",
+      "title": "Pixel Pricing Table",
+      "description": "Multi-tier pixel pricing grid with monthly/yearly toggle, savings badge, and highlighted popular plan.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-pricing-table.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "pixel-project-checklist",
       "type": "registry:block",
       "title": "Pixel Project Checklist",
@@ -1733,6 +1833,26 @@
       ]
     },
     {
+      "name": "pixel-quest-log",
+      "type": "registry:block",
+      "title": "Pixel Quest Log",
+      "description": "RPG quest log and roadmap tracker with objectives, XP rewards, and claimable completions.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-quest-log.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "pixel-questionnaire",
       "type": "registry:block",
       "title": "Pixel Questionnaire",
@@ -1749,6 +1869,26 @@
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-questionnaire.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "pixel-save-slots",
+      "type": "registry:block",
+      "title": "Pixel Save Slots & Game Menu",
+      "description": "Retro RPG save/load slot manager with pixel thumbnails plus classic Main/Pause/Game Over menu overlay.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-save-slots.tsx",
           "type": "registry:block"
         }
       ]
@@ -1816,6 +1956,26 @@
       ]
     },
     {
+      "name": "pixel-skill-tree",
+      "type": "registry:block",
+      "title": "Pixel Skill Tree",
+      "description": "Interactive RPG skill tree with stepped pixel connectors, prerequisite unlocking, skill points, and respec.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-skill-tree.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "pixel-sound-studio",
       "type": "registry:block",
       "title": "Pixel Sound Studio",
@@ -1877,6 +2037,26 @@
       ]
     },
     {
+      "name": "pixel-sprite-turntable",
+      "type": "registry:block",
+      "title": "Pixel Sprite Turntable",
+      "description": "8-direction pixel character turntable with live animations, outfit & palette swap, and Aseprite JSON / sprite-sheet export.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-sprite-turntable.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "pixel-stamp",
       "type": "registry:block",
       "title": "Pixel Stamp & Asset Library",
@@ -1892,6 +2072,26 @@
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-stamp.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "pixel-tilemap-editor",
+      "type": "registry:block",
+      "title": "Pixel Tilemap Editor",
+      "description": "2D pixel map painter with Wang 16-bitmask auto-tiling, top-down/platformer modes, random island generator, and PNG/JSON export.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "nibble-styles",
+        "nibble-provider"
+      ],
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-tilemap-editor.tsx",
           "type": "registry:block"
         }
       ]

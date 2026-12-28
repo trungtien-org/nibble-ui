@@ -266,7 +266,7 @@ async function fetchJson<T>(registry: string, filename: string): Promise<T> {
 }
 
 function printHelp(): void {
-  console.log(`nibble-ui CLI v0.1.0
+  console.log(`nibble-ui CLI v0.13.0
 
 Usage:
   nibble-ui init [--cwd <dir>] [--registry <url|path>] [-y] [-o]
@@ -527,7 +527,7 @@ async function main(): Promise<void> {
       await runMcpServer({ registry: args.registry, cwd: args.cwd });
       break;
     case "version":
-      console.log("0.1.0");
+      console.log("0.13.0");
       break;
     case "help":
     default:

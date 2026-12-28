@@ -193,7 +193,7 @@ const COPY = {
     objectivesLabel: "Objectives",
     rewardsLabel: "Rewards",
     empty: "No quests match this filter yet.",
-    claimedToast: (xp: number, name: string) => `Claimed +${xp} XP from "${name}"!`,
+    claimedToast: (xp: number, name: string) => `Claimed +${xp} XP · ${name}!`,
   },
   vi: {
     title: "Nhật Ký Nhiệm Vụ",

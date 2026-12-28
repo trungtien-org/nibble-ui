@@ -1,6 +1,6 @@
 {
   "name": "nibble-ui",
-  "version": "0.1.0",
+  "version": "0.13.0",
   "description": "Multi-era pixel component library for React 19 & Tailwind CSS v4 (8bit, gameboy, rpg, win98, neo)",
   "license": "MIT",
   "author": "trungtien-org",
