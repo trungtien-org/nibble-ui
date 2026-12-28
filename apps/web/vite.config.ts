@@ -54,6 +54,28 @@ export default defineConfig({
           ) {
             return "nibble-creative";
           }
+          if (
+            id.includes("/packages/ui/src/blocks/pixel-tilemap-editor") ||
+            id.includes("/packages/ui/src/blocks/pixel-sprite-turntable")
+          ) {
+            return "nibble-phase13-gamedev";
+          }
+          if (
+            id.includes("/packages/ui/src/blocks/pixel-skill-tree") ||
+            id.includes("/packages/ui/src/blocks/pixel-quest-log") ||
+            id.includes("/packages/ui/src/blocks/pixel-leaderboard") ||
+            id.includes("/packages/ui/src/blocks/pixel-save-slots") ||
+            id.includes("/packages/ui/src/blocks/pixel-arcade-404")
+          ) {
+            return "nibble-phase13-rpg";
+          }
+          if (
+            id.includes("/packages/ui/src/blocks/pixel-pricing-table") ||
+            id.includes("/packages/ui/src/blocks/pixel-auth-card") ||
+            id.includes("/packages/ui/src/blocks/pixel-marketing-showcase")
+          ) {
+            return "nibble-phase13-saas";
+          }
           if (id.includes("/packages/ui/src/blocks/pixel-palette-picker") ||
               id.includes("/packages/ui/src/blocks/pixel-export-panel") ||
               id.includes("/packages/ui/src/blocks/pixel-project-checklist") ||

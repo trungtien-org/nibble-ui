@@ -116,6 +116,12 @@ export function Header({ onOpenSearch }: HeaderProps) {
       shortLabel: "Skills",
       active: pathname === "/skills" || pathname === "/docs/skills",
     },
+    {
+      to: "/releases",
+      label: locale === "vi" ? "Phiên bản" : "Releases",
+      shortLabel: "v0.13",
+      active: pathname === "/releases" || pathname === "/changelog",
+    },
   ];
 
   const handleToggleMode = () => {

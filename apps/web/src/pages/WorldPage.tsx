@@ -32,8 +32,10 @@ import {
   PixelScenicFooter,
   PixelSoundStudio,
   PixelSpriteEditor,
+  PixelSpriteTurntable,
   PixelStampGallery,
   PixelTerrarium,
+  PixelTilemapEditor,
   PixelTreeCard,
   PixelVfxStudio,
   PixelWeather,
@@ -152,7 +154,7 @@ export function WorldPage() {
     () => [
       { id: "n1", title: isVi ? "Hệ 8/16/32/64-BIT" : "8/16/32/64-BIT Engine", subtitle: "HD Bayer 4x4 Dither" },
       { id: "n2", title: isVi ? "36 Stamps + 25 Flora" : "36 Stamps + 25 Flora", subtitle: "Composer · PNG · JSX" },
-      { id: "n3", title: isVi ? "103 mục Registry" : "103 Registry Items", subtitle: "4 Templates · 12 Skills · MCP" },
+      { id: "n3", title: isVi ? "113 mục Registry" : "113 Registry Items", subtitle: "4 Templates · 12 Skills · MCP" },
     ],
     [isVi],
   );
@@ -975,12 +977,66 @@ export function WorldPage() {
         </div>
       </section>
 
+      {/* 6C. PHASE 13 GAME-DEV STUDIO */}
+      <section id="gamedev-studio" className="scroll-mt-20 space-y-5 [content-visibility:auto] [contain-intrinsic-size:auto_760px]">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1">
+            <Badge variant="accent">NEW · PHASE 13 GAME-DEV STUDIO</Badge>
+            <h2 className="nb-font-display text-2xl font-bold leading-snug">
+              {isVi
+                ? "9. Game-Dev Studio — Tilemap Auto-Tile & Bàn Xoay Sprite 8 Hướng"
+                : "9. Game-Dev Studio — Auto-Tiling Tilemap & 8-Direction Sprite Turntable"}
+            </h2>
+            <p className="max-w-2xl text-xs text-[var(--nb-muted)] sm:text-sm">
+              {isVi
+                ? "Vẽ bản đồ địa hình Wang 16-bitmask (nhìn từ trên / màn hình ngang) và xoay nhân vật RPG 8 hướng kèm hoạt ảnh, bảng màu giáp & xuất Aseprite JSON ngay trên trình duyệt."
+                : "Paint Wang 16-bitmask terrain tilemaps (top-down or side-scroller) and inspect an 8-direction RPG sprite turntable with outfit palettes and Aseprite JSON export right in the browser."}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/docs/components/pixel-tilemap-editor" className="no-underline">
+              <Button size="sm" variant="outline">
+                Tilemap Docs <ChevronRightIcon size={13} />
+              </Button>
+            </Link>
+            <Link to="/docs/components/pixel-sprite-turntable" className="no-underline">
+              <Button size="sm" variant="outline">
+                Turntable Docs <ChevronRightIcon size={13} />
+              </Button>
+            </Link>
+          </div>
+        </div>
+
+        <Tabs defaultValue="tilemap" className="w-full space-y-4">
+          <TabsList className="flex flex-wrap">
+            <TabsTrigger value="tilemap">
+              {isVi ? "Tilemap Editor" : "Tilemap Editor"}
+            </TabsTrigger>
+            <TabsTrigger value="turntable">
+              {isVi ? "Bàn xoay Sprite 8 hướng" : "8-Dir Sprite Turntable"}
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="tilemap" className="mt-0 min-w-0">
+            <PixelTilemapEditor defaultViewMode="topdown" defaultSeed={42} locale={isVi ? "vi" : "en"} />
+          </TabsContent>
+          <TabsContent value="turntable" className="mt-0 min-w-0">
+            <PixelSpriteTurntable
+              defaultClass="knight"
+              defaultPalette="crimson-guard"
+              defaultDirection="SE"
+              locale={isVi ? "vi" : "en"}
+            />
+          </TabsContent>
+        </Tabs>
+      </section>
+
       {/* 7. TACTILE PIXEL DELIGHT LAB */}
       <section id="tactile" className="scroll-mt-20 space-y-6 [content-visibility:auto] [contain-intrinsic-size:auto_700px]">
         <div className="space-y-1">
           <Badge variant="outline">TACTILE PIXEL DELIGHT</Badge>
           <h2 className="nb-font-display text-2xl font-bold">
-            {isVi ? "9. Phòng Thí Nghiệm Tactile Pixel" : "9. Tactile Pixel Delight Lab"}
+            {isVi ? "10. Phòng Thí Nghiệm Tactile Pixel" : "10. Tactile Pixel Delight Lab"}
           </h2>
           <p className="text-xs text-[var(--nb-muted)] sm:text-sm">{t.world.tactileSubtitle}</p>
         </div>
@@ -1019,14 +1075,14 @@ export function WorldPage() {
           />
           <DotMatrixCard
             title={isVi ? "MỤC REGISTRY" : "REGISTRY"}
-            subtitle="v1.0.0"
-            value="103"
+            subtitle="V0.13.0"
+            value="113"
             unit="ITEMS"
             chartType="bars"
             bars={[2, 3, 4, 5, 6, 7, 8, 9, 10, 10]}
             accent
             footerLeft="51 UI"
-            footerRight="49 BLK"
+            footerRight="59 BLK"
           />
         </div>
 

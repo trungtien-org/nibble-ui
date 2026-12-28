@@ -71,15 +71,15 @@ export function ComponentDetailPage({ name }: { name: string }) {
           </p>
 
           <div className="flex flex-wrap gap-2 pt-1 text-[11px]">
-            <span className="nb-surface inline-flex items-center gap-1.5 px-2.5 py-1">
-              <strong className="text-[var(--nb-muted)]">{t.common.dependencies}:</strong>
-              <span className="font-mono">
+            <span className="nb-surface inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 break-words px-2.5 py-1.5">
+              <strong className="shrink-0 text-[var(--nb-muted)]">{t.common.dependencies}:</strong>
+              <span className="min-w-0 break-all font-mono">
                 {item.dependencies.length ? item.dependencies.join(", ") : t.common.none}
               </span>
             </span>
-            <span className="nb-surface inline-flex items-center gap-1.5 px-2.5 py-1">
-              <strong className="text-[var(--nb-muted)]">{t.common.registryDeps}:</strong>
-              <span className="font-mono">
+            <span className="nb-surface inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 break-words px-2.5 py-1.5">
+              <strong className="shrink-0 text-[var(--nb-muted)]">{t.common.registryDeps}:</strong>
+              <span className="min-w-0 break-words font-mono">
                 {item.registryDependencies.length
                   ? item.registryDependencies.join(", ")
                   : t.common.none}

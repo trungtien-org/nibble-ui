@@ -1,0 +1,157 @@
+# Changelog
+
+All notable changes to **Nibble UI** (`nibble-ui` and `@nibble-ui/cli`) are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+---
+
+## [0.13.0] — 2026-12-28
+
+**Game-Dev Studio, RPG & Arcade Blocks, SaaS Marketing Kit & `/releases` Hub**
+
+### Added
+- **Game-Dev Studio Blocks (2):**
+  - `pixel-tilemap-editor` (`PixelTilemapEditor`): 2D pixel tilemap painter with Wang 16-bitmask auto-tiling, top-down & side-scroller view modes, deterministic island seed generator, undo/redo, and PNG/JSON export.
+  - `pixel-sprite-turntable` (`PixelSpriteTurntable`): 8-direction pixel character turntable with `idle`/`walk`/`run`/`attack` clips, 3 RPG classes, 4 outfit palettes, weapon depth sorting, and sprite-sheet PNG + Aseprite JSON export.
+- **RPG & Arcade Blocks (5):**
+  - `pixel-skill-tree` (`PixelSkillTree`): 3-branch interactive skill tree with stepped connectors, prerequisites, skill point budget, and respec.
+  - `pixel-quest-log` (`PixelQuestLog`): Quest tracker with main/side filters, objective toggles, level/XP progress bars, and claimable rewards.
+  - `pixel-leaderboard` (`PixelLeaderboard`): Top-3 podium, pixel medals, rank deltas, Weekly/Season/All-Time tabs, and segmented score bars.
+  - `pixel-save-slots` (`PixelSaveSlots`, `GameMenuOverlay`): RPG save/load slot manager with illustrated pixel biome thumbnails plus Main/Pause/Game Over overlay.
+  - `pixel-arcade-404` (`PixelArcade404`): Playable 8-bit Brick Breaker mini-game inside a retro 404 screen with keyboard, pointer, and touch controls, persistent best score, and viewport auto-freeze.
+- **SaaS & Marketing Blocks (3):**
+  - `pixel-pricing-table` (`PixelPricingTable`): Multi-tier pricing grid with monthly/yearly toggle, savings badge, and featured plan highlight.
+  - `pixel-auth-card` (`PixelAuthCard`): Sign In, Sign Up, and Password Reset flows with validation, password toggle, remember-me checkbox, and OAuth buttons.
+  - `pixel-marketing-showcase` (`PixelFeatureBento`, `PixelTestimonialWall`): Asymmetric pixel bento feature grid and filterable 8-bit star-rated testimonial wall.
+- **Release & Changelog Hub:** Added root `CHANGELOG.md` and interactive bilingual EN/VI `/releases` page (alias `/changelog`) with category filters, search, stat deltas, and direct links to every documented component.
+- **Showcase & Docs Upgrades:** Added 10 interactive Phase 13 docs pages (`113` registry items / `110` docs pages), wired `PixelTilemapEditor` & `PixelSpriteTurntable` into `/world#gamedev-studio`, and upgraded `/does-not-exist-404` (`NotFoundPage`) to render playable `PixelArcade404`.
+
+### Changed
+- Polished `SpeechBubble` directional tails in `pixel-speech-bubble`.
+- Fixed 390px mobile wrapping on the `Registry deps` badge row in `ComponentDetailPage`.
+- Split Vite Phase 13 bundles into `nibble-phase13-gamedev`, `nibble-phase13-rpg`, and `nibble-phase13-saas` chunks (`0` chunks > 500 kB).
+
+---
+
+## [0.12.0] — 2026-12-27
+
+**16 New Base Primitives, Pixel Studio Workflow & Multi-Room AI Chat Suite**
+
+### Added
+- **8 Base UI Primitives:** `resizable`, `carousel`, `drawer`, `hover-card`, `scroll-area`, `collapsible`, `input-group`, and `layout-primitives` (`AspectRatio`, `Divider`, `PixelMarker`).
+- **4 Studio Workflow Blocks:** `pixel-palette-picker` (`.GPL`/CSS/JSON palette export), `pixel-export-panel`, `pixel-project-checklist`, and `pixel-prompt-library`.
+- **4 AI Chat & Trace Blocks:** `pixel-speech-bubble` (`SpeechBubble`, `MessageAttachment`, `MessageScroller`), `pixel-questionnaire`, `pixel-execution-trace`, and `pixel-full-chat`.
+- **Web Docs:** Expanded catalog to `103` registry items (`100` interactive docs pages), added Studio Workflow deck in `/world`, and split Vite chunks cleanly.
+
+---
+
+## [0.11.0] — 2026-12-27
+
+**Creative Pixel Studio, 9 Cosmic Paintings, 16 VFX & Viewport Auto-Freeze**
+
+### Added
+- **Creative Pixel Studio Blocks:** `pixel-sprite-editor` (PNG/SVG/Aseprite/JSX export), `pixel-sound-studio` (live Web Audio 8-bit synth + oscilloscope), and `pixel-focus-timer` (Bayer-dithered Pomodoro timer).
+- **9 Museum Paintings & 5 RPG Realms:** Added `saturn-rings`, `world-tree-star`, `sky-island`, `eclipse`, and `twin-horizon-sea` 64-BIT paintings with a 3×3 switcher; expanded `TemplateRpgPortfolio` to 5 cosmic/mythic realms.
+- **VFX & Isometric Overhaul:** Expanded `PixelVfxStudio` to 16 deterministic effects with Flip X and Aseprite JSON atlas export; rebuilt `PixelIsometricWeather` as a 64-BIT floating island diorama with cascading waterfall.
+- **Web UI Polish:** Added compact 5-theme header dropdown switcher, segmented `Textarea` meter, and `/world#creative-studio`.
+
+### Changed
+- **Performance:** Added `useViewportAnimation` / `startViewportRafLoop` for automatic IntersectionObserver + tab visibility animation freeze and smart pixel FPS throttling across animated canvas blocks.
+
+---
+
+## [0.9.0] — 2026-12-27
+
+**12 Modular `nbl-*` AI Skills, Skills Hub & Art Upgrades**
+
+### Added
+- **Modular AI Skills Pack:** Added `12` open-source `nbl-*` skills (`6` zero-dependency executable Node 22 scripts + `6` playbooks), CLI `skill add | list` commands, and `2` new MCP tools (`list_skills`, `get_skill`).
+- **Skills Hub:** Launched bilingual `/skills` (and `/docs/skills`) interactive hub on the docs site.
+- **Art & Interaction Upgrades:** Overhauled cybercity skyline & night temple scenic footer, added `lunar-orbit` painting, enabled draggable OS desktop windows, and tightened `PixelSceneComposer` touch dragging.
+
+---
+
+## [0.8.0] — 2026-12-27
+
+**4 Full-App Templates & Unified 64-BIT Pixel Engine**
+
+### Added
+- **4 Full-App Templates:** `template-os-desktop` (`TemplateOsDesktop`), `template-rpg-portfolio` (`TemplateRpgPortfolio`), `template-ai-workspace` (`TemplateAiWorkspace`), and `template-ops-dashboard` (`TemplateOpsDashboard`).
+- **Templates Showcase:** Added live `/templates` preview page with hot-swappable theme/mode/viewport controls.
+
+### Changed
+- Unified `64bit` `PixelBitDepth` support across all canvas and sprite blocks (`84` registry items).
+
+---
+
+## [0.7.0] — 2026-12-27
+
+**Pixel Scene Composer, 36 Animated Stamps & Bayer Dithering Overhaul**
+
+### Added
+- **36 Animated Pixel Stamps:** `pixel-stamp` (`PixelStamp`, `PixelStampGallery`) at 32px/64px with Bayer 4×4 dithering and PNG export.
+- **Scene Composer Studio:** `pixel-scene-composer` (`PixelSceneComposer`, `PixelComposedScene`) drag-and-drop living scene builder with presets, backdrops, weather, HD PNG export, and JSX code generation.
+
+### Changed
+- Overhauled `PixelScene`, `PixelWeather`, `PixelTerrarium`, and `PixelWorld` with Bayer dithering and crisp 64-bit rendering (`80` registry items).
+
+---
+
+## [0.6.0] — 2026-12-27
+
+**HD Living Worlds, VFX Studio, Scenic Footers, PixelCursor & MCP Server**
+
+### Added
+- **Living 24h Worlds & Art Blocks:** `pixel-living-card` (4 scrubbable 24-hour worlds), `pixel-scenic-footer`, `pixel-vfx-studio`, `pixel-isometric-weather`, and `pixel-painting`.
+- **PixelCursor & Built-in MCP:** Added custom pixel cursor toggle (`PTR`) in `NibbleProvider`, zero-dependency stdio MCP server (`npx -y @nibble-ui/cli mcp`), and initial open-source `skills/nibble-ui` pack.
+
+### Changed
+- Upgraded sprites, scenes, and scenic footers to multi-depth `8/16/32-BIT` HD pixel art (`78` registry items).
+- Clamped `NotificationCenter` popup to viewport bounds and scoped `CrtOverlay` z-index cleanly.
+
+---
+
+## [0.5.0] — 2026-12-27
+
+**Micro-Pixel Densities, 25 Flora/Critter Sprites & Pro UI Suite**
+
+### Added
+- **Micro-Pixel Engine:** Introduced 4 density scales (`micro` 1px, `crisp` 2px, `classic` 3px, `chunky` 4px) plus `pixel-art` (`PixelSprite`, `PixelDither`, `PixelFrame`).
+- **Living Flora & Critters:** `pixel-flora` (`PixelFlora`, `PixelTerrarium`) with 25 animated flora and critter sprites including bee, firefly, frog, duck, and bird.
+- **9 Pro Base Components & Tactile Blocks:** `otp-input`, `radio-group`, `combobox`, `action-button`, `secret-field`, `skeleton`, `animated-number`, `code-block`, `announcement-bar`, `context-menu` (`Menubar`), `app-shell`, `uptime-heatmap`, `ai-agent`, `decode-text`, `pixel-weather`, `pixel-scene`, `pixel-character`, `pixel-world`, `dot-matrix`, `pixel-liquid`, `pixel-folder-deck`, and `control-center`.
+
+---
+
+## [0.4.0] — 2026-12-27
+
+**113 Pixel Icons, DataFlow, Kanban & Responsive Foundation**
+
+### Added
+- **113 Pixel SVG Icons:** Expanded crisp 16×16 pixel icon library across 9 categories with interactive JSX/SVG/PNG exporter.
+- **Forms, Overlays & Pro Blocks:** `calendar`, `date-picker`, `form-field`, `tag-input`, `popover`, `dropdown-menu`, `pagination`, `breadcrumb`, `sheet`, `alert`, `alert-dialog`, `file-dropzone`, `data-table`, `data-flow`, `timeline` (`Stepper`, `ActivityFeed`), `pixel-chart`, `notification-center`, and `kanban-board` (`DraggableFrame`).
+
+### Changed
+- Synced `49`-item registry and refined responsive layouts across mobile viewports.
+
+---
+
+## [0.2.0] — 2026-12-27
+
+**8-Bit Web Audio Synth & Phase 2 Signature Blocks**
+
+### Added
+- **9 Base Components:** `select`, `slider`, `accordion`, `tooltip`, `toast`, `avatar`, `toggle-group`, `spinner`, and `command-menu`.
+- **Signature Blocks & Audio:** `pixel-player`, `inventory-grid`, `arcade-dock`, `crt-overlay`, and built-in Web Audio 8-bit chiptune synthesizer in `NibbleProvider`.
+- **CLI & Packaging:** Finalized `@nibble-ui/cli`, standalone CSS bundle, CI & GitHub Pages workflows, and bilingual EN/VI documentation (`31` registry items).
+
+---
+
+## [0.1.0] — 2026-12-27
+
+**Foundation, 5 Era Themes & Bilingual Showcase Launch**
+
+### Added
+- **Core Monorepo & Themes:** Launched React 19 + Tailwind CSS v4 + `@base-ui/react` monorepo with 5 switchable pixel eras (`8bit`, `gameboy`, `rpg`, `win98`, `neo`) in Light and Dark modes via `data-nibble-theme` & `data-nibble-mode`.
+- **11 Core Components & 4 Blocks:** `button`, `badge`, `card`, `input`, `textarea`, `checkbox`, `switch`, `tabs`, `dialog`, `progress`, `kbd`, `pixel-window`, `rpg-dialog`, `stat-bar`, and `retro-terminal`.
+- **Registry & Web Showcase:** Built `@registry` JSDoc pragma generator emitting `/r/*.json` and `/llms.txt` (`18` registry items) plus bilingual EN/VI docs, icons gallery, and Theme Studio.

@@ -100,8 +100,8 @@ const RPG_SCRIPT: Record<string, RpgNode> = {
     speaker: { en: "ARCHIVE MAGE", vi: "PHÁP SƯ LƯU TRỮ" },
     portrait: "wizard",
     text: {
-      en: "All 103 items compile into /r/*.json and /llms.txt automatically — ready for CLI, built-in MCP server, or AI coding agents!",
-      vi: "Toàn bộ 103 mục tự động xuất ra /r/*.json và /llms.txt — sẵn sàng cài qua CLI, MCP server tích hợp hoặc trợ lý AI!",
+      en: "All 113 items compile into /r/*.json and /llms.txt automatically — ready for CLI, built-in MCP server, or AI coding agents!",
+      vi: "Toàn bộ 113 mục tự động xuất ra /r/*.json và /llms.txt — sẵn sàng cài qua CLI, MCP server tích hợp hoặc trợ lý AI!",
     },
     choices: [
       {
@@ -237,11 +237,17 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
       {/* HERO */}
       <section className="grid items-center gap-10 lg:grid-cols-12">
         <div className="min-w-0 space-y-6 lg:col-span-6">
-          <div className="inline-flex max-w-full items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Badge variant="accent" className="max-w-full whitespace-normal text-left leading-snug">
               <SparklesIcon size={12} className="shrink-0" />
               <span>{t.home.heroBadge}</span>
             </Badge>
+            <Link
+              to="/releases"
+              className="nb-surface nb-interactive inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-bold text-[var(--nb-accent)] no-underline"
+            >
+              <span>{locale === "vi" ? "v0.13.0 · Có gì mới →" : "v0.13.0 · What's New →"}</span>
+            </Link>
           </div>
 
           <h1 className="nb-font-display text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.4rem]">
@@ -972,7 +978,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                 <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">UI Components</div>
               </div>
               <div className="nb-surface space-y-0.5 p-2.5">
-                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">49</div>
+                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">59</div>
                 <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">Blocks (4 Apps)</div>
               </div>
               <div className="nb-surface space-y-0.5 p-2.5">
@@ -984,7 +990,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                 <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">64px Stamps</div>
               </div>
               <div className="nb-surface space-y-0.5 p-2.5">
-                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">103</div>
+                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">113</div>
                 <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">Registry Items</div>
               </div>
             </div>

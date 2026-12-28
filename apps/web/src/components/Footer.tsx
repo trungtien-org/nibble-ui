@@ -50,6 +50,10 @@ export function Footer() {
             <Link to="/themes" className="hover:text-[var(--nb-fg)]">
               {t.nav.themeStudio}
             </Link>
+            <Link to="/releases" className="inline-flex items-center gap-1.5 hover:text-[var(--nb-fg)]">
+              <span>Releases / Changelog</span>
+              <span className="font-mono text-[10px] font-bold text-[var(--nb-accent)]">v0.13.0</span>
+            </Link>
           </div>
         </div>
 

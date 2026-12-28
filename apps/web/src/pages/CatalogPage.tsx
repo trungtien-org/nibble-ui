@@ -399,7 +399,7 @@ function renderThumbnail(name: string): React.ReactNode {
     case "alert":
       return (
         <div className="nb-frame w-48 border-l-4 border-l-[var(--nb-success)] bg-[var(--nb-surface)] px-2.5 py-2 text-[10px] font-bold">
-          ✓ Synced 103 items!
+          ✓ Synced 113 items!
         </div>
       );
     case "alert-dialog":
@@ -918,6 +918,124 @@ function renderThumbnail(name: string): React.ReactNode {
             <span className="truncate">Hi from Pixel Bot</span>
             <span className="h-2.5 w-full border border-[var(--nb-border)] bg-[var(--nb-surface-alt)]" />
           </div>
+        </div>
+      );
+    case "pixel-tilemap-editor":
+      return (
+        <div className="nb-frame grid h-14 w-44 grid-cols-6 grid-rows-3 gap-0.5 bg-[#267bb0] p-1">
+          {[
+            "#267bb0", "#e6c373", "#4ca64f", "#4ca64f", "#e6c373", "#267bb0",
+            "#e6c373", "#4ca64f", "#86dc68", "#b69c7e", "#4ca64f", "#e6c373",
+            "#267bb0", "#e6c373", "#4ca64f", "#4ca64f", "#64748b", "#267bb0",
+          ].map((c, idx) => (
+            <span key={idx} className="block border border-black/20" style={{ backgroundColor: c }} />
+          ))}
+        </div>
+      );
+    case "pixel-sprite-turntable":
+      return (
+        <div className="nb-frame flex h-14 w-44 items-center justify-between bg-[var(--nb-surface)] px-3 py-1.5 text-[9px] font-bold">
+          <span className="font-mono text-[var(--nb-muted)]">◄</span>
+          <div className="flex flex-col items-center gap-0.5">
+            <span className="h-3 w-4 border border-[var(--nb-border)] bg-[#e86a73]" />
+            <span className="h-4 w-5 border border-[var(--nb-border)] bg-[#f6c28b]" />
+            <span className="font-mono text-[8px] text-[var(--nb-accent)]">8-DIR SE</span>
+          </div>
+          <span className="font-mono text-[var(--nb-muted)]">►</span>
+        </div>
+      );
+    case "pixel-skill-tree":
+      return (
+        <div className="nb-frame flex h-14 w-44 flex-col items-center justify-center gap-1 bg-[var(--nb-surface)] p-1.5 text-[8px] font-bold">
+          <div className="flex items-center gap-2">
+            <span className="h-3.5 w-3.5 border border-[var(--nb-border)] bg-[var(--nb-accent)]" />
+            <span className="h-0.5 w-4 bg-[var(--nb-border)]" />
+            <span className="h-3.5 w-3.5 border border-[var(--nb-border)] bg-[var(--nb-success)]" />
+            <span className="h-0.5 w-4 bg-[var(--nb-border)]" />
+            <span className="h-3.5 w-3.5 border border-[var(--nb-border)] bg-[var(--nb-surface-alt)]" />
+          </div>
+          <span className="font-mono text-[var(--nb-muted)]">3 BRANCHES · RESPEC</span>
+        </div>
+      );
+    case "pixel-quest-log":
+      return (
+        <div className="nb-frame w-44 space-y-1 bg-[var(--nb-surface)] p-2 text-[9px] font-bold">
+          <div className="flex justify-between">
+            <span>[x] Main Quest</span>
+            <span className="text-[var(--nb-warning)]">+350 XP</span>
+          </div>
+          <div className="h-1.5 w-full bg-[var(--nb-surface-alt)]">
+            <div className="h-full w-3/4 bg-[var(--nb-accent)]" />
+          </div>
+        </div>
+      );
+    case "pixel-leaderboard":
+      return (
+        <div className="nb-frame flex h-14 w-44 items-end justify-center gap-2 bg-[var(--nb-surface)] px-3 pb-1.5 pt-2 text-[8px] font-bold">
+          <div className="flex h-6 w-8 items-center justify-center border border-[var(--nb-border)] bg-[#cbd5e1] text-black">#2</div>
+          <div className="flex h-10 w-8 items-center justify-center border border-[var(--nb-border)] bg-[#facc15] text-black">#1</div>
+          <div className="flex h-4 w-8 items-center justify-center border border-[var(--nb-border)] bg-[#f59e0b] text-black">#3</div>
+        </div>
+      );
+    case "pixel-save-slots":
+      return (
+        <div className="nb-frame w-44 space-y-1 bg-[var(--nb-surface)] p-1.5 text-[8px] font-bold">
+          <div className="flex items-center justify-between border border-[var(--nb-border)] bg-[var(--nb-surface-alt)] px-1.5 py-0.5">
+            <span>SLOT 1 · LV.24</span>
+            <span className="text-[var(--nb-success)]">14:28</span>
+          </div>
+          <div className="border border-dashed border-[var(--nb-border)]/60 px-1.5 py-0.5 text-[var(--nb-muted)]">
+            + EMPTY SLOT
+          </div>
+        </div>
+      );
+    case "pixel-arcade-404":
+      return (
+        <div className="nb-frame flex h-14 w-44 flex-col justify-between bg-[#0f172a] p-1.5 text-[8px] font-bold text-white">
+          <div className="grid grid-cols-6 gap-0.5">
+            {["#ef4444", "#ef4444", "#f97316", "#facc15", "#22c55e", "#22c55e"].map((c, i) => (
+              <span key={i} className="h-1.5" style={{ backgroundColor: c }} />
+            ))}
+          </div>
+          <div className="text-center font-mono text-[9px] text-[#facc15]">404 ARCADE</div>
+          <div className="mx-auto h-1 w-10 bg-white" />
+        </div>
+      );
+    case "pixel-pricing-table":
+      return (
+        <div className="nb-frame flex h-14 w-44 items-stretch gap-1 bg-[var(--nb-surface)] p-1.5 text-[8px] font-bold">
+          <div className="flex flex-1 flex-col justify-center border border-[var(--nb-border)]/60 text-center">
+            <span>FREE</span>
+            <span className="text-[var(--nb-muted)]">$0</span>
+          </div>
+          <div className="flex flex-1 flex-col justify-center border-2 border-[var(--nb-accent)] bg-[var(--nb-accent)]/15 text-center">
+            <span>PRO</span>
+            <span className="text-[var(--nb-accent)]">★</span>
+          </div>
+          <div className="flex flex-1 flex-col justify-center border border-[var(--nb-border)]/60 text-center">
+            <span>TEAM</span>
+            <span className="text-[var(--nb-muted)]">$29</span>
+          </div>
+        </div>
+      );
+    case "pixel-auth-card":
+      return (
+        <div className="nb-frame w-44 space-y-1 bg-[var(--nb-surface)] p-2 text-[8px] font-bold">
+          <div className="flex gap-1">
+            <span className="bg-[var(--nb-accent)] px-1 text-[var(--nb-accent-fg)]">Sign In</span>
+            <span className="text-[var(--nb-muted)]">Sign Up</span>
+          </div>
+          <div className="h-2.5 w-full border border-[var(--nb-border)] bg-[var(--nb-surface-alt)]" />
+          <div className="h-2.5 w-2/3 border border-[var(--nb-border)] bg-[var(--nb-accent)]/80" />
+        </div>
+      );
+    case "pixel-marketing-showcase":
+      return (
+        <div className="nb-frame grid h-14 w-44 grid-cols-3 grid-rows-2 gap-1 bg-[var(--nb-surface)] p-1.5 text-[8px] font-bold">
+          <div className="col-span-2 flex items-center justify-center border border-[var(--nb-accent)] bg-[var(--nb-accent)]/15">BENTO</div>
+          <div className="flex items-center justify-center border border-[var(--nb-border)] bg-[var(--nb-surface-alt)]">★5</div>
+          <div className="flex items-center justify-center border border-[var(--nb-border)] bg-[var(--nb-surface-alt)]">UI</div>
+          <div className="col-span-2 flex items-center justify-center border border-[var(--nb-border)] bg-[var(--nb-surface-alt)]">QUOTES</div>
         </div>
       );
     default:

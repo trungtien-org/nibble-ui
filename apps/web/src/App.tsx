@@ -34,6 +34,9 @@ const WorldPage = React.lazy(() =>
 const ThemeStudioPage = React.lazy(() =>
   import("./pages/ThemeStudioPage").then((m) => ({ default: m.ThemeStudioPage })),
 );
+const ReleasesPage = React.lazy(() =>
+  import("./pages/ReleasesPage").then((m) => ({ default: m.ReleasesPage })),
+);
 const NotFoundPage = React.lazy(() =>
   import("./pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })),
 );
@@ -84,6 +87,8 @@ function AppShell() {
         return <TemplatesPage />;
       case "world":
         return <WorldPage />;
+      case "releases":
+        return <ReleasesPage />;
       case "detail":
         return <ComponentDetailPage name={route.name} />;
       case "themes":

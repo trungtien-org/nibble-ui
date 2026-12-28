@@ -39,6 +39,12 @@ export function DocsLayout({ children }: { children: React.ReactNode }) {
         <SidebarLink to="/themes" active={pathname === "/themes"}>
           {t.sidebar.themeStudio}
         </SidebarLink>
+        <SidebarLink to="/releases" active={pathname === "/releases" || pathname === "/changelog"}>
+          <span>Releases</span>
+          <Badge variant="accent" className="shrink-0 px-1 py-0 text-[9px]">
+            v0.13
+          </Badge>
+        </SidebarLink>
       </div>
 
       <div className="space-y-1">

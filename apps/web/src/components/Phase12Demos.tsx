@@ -188,7 +188,7 @@ export function usePhase12Demo(name: string): DemoRenderResult {
         status: "running",
         durationMs: 310,
         summary: isVi ? "Đang cập nhật llms.txt..." : "Syncing llms.txt...",
-        detail: "scripts/build-registry.mjs --items=103",
+        detail: "scripts/build-registry.mjs --items=113",
       },
       {
         id: "t4",
@@ -401,7 +401,7 @@ export function usePhase12Demo(name: string): DemoRenderResult {
               <HoverCardContent side={hoverSide} className="w-64 space-y-2 p-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="nb-font-display text-sm font-bold">Nibble UI</span>
-                  <Badge variant="accent">103 ITEMS</Badge>
+                  <Badge variant="accent">113 ITEMS</Badge>
                 </div>
                 <p className="text-xs leading-relaxed text-[var(--nb-muted)]">
                   {isVi
@@ -410,7 +410,7 @@ export function usePhase12Demo(name: string): DemoRenderResult {
                 </p>
                 <div className="flex items-center gap-3 font-mono text-[10px] text-[var(--nb-muted)]">
                   <span>51 UI</span>
-                  <span>49 BLOCKS</span>
+                  <span>59 BLOCKS</span>
                   <span>113 ICONS</span>
                 </div>
               </HoverCardContent>
@@ -425,7 +425,7 @@ export function usePhase12Demo(name: string): DemoRenderResult {
             onChange={(v) => setHoverSide(v as "top" | "bottom")}
           />
         ),
-        code: `import { HoverCard, HoverCardTrigger, HoverCardContent } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <HoverCard>\n      <HoverCardTrigger>\n        <button>@nibble-ui/core</button>\n      </HoverCardTrigger>\n      <HoverCardContent side="${hoverSide}">\n        103 registry items across 5 pixel eras.\n      </HoverCardContent>\n    </HoverCard>\n  );\n}`,
+        code: `import { HoverCard, HoverCardTrigger, HoverCardContent } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <HoverCard>\n      <HoverCardTrigger>\n        <button>@nibble-ui/core</button>\n      </HoverCardTrigger>\n      <HoverCardContent side="${hoverSide}">\n        113 registry items across 5 pixel eras.\n      </HoverCardContent>\n    </HoverCard>\n  );\n}`,
       };
 
     case "scroll-area":

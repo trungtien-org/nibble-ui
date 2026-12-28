@@ -429,7 +429,7 @@ const EN: Messages = {
       "Includes pre-compiled dist/styles.css with all 5 themes and primitives. Zero Tailwind setup required.",
     distRegistryTitle: "shadcn Registry JSON",
     distRegistryDesc:
-      "103 installable registry items (3 base + 51 ui + 49 blocks incl. 4 full-app templates) generated from @registry JSDoc pragmas inside /r/registry.json.",
+      "113 installable registry items (3 base + 51 ui + 59 blocks incl. 4 full-app templates, Game-Dev Studio, RPG/Arcade & SaaS kits) generated from @registry JSDoc pragmas inside /r/registry.json.",
     distAiTitle: "AI-Ready llms.txt",
     distAiDesc:
       "Structured documentation index exposing APIs, theme tokens, and registry URLs for AI assistants.",
@@ -457,7 +457,7 @@ const EN: Messages = {
       "Override any CSS custom property on :root or a scoped container to customize your palette and pixel scale.",
     aiTitle: "Registry JSON & AI Guide",
     aiDesc:
-      "All 103 registry items (3 base foundation, 51 base components, 49 signature blocks including 4 full-app templates) are served statically with an AI-ready index and built-in MCP server.",
+      "All 113 registry items (3 base foundation, 51 base components, 59 signature blocks including 4 full-app templates) are served statically with an AI-ready index and built-in MCP server.",
     diacriticsTitle: "Vietnamese Pixel Typography Check",
     diacriticsSample:
       "Tiếng Việt sắc nét trên cả 5 thời đại: Ă, Â, Đ, Ê, Ô, Ơ, Ư · “Chào mừng người chơi đến với Nibble UI!”",
@@ -468,7 +468,7 @@ const EN: Messages = {
       "51 accessible, keyboard-friendly React 19 primitives built on Base UI & Nibble CSS tokens.",
     blocksTitle: "Signature Blocks",
     blocksSubtitle:
-      "49 interactive retro blocks including 4 full-app templates (5 RPG Realms), Creative Pixel Studio (Sprite Editor, Sound Studio, Focus Timer, Palette/Export/Checklist/Prompts), Multi-room AI Chat Suite, 64-BIT scene composer, 36 stamps, 9 paintings, 16 VFX + Aseprite JSON, and AI agents.",
+      "59 interactive retro blocks including Game-Dev Studio (Tilemap Editor, 8-Dir Sprite Turntable), RPG/Arcade Suite (Skill Tree, Quest Log, Leaderboard, Save Slots, Arcade 404), SaaS Kit (Pricing, Auth, Bento/Testimonials), 4 full-app templates, Creative Pixel Studio, AI Chat Suite, 64-BIT scene composer, 36 stamps, 9 paintings, and 16 VFX.",
     filterPlaceholder: "Filter by name or description...",
     baseTag: "BASE UI",
     blockTag: "BLOCK",
@@ -733,7 +733,7 @@ const VI: Messages = {
       "Kèm sẵn dist/styles.css đã biên dịch đủ 5 theme và primitive. Không cần cấu hình Tailwind.",
     distRegistryTitle: "shadcn Registry JSON",
     distRegistryDesc:
-      "103 mục registry (3 base + 51 ui + 49 blocks gồm 4 full-app templates) sinh tự động từ JSDoc @registry, phục vụ trực tiếp tại /r/registry.json.",
+      "113 mục registry (3 base + 51 ui + 59 blocks gồm 4 full-app templates, Game-Dev Studio, bộ RPG/Arcade & SaaS) sinh tự động từ JSDoc @registry, phục vụ trực tiếp tại /r/registry.json.",
     distAiTitle: "llms.txt sẵn sàng cho AI",
     distAiDesc:
       "Chỉ mục tài liệu có cấu trúc cung cấp API, CSS token và URL registry cho AI coding agent.",
@@ -761,7 +761,7 @@ const VI: Messages = {
       "Ghi đè bất kỳ biến CSS nào trên :root hoặc container riêng để tùy chỉnh bảng màu và tỉ lệ pixel.",
     aiTitle: "Registry JSON & Hướng dẫn AI",
     aiDesc:
-      "Toàn bộ 103 mục registry (3 nền tảng, 51 base component, 49 signature block gồm 4 full-app templates) được xuất tĩnh kèm chỉ mục cho AI và máy chủ MCP tích hợp.",
+      "Toàn bộ 113 mục registry (3 nền tảng, 51 base component, 59 signature block gồm 4 full-app templates) được xuất tĩnh kèm chỉ mục cho AI và máy chủ MCP tích hợp.",
     diacriticsTitle: "Kiểm tra dấu tiếng Việt",
     diacriticsSample:
       "Tiếng Việt sắc nét trên cả 5 thời đại: Ă, Â, Đ, Ê, Ô, Ơ, Ư · “Chào mừng người chơi đến với Nibble UI!”",
@@ -772,7 +772,7 @@ const VI: Messages = {
       "51 component React 19 nền tảng, hỗ trợ bàn phím và truy cập chuẩn, xây trên Base UI & token Nibble.",
     blocksTitle: "Signature Blocks",
     blocksSubtitle:
-      "49 block retro tương tác gồm 4 mẫu Full-App (5 RPG Realms), Creative Pixel Studio (Vẽ Sprite, Synth 8-Bit, Pomodoro, Palette/Export/Checklist/Prompts), bộ AI Chat đa phòng, xưởng ghép tranh 64-BIT, 36 stamps, 9 tranh 64-BIT, 16 VFX + Aseprite JSON và AI agent.",
+      "59 block retro tương tác gồm Game-Dev Studio (Tilemap Editor, Bàn xoay Sprite 8 hướng), Bộ RPG/Arcade (Skill Tree, Quest Log, Leaderboard, Save Slots, Arcade 404), Gói SaaS (Pricing, Auth, Bento/Testimonials), 4 mẫu Full-App, Creative Pixel Studio, AI Chat đa phòng, xưởng ghép tranh 64-BIT, 36 stamps, 9 tranh 64-BIT và 16 VFX.",
     filterPlaceholder: "Lọc theo tên hoặc mô tả...",
     baseTag: "BASE UI",
     blockTag: "BLOCK",

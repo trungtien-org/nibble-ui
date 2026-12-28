@@ -141,6 +141,19 @@ const PHASE12_NAMES = new Set([
   "pixel-full-chat",
 ]);
 
+const PHASE13_NAMES = new Set([
+  "pixel-tilemap-editor",
+  "pixel-sprite-turntable",
+  "pixel-skill-tree",
+  "pixel-quest-log",
+  "pixel-leaderboard",
+  "pixel-save-slots",
+  "pixel-arcade-404",
+  "pixel-pricing-table",
+  "pixel-auth-card",
+  "pixel-marketing-showcase",
+]);
+
 const DENSITY_PX: Record<NibbleDensity, string> = {
   micro: "1px",
   crisp: "2px",
@@ -206,6 +219,15 @@ const LazyPhase12Stage = React.lazy(() =>
   import("./Phase12Demos").then((m) => ({
     default: function Phase12StageInner({ name }: { name: string }) {
       const demo = m.usePhase12Demo(name);
+      return <ManagedStageView demo={demo} name={name} />;
+    },
+  })),
+);
+
+const LazyPhase13Stage = React.lazy(() =>
+  import("./Phase13Demos").then((m) => ({
+    default: function Phase13StageInner({ name }: { name: string }) {
+      const demo = m.usePhase13Demo(name);
       return <ManagedStageView demo={demo} name={name} />;
     },
   })),
@@ -284,6 +306,19 @@ export interface DemoRenderResult {
 }
 
 export function PreviewStage({ name }: { name: string }) {
+  if (PHASE13_NAMES.has(name)) {
+    return (
+      <React.Suspense
+        fallback={
+          <div className="nb-frame flex min-h-[280px] items-center justify-center p-8 text-xs font-bold text-[var(--nb-muted)]">
+            Loading demo...
+          </div>
+        }
+      >
+        <LazyPhase13Stage name={name} />
+      </React.Suspense>
+    );
+  }
   if (PHASE12_NAMES.has(name)) {
     return (
       <React.Suspense
