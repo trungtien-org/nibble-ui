@@ -347,7 +347,7 @@ const EN: Messages = {
     themeStudio: "Theme Studio",
   },
   home: {
-    heroBadge: "51 COMPONENTS · 49 BLOCKS · 9 PAINTINGS · 16 VFX · 12 SKILLS · MCP",
+    heroBadge: "51 COMPONENTS · 59 BLOCKS · 9 PAINTINGS · 16 VFX · 12 SKILLS · MCP",
     heroTitleLine1: "One pixel API.",
     heroTitleLine2: "Five nostalgic eras.",
     heroSubtitle:
@@ -651,7 +651,7 @@ const VI: Messages = {
     themeStudio: "Theme Studio",
   },
   home: {
-    heroBadge: "51 COMPONENTS · 49 BLOCKS · 9 PAINTINGS · 16 VFX · 12 SKILLS · MCP",
+    heroBadge: "51 COMPONENTS · 59 BLOCKS · 9 PAINTINGS · 16 VFX · 12 SKILLS · MCP",
     heroTitleLine1: "Một API pixel.",
     heroTitleLine2: "Năm thời đại hoài cổ.",
     heroSubtitle:
