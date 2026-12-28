@@ -316,7 +316,7 @@ export function SpeechBubble({
       data-status={status}
       className={cn(
         "flex items-start gap-2 min-w-0",
-        isOutgoing ? "flex-row-reverse" : "flex-row",
+        isOutgoing ? "flex-row-reverse pr-2" : "flex-row",
         className,
       )}
       {...rest}
