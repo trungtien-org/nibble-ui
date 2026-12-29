@@ -38,7 +38,7 @@
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit",
-    "test": "node --test src/__tests__/mcp-skill.test.mjs"
+    "test": "npm run build && node --test src/__tests__/mcp-skill.test.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
