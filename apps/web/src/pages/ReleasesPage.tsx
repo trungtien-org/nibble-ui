@@ -63,7 +63,7 @@ export function ReleasesPage() {
         <section className="nb-frame overflow-hidden bg-[var(--nb-surface)]">
           <div className="nb-titlebar flex items-center justify-between gap-2 text-[11px]">
             <span>{isVi ? "NHẬT KÝ PHIÊN BẢN · CHANGELOG" : "RELEASES · CHANGELOG"}</span>
-            <span className="font-mono">v0.13.0</span>
+            <span className="font-mono">v0.14.0</span>
           </div>
 
           <div className="space-y-5 p-5 sm:p-6">
@@ -72,9 +72,9 @@ export function ReleasesPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant="accent" className="gap-1">
                     <SparklesIcon size={12} />
-                    <span>{isVi ? "MỚI NHẤT · v0.13.0" : "LATEST · v0.13.0"}</span>
+                    <span>{isVi ? "MỚI NHẤT · v0.14.0" : "LATEST · v0.14.0"}</span>
                   </Badge>
-                  <Badge variant="outline">2026-12-28</Badge>
+                  <Badge variant="outline">2026-12-29</Badge>
                 </div>
 
                 <h1 className="nb-font-display text-2xl font-bold tracking-tight sm:text-4xl">
@@ -82,8 +82,8 @@ export function ReleasesPage() {
                 </h1>
                 <p className="text-sm leading-relaxed text-[var(--nb-muted)]">
                   {isVi
-                    ? "Theo dõi từng phiên bản từ nền tảng v0.1.0 đến v0.13.0. Lọc theo nhóm tính năng, xem chênh lệch số lượng registry và bấm thẳng vào trang tài liệu của từng component mới."
-                    : "Track every milestone from v0.1.0 to v0.13.0. Filter by category, review registry deltas, and jump straight into every newly added component or studio block."}
+                    ? "Theo dõi từng phiên bản từ nền tảng v0.1.0 đến v0.14.0. Lọc theo nhóm tính năng, xem chênh lệch số lượng registry và bấm thẳng vào trang tài liệu của từng component mới."
+                    : "Track every milestone from v0.1.0 to v0.14.0. Filter by category, review registry deltas, and jump straight into every newly added component or studio block."}
                 </p>
               </div>
 
@@ -115,7 +115,7 @@ export function ReleasesPage() {
                 { val: "110", label: isVi ? "Trang Docs" : "Docs Pages" },
                 { val: "113", label: isVi ? "Pixel Icons" : "Pixel Icons" },
                 { val: "12", label: isVi ? "AI Skills" : "AI Skills" },
-                { val: "466+", label: isVi ? "Bài Test" : "UI Tests", spanFullMobile: true },
+                { val: "472+", label: isVi ? "Bài Test" : "UI Tests", spanFullMobile: true },
               ].map((stat) => (
                 <div
                   key={stat.label}

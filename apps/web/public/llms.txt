@@ -1,59 +1,69 @@
-# Nibble UI
+# Nibble UI (v0.14.0)
 
-> Multi-era pixel component library for React 19 & Tailwind CSS v4. One unified API that transforms across 5 iconic pixel eras (`8bit`, `gameboy`, `rpg`, `win98`, `neo`) in both Light and Dark modes, with optional CRT scanlines, 8-bit Web Audio FX, and 113 crisp 16×16 pixel SVG icons.
+> Multi-era pixel component library for React 19 & Tailwind CSS v4. One unified API that transforms across 5 iconic pixel eras (`8bit`, `gameboy`, `rpg`, `win98`, `neo`) in both Light and Dark modes, with 4 micro-pixel densities, optional PixelCursor, CRT curvature/scanlines, 8-bit Web Audio FX, and 113 crisp 16×16 pixel SVG icons.
 
 ## Installation
 
-### Option 1: Standalone npm package (zero Tailwind config required)
+### Option 1: shadcn CLI Registry JSON (Recommended — works immediately today)
+Every item is published as shadcn-compatible JSON with full HTTPS `registryDependencies` and clean `@/` aliases at `https://trungtien-org.github.io/nibble-ui/r/{name}.json`:
+
 ```bash
-npm install nibble-ui
+npx shadcn@latest add https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json
+npx shadcn@latest add https://trungtien-org.github.io/nibble-ui/r/button.json https://trungtien-org.github.io/nibble-ui/r/rpg-dialog.json
 ```
 
+Import `"@/styles/nibble/index.css"` once in your entry file and wrap your app in `<NibbleProvider>`:
+
 ```tsx
-import { NibbleProvider, HeartIcon, TerminalIcon } from "nibble-ui";
-import "nibble-ui/styles.css";
+import "@/styles/nibble/index.css";
+import { NibbleProvider } from "@/components/ui/nibble/nibble-provider";
+import { Button } from "@/components/ui/nibble/button";
+import { HeartIcon } from "@/components/ui/nibble/icons";
 
 export function App() {
   return (
     <NibbleProvider defaultTheme="8bit" defaultMode="light">
-      <div className="nb-frame p-4">
-        <HeartIcon size={20} /> Ready Player One
-      </div>
+      <Button>
+        <HeartIcon size={16} /> Ready Player One
+      </Button>
     </NibbleProvider>
   );
 }
 ```
 
-### Option 2: Nibble UI CLI
+### Option 2: Nibble UI CLI (from local workspace or GitHub)
 ```bash
-npx @nibble-ui/cli init
-npx @nibble-ui/cli add nibble-provider pixel-icons
-npx @nibble-ui/cli list
+node packages/cli/dist/index.js list
+node packages/cli/dist/index.js add nibble-provider pixel-icons button rpg-dialog
+node packages/cli/dist/index.js skill list
+node packages/cli/dist/index.js mcp
 ```
 
-### Option 3: shadcn-compatible Registry JSON
-Install any item from `/r/{name}.json`:
+### Option 3: Standalone npm package (when published to npmjs.org)
 ```bash
-npx shadcn@latest add https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json
+npm install nibble-ui
 ```
 
 ## Themes & Attributes
 
-Switch themes and modes by setting HTML attributes (handled automatically by `NibbleProvider` with `target="root"` or scoped with `target="self"`):
+Switch themes, modes, density, cursor, CRT, and reduced-motion state via `<NibbleProvider>` (`target="root"` or scoped `target="self"`):
 
 - `data-nibble-theme`: `"8bit"` | `"gameboy"` | `"rpg"` | `"win98"` | `"neo"`
 - `data-nibble-mode`: `"light"` | `"dark"`
+- `data-nibble-density`: `"micro"` | `"crisp"` | `"classic"` | `"chunky"`
+- `data-nibble-cursor`: `"native"` | `"pixel"`
 - `data-nibble-crt`: `"true"` | `"false"`
+- `data-nibble-reduced-motion`: `"true"` | `"false"` (synced automatically with OS `prefers-reduced-motion`)
 
 ### Themes
 - **8bit** (NES / Arcade): stepped pixel corners, ink borders, 45° hard shadows, arcade accents
 - **gameboy** (DMG-01): classic 4-shade olive LCD palette, subtle dot-matrix screen texture
-- **rpg** (16-bit SNES / JRPG): double ornamental royal/gold frames, hard 2px text shadows
-- **win98** (Retro OS 95/98): 3D outset/inset bevels, navy-to-blue gradient titlebars
+- **rpg** (16-bit SNES / JRPG): double ornamental royal/gold frames, luminous FFVII-inspired menus, hard 2px text shadows
+- **win98** (Retro OS 95/98): 3D outset/inset bevels, navy-to-blue gradient titlebars, OS window chimes
 - **neo** (Modern Neo-Pixel): crisp 0px corners, clean 2px borders, high legibility for apps
 
 ### Core CSS Tokens
-`--nb-unit`, `--nb-bg`, `--nb-surface`, `--nb-surface-alt`, `--nb-fg`, `--nb-muted`, `--nb-border`, `--nb-accent`, `--nb-accent-fg`, `--nb-bevel-light`, `--nb-bevel-dark`, `--nb-shadow-color`, `--nb-danger`, `--nb-success`, `--nb-warning`, `--nb-info`, `--nb-font-display`, `--nb-font-body`, `--nb-font-mono`.
+`--nb-unit`, `--nb-px`, `--nb-bg`, `--nb-surface`, `--nb-surface-alt`, `--nb-fg`, `--nb-muted`, `--nb-border`, `--nb-accent`, `--nb-accent-fg`, `--nb-bevel-light`, `--nb-bevel-dark`, `--nb-shadow-color`, `--nb-danger`, `--nb-success`, `--nb-warning`, `--nb-info`, `--nb-font-display`, `--nb-font-body`, `--nb-font-mono`.
 
 ### Shared Pixel Primitive Classes
 - `.nb-surface`: themed panel background, border, and subtle surface treatment
@@ -63,12 +73,12 @@ Switch themes and modes by setting HTML attributes (handled automatically by `Ni
 - `.nb-titlebar`: themed window header bar
 - `[data-nibble-crt="true"]`: non-interactive CRT scanline overlay
 
-## Foundation Registry Items
-- **Nibble Styles & Themes** (`nibble-styles`): Core --nb-* CSS tokens, pixel primitives (.nb-surface, .nb-frame, .nb-inset, .nb-interactive, .nb-titlebar), CRT overlay, and all 5 pixel themes (8bit, gameboy, rpg, win98, neo) in Light & Dark modes. — Registry: `https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json`
-- **NibbleProvider & Audio Synth** (`nibble-provider`): Context provider for switching 5 pixel themes, light/dark modes, root or scoped preview stages (target='self'), CRT scanlines, and optional SSR-safe 8-bit Web Audio synth. — Registry: `https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json`
+## Foundation Registry Items (3)
+- **Nibble Styles & Themes** (`nibble-styles`): Core --nb-* CSS tokens, 4 micro-pixel densities, PixelCursor, pixel primitives (.nb-surface, .nb-frame, .nb-inset, .nb-interactive, .nb-titlebar), CRT overlay, and all 5 pixel themes (8bit, gameboy, rpg, win98, neo) in Light & Dark modes. — Registry: `https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json`
+- **NibbleProvider & Audio Synth** (`nibble-provider`): Context provider for switching 5 pixel themes, light/dark modes, 4 densities, pixel cursor, OS prefers-reduced-motion sync, root or scoped preview stages (target='self'), CRT scanlines, and optional SSR-safe 8-bit Web Audio synth. — Registry: `https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json`
 - **Pixel Icons (113 × 16x16)** (`pixel-icons`): 113 hand-crafted crisp-edge 16x16 SVG pixel icons with PIXEL_ICONS map, PIXEL_ICON_NAMES array, and category metadata. — Registry: `https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json`
 
-## Base Components
+## Base Components (51)
 - **Accordion** (`accordion`): Accessible collapsible pixel accordion powered by Base UI with rotating ChevronDownIcon and themed frames. — Registry: `https://trungtien-org.github.io/nibble-ui/r/accordion.json`
 - **Action & Hold Buttons** (`action-button`): Stateful ActionButton (idle → loading → success/error → idle) and tactile press-and-hold HoldButton with pixel progress fill. — Registry: `https://trungtien-org.github.io/nibble-ui/r/action-button.json`
 - **Alert Dialog** (`alert-dialog`): Accessible modal alert and confirmation dialog powered by Base UI with 4 semantic tones and optional 8-bit sound FX. — Registry: `https://trungtien-org.github.io/nibble-ui/r/alert-dialog.json`
@@ -121,12 +131,12 @@ Switch themes and modes by setting HTML attributes (handled automatically by `Ni
 - **Toggle Group** (`toggle-group`): Accessible single or multi-select pixel toggle group powered by Base UI with optional 8-bit toggle FX. — Registry: `https://trungtien-org.github.io/nibble-ui/r/toggle-group.json`
 - **Tooltip** (`tooltip`): Crisp pixel tooltip powered by Base UI with composable primitives and a SimpleTooltip convenience wrapper. — Registry: `https://trungtien-org.github.io/nibble-ui/r/tooltip.json`
 
-## Signature Pixel Blocks
+## Signature Pixel Blocks (59)
 - **AI Agent Suite** (`ai-agent`): Pixel AI agent blocks: ChatComposer with auto-grow, model picker, quick prompts & streaming stop; collapsible ToolCallCard; RPG ApprovalPrompt; and segmented ContextWindow meter. — Registry: `https://trungtien-org.github.io/nibble-ui/r/ai-agent.json`
 - **App Shell** (`app-shell`): Responsive pixel application shell with collapsible icon-rail sidebar, mobile drawer, topbar slots, and contained embed mode for previews. — Registry: `https://trungtien-org.github.io/nibble-ui/r/app-shell.json`
 - **Arcade Dock** (`arcade-dock`): Pixel icon launcher dock with stepped magnification (1x / 1.15x / 1.35x), crisp pixel tooltip labels, active dot indicator, keyboard navigation, and inline/bottom placement. — Registry: `https://trungtien-org.github.io/nibble-ui/r/arcade-dock.json`
 - **Pixel Control Center & Avatar Group** (`control-center`): Retro OS Control Center with a 2x2 quick-toggle grid and draggable vertical Brightness/Volume pixel sliders, plus a stacked AvatarGroup with +N overflow and invite. — Registry: `https://trungtien-org.github.io/nibble-ui/r/control-center.json`
-- **CRT Overlay** (`crt-overlay`): Non-interactive CRT scanline overlay with configurable intensity (subtle, medium, heavy), phosphor tint (none, green, amber, cyan), optional vignette, and container/fullscreen scope. — Registry: `https://trungtien-org.github.io/nibble-ui/r/crt-overlay.json`
+- **CRT Overlay** (`crt-overlay`): Non-interactive CRT monitor overlay with configurable scanline intensity, phosphor tint, RGB aperture grille, subtle barrel glass curvature, vignette, and motion-safe flicker. — Registry: `https://trungtien-org.github.io/nibble-ui/r/crt-overlay.json`
 - **Data Flow** (`data-flow`): Interactive pixel data pipeline diagram with animated pixel packets, Run/Step/Simulate Error/Reset controls, and JSON payload inspector. — Registry: `https://trungtien-org.github.io/nibble-ui/r/data-flow.json`
 - **Data Table** (`data-table`): Multi-era pixel data table with instant search, column sorting, row selection with bulk actions, and pagination. — Registry: `https://trungtien-org.github.io/nibble-ui/r/data-table.json`
 - **Decode Text** (`decode-text`): Pixel glyph scramble-to-resolve text animation with zero layout shift, Unicode/Vietnamese safety, mount/hover/manual triggers, and reduced-motion support. — Registry: `https://trungtien-org.github.io/nibble-ui/r/decode-text.json`
@@ -170,10 +180,10 @@ Switch themes and modes by setting HTML attributes (handled automatically by `Ni
 - **Pixel Tilemap Editor** (`pixel-tilemap-editor`): 2D pixel map painter with Wang 16-bitmask auto-tiling, top-down/platformer modes, random island generator, and PNG/JSON export. — Registry: `https://trungtien-org.github.io/nibble-ui/r/pixel-tilemap-editor.json`
 - **Pixel VFX Studio** (`pixel-vfx-studio`): Deterministic seeded pixel VFX sprite-sheet generator (16 effects across Elements, Combat, Arcane & Arcade) with procedural 6-stage node pipeline, Mirror X, PNG export, and Aseprite-compatible JSON atlas. — Registry: `https://trungtien-org.github.io/nibble-ui/r/pixel-vfx-studio.json`
 - **Pixel Weather** (`pixel-weather`): Painterly 6-mode living pixel weather card (sunny, rain, storm, snow, night, sakura) featuring a real-time Bayer 4x4 dithered alpine-lake Canvas 2D hero, bit-depth adaptive pixel icons (8/16/32/64-bit), hourly pixel bar chart, UV/humidity/wind metrics, °C/°F toggle, and 5-day forecast. — Registry: `https://trungtien-org.github.io/nibble-ui/r/pixel-weather.json`
-- **Pixel Window** (`pixel-window`): Retro OS window frame with minimize, maximize/restore, close/reopen, optional menuBar, and statusBar across all 5 pixel themes. — Registry: `https://trungtien-org.github.io/nibble-ui/r/pixel-window.json`
+- **Pixel Window** (`pixel-window`): Retro OS window frame with minimize, maximize/restore, close/reopen, optional menuBar, statusBar, and authentic OS 95/98 Web Audio open/close cues across all 5 pixel themes. — Registry: `https://trungtien-org.github.io/nibble-ui/r/pixel-window.json`
 - **Pixel World** (`pixel-world`): Interactive living pixel diorama combining PixelScene, PixelWeather, and PixelCharacter with live 8-BIT/16-BIT/32-BIT/64-BIT resolution switching, continuous 24h lighting scrubber, scene/weather/time/character controls, D-Pad & keyboard movement, and EN/VI labels. — Registry: `https://trungtien-org.github.io/nibble-ui/r/pixel-world.json`
 - **Retro Terminal** (`retro-terminal`): CRT scanline terminal window with interactive command execution, arrow-key history, blinking block cursor, built-in commands, and quick log copy. — Registry: `https://trungtien-org.github.io/nibble-ui/r/retro-terminal.json`
-- **RPG Dialog** (`rpg-dialog`): 16-bit JRPG dialogue box with smooth typewriter reveal, pixel portrait frame, speaker nameplate, blinking continue arrow, and keyboard-navigable choices. — Registry: `https://trungtien-org.github.io/nibble-ui/r/rpg-dialog.json`
+- **RPG Dialog & Menu** (`rpg-dialog`): 16-bit JRPG dialogue box and FFVII-inspired RpgMenu with glowing pixel pointing glove cursor, party HP/MP/ATB status gauges, typewriter reveal, and Web Audio SFX. — Registry: `https://trungtien-org.github.io/nibble-ui/r/rpg-dialog.json`
 - **Stat Bar** (`stat-bar`): Segmented pixel HP/MP/XP/custom meter with automatic low-threshold warning color and stepped pixel blink. — Registry: `https://trungtien-org.github.io/nibble-ui/r/stat-bar.json`
 - **Pixel AI Workspace Template** (`template-ai-workspace`): Complete interactive pixel AI agent command center combining ChatComposer, ToolCallCard, ApprovalPrompt, ContextWindow, RetroTerminal, NotificationCenter, and CodeBlock. — Registry: `https://trungtien-org.github.io/nibble-ui/r/template-ai-workspace.json`
 - **Pixel SaaS Ops Dashboard Template** (`template-ops-dashboard`): Complete interactive retro-modern SaaS analytics & incident operations dashboard combining AnnouncementBar, AnimatedNumber KPIs, UptimeBar, PixelHeatmap, PixelChart, DataTable, KanbanBoard, ActivityFeed, SecretField, and NotificationCenter. — Registry: `https://trungtien-org.github.io/nibble-ui/r/template-ops-dashboard.json`
@@ -185,3 +195,4 @@ Switch themes and modes by setting HTML attributes (handled automatically by `Ni
 ## Full Registry Index
 - Registry JSON: `https://trungtien-org.github.io/nibble-ui/r/registry.json`
 - LLMs guide: `https://trungtien-org.github.io/nibble-ui/llms.txt`
+- Releases: `https://trungtien-org.github.io/nibble-ui/releases`

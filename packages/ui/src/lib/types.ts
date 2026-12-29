@@ -12,6 +12,8 @@ export type NibbleSoundKind =
   | "hover"
   | "open"
   | "close"
+  | "window-open"
+  | "window-close"
   | "success"
   | "levelup"
   | "equip";
@@ -25,6 +27,8 @@ export const NIBBLE_SOUND_KINDS: readonly NibbleSoundKind[] = [
   "hover",
   "open",
   "close",
+  "window-open",
+  "window-close",
   "success",
   "levelup",
   "equip",

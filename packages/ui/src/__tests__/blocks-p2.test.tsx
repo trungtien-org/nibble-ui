@@ -141,7 +141,7 @@ describe("Phase 2 Web Audio 8-bit API & chiptune sequencer", () => {
     vi.unstubAllGlobals();
   });
 
-  it("supports all 11 NibbleSoundKind values safely in jsdom and with AudioContext", () => {
+  it("supports all 13 NibbleSoundKind values safely in jsdom and with AudioContext", () => {
     expect(NIBBLE_SOUND_KINDS).toEqual([
       "click",
       "confirm",
@@ -151,6 +151,8 @@ describe("Phase 2 Web Audio 8-bit API & chiptune sequencer", () => {
       "hover",
       "open",
       "close",
+      "window-open",
+      "window-close",
       "success",
       "levelup",
       "equip",

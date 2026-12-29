@@ -442,3 +442,65 @@ html[data-nibble-crt="true"]::after {
 [data-nibble-cursor="pixel"] .nb-btn[aria-disabled="true"] {
   cursor: var(--nb-cursor-not-allowed);
 }
+
+/* --- v0.14.0 JRPG Glove Cursor, CRT Curvature & Reduced-Motion Provider Sync --- */
+@keyframes nb-rpg-glove-bob {
+  0%, 100% {
+    transform: translateX(0px);
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--nb-accent) 70%, #ffffff));
+  }
+  50% {
+    transform: translateX(2px);
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--nb-accent) 90%, #ffffff));
+  }
+}
+
+.nb-rpg-glove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: nb-rpg-glove-bob 0.85s steps(2, end) infinite;
+}
+
+@keyframes nb-atb-ready {
+  0%, 100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.28);
+  }
+}
+
+.nb-atb-ready {
+  animation: nb-atb-ready 1.1s steps(2, end) infinite;
+}
+
+.nb-crt-curvature {
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 26px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -2px 8px rgba(0, 0, 0, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nb-rpg-glove,
+  .nb-atb-ready {
+    animation: none;
+  }
+}
+
+[data-nibble-reduced-motion="true"] .nb-blink-low,
+[data-nibble-reduced-motion="true"] .nb-blink-cursor,
+[data-nibble-reduced-motion="true"] .nb-crt-flicker,
+[data-nibble-reduced-motion="true"] .nb-rarity-shimmer,
+[data-nibble-reduced-motion="true"] .nb-rpg-glove,
+[data-nibble-reduced-motion="true"] .nb-atb-ready,
+[data-nibble-reduced-motion="true"] .nb-flow-packet {
+  animation: none;
+}
+
+[data-nibble-reduced-motion="true"] .nb-interactive,
+[data-nibble-reduced-motion="true"] .nb-btn {
+  transition: none;
+}

@@ -92,3 +92,24 @@
 [data-nibble-theme="rpg"][data-nibble-mode="dark"] .nb-frame h3 {
   text-shadow: var(--nb-px) var(--nb-px) 0 var(--nb-shadow-color);
 }
+
+/* FFVII-inspired luminous JRPG command & dialogue gradient on rpg era */
+[data-nibble-theme="rpg"][data-nibble-mode="dark"] [data-nibble-block="rpg-menu"] .nb-frame,
+[data-nibble-theme="rpg"][data-nibble-mode="dark"] [data-nibble-block="rpg-dialog"] .nb-frame {
+  background-image: linear-gradient(
+    180deg,
+    #1c3296 0%,
+    #12206a 52%,
+    #080e38 100%
+  );
+  border-color: #f8fafc;
+  box-shadow:
+    inset 0 0 0 var(--nb-px) #f5d76e,
+    inset 0 0 0 calc(var(--nb-px) * 2) #070c24,
+    0 0 14px color-mix(in srgb, #60a5fa 22%, transparent),
+    var(--nb-unit) var(--nb-unit) 0 var(--nb-px) var(--nb-shadow-color);
+}
+
+[data-nibble-theme="rpg"] [data-nibble-block="rpg-menu"] [data-active="true"] {
+  text-shadow: var(--nb-px) var(--nb-px) 0 color-mix(in srgb, var(--nb-shadow-color) 70%, transparent);
+}

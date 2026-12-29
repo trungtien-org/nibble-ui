@@ -119,7 +119,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
     {
       to: "/releases",
       label: locale === "vi" ? "Phiên bản" : "Releases",
-      shortLabel: "v0.13",
+      shortLabel: "v0.14",
       active: pathname === "/releases" || pathname === "/changelog",
     },
   ];

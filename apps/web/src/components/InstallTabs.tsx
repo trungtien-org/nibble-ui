@@ -1,37 +1,39 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "nibble-ui";
 import { CodeBlock } from "./CodeBlock";
 
+const REGISTRY_BASE = "https://trungtien-org.github.io/nibble-ui/r";
+
 export interface InstallTabsProps {
   itemName?: string;
-  defaultTab?: "cli" | "shadcn" | "npm";
+  defaultTab?: "shadcn" | "cli" | "npm";
   className?: string;
 }
 
 export function InstallTabs({
   itemName,
-  defaultTab = "cli",
+  defaultTab = "shadcn",
   className = "",
 }: InstallTabsProps) {
-  const cliCmd = itemName
-    ? `npx nibble-ui add ${itemName}`
-    : "npx nibble-ui init && npx nibble-ui add button pixel-window";
   const shadcnCmd = itemName
-    ? `npx shadcn@latest add @nibble-ui/${itemName}`
-    : "npx shadcn@latest add @nibble-ui/nibble-provider";
-  const npmCmd = "npm i nibble-ui";
+    ? `npx shadcn@latest add ${REGISTRY_BASE}/${itemName}.json`
+    : `npx shadcn@latest add ${REGISTRY_BASE}/nibble-provider.json ${REGISTRY_BASE}/button.json`;
+  const cliCmd = itemName
+    ? `npx @nibble-ui/cli add ${itemName}`
+    : "npx @nibble-ui/cli init && npx @nibble-ui/cli add button pixel-window";
+  const npmCmd = "npm install nibble-ui";
 
   return (
     <Tabs defaultValue={defaultTab} className={className}>
       <TabsList>
-        <TabsTrigger value="cli">CLI</TabsTrigger>
         <TabsTrigger value="shadcn">shadcn CLI</TabsTrigger>
+        <TabsTrigger value="cli">Nibble CLI</TabsTrigger>
         <TabsTrigger value="npm">npm</TabsTrigger>
       </TabsList>
-      <TabsContent value="cli" className="mt-2">
-        <CodeBlock code={cliCmd} compact />
-      </TabsContent>
       <TabsContent value="shadcn" className="mt-2">
         <CodeBlock code={shadcnCmd} compact />
+      </TabsContent>
+      <TabsContent value="cli" className="mt-2">
+        <CodeBlock code={cliCmd} compact />
       </TabsContent>
       <TabsContent value="npm" className="mt-2">
         <CodeBlock code={npmCmd} compact />

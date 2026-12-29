@@ -53,9 +53,60 @@ export const RELEASE_CATEGORY_META: Record<
 
 export const RELEASES_DATA: readonly ReleaseEntry[] = [
   {
+    version: "v0.14.0",
+    date: "2026-12-29",
+    latest: true,
+    githubTagUrl: "https://github.com/trungtien-org/nibble-ui/releases/tag/v0.14.0",
+    title: {
+      en: "JRPG RpgMenu, CRT Curvature & OS 95/98 Audio, Verified shadcn Registry & Standalone CLI/MCP",
+      vi: "RpgMenu phong cách JRPG, CRT Cong & Âm Thanh OS 95/98, Registry shadcn Chuẩn & CLI/MCP Độc Lập",
+    },
+    summary: {
+      en: "Inspired by live competitor evaluation (8bitcn, Materia UI, UI95, grasscn), v0.14.0 introduces FFVII-style RpgMenu with glowing pixel glove cursor & HP/MP/ATB gauges, toggleable CRT glass curvature & RGB aperture grille, OS 95/98 window audio cues, OS prefers-reduced-motion sync in NibbleProvider, 100% smoke-tested shadcn registry URLs with zero ../ imports, and offline-bundled CLI/MCP.",
+      vi: "Đúc kết từ khảo sát trực tiếp đối thủ (8bitcn, Materia UI, UI95, grasscn), v0.14.0 ra mắt RpgMenu kiểu FFVII kèm con trỏ găng tay pixel & thanh HP/MP/ATB, chế độ kính cong CRT & lưới phosphor RGB, âm thanh đóng/mở cửa sổ OS 95/98, đồng bộ prefers-reduced-motion trong NibbleProvider, registry shadcn chuẩn URL HTTPS tuyệt đối không còn import ../ và CLI/MCP tự đủ 100%.",
+    },
+    stats: {
+      registryItems: 113,
+      docsPages: 110,
+      tests: 472,
+    },
+    categories: ["components", "gamedev-studio", "skills-cli", "performance"],
+    highlights: [
+      {
+        label: { en: "RpgMenu + Glowing Glove Cursor & HP/MP/ATB", vi: "RpgMenu + Con trỏ găng tay & HP/MP/ATB" },
+        category: "gamedev-studio",
+        slug: "rpg-dialog",
+      },
+      {
+        label: { en: "CrtOverlay Curvature & Aperture Grille", vi: "CrtOverlay Kính cong & Lưới Phosphor" },
+        category: "components",
+        slug: "crt-overlay",
+      },
+      {
+        label: { en: "PixelWindow OS 95/98 Open/Close SFX", vi: "PixelWindow Âm thanh Đóng/Mở OS 95/98" },
+        category: "components",
+        slug: "pixel-window",
+      },
+      {
+        label: { en: "NibbleProvider prefers-reduced-motion Sync", vi: "NibbleProvider Đồng bộ prefers-reduced-motion" },
+        category: "performance",
+        href: "/docs",
+      },
+      {
+        label: { en: "100% Verified shadcn Registry (Full URLs, 0 ../)", vi: "Registry shadcn Kiểm chứng Thật (URL đầy đủ, 0 ../)" },
+        category: "skills-cli",
+        href: "/docs/components",
+      },
+      {
+        label: { en: "Standalone CLI & MCP (113 items + 12 Skills)", vi: "CLI & MCP Độc lập (113 mục + 12 Skills)" },
+        category: "skills-cli",
+        href: "/skills",
+      },
+    ],
+  },
+  {
     version: "v0.13.0",
     date: "2026-12-28",
-    latest: true,
     githubTagUrl: "https://github.com/trungtien-org/nibble-ui/releases/tag/v0.13.0",
     title: {
       en: "Game-Dev Studio, RPG/Arcade Suite, SaaS Kit & Releases Hub",

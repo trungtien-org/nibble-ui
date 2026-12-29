@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [0.14.0] — 2026-12-29
+
+**Competitor Polish (`RpgMenu`, CRT Curvature, OS 95/98 Audio), Bulletproof `shadcn` Registry & Standalone CLI/MCP**
+
+### Added
+- **FFVII-Inspired `RpgMenu` & `RpgGloveCursor` (`rpg-dialog`):** Added `RpgMenu` with an original 16×16 crisp pixel pointing glove cursor (`RpgGloveCursor`), optional party **HP / MP / ATB** status panel (`READY` golden pulse at 100% ATB), command description footer with GIL/location strip, full keyboard navigation (`↑/↓/Home/End/Enter/Space/Esc`), and Web Audio cursor `blip`/`confirm`/`close`/`error` SFX. Upgraded `RpgDialog` choices to render the glowing glove cursor by default (`cursorVariant="glove" | "chevron"`).
+- **CRT Glass Curvature & Aperture Grille (`crt-overlay`):** Added toggleable `curvature` (retro monitor glass bevel & specular corner sheen), `scanlines`, `apertureGrille` (subtle RGB phosphor subpixel triad stripes), and motion-safe `flicker` (automatically disabled under `prefers-reduced-motion`).
+- **Authentic OS 95/98 Window Audio (`pixel-window`, `sound.ts`):** Added `"window-open"` and `"window-close"` Web Audio cues (`13` total cues) wired into `PixelWindow` close/reopen/opt-in mount transitions.
+- **OS `prefers-reduced-motion` Sync (`NibbleProvider`):** `NibbleProvider` now subscribes to `(prefers-reduced-motion: reduce)`, exposes `reducedMotion` in `useNibble()`, and syncs `data-nibble-reduced-motion="true|false"` on `root` and scoped `self` containers.
+- **Competitor & Inspiration Study (`docs/competitor-study.md`):** Documented direct live evaluation of `8bitcn/ui`, `Materia UI`, `UI95`, `grasscn`, `mzml Pixel UI`, and `real3d` with original takeaways for `nibble-ui`.
+
+### Changed
+- **100% Verified `shadcn` Registry JSON (`scripts/build-registry.mjs`):**
+  - Converted all `registryDependencies` across all `113` items to full HTTPS URLs (`https://trungtien-org.github.io/nibble-ui/r/<slug>.json`).
+  - Rewrote all internal relative TS/TSX imports to standard shadcn `@/` aliases (`@/lib/nibble/*`, `@/components/ui/nibble/*`) with explicit `target` paths (`0` leftover `../` imports across all `113` JSON files).
+  - Added concise `docs` post-install hints to every registry JSON item and verified end-to-end with a clean Vite 6 + React 19 + Tailwind CSS v4 `npx shadcn@latest add` smoke test (`tsc --noEmit && vite build`).
+- **Standalone Offline-Safe CLI & MCP (`@nibble-ui/cli`):** Embedded generated registry index & modular skill snapshots in `@nibble-ui/cli` so `list`, `skill list`, `skill add`, and `mcp` return 100% of `113` items and all `12` modular `nbl-*` skills even when executed from `/tmp` outside the monorepo. Updated CLI/MCP URL normalizers to accept full HTTPS `registryDependencies` URLs cleanly.
+- **Install Tabs & READMEs:** Promoted verified `npx shadcn@latest add https://trungtien-org.github.io/nibble-ui/r/<slug>.json` to primary install tab across docs and rewrote `README.md` + `packages/*/README.md` with fresh `v0.14.0` visual showcases and the **Sister Libraries in `trungtien-org`** ecosystem table.
+
+---
+
 ## [0.13.0] — 2026-12-28
 
 **Game-Dev Studio, RPG & Arcade Blocks, SaaS Marketing Kit & `/releases` Hub**

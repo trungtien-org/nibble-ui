@@ -77,6 +77,15 @@ const SOUND_RECIPES: Record<NibbleSoundKind, ToneStep[]> = {
     { frequency: 587.33, duration: 0.045, delay: 0, type: "square", gain: 0.05 },
     { frequency: 392, duration: 0.075, delay: 0.04, type: "square", gain: 0.045 },
   ],
+  "window-open": [
+    { frequency: 329.63, duration: 0.045, delay: 0, type: "triangle", gain: 0.065 },
+    { frequency: 440, duration: 0.05, delay: 0.035, type: "triangle", gain: 0.07 },
+    { frequency: 659.25, duration: 0.095, delay: 0.075, type: "sine", gain: 0.06 },
+  ],
+  "window-close": [
+    { frequency: 493.88, endFrequency: 392, duration: 0.05, delay: 0, type: "triangle", gain: 0.065 },
+    { frequency: 293.66, endFrequency: 220, duration: 0.085, delay: 0.045, type: "sine", gain: 0.055 },
+  ],
   success: [
     { frequency: 523.25, duration: 0.06, delay: 0, type: "square", gain: 0.055 },
     { frequency: 659.25, duration: 0.06, delay: 0.055, type: "square", gain: 0.06 },

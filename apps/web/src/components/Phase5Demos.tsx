@@ -740,7 +740,7 @@ export function usePhase5Demo(name: string): DemoRenderResult {
                   ],
                 },
               ]}
-              sidebarFooter={<span className="nb-font-mono text-[10px] text-[var(--nb-muted)]">v0.13.0 · 113 items</span>}
+              sidebarFooter={<span className="nb-font-mono text-[10px] text-[var(--nb-muted)]">v0.14.0 · 113 items</span>}
             >
               <div className="space-y-3 p-4">
                 <div className="nb-font-display text-base font-bold uppercase">

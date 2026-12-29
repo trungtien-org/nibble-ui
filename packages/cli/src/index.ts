@@ -2,6 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { runMcpServer } from "./commands/mcp";
 import { handleSkillCommand } from "./commands/skill";
+import {
+  BUNDLED_REGISTRY_ITEMS,
+  BUNDLED_VERSION,
+} from "./generated/bundle-snapshot";
 
 const DEFAULT_REGISTRY_URL = "https://trungtien-org.github.io/nibble-ui/r";
 const COMPONENTS_CONFIG_FILE = "components.json";
@@ -11,26 +15,12 @@ const BASE_ITEM_NAMES = new Set([
   "pixel-icons",
 ]);
 
-const FALLBACK_ITEMS: RegistryIndexItem[] = [
-  {
-    name: "nibble-styles",
-    type: "registry:style",
-    title: "Nibble Styles & Themes",
-    description: "Core tokens & 5 pixel themes (Light/Dark)",
-  },
-  {
-    name: "nibble-provider",
-    type: "registry:ui",
-    title: "NibbleProvider & Audio Synth",
-    description: "Theme/mode/CRT/sound context provider",
-  },
-  {
-    name: "pixel-icons",
-    type: "registry:ui",
-    title: "Pixel Icons",
-    description: "32 hand-crafted 16x16 pixel SVG icons",
-  },
-];
+const FALLBACK_ITEMS: RegistryIndexItem[] = BUNDLED_REGISTRY_ITEMS.map((item) => ({
+  name: item.name,
+  type: item.type,
+  title: item.title,
+  description: item.description,
+}));
 
 interface ParsedArgs {
   command: string;
@@ -226,7 +216,11 @@ function resolveRegistry(args: ParsedArgs): string {
 }
 
 function normalizeItemName(raw: string): string {
-  return raw.trim().replace(/^@nibble-ui\//, "").replace(/\.json$/, "");
+  return raw
+    .trim()
+    .replace(/^https?:\/\/[^/]+(?:\/[^/]+)*\/r\//, "")
+    .replace(/^@nibble-ui\//, "")
+    .replace(/\.json$/, "");
 }
 
 function resolveSafeOutputPath(cwd: string, targetRel: string): string {
@@ -266,7 +260,7 @@ async function fetchJson<T>(registry: string, filename: string): Promise<T> {
 }
 
 function printHelp(): void {
-  console.log(`nibble-ui CLI v0.13.0
+  console.log(`nibble-ui CLI v${BUNDLED_VERSION}
 
 Usage:
   nibble-ui init [--cwd <dir>] [--registry <url|path>] [-y] [-o]
@@ -329,7 +323,7 @@ function handleInit(args: ParsedArgs): void {
       tsx: true,
       tailwind: {
         config: "",
-        css: "src/styles/index.css",
+        css: "src/styles/nibble/index.css",
         baseColor: "neutral",
         cssVariables: true,
       },
@@ -527,7 +521,7 @@ async function main(): Promise<void> {
       await runMcpServer({ registry: args.registry, cwd: args.cwd });
       break;
     case "version":
-      console.log("0.13.0");
+      console.log(BUNDLED_VERSION);
       break;
     case "help":
     default:

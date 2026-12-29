@@ -1058,11 +1058,11 @@ export const PHASE2_BLOCKS: readonly CatalogItem[] = [
     isNew: true,
     exportsList: ["CrtOverlay"],
     summary: {
-      en: "Non-interactive CRT scanline overlay with configurable intensity (subtle, medium, heavy), phosphor tint (none, green, amber, cyan), optional vignette, and container/fullscreen scope.",
-      vi: "Lớp phủ scanline CRT không chặn chuột (pointer-events-none) tùy chỉnh cường độ, ánh phosphor (none/green/amber/cyan), vignette và phạm vi container/fullscreen.",
+      en: "Non-interactive CRT monitor overlay with configurable scanline intensity, phosphor tint, RGB aperture grille, subtle barrel glass curvature, vignette, and motion-safe flicker.",
+      vi: "Lớp phủ màn hình CRT không chặn chuột (pointer-events-none) tùy chỉnh đường quét, ánh phosphor, lưới RGB aperture grille, độ cong mặt kính nhẹ, vignette và chống nhấp nháy theo reduced-motion.",
     },
     dependencies: ["clsx", "tailwind-merge"],
-    registryDependencies: ["nibble-styles"],
+    registryDependencies: ["nibble-styles", "nibble-provider"],
     tokens: [
       "--nb-surface",
       "--nb-bg",
@@ -1104,6 +1104,33 @@ export const PHASE2_BLOCKS: readonly CatalogItem[] = [
         description: {
           en: "Adds subtle darkened CRT tube edges.",
           vi: "Thêm viền tối nhẹ mô phỏng ống kính CRT cong.",
+        },
+      },
+      {
+        name: "curvature",
+        type: "boolean",
+        defaultValue: "false",
+        description: {
+          en: "Adds subtle retro monitor glass curvature bevel and corner specular sheen.",
+          vi: "Thêm độ cong mặt kính màn hình CRT cổ điển và ánh phản chiếu nhẹ ở góc.",
+        },
+      },
+      {
+        name: "apertureGrille",
+        type: "boolean",
+        defaultValue: "false",
+        description: {
+          en: "Adds subtle vertical RGB phosphor subpixel triad micro-stripes.",
+          vi: "Thêm lưới sọc dọc phosphor RGB tinh tế như màn hình Trinitron.",
+        },
+      },
+      {
+        name: "flicker",
+        type: "boolean",
+        defaultValue: "true",
+        description: {
+          en: "Gentle stepped CRT flicker (automatically disabled under prefers-reduced-motion).",
+          vi: "Nhấp nháy CRT rất nhẹ (tự động tắt khi hệ điều hành bật prefers-reduced-motion).",
         },
       },
       {
