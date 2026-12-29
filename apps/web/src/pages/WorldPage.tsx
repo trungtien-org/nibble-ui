@@ -1075,7 +1075,7 @@ export function WorldPage() {
           />
           <DotMatrixCard
             title={isVi ? "MỤC REGISTRY" : "REGISTRY"}
-            subtitle="V0.13.0"
+            subtitle="V0.14.0"
             value="113"
             unit="ITEMS"
             chartType="bars"

@@ -7,44 +7,45 @@
       "name": "nibble-styles",
       "type": "registry:style",
       "title": "Nibble Styles & Themes",
-      "description": "Core --nb-* CSS tokens, pixel primitives (.nb-surface, .nb-frame, .nb-inset, .nb-interactive, .nb-titlebar), CRT overlay, and all 5 pixel themes (8bit, gameboy, rpg, win98, neo) in Light & Dark modes.",
+      "description": "Core --nb-* CSS tokens, 4 micro-pixel densities, PixelCursor, pixel primitives (.nb-surface, .nb-frame, .nb-inset, .nb-interactive, .nb-titlebar), CRT overlay, and all 5 pixel themes (8bit, gameboy, rpg, win98, neo) in Light & Dark modes.",
       "dependencies": [],
       "registryDependencies": [],
+      "docs": "Import \"@/styles/nibble/index.css\" once in your root entry (e.g. src/main.tsx or src/index.css).",
       "files": [
         {
           "path": "nibble-ui/styles/tokens.css",
           "type": "registry:file",
-          "target": "src/styles/tokens.css"
+          "target": "src/styles/nibble/tokens.css"
         },
         {
           "path": "nibble-ui/styles/themes/8bit.css",
           "type": "registry:file",
-          "target": "src/styles/themes/8bit.css"
+          "target": "src/styles/nibble/themes/8bit.css"
         },
         {
           "path": "nibble-ui/styles/themes/gameboy.css",
           "type": "registry:file",
-          "target": "src/styles/themes/gameboy.css"
+          "target": "src/styles/nibble/themes/gameboy.css"
         },
         {
           "path": "nibble-ui/styles/themes/rpg.css",
           "type": "registry:file",
-          "target": "src/styles/themes/rpg.css"
+          "target": "src/styles/nibble/themes/rpg.css"
         },
         {
           "path": "nibble-ui/styles/themes/win98.css",
           "type": "registry:file",
-          "target": "src/styles/themes/win98.css"
+          "target": "src/styles/nibble/themes/win98.css"
         },
         {
           "path": "nibble-ui/styles/themes/neo.css",
           "type": "registry:file",
-          "target": "src/styles/themes/neo.css"
+          "target": "src/styles/nibble/themes/neo.css"
         },
         {
           "path": "nibble-ui/styles/index.css",
           "type": "registry:file",
-          "target": "src/styles/index.css"
+          "target": "src/styles/nibble/index.css"
         }
       ]
     },
@@ -52,42 +53,50 @@
       "name": "nibble-provider",
       "type": "registry:ui",
       "title": "NibbleProvider & Audio Synth",
-      "description": "Context provider for switching 5 pixel themes, light/dark modes, root or scoped preview stages (target='self'), CRT scanlines, and optional SSR-safe 8-bit Web Audio synth.",
+      "description": "Context provider for switching 5 pixel themes, light/dark modes, 4 densities, pixel cursor, OS prefers-reduced-motion sync, root or scoped preview stages (target='self'), CRT scanlines, and optional SSR-safe 8-bit Web Audio synth.",
       "dependencies": [
         "clsx",
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Wrap your app in <NibbleProvider defaultTheme=\"8bit\" defaultMode=\"light\"> from \"@/components/ui/nibble/nibble-provider\".",
       "files": [
         {
           "path": "nibble-ui/lib/types.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "src/lib/nibble/types.ts"
         },
         {
           "path": "nibble-ui/lib/cn.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "src/lib/nibble/cn.ts"
         },
         {
           "path": "nibble-ui/lib/sound.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "src/lib/nibble/sound.ts"
         },
         {
           "path": "nibble-ui/lib/pixel-engine.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "src/lib/nibble/pixel-engine.ts"
         },
         {
           "path": "nibble-ui/lib/pixel-stamps.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "src/lib/nibble/pixel-stamps.ts"
         },
         {
           "path": "nibble-ui/lib/use-viewport-animation.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "src/lib/nibble/use-viewport-animation.ts"
         },
         {
           "path": "nibble-ui/provider/NibbleProvider.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/nibble-provider.tsx"
         }
       ]
     },
@@ -98,14 +107,17 @@
       "description": "113 hand-crafted crisp-edge 16x16 SVG pixel icons with PIXEL_ICONS map, PIXEL_ICON_NAMES array, and category metadata.",
       "dependencies": [],
       "registryDependencies": [],
+      "docs": "Import any icon from \"@/components/ui/nibble/icons\" (e.g. HeartIcon, SwordIcon, TerminalIcon).",
       "files": [
         {
           "path": "nibble-ui/icons/PixelIcon.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/icons/PixelIcon.tsx"
         },
         {
           "path": "nibble-ui/icons/index.ts",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/icons/index.ts"
         }
       ]
     },
@@ -120,14 +132,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "pixel-icons",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/accordion\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/accordion",
       "files": [
         {
           "path": "nibble-ui/components/accordion.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/accordion.tsx"
         }
       ]
     },
@@ -141,13 +155,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/action-button\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/action-button",
       "files": [
         {
           "path": "nibble-ui/components/action-button.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/action-button.tsx"
         }
       ]
     },
@@ -162,13 +178,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/alert-dialog\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/alert-dialog",
       "files": [
         {
           "path": "nibble-ui/components/alert-dialog.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/alert-dialog.tsx"
         }
       ]
     },
@@ -183,13 +201,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/alert\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/alert",
       "files": [
         {
           "path": "nibble-ui/components/alert.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/alert.tsx"
         }
       ]
     },
@@ -203,13 +223,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/animated-number\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/animated-number",
       "files": [
         {
           "path": "nibble-ui/components/animated-number.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/animated-number.tsx"
         }
       ]
     },
@@ -223,13 +245,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/announcement-bar\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/announcement-bar",
       "files": [
         {
           "path": "nibble-ui/components/announcement-bar.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/announcement-bar.tsx"
         }
       ]
     },
@@ -244,13 +268,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/avatar\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/avatar",
       "files": [
         {
           "path": "nibble-ui/components/avatar.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/avatar.tsx"
         }
       ]
     },
@@ -265,13 +291,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/badge\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/badge",
       "files": [
         {
           "path": "nibble-ui/components/badge.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/badge.tsx"
         }
       ]
     },
@@ -285,14 +313,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "pixel-icons",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/breadcrumb\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/breadcrumb",
       "files": [
         {
           "path": "nibble-ui/components/breadcrumb.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/breadcrumb.tsx"
         }
       ]
     },
@@ -307,12 +337,14 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/button\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/button",
       "files": [
         {
           "path": "nibble-ui/components/button.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/button.tsx"
         }
       ]
     },
@@ -326,13 +358,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/calendar\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/calendar",
       "files": [
         {
           "path": "nibble-ui/components/calendar.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/calendar.tsx"
         }
       ]
     },
@@ -347,13 +381,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/card\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/card",
       "files": [
         {
           "path": "nibble-ui/components/card.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/card.tsx"
         }
       ]
     },
@@ -367,13 +403,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/carousel\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/carousel",
       "files": [
         {
           "path": "nibble-ui/components/carousel.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/carousel.tsx"
         }
       ]
     },
@@ -388,13 +426,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/checkbox\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/checkbox",
       "files": [
         {
           "path": "nibble-ui/components/checkbox.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/checkbox.tsx"
         }
       ]
     },
@@ -408,13 +448,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/code-block\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/code-block",
       "files": [
         {
           "path": "nibble-ui/components/code-block.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/code-block.tsx"
         }
       ]
     },
@@ -428,12 +470,14 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/collapsible\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/collapsible",
       "files": [
         {
           "path": "nibble-ui/components/collapsible.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/collapsible.tsx"
         }
       ]
     },
@@ -448,13 +492,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/combobox\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/combobox",
       "files": [
         {
           "path": "nibble-ui/components/combobox.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/combobox.tsx"
         }
       ]
     },
@@ -469,14 +515,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "pixel-icons",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/command-menu\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/command-menu",
       "files": [
         {
           "path": "nibble-ui/components/command-menu.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/command-menu.tsx"
         }
       ]
     },
@@ -491,14 +539,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/context-menu\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/context-menu",
       "files": [
         {
           "path": "nibble-ui/components/context-menu.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/context-menu.tsx"
         }
       ]
     },
@@ -513,14 +563,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider",
-        "pixel-icons",
-        "calendar"
+        "https://trungtien-org.github.io/nibble-ui/r/calendar.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/date-picker\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/date-picker",
       "files": [
         {
           "path": "nibble-ui/components/date-picker.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/date-picker.tsx"
         }
       ]
     },
@@ -535,14 +587,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "pixel-icons",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/dialog\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/dialog",
       "files": [
         {
           "path": "nibble-ui/components/dialog.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/dialog.tsx"
         }
       ]
     },
@@ -556,13 +610,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/drawer\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/drawer",
       "files": [
         {
           "path": "nibble-ui/components/drawer.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/drawer.tsx"
         }
       ]
     },
@@ -577,13 +633,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/dropdown-menu\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/dropdown-menu",
       "files": [
         {
           "path": "nibble-ui/components/dropdown-menu.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/dropdown-menu.tsx"
         }
       ]
     },
@@ -597,13 +655,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/file-dropzone\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/file-dropzone",
       "files": [
         {
           "path": "nibble-ui/components/file-dropzone.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/file-dropzone.tsx"
         }
       ]
     },
@@ -617,14 +677,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider",
-        "pixel-icons",
-        "input"
+        "https://trungtien-org.github.io/nibble-ui/r/input.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/form-field\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/form-field",
       "files": [
         {
           "path": "nibble-ui/components/form-field.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/form-field.tsx"
         }
       ]
     },
@@ -638,12 +700,14 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/hover-card\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/hover-card",
       "files": [
         {
           "path": "nibble-ui/components/hover-card.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/hover-card.tsx"
         }
       ]
     },
@@ -657,12 +721,14 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/input-group\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/input-group",
       "files": [
         {
           "path": "nibble-ui/components/input-group.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/input-group.tsx"
         }
       ]
     },
@@ -677,14 +743,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "pixel-icons",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/input\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/input",
       "files": [
         {
           "path": "nibble-ui/components/input.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/input.tsx"
         }
       ]
     },
@@ -699,13 +767,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/kbd\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/kbd",
       "files": [
         {
           "path": "nibble-ui/components/kbd.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/kbd.tsx"
         }
       ]
     },
@@ -719,12 +789,14 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/layout-primitives\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/layout-primitives",
       "files": [
         {
           "path": "nibble-ui/components/layout-primitives.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/layout-primitives.tsx"
         }
       ]
     },
@@ -738,12 +810,14 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/otp-input\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/otp-input",
       "files": [
         {
           "path": "nibble-ui/components/otp-input.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/otp-input.tsx"
         }
       ]
     },
@@ -757,13 +831,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pagination\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pagination",
       "files": [
         {
           "path": "nibble-ui/components/pagination.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/pagination.tsx"
         }
       ]
     },
@@ -777,13 +853,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-art\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-art",
       "files": [
         {
           "path": "nibble-ui/components/pixel-art.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/pixel-art.tsx"
         }
       ]
     },
@@ -798,13 +876,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/popover\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/popover",
       "files": [
         {
           "path": "nibble-ui/components/popover.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/popover.tsx"
         }
       ]
     },
@@ -818,13 +898,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/progress\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/progress",
       "files": [
         {
           "path": "nibble-ui/components/progress.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/progress.tsx"
         }
       ]
     },
@@ -839,12 +921,14 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/radio-group\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/radio-group",
       "files": [
         {
           "path": "nibble-ui/components/radio-group.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/radio-group.tsx"
         }
       ]
     },
@@ -858,12 +942,14 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/resizable\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/resizable",
       "files": [
         {
           "path": "nibble-ui/components/resizable.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/resizable.tsx"
         }
       ]
     },
@@ -877,12 +963,14 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/scroll-area\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/scroll-area",
       "files": [
         {
           "path": "nibble-ui/components/scroll-area.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/scroll-area.tsx"
         }
       ]
     },
@@ -896,13 +984,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/secret-field\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/secret-field",
       "files": [
         {
           "path": "nibble-ui/components/secret-field.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/secret-field.tsx"
         }
       ]
     },
@@ -917,14 +1007,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "pixel-icons",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/select\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/select",
       "files": [
         {
           "path": "nibble-ui/components/select.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/select.tsx"
         }
       ]
     },
@@ -939,14 +1031,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "pixel-icons",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/sheet\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/sheet",
       "files": [
         {
           "path": "nibble-ui/components/sheet.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/sheet.tsx"
         }
       ]
     },
@@ -960,13 +1054,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/skeleton\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/skeleton",
       "files": [
         {
           "path": "nibble-ui/components/skeleton.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/skeleton.tsx"
         }
       ]
     },
@@ -981,13 +1077,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/slider\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/slider",
       "files": [
         {
           "path": "nibble-ui/components/slider.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/slider.tsx"
         }
       ]
     },
@@ -1001,13 +1099,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/spinner\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/spinner",
       "files": [
         {
           "path": "nibble-ui/components/spinner.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/spinner.tsx"
         }
       ]
     },
@@ -1022,12 +1122,14 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/switch\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/switch",
       "files": [
         {
           "path": "nibble-ui/components/switch.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/switch.tsx"
         }
       ]
     },
@@ -1042,13 +1144,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/tabs\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/tabs",
       "files": [
         {
           "path": "nibble-ui/components/tabs.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/tabs.tsx"
         }
       ]
     },
@@ -1062,13 +1166,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/tag-input\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/tag-input",
       "files": [
         {
           "path": "nibble-ui/components/tag-input.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/tag-input.tsx"
         }
       ]
     },
@@ -1082,13 +1188,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/textarea\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/textarea",
       "files": [
         {
           "path": "nibble-ui/components/textarea.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/textarea.tsx"
         }
       ]
     },
@@ -1103,13 +1211,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/toast\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/toast",
       "files": [
         {
           "path": "nibble-ui/components/toast.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/toast.tsx"
         }
       ]
     },
@@ -1124,12 +1234,14 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/toggle-group\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/toggle-group",
       "files": [
         {
           "path": "nibble-ui/components/toggle-group.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/toggle-group.tsx"
         }
       ]
     },
@@ -1144,13 +1256,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/tooltip\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/tooltip",
       "files": [
         {
           "path": "nibble-ui/components/tooltip.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/tooltip.tsx"
         }
       ]
     },
@@ -1164,14 +1278,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/ai-agent\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/ai-agent",
       "files": [
         {
           "path": "nibble-ui/blocks/ai-agent.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/ai-agent.tsx"
         }
       ]
     },
@@ -1185,14 +1301,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/app-shell\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/app-shell",
       "files": [
         {
           "path": "nibble-ui/blocks/app-shell.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/app-shell.tsx"
         }
       ]
     },
@@ -1206,13 +1324,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/arcade-dock\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/arcade-dock",
       "files": [
         {
           "path": "nibble-ui/blocks/arcade-dock.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/arcade-dock.tsx"
         }
       ]
     },
@@ -1226,14 +1346,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/control-center\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/control-center",
       "files": [
         {
           "path": "nibble-ui/blocks/control-center.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/control-center.tsx"
         }
       ]
     },
@@ -1241,19 +1363,21 @@
       "name": "crt-overlay",
       "type": "registry:block",
       "title": "CRT Overlay",
-      "description": "Non-interactive CRT scanline overlay with configurable intensity (subtle, medium, heavy), phosphor tint (none, green, amber, cyan), optional vignette, and container/fullscreen scope.",
+      "description": "Non-interactive CRT monitor overlay with configurable scanline intensity, phosphor tint, RGB aperture grille, subtle barrel glass curvature, vignette, and motion-safe flicker.",
       "dependencies": [
         "clsx",
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/crt-overlay\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/crt-overlay",
       "files": [
         {
           "path": "nibble-ui/blocks/crt-overlay.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/crt-overlay.tsx"
         }
       ]
     },
@@ -1267,14 +1391,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/data-flow\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/data-flow",
       "files": [
         {
           "path": "nibble-ui/blocks/data-flow.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/data-flow.tsx"
         }
       ]
     },
@@ -1288,14 +1414,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/data-table\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/data-table",
       "files": [
         {
           "path": "nibble-ui/blocks/data-table.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/data-table.tsx"
         }
       ]
     },
@@ -1309,14 +1437,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/decode-text\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/decode-text",
       "files": [
         {
           "path": "nibble-ui/blocks/decode-text.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/decode-text.tsx"
         }
       ]
     },
@@ -1330,14 +1460,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/dot-matrix\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/dot-matrix",
       "files": [
         {
           "path": "nibble-ui/blocks/dot-matrix.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/dot-matrix.tsx"
         }
       ]
     },
@@ -1351,14 +1483,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/inventory-grid\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/inventory-grid",
       "files": [
         {
           "path": "nibble-ui/blocks/inventory-grid.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/inventory-grid.tsx"
         }
       ]
     },
@@ -1372,13 +1506,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/kanban-board\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/kanban-board",
       "files": [
         {
           "path": "nibble-ui/blocks/kanban-board.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/kanban-board.tsx"
         }
       ]
     },
@@ -1392,13 +1528,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/notification-center\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/notification-center",
       "files": [
         {
           "path": "nibble-ui/blocks/notification-center.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/notification-center.tsx"
         }
       ]
     },
@@ -1412,13 +1550,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-arcade-404\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-arcade-404",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-arcade-404.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-arcade-404.tsx"
         }
       ]
     },
@@ -1432,13 +1572,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-auth-card\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-auth-card",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-auth-card.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-auth-card.tsx"
         }
       ]
     },
@@ -1452,14 +1594,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-character\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-character",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-character.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-character.tsx"
         }
       ]
     },
@@ -1473,14 +1617,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-chart\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-chart",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-chart.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-chart.tsx"
         }
       ]
     },
@@ -1494,14 +1640,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-execution-trace\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-execution-trace",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-execution-trace.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-execution-trace.tsx"
         }
       ]
     },
@@ -1515,13 +1663,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-export-panel\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-export-panel",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-export-panel.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-export-panel.tsx"
         }
       ]
     },
@@ -1535,13 +1685,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-flora\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-flora",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-flora.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-flora.tsx"
         }
       ]
     },
@@ -1555,13 +1707,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-focus-timer\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-focus-timer",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-focus-timer.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-focus-timer.tsx"
         }
       ]
     },
@@ -1575,14 +1729,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-folder-deck\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-folder-deck",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-folder-deck.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-folder-deck.tsx"
         }
       ]
     },
@@ -1596,17 +1752,19 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons",
-        "pixel-speech-bubble",
-        "pixel-questionnaire",
-        "pixel-execution-trace"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-execution-trace.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-questionnaire.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-speech-bubble.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-full-chat\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-full-chat",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-full-chat.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-full-chat.tsx"
         }
       ]
     },
@@ -1620,13 +1778,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-isometric\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-isometric-weather",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-isometric.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-isometric.tsx"
         }
       ]
     },
@@ -1640,13 +1800,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-leaderboard\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-leaderboard",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-leaderboard.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-leaderboard.tsx"
         }
       ]
     },
@@ -1660,14 +1822,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-liquid\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-liquid",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-liquid.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-liquid.tsx"
         }
       ]
     },
@@ -1681,13 +1845,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-living-card\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-living-card",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-living-card.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-living-card.tsx"
         }
       ]
     },
@@ -1701,13 +1867,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-marketing-showcase\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-marketing-showcase",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-marketing-showcase.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-marketing-showcase.tsx"
         }
       ]
     },
@@ -1721,13 +1889,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-paintings\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-painting",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-paintings.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-paintings.tsx"
         }
       ]
     },
@@ -1741,13 +1911,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-palette-picker\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-palette-picker",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-palette-picker.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-palette-picker.tsx"
         }
       ]
     },
@@ -1761,14 +1933,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-player\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-player",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-player.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-player.tsx"
         }
       ]
     },
@@ -1782,13 +1956,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-pricing-table\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-pricing-table",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-pricing-table.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-pricing-table.tsx"
         }
       ]
     },
@@ -1802,13 +1978,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-project-checklist\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-project-checklist",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-project-checklist.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-project-checklist.tsx"
         }
       ]
     },
@@ -1822,13 +2000,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-prompt-library\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-prompt-library",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-prompt-library.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-prompt-library.tsx"
         }
       ]
     },
@@ -1842,13 +2022,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-quest-log\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-quest-log",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-quest-log.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-quest-log.tsx"
         }
       ]
     },
@@ -1862,14 +2044,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-questionnaire\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-questionnaire",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-questionnaire.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-questionnaire.tsx"
         }
       ]
     },
@@ -1883,13 +2067,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-save-slots\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-save-slots",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-save-slots.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-save-slots.tsx"
         }
       ]
     },
@@ -1903,13 +2089,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-scene-composer\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-scene-composer",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-scene-composer.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-scene-composer.tsx"
         }
       ]
     },
@@ -1923,14 +2111,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-scene\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-scene",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-scene.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-scene.tsx"
         }
       ]
     },
@@ -1944,14 +2134,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-scenic-footer\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-scenic-footer",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-scenic-footer.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-scenic-footer.tsx"
         }
       ]
     },
@@ -1965,13 +2157,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-skill-tree\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-skill-tree",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-skill-tree.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-skill-tree.tsx"
         }
       ]
     },
@@ -1985,13 +2179,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-sound-studio\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-sound-studio",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-sound-studio.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-sound-studio.tsx"
         }
       ]
     },
@@ -2005,14 +2201,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-speech-bubble\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-speech-bubble",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-speech-bubble.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-speech-bubble.tsx"
         }
       ]
     },
@@ -2026,13 +2224,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-sprite-editor\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-sprite-editor",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-sprite-editor.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-sprite-editor.tsx"
         }
       ]
     },
@@ -2046,13 +2246,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-sprite-turntable\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-sprite-turntable",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-sprite-turntable.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-sprite-turntable.tsx"
         }
       ]
     },
@@ -2066,13 +2268,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-stamp\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-stamp",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-stamp.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-stamp.tsx"
         }
       ]
     },
@@ -2086,13 +2290,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-tilemap-editor\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-tilemap-editor",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-tilemap-editor.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-tilemap-editor.tsx"
         }
       ]
     },
@@ -2106,13 +2312,15 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-vfx\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-vfx-studio",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-vfx.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-vfx.tsx"
         }
       ]
     },
@@ -2126,14 +2334,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-weather\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-weather",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-weather.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-weather.tsx"
         }
       ]
     },
@@ -2141,20 +2351,22 @@
       "name": "pixel-window",
       "type": "registry:block",
       "title": "Pixel Window",
-      "description": "Retro OS window frame with minimize, maximize/restore, close/reopen, optional menuBar, and statusBar across all 5 pixel themes.",
+      "description": "Retro OS window frame with minimize, maximize/restore, close/reopen, optional menuBar, statusBar, and authentic OS 95/98 Web Audio open/close cues across all 5 pixel themes.",
       "dependencies": [
         "clsx",
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-window\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-window",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-window.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-window.tsx"
         }
       ]
     },
@@ -2168,17 +2380,19 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons",
-        "pixel-scene",
-        "pixel-weather",
-        "pixel-character"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-character.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-scene.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-weather.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-world\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-world",
       "files": [
         {
           "path": "nibble-ui/blocks/pixel-world.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-world.tsx"
         }
       ]
     },
@@ -2192,35 +2406,39 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/retro-terminal\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/retro-terminal",
       "files": [
         {
           "path": "nibble-ui/blocks/retro-terminal.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/retro-terminal.tsx"
         }
       ]
     },
     {
       "name": "rpg-dialog",
       "type": "registry:block",
-      "title": "RPG Dialog",
-      "description": "16-bit JRPG dialogue box with smooth typewriter reveal, pixel portrait frame, speaker nameplate, blinking continue arrow, and keyboard-navigable choices.",
+      "title": "RPG Dialog & Menu",
+      "description": "16-bit JRPG dialogue box and FFVII-inspired RpgMenu with glowing pixel pointing glove cursor, party HP/MP/ATB status gauges, typewriter reveal, and Web Audio SFX.",
       "dependencies": [
         "clsx",
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/rpg-dialog\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/rpg-dialog",
       "files": [
         {
           "path": "nibble-ui/blocks/rpg-dialog.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/rpg-dialog.tsx"
         }
       ]
     },
@@ -2234,14 +2452,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/stat-bar\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/stat-bar",
       "files": [
         {
           "path": "nibble-ui/blocks/stat-bar.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/stat-bar.tsx"
         }
       ]
     },
@@ -2255,20 +2475,22 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons",
-        "badge",
-        "button",
-        "code-block",
-        "ai-agent",
-        "retro-terminal",
-        "notification-center"
+        "https://trungtien-org.github.io/nibble-ui/r/ai-agent.json",
+        "https://trungtien-org.github.io/nibble-ui/r/badge.json",
+        "https://trungtien-org.github.io/nibble-ui/r/button.json",
+        "https://trungtien-org.github.io/nibble-ui/r/code-block.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/notification-center.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json",
+        "https://trungtien-org.github.io/nibble-ui/r/retro-terminal.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/template-ai-workspace\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/template-ai-workspace",
       "files": [
         {
           "path": "nibble-ui/blocks/template-ai-workspace.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/template-ai-workspace.tsx"
         }
       ]
     },
@@ -2282,26 +2504,28 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons",
-        "animated-number",
-        "announcement-bar",
-        "badge",
-        "button",
-        "secret-field",
-        "tabs",
-        "uptime-heatmap",
-        "pixel-chart",
-        "data-table",
-        "kanban-board",
-        "timeline",
-        "notification-center"
+        "https://trungtien-org.github.io/nibble-ui/r/animated-number.json",
+        "https://trungtien-org.github.io/nibble-ui/r/announcement-bar.json",
+        "https://trungtien-org.github.io/nibble-ui/r/badge.json",
+        "https://trungtien-org.github.io/nibble-ui/r/button.json",
+        "https://trungtien-org.github.io/nibble-ui/r/data-table.json",
+        "https://trungtien-org.github.io/nibble-ui/r/kanban-board.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/notification-center.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-chart.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json",
+        "https://trungtien-org.github.io/nibble-ui/r/secret-field.json",
+        "https://trungtien-org.github.io/nibble-ui/r/tabs.json",
+        "https://trungtien-org.github.io/nibble-ui/r/timeline.json",
+        "https://trungtien-org.github.io/nibble-ui/r/uptime-heatmap.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/template-ops-dashboard\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/template-ops-dashboard",
       "files": [
         {
           "path": "nibble-ui/blocks/template-ops-dashboard.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/template-ops-dashboard.tsx"
         }
       ]
     },
@@ -2315,22 +2539,24 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons",
-        "pixel-scene",
-        "pixel-window",
-        "retro-terminal",
-        "pixel-player",
-        "pixel-living-card",
-        "inventory-grid",
-        "control-center",
-        "arcade-dock"
+        "https://trungtien-org.github.io/nibble-ui/r/arcade-dock.json",
+        "https://trungtien-org.github.io/nibble-ui/r/control-center.json",
+        "https://trungtien-org.github.io/nibble-ui/r/inventory-grid.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-living-card.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-player.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-scene.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-window.json",
+        "https://trungtien-org.github.io/nibble-ui/r/retro-terminal.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/template-os-desktop\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/template-os-desktop",
       "files": [
         {
           "path": "nibble-ui/blocks/template-os-desktop.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/template-os-desktop.tsx"
         }
       ]
     },
@@ -2344,21 +2570,23 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons",
-        "pixel-living-card",
-        "rpg-dialog",
-        "stat-bar",
-        "inventory-grid",
-        "pixel-painting",
-        "pixel-folder-deck",
-        "pixel-scenic-footer"
+        "https://trungtien-org.github.io/nibble-ui/r/inventory-grid.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-folder-deck.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-living-card.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-painting.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-scenic-footer.json",
+        "https://trungtien-org.github.io/nibble-ui/r/rpg-dialog.json",
+        "https://trungtien-org.github.io/nibble-ui/r/stat-bar.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/template-rpg-portfolio\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/template-rpg-portfolio",
       "files": [
         {
           "path": "nibble-ui/blocks/template-rpg-portfolio.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/template-rpg-portfolio.tsx"
         }
       ]
     },
@@ -2372,14 +2600,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/timeline\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/timeline",
       "files": [
         {
           "path": "nibble-ui/blocks/timeline.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/timeline.tsx"
         }
       ]
     },
@@ -2393,14 +2623,16 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "nibble-styles",
-        "nibble-provider",
-        "pixel-icons"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
       ],
+      "docs": "Import from \"@/components/ui/nibble/uptime-heatmap\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/uptime-heatmap",
       "files": [
         {
           "path": "nibble-ui/blocks/uptime-heatmap.tsx",
-          "type": "registry:block"
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/uptime-heatmap.tsx"
         }
       ]
     }

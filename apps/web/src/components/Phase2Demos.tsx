@@ -368,6 +368,8 @@ export function usePhase2Demo(name: string): Phase2DemoResult | null {
   const [crtIntensity, setCrtIntensity] = React.useState<CrtIntensity>("medium");
   const [crtPhosphor, setCrtPhosphor] = React.useState<CrtPhosphor>("green");
   const [crtVignette, setCrtVignette] = React.useState(true);
+  const [crtCurvature, setCrtCurvature] = React.useState(true);
+  const [crtGrille, setCrtGrille] = React.useState(true);
   const [crtClicks, setCrtClicks] = React.useState(0);
 
   if (!PHASE2_NAMES.has(name)) {
@@ -836,6 +838,8 @@ export function usePhase2Demo(name: string): Phase2DemoResult | null {
               intensity={crtIntensity}
               phosphor={crtPhosphor}
               vignette={crtVignette}
+              curvature={crtCurvature}
+              apertureGrille={crtGrille}
               scope="container"
             />
           </div>
@@ -860,9 +864,19 @@ export function usePhase2Demo(name: string): Phase2DemoResult | null {
               checked={crtVignette}
               onCheckedChange={setCrtVignette}
             />
+            <Checkbox
+              label="curvature"
+              checked={crtCurvature}
+              onCheckedChange={setCrtCurvature}
+            />
+            <Checkbox
+              label="apertureGrille"
+              checked={crtGrille}
+              onCheckedChange={setCrtGrille}
+            />
           </>
         ),
-        code: `import { CrtOverlay } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <div className="relative overflow-hidden p-6">\n      <p>Your content remains interactive.</p>\n      <CrtOverlay\n        enabled={${crtOn}}\n        intensity="${crtIntensity}"\n        phosphor="${crtPhosphor}"\n        vignette={${crtVignette}}\n        scope="container"\n      />\n    </div>\n  );\n}`,
+        code: `import { CrtOverlay } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <div className="relative overflow-hidden p-6">\n      <p>Your content remains interactive.</p>\n      <CrtOverlay\n        enabled={${crtOn}}\n        intensity="${crtIntensity}"\n        phosphor="${crtPhosphor}"\n        vignette={${crtVignette}}\n        curvature={${crtCurvature}}\n        apertureGrille={${crtGrille}}\n        scope="container"\n      />\n    </div>\n  );\n}`,
       };
 
     default:

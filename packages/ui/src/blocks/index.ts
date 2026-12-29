@@ -1,8 +1,15 @@
 export { PixelWindow, type PixelWindowProps } from "./pixel-window";
 export {
   RpgDialog,
+  RpgMenu,
+  RpgGloveCursor,
   type RpgDialogProps,
   type RpgDialogChoice,
+  type RpgMenuProps,
+  type RpgMenuItem,
+  type RpgPartyMember,
+  type RpgCursorVariant,
+  type RpgGloveCursorProps,
 } from "./rpg-dialog";
 export { StatBar, type StatBarProps, type StatBarKind } from "./stat-bar";
 export {

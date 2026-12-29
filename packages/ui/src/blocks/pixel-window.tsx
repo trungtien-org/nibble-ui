@@ -3,7 +3,7 @@
  * name="pixel-window"
  * type="block"
  * title="Pixel Window"
- * description="Retro OS window frame with minimize, maximize/restore, close/reopen, optional menuBar, and statusBar across all 5 pixel themes."
+ * description="Retro OS window frame with minimize, maximize/restore, close/reopen, optional menuBar, statusBar, and authentic OS 95/98 Web Audio open/close cues across all 5 pixel themes."
  * dependencies="clsx,tailwind-merge"
  * registryDependencies="nibble-styles,nibble-provider,pixel-icons"
  */
@@ -27,6 +27,8 @@ export interface PixelWindowProps
   closable?: boolean;
   defaultMinimized?: boolean;
   defaultMaximized?: boolean;
+  /** Play the retro OS 95/98 window-open Web Audio cue on initial mount (default false). */
+  playOpenSound?: boolean;
   onClose?: () => void;
   /** Optional pointer-down handler on the titlebar (ignores clicks on window control buttons). */
   onTitleBarPointerDown?: React.PointerEventHandler<HTMLDivElement>;
@@ -49,6 +51,7 @@ export function PixelWindow({
   closable = true,
   defaultMinimized = false,
   defaultMaximized = false,
+  playOpenSound = false,
   onClose,
   onTitleBarPointerDown,
   draggableTitleBar = false,
@@ -64,6 +67,14 @@ export function PixelWindow({
     defaultMinimized ? false : defaultMaximized,
   );
   const [closed, setClosed] = React.useState(false);
+
+  React.useEffect(() => {
+    if (playOpenSound) {
+      playSound("window-open");
+    }
+    // Only fire once on initial mount when opted in.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleToggleMinimize = () => {
     playSound("toggle");
@@ -83,7 +94,7 @@ export function PixelWindow({
   };
 
   const handleClose = () => {
-    playSound("click");
+    playSound("window-close");
     if (onClose) {
       onClose();
       return;
@@ -93,7 +104,7 @@ export function PixelWindow({
   };
 
   const handleReopen = () => {
-    playSound("confirm");
+    playSound("window-open");
     setClosed(false);
     setMinimized(false);
   };

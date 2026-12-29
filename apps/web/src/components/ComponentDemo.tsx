@@ -28,6 +28,7 @@ import {
   Progress,
   RetroTerminal,
   RpgDialog,
+  RpgMenu,
   SearchIcon,
   SparklesIcon,
   StatBar,
@@ -1089,7 +1090,72 @@ function useComponentDemo(name: string): DemoRenderResult {
     case "rpg-dialog":
       return {
         stage: (
-          <div className="w-full max-w-lg space-y-3">
+          <div className="w-full max-w-2xl space-y-5">
+            <RpgMenu
+              title={isVi ? "LỆNH CHIẾN ĐẤU" : "BATTLE COMMAND"}
+              subtitle="SECTOR 7 · JRPG"
+              currencyValue="4,820"
+              location={isVi ? "Pháo Đài Pixel" : "Pixel Citadel"}
+              items={[
+                {
+                  id: "attack",
+                  label: isVi ? "Tấn công" : "Attack",
+                  description: isVi
+                    ? "Chém chí mạng bằng thanh kiếm 16-bit (tích điểm Limit)."
+                    : "Strike with the 16-bit Buster Pixel Blade.",
+                },
+                {
+                  id: "magic",
+                  label: isVi ? "Phép thuật" : "Magic",
+                  cost: "12 MP",
+                  description: isVi
+                    ? "Triệu hồi Bolt2 đánh lan toàn đội hình đối thủ."
+                    : "Cast Bolt2 across all targets with elemental spark.",
+                },
+                {
+                  id: "materia",
+                  label: isVi ? "Ngọc Kỹ Năng" : "Materia",
+                  badge: "LV.3",
+                  description: isVi
+                    ? "Ghép nối kỹ năng và kích hoạt hiệu ứng chuỗi."
+                    : "Inspect equipped skill crystals and chain bonuses.",
+                },
+                {
+                  id: "item",
+                  label: isVi ? "Vật phẩm" : "Item",
+                  badge: "x4",
+                  description: isVi
+                    ? "Dùng Hi-Potion hồi 500 HP hoặc Ether hồi MP."
+                    : "Use Hi-Potion (+500 HP) or Ether (+80 MP).",
+                },
+              ]}
+              party={[
+                {
+                  id: "kael",
+                  name: "Kael",
+                  role: "SOLDIER",
+                  level: 28,
+                  hp: 840,
+                  maxHp: 980,
+                  mp: 112,
+                  maxMp: 160,
+                  atb: 100,
+                },
+                {
+                  id: "lina",
+                  name: "Lina",
+                  role: isVi ? "Pháp Sư" : "Sage",
+                  level: 26,
+                  hp: 165,
+                  maxHp: 720,
+                  mp: 240,
+                  maxMp: 260,
+                  atb: 72,
+                  status: "HASTE",
+                },
+              ]}
+            />
+
             <RpgDialog
               key={rpgKey}
               speaker={isVi ? "HIỆP SĨ PIXEL" : "PIXEL KNIGHT"}
@@ -1129,7 +1195,7 @@ function useComponentDemo(name: string): DemoRenderResult {
             />
           </label>
         ),
-        code: `import { RpgDialog } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <RpgDialog\n      speaker="PIXEL KNIGHT"\n      portraitEmoji="🛡️"\n      speed={${rpgSpeed}}\n      text="Greetings, traveler! Choose an era."\n      choices={[\n        { id: "sword", label: "Forge the 8-Bit blade" },\n        { id: "shield", label: "Upgrade the RPG shield" },\n      ]}\n      onSelectChoice={(id) => console.log(id)}\n    />\n  );\n}`,
+        code: `import { RpgDialog, RpgMenu } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <div className="space-y-4">\n      <RpgMenu\n        title="BATTLE COMMAND"\n        currencyValue="4,820"\n        items={[\n          { id: "attack", label: "Attack", description: "Strike with Buster Pixel Blade." },\n          { id: "magic", label: "Magic", cost: "12 MP", description: "Cast Bolt2." },\n        ]}\n        party={[\n          { id: "kael", name: "Kael", level: 28, hp: 840, maxHp: 980, mp: 112, maxMp: 160, atb: 100 },\n        ]}\n      />\n      <RpgDialog\n        speaker="PIXEL KNIGHT"\n        portraitEmoji="🛡️"\n        speed={${rpgSpeed}}\n        text="Greetings, traveler! Choose an era."\n        choices={[\n          { id: "sword", label: "Forge the 8-Bit blade" },\n          { id: "shield", label: "Upgrade the RPG shield" },\n        ]}\n      />\n    </div>\n  );\n}`,
       };
 
     case "stat-bar":

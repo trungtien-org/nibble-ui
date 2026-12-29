@@ -860,12 +860,12 @@ const PHASE1_ITEMS: readonly CatalogItem[] = [
   },
   {
     name: "rpg-dialog",
-    title: "RPG Dialog",
+    title: "RPG Dialog & Menu",
     kind: "block",
-    exportsList: ["RpgDialog"],
+    exportsList: ["RpgDialog", "RpgMenu", "RpgGloveCursor"],
     summary: {
-      en: "16-bit JRPG dialogue box with smooth typewriter reveal, pixel portrait frame, speaker nameplate, blinking continue arrow, and keyboard-navigable choices.",
-      vi: "Hộp hội thoại JRPG 16-bit với hiệu ứng gõ chữ typewriter, khung chân dung pixel, bảng tên nhân vật và danh sách lựa chọn điều khiển bằng bàn phím.",
+      en: "16-bit JRPG dialogue box and FFVII-inspired RpgMenu with glowing pixel pointing glove cursor, party HP/MP/ATB status gauges, typewriter reveal, and Web Audio SFX.",
+      vi: "Hộp hội thoại JRPG 16-bit & RpgMenu kiểu FFVII với con trỏ găng tay pixel phát sáng, bảng trạng thái HP/MP/ATB, hiệu ứng typewriter và âm thanh Web Audio.",
     },
     dependencies: ["clsx", "tailwind-merge"],
     registryDependencies: ["nibble-styles", "nibble-provider", "pixel-icons"],

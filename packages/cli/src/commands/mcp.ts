@@ -10,10 +10,15 @@ import {
   type SkillTopic,
 } from "./skill";
 
+import {
+  BUNDLED_REGISTRY_ITEMS,
+  BUNDLED_VERSION,
+} from "../generated/bundle-snapshot";
+
 const MCP_PROTOCOL_VERSION = "2024-11-05";
 const SERVER_INFO = {
   name: "nibble-ui-mcp",
-  version: "0.13.0",
+  version: BUNDLED_VERSION,
 };
 
 const BASE_ITEM_NAMES = new Set([
@@ -57,26 +62,12 @@ interface RegistryIndex {
   items: RegistryIndexItem[];
 }
 
-const OFFLINE_FALLBACK_ITEMS: RegistryIndexItem[] = [
-  {
-    name: "nibble-styles",
-    type: "registry:style",
-    title: "Nibble Styles & Themes",
-    description: "Core --nb-* CSS tokens, 5 Light/Dark themes, CRT overlay, and PixelCursor.",
-  },
-  {
-    name: "nibble-provider",
-    type: "registry:ui",
-    title: "NibbleProvider & Audio Synth",
-    description: "Theme, mode, density, cursor, CRT, and 8-bit Web Audio context provider.",
-  },
-  {
-    name: "pixel-icons",
-    type: "registry:ui",
-    title: "Pixel Icons",
-    description: "Hand-crafted crisp 16x16 SVG pixel icons.",
-  },
-];
+const OFFLINE_FALLBACK_ITEMS: RegistryIndexItem[] = BUNDLED_REGISTRY_ITEMS.map((item) => ({
+  name: item.name,
+  type: item.type,
+  title: item.title,
+  description: item.description,
+}));
 
 const VFX_PALETTES = {
   smoke: ["#181425", "#262b44", "#3a4466", "#5a6988", "#8b9bb4", "#c0cbdc"],
@@ -278,6 +269,8 @@ const THEMES_AND_TOKENS_PAYLOAD = {
     "hover",
     "open",
     "close",
+    "window-open",
+    "window-close",
     "success",
     "levelup",
     "equip",
@@ -468,7 +461,11 @@ function classifyGroup(item: RegistryIndexItem): "base" | "ui" | "block" {
 }
 
 function normalizeName(raw: string): string {
-  return raw.trim().replace(/^@nibble-ui\//, "").replace(/\.json$/, "");
+  return raw
+    .trim()
+    .replace(/^https?:\/\/[^/]+(?:\/[^/]+)*\/r\//, "")
+    .replace(/^@nibble-ui\//, "")
+    .replace(/\.json$/, "");
 }
 
 function resolveRegistrySource(explicitRegistry: string | undefined, cwd: string): string {

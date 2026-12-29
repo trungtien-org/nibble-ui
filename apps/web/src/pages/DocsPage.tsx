@@ -55,7 +55,7 @@ export function DocsPage() {
         <section className="space-y-3">
           <h2 className="nb-font-display text-xl font-bold">{t.docs.installTitle}</h2>
           <p className="text-sm text-[var(--nb-muted)]">{t.docs.installDesc}</p>
-          <InstallTabs defaultTab="npm" />
+          <InstallTabs defaultTab="shadcn" />
         </section>
 
         {/* Provider */}

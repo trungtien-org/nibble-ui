@@ -20,6 +20,7 @@ export interface NibbleProviderProps {
   defaultCursor?: NibbleCursor;
   defaultSoundEnabled?: boolean;
   defaultCrtEnabled?: boolean;
+  reducedMotion?: boolean;
   theme?: NibbleTheme;
   mode?: NibbleMode;
   density?: NibbleDensity;
@@ -48,6 +49,7 @@ export interface NibbleContextValue {
   setSoundEnabled: (enabled: boolean) => void;
   crtEnabled: boolean;
   setCrtEnabled: (enabled: boolean) => void;
+  reducedMotion: boolean;
   playSound: (kind: NibbleSoundKind) => void;
 }
 
@@ -97,6 +99,17 @@ function readStoredState(storageKey?: string): StoredState {
   }
 }
 
+function readSystemReducedMotion(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return false;
+  }
+  try {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch {
+    return false;
+  }
+}
+
 export function NibbleProvider({
   defaultTheme = "8bit",
   defaultMode = "light",
@@ -104,6 +117,7 @@ export function NibbleProvider({
   defaultCursor = "native",
   defaultSoundEnabled = false,
   defaultCrtEnabled = false,
+  reducedMotion: controlledReducedMotion,
   theme: controlledTheme,
   mode: controlledMode,
   density: controlledDensity,
@@ -137,6 +151,28 @@ export function NibbleProvider({
   const [crtEnabled, setCrtEnabled] = React.useState<boolean>(
     initialStored.crtEnabled ?? defaultCrtEnabled,
   );
+  const [systemReducedMotion, setSystemReducedMotion] = React.useState<boolean>(
+    readSystemReducedMotion,
+  );
+
+  React.useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return;
+    }
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setSystemReducedMotion(mq.matches);
+    const onChange = (event: MediaQueryListEvent) => {
+      setSystemReducedMotion(event.matches);
+    };
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    }
+    mq.addListener?.(onChange);
+    return () => mq.removeListener?.(onChange);
+  }, []);
+
+  const reducedMotion = controlledReducedMotion ?? systemReducedMotion;
 
   const theme = controlledTheme ?? internalTheme;
   const mode = controlledMode ?? internalMode;
@@ -213,7 +249,8 @@ export function NibbleProvider({
     html.setAttribute("data-nibble-density", density);
     html.setAttribute("data-nibble-cursor", cursor);
     html.setAttribute("data-nibble-crt", crtEnabled ? "true" : "false");
-  }, [target, theme, mode, density, cursor, crtEnabled]);
+    html.setAttribute("data-nibble-reduced-motion", reducedMotion ? "true" : "false");
+  }, [target, theme, mode, density, cursor, crtEnabled, reducedMotion]);
 
   const value = React.useMemo<NibbleContextValue>(
     () => ({
@@ -230,9 +267,10 @@ export function NibbleProvider({
       setSoundEnabled,
       crtEnabled,
       setCrtEnabled,
+      reducedMotion,
       playSound,
     }),
-    [theme, setTheme, mode, setMode, density, setDensity, cursor, setCursor, toggleMode, soundEnabled, crtEnabled, playSound],
+    [theme, setTheme, mode, setMode, density, setDensity, cursor, setCursor, toggleMode, soundEnabled, crtEnabled, reducedMotion, playSound],
   );
 
   if (target === "self") {
@@ -244,6 +282,7 @@ export function NibbleProvider({
           data-nibble-density={density}
           data-nibble-cursor={cursor}
           data-nibble-crt={crtEnabled ? "true" : "false"}
+          data-nibble-reduced-motion={reducedMotion ? "true" : "false"}
           className={cn("nb-root", className)}
         >
           {children}
@@ -269,6 +308,7 @@ const FALLBACK_CONTEXT: NibbleContextValue = {
   setSoundEnabled: () => {},
   crtEnabled: false,
   setCrtEnabled: () => {},
+  reducedMotion: false,
   playSound: () => {},
 };
 

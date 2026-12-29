@@ -256,7 +256,7 @@ function makeChartData(isVi: boolean): PixelChartPoint[] {
 
 function makeFeedItems(isVi: boolean): ActivityFeedItem[] {
   return [
-    { id: "a1", title: isVi ? "Đã xuất bản 113 registry JSON" : "Published 113 registry JSON items", description: "apps/web/public/r/registry.json", timestamp: "09:12", actor: "bot", kind: "success", meta: "v0.13" },
+    { id: "a1", title: isVi ? "Đã xuất bản 113 registry JSON" : "Published 113 registry JSON items", description: "apps/web/public/r/registry.json", timestamp: "09:12", actor: "bot", kind: "success", meta: "v0.14" },
     { id: "a2", title: isVi ? "Chạy luồng kiểm tra dữ liệu" : "Executed validation pipeline", description: isVi ? "4/4 node phản hồi OK trong 100ms" : "4/4 nodes returned OK in 100ms", timestamp: "09:05", actor: "khoa", kind: "info", meta: "100ms" },
     { id: "a3", title: isVi ? "Phát hiện chunk JS gần 500 kB" : "Chunk nearing 500 kB limit", description: isVi ? "Đã tách riêng chunk icons." : "Split icons into a dedicated chunk.", timestamp: "08:50", actor: "lan", kind: "warning" },
     { id: "a4", title: isVi ? "Tệp ảnh vượt 5 MB bị từ chối" : "Oversized upload rejected", description: "banner-8k.png (7.4 MB)", timestamp: "08:22", actor: "trang", kind: "error" },

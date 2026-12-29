@@ -201,7 +201,7 @@ describe("nibble-ui CLI commands", () => {
 });
 
 describe("generated registry import consistency", () => {
-  it("resolves every relative import and declares every npm dependency transitively", () => {
+  it("uses full HTTPS registryDependencies, zero ../ imports, resolves every @/ alias, and declares every npm dependency transitively", () => {
     const regDir = path.join(REPO_ROOT, "apps/web/public/r");
     const indexPath = path.join(regDir, "registry.json");
     expect(fs.existsSync(indexPath)).toBe(true);
@@ -232,6 +232,11 @@ describe("generated registry import consistency", () => {
       allItems.set(meta.name, payload);
     }
 
+    const extractSlug = (dep: string) =>
+      dep
+        .replace(/^https?:\/\/[^/]+(?:\/[^/]+)*\/r\//, "")
+        .replace(/\.json$/, "");
+
     const collect = (name: string) => {
       const files = new Map<string, string>();
       const deps = new Set<string>();
@@ -243,7 +248,7 @@ describe("generated registry import consistency", () => {
         const item = allItems.get(itemName);
         if (!item) throw new Error(`Missing registryDependency: ${itemName}`);
         for (const dep of item.dependencies ?? []) deps.add(dep);
-        for (const rd of item.registryDependencies ?? []) visit(rd);
+        for (const rd of item.registryDependencies ?? []) visit(extractSlug(rd));
         for (const file of item.files ?? []) {
           const target = (file.target ?? path.posix.join("src/components", file.path)).replace(
             /\\/g,
@@ -258,7 +263,13 @@ describe("generated registry import consistency", () => {
     };
 
     const issues: string[] = [];
-    for (const [name] of allItems) {
+    for (const [name, item] of allItems) {
+      for (const rd of item.registryDependencies ?? []) {
+        if (!rd.startsWith("https://trungtien-org.github.io/nibble-ui/r/") || !rd.endsWith(".json")) {
+          issues.push(`[${name}] non-URL registryDependency: "${rd}"`);
+        }
+      }
+
       const { files, deps } = collect(name);
       for (const [target, content] of files) {
         if (!/\.(ts|tsx)$/.test(target)) continue;
@@ -266,8 +277,13 @@ describe("generated registry import consistency", () => {
         const relRe = /(?:from|import)\s+["'](\.[^"']+)["']/g;
         let match: RegExpExecArray | null;
         while ((match = relRe.exec(content)) !== null) {
+          issues.push(`[${name}] ${target} -> leftover relative import "${match[1]}"`);
+        }
+
+        const aliasRe = /(?:from|import)\s+["'](@\/[^"']+)["']/g;
+        while ((match = aliasRe.exec(content)) !== null) {
           const spec = match[1];
-          const base = path.posix.normalize(path.posix.join(path.posix.dirname(target), spec));
+          const base = `src/${spec.slice(2)}`;
           const candidates = [
             base,
             `${base}.ts`,
@@ -276,13 +292,14 @@ describe("generated registry import consistency", () => {
             `${base}/index.tsx`,
           ];
           if (!candidates.some((c) => files.has(c))) {
-            issues.push(`[${name}] ${target} -> unresolved import "${spec}"`);
+            issues.push(`[${name}] ${target} -> unresolved @/ alias "${spec}"`);
           }
         }
 
         const pkgRe = /(?:from|import)\s+["']([^."'/][^"']*)["']/g;
         while ((match = pkgRe.exec(content)) !== null) {
           const spec = match[1];
+          if (spec.startsWith("@/")) continue;
           const pkg = spec.startsWith("@")
             ? spec.split("/").slice(0, 2).join("/")
             : spec.split("/")[0];

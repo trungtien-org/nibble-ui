@@ -102,7 +102,7 @@ export function ComponentDetailPage({ name }: { name: string }) {
         {/* Install Tabs */}
         <section className="space-y-3">
           <h2 className="nb-font-display text-xl font-bold">{t.detail.installTitle}</h2>
-          <InstallTabs itemName={item.name} defaultTab="cli" />
+          <InstallTabs itemName={item.name} defaultTab="shadcn" />
         </section>
 
         {/* Props Table */}

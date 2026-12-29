@@ -1,6 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  BUNDLED_SKILL_CATALOG,
+  BUNDLED_SKILL_MARKDOWNS,
+  BUNDLED_SKILL_SCRIPTS,
+} from "../generated/bundle-snapshot";
 
 export type SkillTopic =
   | "overview"
@@ -158,7 +163,7 @@ export function loadSkillCatalog(cwd: string = process.cwd()): {
   catalog: SkillCatalog;
   skillsRoot: string | null;
   repoRoot: string | null;
-  source: "local" | "empty";
+  source: "local" | "bundled";
 } {
   const skillsRoot = findSkillsRootDir(cwd);
   if (skillsRoot) {
@@ -172,18 +177,10 @@ export function loadSkillCatalog(cwd: string = process.cwd()): {
     };
   }
   return {
-    catalog: {
-      version: "1.0.0",
-      updated: "2026-12-27",
-      repo: "trungtien-org/nibble-ui",
-      total: 0,
-      counts: { executable: 0, playbook: 0 },
-      categories: [],
-      skills: [],
-    },
+    catalog: BUNDLED_SKILL_CATALOG as unknown as SkillCatalog,
     skillsRoot: null,
     repoRoot: null,
-    source: "empty",
+    source: "bundled",
   };
 }
 
@@ -228,40 +225,56 @@ export function loadModularSkill(
   content: string;
   scriptPath: string | null;
   scriptSource: string | null;
-  source: "local";
+  source: "local" | "bundled";
 } {
-  const { catalog, repoRoot } = loadSkillCatalog(options.cwd);
+  const { catalog, repoRoot, source } = loadSkillCatalog(options.cwd);
   const normalized = normalizeSkillName(rawName);
   const entry = catalog.skills.find(
     (item) => item.name === normalized || item.slug === rawName.trim().toLowerCase(),
   );
-  if (!entry || !repoRoot) {
+  if (!entry) {
     const valid = catalog.skills.map((s) => s.slug).join(", ");
     throw new Error(
       `Skill "${rawName}" not found.${valid ? ` Available skills: ${valid}` : ""}`,
     );
   }
 
-  const skillFilePath = path.resolve(repoRoot, entry.path);
-  if (!fs.existsSync(skillFilePath)) {
-    throw new Error(`Skill file missing on disk: ${skillFilePath}`);
-  }
-  const content = fs.readFileSync(skillFilePath, "utf8");
-
-  let scriptSource: string | null = null;
-  if (options.includeScript && entry.script) {
-    const absScript = path.resolve(repoRoot, entry.script);
-    if (fs.existsSync(absScript)) {
-      scriptSource = fs.readFileSync(absScript, "utf8");
+  if (repoRoot) {
+    const skillFilePath = path.resolve(repoRoot, entry.path);
+    if (fs.existsSync(skillFilePath)) {
+      const content = fs.readFileSync(skillFilePath, "utf8");
+      let scriptSource: string | null = null;
+      if (options.includeScript && entry.script) {
+        const absScript = path.resolve(repoRoot, entry.script);
+        if (fs.existsSync(absScript)) {
+          scriptSource = fs.readFileSync(absScript, "utf8");
+        }
+      }
+      return {
+        entry,
+        content,
+        scriptPath: entry.script,
+        scriptSource,
+        source,
+      };
     }
   }
 
+  const bundledContent = BUNDLED_SKILL_MARKDOWNS[entry.name];
+  if (!bundledContent) {
+    throw new Error(`Skill content missing for "${entry.name}"`);
+  }
+  const bundledScript =
+    options.includeScript && entry.script
+      ? (BUNDLED_SKILL_SCRIPTS[entry.name] ?? null)
+      : null;
+
   return {
     entry,
-    content,
+    content: bundledContent,
     scriptPath: entry.script,
-    scriptSource,
-    source: "local",
+    scriptSource: bundledScript,
+    source: "bundled",
   };
 }
 
@@ -471,9 +484,9 @@ function handleSkillAdd(options: SkillCommandOptions): void {
   }
 
   const { catalog, repoRoot } = loadSkillCatalog(options.cwd);
-  if (!repoRoot || catalog.skills.length === 0) {
+  if (catalog.skills.length === 0) {
     throw new Error(
-      "Modular skills catalog (skills/catalog.json) not found in local workspace.",
+      "Modular skills catalog is unavailable.",
     );
   }
 
@@ -508,7 +521,6 @@ function handleSkillAdd(options: SkillCommandOptions): void {
   let scriptsInstalled = 0;
 
   for (const skill of selected) {
-    const srcSkillPath = path.resolve(repoRoot, skill.path);
     const destSkillDir = path.join(targetBaseDir, skill.name);
     const destSkillPath = path.join(destSkillDir, "SKILL.md");
 
@@ -519,16 +531,26 @@ function handleSkillAdd(options: SkillCommandOptions): void {
       filesSkipped += 1;
     } else {
       fs.mkdirSync(destSkillDir, { recursive: true });
-      fs.copyFileSync(srcSkillPath, destSkillPath);
+      const srcSkillPath = repoRoot ? path.resolve(repoRoot, skill.path) : null;
+      if (srcSkillPath && fs.existsSync(srcSkillPath)) {
+        fs.copyFileSync(srcSkillPath, destSkillPath);
+      } else if (BUNDLED_SKILL_MARKDOWNS[skill.name]) {
+        fs.writeFileSync(destSkillPath, BUNDLED_SKILL_MARKDOWNS[skill.name], "utf8");
+      } else {
+        throw new Error(`Skill source missing for ${skill.name}`);
+      }
       filesWritten += 1;
     }
 
     if (skill.script) {
-      const srcScriptPath = path.resolve(repoRoot, skill.script);
-      if (fs.existsSync(srcScriptPath)) {
-        const scriptFileName = path.basename(srcScriptPath);
-        const destScriptDir = path.join(destSkillDir, "scripts");
-        const destScriptPath = path.join(destScriptDir, scriptFileName);
+      const scriptFileName = path.basename(skill.script);
+      const destScriptDir = path.join(destSkillDir, "scripts");
+      const destScriptPath = path.join(destScriptDir, scriptFileName);
+      const srcScriptPath = repoRoot ? path.resolve(repoRoot, skill.script) : null;
+      const hasLocalScript = Boolean(srcScriptPath && fs.existsSync(srcScriptPath));
+      const bundledScript = BUNDLED_SKILL_SCRIPTS[skill.name];
+
+      if (hasLocalScript || bundledScript) {
         if (fs.existsSync(destScriptPath) && !options.overwrite) {
           console.log(
             `[nibble-ui] Skipped existing ${destScriptPath} (use --overwrite / -o to replace)`,
@@ -536,7 +558,11 @@ function handleSkillAdd(options: SkillCommandOptions): void {
           filesSkipped += 1;
         } else {
           fs.mkdirSync(destScriptDir, { recursive: true });
-          fs.copyFileSync(srcScriptPath, destScriptPath);
+          if (hasLocalScript && srcScriptPath) {
+            fs.copyFileSync(srcScriptPath, destScriptPath);
+          } else if (bundledScript) {
+            fs.writeFileSync(destScriptPath, bundledScript, "utf8");
+          }
           filesWritten += 1;
           scriptsInstalled += 1;
         }

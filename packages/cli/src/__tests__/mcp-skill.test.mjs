@@ -253,7 +253,11 @@ describe("nibble-ui mcp stdio server", () => {
     // get_component
     const comp = JSON.parse(byId.get(6).result.content[0].text);
     assert.equal(comp.name, "pixel-window");
-    assert.ok(comp.registryDependencies.includes("nibble-provider"));
+    assert.ok(
+      comp.registryDependencies.some(
+        (d) => d === "nibble-provider" || d.endsWith("/r/nibble-provider.json"),
+      ),
+    );
     assert.ok(Array.isArray(comp.files) && comp.files.length > 0);
     assert.equal(comp.files[0].content, undefined);
 

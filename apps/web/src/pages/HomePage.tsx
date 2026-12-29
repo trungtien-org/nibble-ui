@@ -246,7 +246,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
               to="/releases"
               className="nb-surface nb-interactive inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-bold text-[var(--nb-accent)] no-underline"
             >
-              <span>{locale === "vi" ? "v0.13.0 · Có gì mới →" : "v0.13.0 · What's New →"}</span>
+              <span>{locale === "vi" ? "v0.14.0 · Có gì mới →" : "v0.14.0 · What's New →"}</span>
             </Link>
           </div>
 
@@ -282,7 +282,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
           </div>
 
           <div className="max-w-lg pt-1">
-            <InstallTabs defaultTab="npm" />
+            <InstallTabs defaultTab="shadcn" />
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--nb-muted)]">
