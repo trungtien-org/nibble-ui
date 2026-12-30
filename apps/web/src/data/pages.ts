@@ -6,7 +6,7 @@ const sections: Record<string, string> = {
   '/': 'Multi-era pixel library for React', '/docs': 'Getting started',
   '/docs/components': 'UI components', '/docs/blocks': 'Pixel blocks',
   '/docs/icons': 'Pixel icons', '/skills': 'AI skills and MCP', '/templates': 'App templates',
-  '/world': 'Pixel world', '/themes': 'Theme studio', '/releases': 'Releases',
+  '/world': 'Pixel world', '/img': 'Animated Pixel Gallery', '/themes': 'Theme studio', '/releases': 'Releases',
 };
 const details = new Map(CATALOG_ITEMS.map(item => [`/docs/components/${item.name}`, item]));
 export const publicPaths = [...Object.keys(sections), ...Object.keys(ROUTE_ALIASES), ...details.keys()];

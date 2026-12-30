@@ -75,6 +75,11 @@ test('integration alias routes preserve base, query, target section, canonical p
     hash: 'install',
   });
 
+  // Animated pixel gallery route (/img) with and without trailing slash
+  assert.deepEqual(matchRoute('/img'), { page: 'img' });
+  assert.deepEqual(matchRoute('/img/'), { page: 'img' });
+  assert.equal(canonicalRoutePath('/img/'), '/img');
+
   // Unknown paths must never fall back to home.
   assert.deepEqual(matchRoute('/not-a-page'), { page: 'not-found', path: '/not-a-page' });
   assert.deepEqual(matchRoute('/docs/components/a/b'), {
