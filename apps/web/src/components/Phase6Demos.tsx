@@ -59,6 +59,11 @@ const PAINTING_SCENE_OPTIONS: readonly PixelPaintingScene[] = [
   "sunlit-ruins",
   "hex-wave-orb",
   "twin-horizon-sea",
+  "monochrome-rain-bridge",
+  "sunlit-elf-glade",
+  "courtyard-sky-well",
+  "golden-blade-sanctum",
+  "moebius-isometric-isle",
 ];
 import { useI18n } from "../i18n";
 import type { DemoRenderResult } from "./ComponentDemo";
@@ -352,7 +357,7 @@ export function usePhase6Demo(name: string): DemoRenderResult {
         controls: (
           <>
             <DemoSelect
-              label="scene (9)"
+              label="scene (14)"
               value={paintingScene}
               options={PAINTING_SCENE_OPTIONS}
               onChange={(v) => setPaintingScene(v as PixelPaintingScene)}

@@ -94,6 +94,114 @@ export const IMG_GALLERY_CATEGORIES: readonly ImgGalleryCategoryMeta[] = [
   { id: "weather", label: { en: "Weather", vi: "Thời tiết" } },
 ];
 
+/*
+ * Newly commissioned museum paintings (NO. 10–14) live at the very front of
+ * IMG_GALLERY_ITEMS so visitors landing on /img see them immediately above the
+ * fold, while still sharing category "paintings" and isNew: true.
+ */
+const NEW_PAINTING_ITEMS: readonly ImgGalleryItem[] = [
+  {
+    id: "painting-monochrome-rain-bridge",
+    category: "paintings",
+    isNew: true,
+    title: { en: "Long Way Home", vi: "Đường Dài Về Nhà" },
+    subtitle: {
+      en: "Monochrome noir · Arched bridge, umbrella & falling snow",
+      vi: "Đơn sắc khắc gỗ · Cầu vòm Nhật, ô giấy & tuyết rơi",
+    },
+    componentName: "PixelPainting",
+    docsPath: "/docs/components/pixel-painting",
+    tags: ["monochrome", "noir", "rain", "snow", "bridge", "painting"],
+    jsxSnippet: (bitDepth) =>
+      `<PixelPainting scene="monochrome-rain-bridge" bitDepth="${bitDepth}" framed animated />`,
+    descriptor: {
+      kind: "painting",
+      scene: "monochrome-rain-bridge",
+      plateNo: "NO. 10",
+    },
+  },
+  {
+    id: "painting-sunlit-elf-glade",
+    category: "paintings",
+    isNew: true,
+    title: { en: "Sunlit Forest Glade", vi: "Khu Rừng Nắng Xiên" },
+    subtitle: {
+      en: "Woodland clearing · God-rays, wildflowers & traveler",
+      vi: "Rừng cổ thụ · Tia nắng xiên, hoa tím & lữ khách",
+    },
+    componentName: "PixelPainting",
+    docsPath: "/docs/components/pixel-painting",
+    tags: ["forest", "glade", "sunbeams", "butterfly", "painting"],
+    jsxSnippet: (bitDepth) =>
+      `<PixelPainting scene="sunlit-elf-glade" bitDepth="${bitDepth}" framed animated />`,
+    descriptor: {
+      kind: "painting",
+      scene: "sunlit-elf-glade",
+      plateNo: "NO. 11",
+    },
+  },
+  {
+    id: "painting-courtyard-sky-well",
+    category: "paintings",
+    isNew: true,
+    title: { en: "Spring Sky Well", vi: "Giếng Trời Hoa Đào" },
+    subtitle: {
+      en: "Octagonal eaves · Cobalt sky, sakura boughs & drifting petals",
+      vi: "Giếng trời bát giác · Trời xanh, hoa anh đào & cánh rơi",
+    },
+    componentName: "PixelPainting",
+    docsPath: "/docs/components/pixel-painting",
+    tags: ["courtyard", "skywell", "sakura", "spring", "eaves", "painting"],
+    jsxSnippet: (bitDepth) =>
+      `<PixelPainting scene="courtyard-sky-well" bitDepth="${bitDepth}" framed animated />`,
+    descriptor: {
+      kind: "painting",
+      scene: "courtyard-sky-well",
+      plateNo: "NO. 12",
+    },
+  },
+  {
+    id: "painting-golden-blade-sanctum",
+    category: "paintings",
+    isNew: true,
+    title: { en: "Golden Blade Sanctum", vi: "Thánh Kiếm Ánh Kim" },
+    subtitle: {
+      en: "Obsidian chiaroscuro · Radiant blade, flare & rising embers",
+      vi: "Nền đen huyền bí · Đại kiếm ánh kim, tia lóe & tro vàng",
+    },
+    componentName: "PixelPainting",
+    docsPath: "/docs/components/pixel-painting",
+    tags: ["blade", "sword", "golden", "sanctum", "embers", "painting"],
+    jsxSnippet: (bitDepth) =>
+      `<PixelPainting scene="golden-blade-sanctum" bitDepth="${bitDepth}" framed animated />`,
+    descriptor: {
+      kind: "painting",
+      scene: "golden-blade-sanctum",
+      plateNo: "NO. 13",
+    },
+  },
+  {
+    id: "painting-moebius-isometric-isle",
+    category: "paintings",
+    isNew: true,
+    title: { en: "Moebius Lighthouse Isle", vi: "Đảo Hải Đăng Moebius" },
+    subtitle: {
+      en: "Ligne claire diorama · Striped lighthouse, whale shark & cloud pump",
+      vi: "Đảo cắt lớp Isometric · Hải đăng, cá mập voi & bơm mây",
+    },
+    componentName: "PixelPainting",
+    docsPath: "/docs/components/pixel-painting",
+    tags: ["moebius", "isometric", "lighthouse", "island", "whale-shark", "painting"],
+    jsxSnippet: (bitDepth) =>
+      `<PixelPainting scene="moebius-isometric-isle" bitDepth="${bitDepth}" framed animated />`,
+    descriptor: {
+      kind: "painting",
+      scene: "moebius-isometric-isle",
+      plateNo: "NO. 14",
+    },
+  },
+];
+
 const TERRARIUM_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "pond-sunlit",
@@ -763,6 +871,7 @@ const WEATHER_ITEMS: readonly ImgGalleryItem[] = [
  * search, pagination, PNG export, and JSX snippets wire up automatically.
  */
 export const IMG_GALLERY_ITEMS: readonly ImgGalleryItem[] = [
+  ...NEW_PAINTING_ITEMS,
   ...TERRARIUM_ITEMS,
   ...SCENIC_ITEMS,
   ...PAINTING_ITEMS,

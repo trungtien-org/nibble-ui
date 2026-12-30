@@ -27,6 +27,7 @@ const routes = new Map(Object.entries({
   'docs/skills': 'skills',
   templates: 'templates',
   world: 'world',
+  img: 'img',
   themes: 'themes',
   releases: 'releases',
   changelog: 'releases',

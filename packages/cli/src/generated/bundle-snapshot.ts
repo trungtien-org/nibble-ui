@@ -568,7 +568,7 @@ export const BUNDLED_REGISTRY_ITEMS = [
     "name": "pixel-painting",
     "type": "registry:block",
     "title": "Pixel Painting",
-    "description": "Museum-framed animated pixel art paintings (solar cosmos, lunar phase, saturn & rings, world tree, sky island, eclipse citadel, sunlit ruins, hex wave orb, sun & moon sea) rendered with Bayer 4x4 dithering and 3D lighting."
+    "description": "Museum-framed animated pixel art paintings (solar cosmos, lunar phase, saturn & rings, world tree, sky island, eclipse citadel, sunlit ruins, hex wave orb, sun & moon sea, long way home, sunlit forest glade, spring sky well, golden blade sanctum, moebius lighthouse isle) rendered with Bayer 4x4 dithering and 3D lighting."
   },
   {
     "name": "pixel-palette-picker",

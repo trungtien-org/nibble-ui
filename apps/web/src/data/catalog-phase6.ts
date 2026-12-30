@@ -355,8 +355,8 @@ export const PHASE6_BLOCKS: readonly CatalogItem[] = [
     isNew: true,
     exportsList: ["PixelPainting"],
     summary: {
-      en: "Museum-framed 64-bit animated pixel art gallery featuring 9 Bayer 4×4 procedural paintings: Solar Cosmos, Lunar Phase, Saturn & Rings, World Tree, Sky Island, Eclipse Citadel, Sunlit Ruins, Hex Wave Orb, and Sun & Moon Sea.",
-      vi: "Bộ sưu tập 9 tranh pixel động 64-bit đóng khung bảo tàng vẽ bằng Bayer 4×4: Vũ Trụ Mặt Trời, Mặt Trăng Chuyển Pha, Sao Thổ & Vành Đai, Cây Thế Giới, Đảo Thiên Không, Tháp Nhật Thực, Phế Tích Đón Nắng, Cầu Sóng Lục Giác và Biển Nhật Nguyệt.",
+      en: "Museum-framed 64-bit animated pixel art gallery featuring 14 Bayer 4×4 procedural paintings: Solar Cosmos, Lunar Phase, Saturn & Rings, World Tree, Sky Island, Eclipse Citadel, Sunlit Ruins, Hex Wave Orb, Sun & Moon Sea, Long Way Home, Sunlit Forest Glade, Spring Sky Well, Golden Blade Sanctum, and Moebius Lighthouse Isle.",
+      vi: "Bộ sưu tập 14 tranh pixel động 64-bit đóng khung bảo tàng vẽ bằng Bayer 4×4: Vũ Trụ Mặt Trời, Mặt Trăng Chuyển Pha, Sao Thổ & Vành Đai, Cây Thế Giới, Đảo Thiên Không, Tháp Nhật Thực, Phế Tích Đón Nắng, Cầu Sóng Lục Giác, Biển Nhật Nguyệt, Đường Dài Về Nhà, Khu Rừng Nắng Xiên, Giếng Trời Hoa Đào, Thánh Kiếm Ánh Kim và Đảo Hải Đăng Moebius.",
     },
     dependencies: ["clsx", "tailwind-merge"],
     registryDependencies: ["nibble-styles", "nibble-provider"],
@@ -364,11 +364,11 @@ export const PHASE6_BLOCKS: readonly CatalogItem[] = [
     props: [
       {
         name: "scene / defaultScene",
-        type: '"solar-cosmos" | "lunar-orbit" | "saturn-rings" | "world-tree-star" | "sky-island" | "eclipse-citadel" | "sunlit-ruins" | "hex-wave-orb" | "twin-horizon-sea"',
+        type: '"solar-cosmos" | "lunar-orbit" | "saturn-rings" | "world-tree-star" | "sky-island" | "eclipse-citadel" | "sunlit-ruins" | "hex-wave-orb" | "twin-horizon-sea" | "monochrome-rain-bridge" | "sunlit-elf-glade" | "courtyard-sky-well" | "golden-blade-sanctum" | "moebius-isometric-isle"',
         defaultValue: '"solar-cosmos"',
         description: {
-          en: "Selects which of the 9 museum study canvases is displayed.",
-          vi: "Chọn 1 trong 9 tác phẩm tranh pixel động được trưng bày.",
+          en: "Selects which of the 14 museum study canvases is displayed.",
+          vi: "Chọn 1 trong 14 tác phẩm tranh pixel động được trưng bày.",
         },
       },
       {
