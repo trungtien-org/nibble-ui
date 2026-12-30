@@ -86,7 +86,14 @@ function renderThumbnail(name: string): React.ReactNode {
     case "textarea":
       return (
         <div className="w-48">
-          <Textarea rows={2} className="min-h-0 text-[11px]" resize="none" defaultValue="Pixel notes..." />
+          <Textarea
+            rows={2}
+            readOnly
+            tabIndex={-1}
+            className="min-h-0 text-[11px]"
+            resize="none"
+            defaultValue="Pixel notes..."
+          />
         </div>
       );
     case "checkbox":

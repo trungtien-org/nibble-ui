@@ -388,7 +388,7 @@ export function Combobox(props: ComboboxProps) {
                   data-slot="combobox-search"
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={handleSearchKeyDown}
-                  className="min-w-0 flex-1 bg-transparent text-sm text-[var(--nb-fg)] placeholder:text-[var(--nb-muted)] focus:outline-none"
+                  className="min-w-0 flex-1 bg-transparent text-base sm:text-sm text-[var(--nb-fg)] placeholder:text-[var(--nb-muted)] focus:outline-none"
                 />
               </div>
 

@@ -409,7 +409,7 @@ export function DataTable<T>({
                 onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder={searchPlaceholder}
                 aria-label={searchPlaceholder}
-                className="w-full bg-transparent text-xs focus-visible:outline-none"
+                className="w-full bg-transparent text-base sm:text-xs focus-visible:outline-none"
                 style={{
                   color: "var(--nb-fg)",
                   fontFamily: "var(--nb-font-body)",

@@ -758,14 +758,14 @@ export function SkillsPage() {
                 placeholder={
                   isVi ? "Tìm theo tên, tag, mô tả..." : "Search skills..."
                 }
-                className="pl-8 pr-8 text-xs"
+                className="pl-8 pr-8 text-base sm:text-xs"
               />
               {query ? (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
                   aria-label={isVi ? "Xóa tìm kiếm" : "Clear search"}
-                  className="absolute right-2 inline-flex h-5 w-5 cursor-pointer items-center justify-center text-[var(--nb-muted)] hover:text-[var(--nb-fg)]"
+                  className="nb-touch-target absolute right-2 inline-flex h-6 w-6 cursor-pointer items-center justify-center text-[var(--nb-muted)] hover:text-[var(--nb-fg)]"
                 >
                   <CloseIcon size={12} />
                 </button>
