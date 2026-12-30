@@ -184,6 +184,16 @@ export {
   type TerrariumItem,
 } from "./pixel-flora";
 export {
+  PixelPondTerrarium,
+  PixelPondTerrariumCanvas,
+  type PixelPondTerrariumProps,
+  type PixelPondTerrariumCanvasProps,
+  type PixelPondTerrariumBitDepth,
+  type PixelPondTerrariumTime,
+  type PixelPondTerrariumTool,
+  type PixelPondTerrariumLocale,
+} from "./pixel-terrarium";
+export {
   PixelScenicFooter,
   PixelScenicCanvas,
   type PixelScenicFooterProps,

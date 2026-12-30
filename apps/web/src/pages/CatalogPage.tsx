@@ -712,8 +712,15 @@ function renderThumbnail(name: string): React.ReactNode {
     case "pixel-scenic-footer":
       return (
         <div className="nb-frame flex items-center gap-2 bg-gradient-to-b from-[#b7e3fb] via-[#d7f0fb] to-[#4f8f45] px-3.5 py-2.5 text-[10px] font-bold text-[var(--nb-fg)]">
-          <span>32-BIT</span>
-          <span className="border border-[var(--nb-screen-border)]/30 bg-[var(--nb-surface)]/70 px-1.5 py-0.5 text-[9px]">SCENIC FOOTER</span>
+          <span>64-BIT</span>
+          <span className="border border-[var(--nb-screen-border)]/30 bg-[var(--nb-surface)]/70 px-1.5 py-0.5 text-[9px]">8 SCENES</span>
+        </div>
+      );
+    case "pixel-terrarium":
+      return (
+        <div className="nb-frame flex items-center gap-2 bg-gradient-to-b from-[#2f786d] via-[#1b5a5c] to-[#0e2629] px-3.5 py-2.5 text-[10px] font-bold text-[#f0fdfa]">
+          <span>64-BIT</span>
+          <span className="border border-[#5edbb9]/50 bg-black/25 px-1.5 py-0.5 text-[9px]">KOI POND</span>
         </div>
       );
     case "pixel-vfx-studio":
