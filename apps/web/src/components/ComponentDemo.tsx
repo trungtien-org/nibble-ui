@@ -456,6 +456,7 @@ function PreviewStageShell({
   t: ReturnType<typeof useI18n>["t"];
 }) {
   const [optionsOpen, setOptionsOpen] = React.useState(false);
+  const { locale } = useI18n();
 
   return (
     <div className="nb-frame overflow-hidden">
@@ -503,7 +504,7 @@ function PreviewStageShell({
               aria-expanded={optionsOpen}
               className="nb-surface nb-interactive px-2 py-0.5 text-[11px] font-bold uppercase sm:hidden"
             >
-              {optionsOpen ? "Close" : "Options"}
+              {locale === 'vi' ? (optionsOpen ? 'Đóng' : 'Tùy chọn') : (optionsOpen ? 'Close' : 'Options')}
             </button>
 
             <div className="hidden items-center gap-1.5 sm:flex">

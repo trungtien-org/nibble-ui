@@ -149,6 +149,19 @@ export function HomePage() {
 
   // Hero Mini HUD state
   const [{ hp, mp, enemy, damage }, move] = React.useReducer(battle, startBattle);
+  const [hudClosed, setHudClosed] = React.useState(false);
+  const primaryAction = React.useRef<HTMLButtonElement>(null);
+  const restoreFocus = React.useRef(false);
+  // Only transfer focus after an explicit HUD action removes or disables its trigger.
+  React.useLayoutEffect(() => {
+    if (!restoreFocus.current) return;
+    restoreFocus.current = false;
+    primaryAction.current?.focus();
+  }, [hudClosed, hp, enemy, mp]);
+  const toggleHud = () => {
+    restoreFocus.current = true;
+    setHudClosed(closed => !closed);
+  };
 
   // Bento RpgDialog state
   const [rpgNodeId, setRpgNodeId] = React.useState("start");
@@ -266,11 +279,21 @@ export function HomePage() {
 
         {/* Hero Interactive Mini Pixel Desktop / Game HUD */}
         <div className="min-w-0 lg:col-span-6">
+          {hudClosed ? (
+            <Button ref={primaryAction} variant="secondary" onClick={() => {
+              playSound('window-open');
+              toggleHud();
+            }}>
+              {isVi ? 'Mở lại' : 'Reopen'} {t.home.hudTitle}
+            </Button>
+          ) : (
           <PixelWindow
+            lang="en"
             title={t.home.hudTitle}
+            onClose={toggleHud}
             icon={<ShieldIcon size={14} />}
           >
-            <div className="space-y-4 p-1">
+            <div lang={locale} className="space-y-4 p-1">
               <div className="flex items-center justify-between gap-1 border-b-2 border-[var(--nb-border)]/30 pb-3">
                 <div className="flex items-center gap-2">
                   <div className="nb-inset flex h-14 w-14 shrink-0 items-center justify-center bg-[var(--nb-surface-alt)]">
@@ -301,18 +324,30 @@ export function HomePage() {
                 />
               </div>
 
-              <div role="status" className="text-sm">
+              <div role="status" aria-live="polite" aria-atomic="true" className="text-sm">
                 {!enemy ? <LootDrop gold={100} /> : !hp ? (isVi ? 'Bạn đã thua.' : 'Defeat.') :
                   damage ? (isVi ? `Rồng −${damage} HP · Bạn −22 HP` : `Dragon −${damage} HP · You −22 HP`) :
                   hp < startBattle.hp ? (isVi ? 'Hồi năng lượng · Bạn −22 HP' : 'Mana restored · You −22 HP') :
                   (isVi ? 'Hạ rồng trước khi hết HP!' : 'Beat the dragon before HP runs out!')}
+                <span className="sr-only">
+                  {isVi ? ` Bạn còn ${hp} HP, ${mp} MP. Rồng còn ${enemy} HP.` : ` You have ${hp} HP and ${mp} MP. Dragon has ${enemy} HP.`}
+                  {hp > 0 && enemy > 0 && mp < 40 && (isVi ? ' Không đủ MP để dùng phép.' : ' Not enough MP for a spell.')}
+                </span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {hp && enemy ? <>
-                  <Button size="sm" onClick={() => move('strike')}>{isVi ? 'Chém' : 'Strike'}</Button>
-                  <Button size="sm" variant="secondary" disabled={mp < 40} onClick={() => move('spell')}>{isVi ? 'Phép' : 'Spell'} −40 MP</Button>
-                  <Button size="sm" variant="outline" disabled={mp === 100} onClick={() => move('rest')}>+40 MP</Button>
-                </> : <Button size="sm" onClick={() => move('reset')}>{isVi ? 'Chơi lại' : 'Play again'}</Button>}
+                  <Button ref={primaryAction} size="sm" onClick={() => move('strike')}>{isVi ? 'Chém' : 'Strike'}</Button>
+                  <Button size="sm" variant="secondary" disabled={mp < 40} onClick={() => {
+                    restoreFocus.current = true;
+                    move('spell');
+                  }}>{isVi ? 'Phép' : 'Spell'} −40 MP</Button>
+                  <Button size="sm" variant="outline" disabled={mp === 100}
+                    aria-label={isVi ? 'Hồi tối đa 40 MP, mất một lượt' : 'Restore up to 40 MP, costs one turn'}
+                    onClick={() => {
+                      restoreFocus.current = true;
+                      move('rest');
+                    }}>+40 MP</Button>
+                </> : <Button ref={primaryAction} size="sm" onClick={() => move('reset')}>{isVi ? 'Chơi lại' : 'Play again'}</Button>}
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-[var(--nb-border)]/30 pt-3">
@@ -334,6 +369,7 @@ export function HomePage() {
               </div>
             </div>
           </PixelWindow>
+          )}
         </div>
       </section>
 
