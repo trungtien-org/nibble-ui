@@ -3,7 +3,6 @@ import path from "node:path";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  AvatarGroup,
   DOT_MATRIX_FONT,
   DotMatrixCard,
   DotMatrixDisplay,
@@ -12,6 +11,7 @@ import {
   PixelFolder,
   PixelLiquidMeter,
 } from "../blocks";
+import { AvatarGroup } from "../components/avatar-group";
 import { NibbleProvider } from "../provider/NibbleProvider";
 
 const BLOCKS_DIR = path.resolve(__dirname, "../blocks");

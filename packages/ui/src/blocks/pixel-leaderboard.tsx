@@ -333,7 +333,7 @@ export function PixelLeaderboard({
                   </div>
                 </div>
                 <div className="nb-font-mono shrink-0 text-xs font-bold tabular-nums text-[var(--nb-accent)]">
-                  {score.toLocaleString()} {t.pts}
+                  {score.toLocaleString("en-US")} {t.pts}
                 </div>
               </button>
             );
@@ -349,7 +349,7 @@ export function PixelLeaderboard({
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t.searchPlaceholder}
           aria-label={t.searchAria}
-          className="nb-inset nb-font-mono w-full bg-[var(--nb-bg)] px-2.5 py-1.5 text-xs text-[var(--nb-fg)] outline-none"
+          className="nb-inset nb-font-mono w-full bg-[var(--nb-bg)] px-2.5 py-1.5 text-base sm:text-xs text-[var(--nb-fg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)]"
         />
       </div>
 
@@ -442,7 +442,7 @@ export function PixelLeaderboard({
                   {/* Delta & Score */}
                   <div className="flex shrink-0 flex-col items-end gap-0.5 text-right">
                     <span className="nb-font-mono text-xs font-bold leading-none tabular-nums">
-                      {score.toLocaleString()}
+                      {score.toLocaleString("en-US")}
                     </span>
                     <span
                       className={cn(

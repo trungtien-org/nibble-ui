@@ -291,7 +291,7 @@ export function Combobox(props: ComboboxProps) {
             aria-label={ariaLabel}
             aria-invalid={error || undefined}
             data-slot="combobox-trigger"
-            className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 text-left text-sm outline-none"
+            className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 text-left text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)]"
           >
             {!hasSelection && (
               <span className="truncate text-[var(--nb-muted)]">{placeholder}</span>
@@ -305,6 +305,16 @@ export function Combobox(props: ComboboxProps) {
               multiple &&
               selectedValues.map((val) => {
                 const label = optionMap.get(val)?.label ?? val;
+                const onRemoveClick = (e: React.MouseEvent) => handleRemoveChip(val, e);
+                const onRemoveKeyDown = (e: React.KeyboardEvent) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (props.multiple) {
+                      commitMulti(selectedValues.filter((v) => v !== val));
+                    }
+                  }
+                };
                 return (
                   <span
                     key={val}
@@ -317,16 +327,8 @@ export function Combobox(props: ComboboxProps) {
                         role="button"
                         tabIndex={0}
                         aria-label={`Remove ${label}`}
-                        onClick={(e) => handleRemoveChip(val, e)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            if (props.multiple) {
-                              commitMulti(selectedValues.filter((v) => v !== val));
-                            }
-                          }
-                        }}
+                        onClick={onRemoveClick}
+                        onKeyDown={onRemoveKeyDown}
                         className="inline-flex shrink-0 cursor-pointer items-center text-[var(--nb-muted)] hover:text-[var(--nb-danger)]"
                       >
                         <CloseIcon size={10} />

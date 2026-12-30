@@ -149,7 +149,7 @@ export function Textarea({
             aria-valuemin={0}
             aria-valuemax={maxLength}
             aria-valuenow={Math.min(count, maxLength)}
-            className="flex flex-wrap items-center gap-[3px]"
+            className="flex flex-wrap items-center gap-1"
           >
             {Array.from({ length: SEGMENT_COUNT }).map((_, i) => {
               const filled = i < filledSegments;

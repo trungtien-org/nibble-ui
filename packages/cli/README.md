@@ -1,8 +1,8 @@
 # @nibble-ui/cli
 
-Zero-dependency standalone CLI for **Nibble UI `v0.14.0`** — scaffold configs, install any of **113 registry items** directly into React 19 + Tailwind CSS v4 projects, manage **12 modular `nbl-*` AI Skills**, and run the built-in stdio **MCP Server** (`8` tools, `3` resources). Embeds offline registry & skill catalog snapshots so every command works cleanly from any directory.
+Zero-dependency standalone CLI for **Nibble UI `v0.15.0`** — scaffold configs, install any of **125 registry items** directly into React 19 + Tailwind CSS v4 projects, manage **12 modular `nbl-*` AI Skills**, and run the built-in stdio **MCP Server** (`8` tools, `3` resources). Embeds offline registry & skill catalog snapshots so every command works cleanly from any directory.
 
-[![version](https://img.shields.io/badge/version-v0.14.0-d93025?style=flat-square)](https://trungtien-org.github.io/nibble-ui/releases)
+[![version](https://img.shields.io/badge/version-v0.15.0-d93025?style=flat-square)](https://trungtien-org.github.io/nibble-ui/releases)
 [![Node >= 22](https://img.shields.io/badge/Node-%3E%3D22-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-16a34a?style=flat-square)](./LICENSE)
 
@@ -16,7 +16,7 @@ Zero-dependency standalone CLI for **Nibble UI `v0.14.0`** — scaffold configs,
 # Create or update components.json with @nibble-ui registry
 node packages/cli/dist/index.js init
 
-# List all 113 registry items grouped by base, ui, and block
+# List all 125 registry items grouped by base, ui, and block
 node packages/cli/dist/index.js list
 
 # Install components/blocks with recursive HTTPS registryDependencies resolution
@@ -49,7 +49,7 @@ node packages/cli/dist/index.js skill --format llms --out llms.txt
 node packages/cli/dist/index.js mcp
 ```
 
-Zero-dependency JSON-RPC 2.0 stdio server (`nibble-ui-mcp v0.14.0`) exposing:
+Zero-dependency JSON-RPC 2.0 stdio server (`nibble-ui-mcp v0.15.0`) exposing:
 - **8 Tools:** `list_components`, `search_components`, `get_component`, `list_themes_and_tokens`, `get_pixel_art_guide`, `generate_pixel_vfx_spec`, `list_skills`, `get_skill`
 - **3 Resources:** `nibble://llms.txt`, `nibble://registry.json`, `nibble://skills/SKILL.md`
 
@@ -82,14 +82,14 @@ Example client config (Claude Desktop, Cursor, Windsurf, Codex, Antigravity):
 | `--list` | List available skill and reference files |
 | `--out <file>` | Write `skill` output to a specific file path |
 | `--format <skill\|llms>` | Output format for `skill` command (default: `skill`) |
-| `-v, --version` | Print CLI version (`0.14.0`) |
+| `-v, --version` | Print CLI version (`0.15.0`) |
 | `-h, --help` | Print help text |
 
 ## Links
 
 - **Live Docs:** https://trungtien-org.github.io/nibble-ui/
 - **AI Skills Hub:** https://trungtien-org.github.io/nibble-ui/skills
-- **Releases & Changelog (`v0.14.0`):** https://trungtien-org.github.io/nibble-ui/releases
+- **Releases & Changelog (`v0.15.0`):** https://trungtien-org.github.io/nibble-ui/releases
 - **Registry Index (`llms.txt`):** https://trungtien-org.github.io/nibble-ui/llms.txt
 - **Repository:** https://github.com/trungtien-org/nibble-ui
 - **License:** MIT

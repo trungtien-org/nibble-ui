@@ -398,20 +398,31 @@ export function PixelCardDeck({
             const pose = layerOffsets[offset] ?? layerOffsets[2];
             const isFront = offset === 0;
 
+            const activateCard = () => {
+              if (!isFront) {
+                goTo(cardIdx);
+              } else if (total > 1) {
+                goTo(activeIndex + 1);
+              }
+            };
+            const handleCardKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                activateCard();
+              }
+            };
+
             return (
               <div
                 key={`${card.id}-${offset}`}
+                role="button"
+                tabIndex={isFront ? 0 : -1}
                 data-slot={isFront ? "deck-card-active" : "deck-card-back"}
                 aria-hidden={!isFront}
-                onClick={() => {
-                  if (!isFront) {
-                    goTo(cardIdx);
-                  } else if (total > 1) {
-                    goTo(activeIndex + 1);
-                  }
-                }}
+                onClick={activateCard}
+                onKeyDown={handleCardKeyDown}
                 className={cn(
-                  "nb-frame flex min-h-[190px] w-full flex-col gap-3 p-4 transition-all duration-150 ease-out",
+                  "nb-frame flex min-h-[190px] w-full flex-col gap-3 p-4 transition-[transform,opacity] duration-150 ease-out motion-reduce:transition-none",
                   isFront ? "relative cursor-pointer" : "absolute inset-0 cursor-pointer",
                 )}
                 style={{

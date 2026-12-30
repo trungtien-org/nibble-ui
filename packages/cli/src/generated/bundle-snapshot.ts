@@ -3,7 +3,7 @@
 // Embeds registry index & modular AI skill catalog so @nibble-ui/cli and MCP work
 // 100% standalone from any working directory (including /tmp or global npx installs).
 
-export const BUNDLED_VERSION = "0.14.0" as const;
+export const BUNDLED_VERSION = "0.15.0" as const;
 
 export const BUNDLED_REGISTRY_ITEMS = [
   {
@@ -61,6 +61,12 @@ export const BUNDLED_REGISTRY_ITEMS = [
     "description": "Responsive pixel announcement banner with variants, optional ticking countdown badge, CTA link/button, and persistent dismiss."
   },
   {
+    "name": "avatar-group",
+    "type": "registry:ui",
+    "title": "Avatar Group",
+    "description": "Overlapping pixel avatar stack with +N overflow counter, keyboard/hover name tooltips, status indicators, and optional invite trigger."
+  },
+  {
     "name": "avatar",
     "type": "registry:ui",
     "title": "Avatar",
@@ -89,6 +95,12 @@ export const BUNDLED_REGISTRY_ITEMS = [
     "type": "registry:ui",
     "title": "Calendar",
     "description": "Interactive pixel calendar supporting single and range selection, event dots, EN/VI localization, and quick month picking."
+  },
+  {
+    "name": "callout",
+    "type": "registry:ui",
+    "title": "Callout",
+    "description": "Compact retro dialogue / system note callout in 4 semantic tones (info, success, warning, danger) with pixel accent bar and optional dismiss."
   },
   {
     "name": "card",
@@ -139,6 +151,12 @@ export const BUNDLED_REGISTRY_ITEMS = [
     "description": "Pixel right-click context menu and classic OS menubar (File / Edit / View / Help) powered by Base UI with submenus, checkboxes, radio groups, shortcuts, and destructive actions."
   },
   {
+    "name": "copy-field",
+    "type": "registry:ui",
+    "title": "Copy Field",
+    "description": "One-tap pixel copy field for commands, IDs, and tokens with crisp tick feedback, aria-live announcement, and 8-bit confirm sound."
+  },
+  {
     "name": "date-picker",
     "type": "registry:ui",
     "title": "Date Picker",
@@ -163,6 +181,12 @@ export const BUNDLED_REGISTRY_ITEMS = [
     "description": "Keyboard-navigable pixel dropdown menu powered by Base UI with groups, labels, separators, and destructive item support."
   },
   {
+    "name": "empty-state",
+    "type": "registry:ui",
+    "title": "Empty State",
+    "description": "Clean single-frame pixel empty state with role='status', pixel icon tile, title, concise guidance line, and primary action slot."
+  },
+  {
     "name": "file-dropzone",
     "type": "registry:ui",
     "title": "File Dropzone",
@@ -179,6 +203,12 @@ export const BUNDLED_REGISTRY_ITEMS = [
     "type": "registry:ui",
     "title": "Hover Card",
     "description": "Floating pixel preview card shown on hover or keyboard focus with viewport clamping."
+  },
+  {
+    "name": "inline-edit",
+    "type": "registry:ui",
+    "title": "Inline Edit",
+    "description": "Click-to-edit inline pixel text control with Enter to commit, Escape to cancel, zero layout shift, and mobile-safe >= 16px input typography."
   },
   {
     "name": "input-group",
@@ -203,6 +233,18 @@ export const BUNDLED_REGISTRY_ITEMS = [
     "type": "registry:ui",
     "title": "Layout & Marker Primitives",
     "description": "AspectRatio frame, labeled pixel Divider, and dotted PixelMarker text highlight."
+  },
+  {
+    "name": "meter",
+    "type": "registry:ui",
+    "title": "Pixel Meter",
+    "description": "Semantic 3-zone segmented pixel meter (optimal / warn / critical) for HP, Mana, CPU, or quota with role='meter', zone badge, and tabular-nums."
+  },
+  {
+    "name": "number-stepper",
+    "type": "registry:ui",
+    "title": "Number Stepper",
+    "description": "Tactile pixel quantity stepper (- / value / +) with tabular-nums readout, press-and-hold auto-repeat, min/max clamping, and spinbutton keyboard support."
   },
   {
     "name": "otp-input",
@@ -241,6 +283,12 @@ export const BUNDLED_REGISTRY_ITEMS = [
     "description": "Accessible Base UI RadioGroup (default & card modes) and keyboard-navigable SegmentedControl in multi-era pixel styling."
   },
   {
+    "name": "rating",
+    "type": "registry:ui",
+    "title": "Pixel Rating",
+    "description": "Interactive pixel heart, star, or EXP-pip rating slider with half-step precision, arrow-key support, and crisp 16x16 SVG sprites."
+  },
+  {
     "name": "resizable",
     "type": "registry:ui",
     "title": "Resizable Panels",
@@ -257,6 +305,12 @@ export const BUNDLED_REGISTRY_ITEMS = [
     "type": "registry:ui",
     "title": "Secret Field",
     "description": "API key and token display field with mask toggle, clipboard copy feedback, and optional async rotate action."
+  },
+  {
+    "name": "segmented-control",
+    "type": "registry:ui",
+    "title": "Segmented Control",
+    "description": "Multi-era pixel segmented control with a transform-driven sliding indicator (no mount slide), arrow-key roving focus, and reduced-motion support."
   },
   {
     "name": "select",
@@ -277,16 +331,34 @@ export const BUNDLED_REGISTRY_ITEMS = [
     "description": "Reduced-motion-safe pixel Skeleton loaders (rect, text, avatar, card) and crisp grid-backed EmptyState component."
   },
   {
+    "name": "slide-to-confirm",
+    "type": "registry:ui",
+    "title": "Slide to Confirm",
+    "description": "High-stakes 1:1 pointer slide confirmation control committing at >= 82% track progress with glide spring-back, full keyboard fallback, and reduced-motion parity."
+  },
+  {
     "name": "slider",
     "type": "registry:ui",
     "title": "Slider",
     "description": "Accessible pixel slider powered by Base UI with sharp square thumb, optional segmented track, and live value readout."
   },
   {
+    "name": "sparkline",
+    "type": "registry:ui",
+    "title": "Pixel Sparkline",
+    "description": "Zero-dependency crisp SVG pixel sparkline with hover/keyboard scrub reticle, stepped or smooth path, optional area fill, and tabular-nums readout."
+  },
+  {
     "name": "spinner",
     "type": "registry:ui",
     "title": "Spinner",
     "description": "Pure pixel loading spinner with dots, blocks, and orbit variants and full status ARIA semantics."
+  },
+  {
+    "name": "status-dot",
+    "type": "registry:ui",
+    "title": "Status Dot",
+    "description": "Crisp pixel status indicator (online, idle, busy, error, offline) with reduced-motion-safe stepped pulse and semantic accessible text."
   },
   {
     "name": "switch",

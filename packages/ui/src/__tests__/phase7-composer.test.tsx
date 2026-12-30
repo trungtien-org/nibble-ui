@@ -396,7 +396,7 @@ describe("PixelSceneComposer interactive studio", () => {
       toJSON: () => ({}),
     });
 
-    // Alpine cabin item sits at (33%, 85%) -> (211.2px, 306px); grab slightly above bottom anchor
+    // Alpine cabin item sits at (33%, 85%) -> (~211px, 306px); grab slightly above bottom anchor
     const startX = 211;
     const startY = 270;
     fireEvent.pointerDown(stage, {

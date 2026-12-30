@@ -21,10 +21,10 @@ import { usePixelSound } from "../provider/NibbleProvider";
 /* -------------------------------------------------------------------------- */
 
 const POPUP_CLASS =
-  "nb-frame min-w-[12.5rem] max-w-[calc(100vw-1.5rem)] max-h-[min(var(--available-height,70vh),70vh)] overflow-y-auto overflow-x-hidden p-1 bg-[var(--nb-surface)]! text-[var(--nb-fg)] outline-none";
+  "nb-frame min-w-[12.5rem] max-w-[calc(100vw-1.5rem)] max-h-[min(var(--available-height,70dvh),70dvh)] overflow-y-auto overflow-x-hidden p-1 bg-[var(--nb-surface)]! text-[var(--nb-fg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)]";
 
 const ITEM_CLASS =
-  "group relative flex cursor-pointer select-none items-center gap-2 px-2.5 py-2 text-sm leading-snug text-[var(--nb-fg)] outline-none data-[highlighted]:bg-[var(--nb-accent)]! data-[highlighted]:text-[var(--nb-accent-fg)]! data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50";
+  "group relative flex cursor-pointer select-none items-center gap-2 px-2.5 py-2 text-sm leading-snug text-[var(--nb-fg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)] data-[highlighted]:bg-[var(--nb-accent)]! data-[highlighted]:text-[var(--nb-accent-fg)]! data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50";
 
 const DESTRUCTIVE_ITEM_CLASS =
   "text-[var(--nb-danger)] data-[highlighted]:bg-[var(--nb-danger)]! data-[highlighted]:text-[var(--nb-bg)]!";

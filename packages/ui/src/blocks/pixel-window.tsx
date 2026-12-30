@@ -155,7 +155,7 @@ export function PixelWindow({
       aria-label={title}
       className={cn(
         "nb-frame flex flex-col overflow-hidden bg-[var(--nb-surface)] text-[var(--nb-fg)]",
-        maximized && "fixed inset-4 z-50 max-h-[calc(100vh-2rem)]",
+        maximized && "fixed inset-4 z-50 max-h-[calc(100dvh-2rem)]",
         className,
       )}
       {...rest}

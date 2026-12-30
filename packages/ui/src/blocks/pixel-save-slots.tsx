@@ -594,7 +594,7 @@ export function GameMenuOverlay({
       data-mode={mode}
       onKeyDown={handleKeyDown}
       className={cn(
-        "nb-frame flex w-full min-w-0 max-w-md flex-col items-center justify-center gap-4 bg-[#12101c] p-5 text-center text-[#f8f5e6] outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)] sm:p-6",
+        "nb-frame flex w-full min-w-0 max-w-md flex-col items-center justify-center gap-4 bg-[var(--nb-screen-bg)] p-5 text-center text-[var(--nb-screen-fg)] outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)] sm:p-6",
         className,
       )}
     >
@@ -604,32 +604,32 @@ export function GameMenuOverlay({
           className={cn(
             "nb-font-display text-xl font-bold tracking-widest sm:text-2xl",
             mode === "gameover"
-              ? "text-[#f87171]"
+              ? "text-[var(--nb-screen-red)]"
               : mode === "pause"
-                ? "text-[#facc15]"
-                : "text-[#f8f5e6]",
+                ? "text-[var(--nb-screen-amber)]"
+                : "text-[var(--nb-screen-fg)]",
           )}
         >
           {heading}
         </h3>
-        <p className="nb-font-mono text-[11px] uppercase tracking-wider text-[#cbd5e1]">
+        <p className="nb-font-mono text-[11px] uppercase tracking-wider text-[var(--nb-screen-fg)]">
           {sub}
         </p>
       </div>
 
       {/* Stage & Score Summary */}
-      <div className="grid w-full grid-cols-3 gap-2 border-y border-[#334155] py-2.5 nb-font-mono text-[10px] tabular-nums">
+      <div className="grid w-full grid-cols-3 gap-2 border-y border-[var(--nb-screen-border)] py-2.5 nb-font-mono text-[10px] tabular-nums">
         <div>
-          <div className="text-[#94a3b8]">{locale === "vi" ? "MÀN" : "STAGE"}</div>
-          <div className="font-bold text-[#f8f5e6]">{stage}</div>
+          <div className="text-[var(--nb-screen-muted)]">{locale === "vi" ? "MÀN" : "STAGE"}</div>
+          <div className="font-bold text-[var(--nb-screen-fg)]">{stage}</div>
         </div>
         <div>
-          <div className="text-[#94a3b8]">{locale === "vi" ? "ĐIỂM" : "SCORE"}</div>
-          <div className="font-bold text-[#facc15]">{score.toLocaleString()}</div>
+          <div className="text-[var(--nb-screen-muted)]">{locale === "vi" ? "ĐIỂM" : "SCORE"}</div>
+          <div className="font-bold text-[var(--nb-screen-amber)]">{score.toLocaleString("en-US")}</div>
         </div>
         <div>
-          <div className="text-[#94a3b8]">{locale === "vi" ? "KỶ LỤC" : "BEST"}</div>
-          <div className="font-bold text-[#38bdf8]">{highScore.toLocaleString()}</div>
+          <div className="text-[var(--nb-screen-muted)]">{locale === "vi" ? "KỶ LỤC" : "BEST"}</div>
+          <div className="font-bold text-[var(--nb-screen-cyan)]">{highScore.toLocaleString("en-US")}</div>
         </div>
       </div>
 
@@ -650,8 +650,8 @@ export function GameMenuOverlay({
               className={cn(
                 "nb-font-mono flex w-full items-center justify-between border-2 px-3 py-2 text-xs font-bold uppercase tracking-wider transition-colors",
                 isSelected
-                  ? "border-[#facc15] bg-[#facc15]/15 text-[#facc15]"
-                  : "border-[#334155] bg-[#1e1b2e] text-[#e2e8f0]",
+                  ? "border-[var(--nb-screen-amber)] bg-[var(--nb-screen-amber)]/15 text-[var(--nb-screen-amber)]"
+                  : "border-[var(--nb-screen-border)] bg-[var(--nb-screen-elevated)] text-[var(--nb-screen-fg)]",
               )}
             >
               <span className="flex items-center gap-2">
@@ -672,7 +672,7 @@ export function GameMenuOverlay({
       </div>
 
       {/* Keyboard Hint */}
-      <div className="nb-font-mono text-[10px] text-[#94a3b8]">
+      <div className="nb-font-mono text-[10px] text-[var(--nb-screen-muted)]">
         {locale === "vi"
           ? "↑/↓ Chọn · Enter Xác nhận"
           : "↑/↓ Select · Enter Confirm"}

@@ -1209,7 +1209,7 @@ export function PixelComposedScene({
       data-resolution={resolution}
       data-item-count={items.length}
       className={cn(
-        "relative aspect-[16/9] w-full overflow-hidden border-2 border-[var(--nb-border)] bg-[#0b1124] select-none",
+        "relative aspect-[16/9] w-full overflow-hidden border-2 border-[var(--nb-border)] bg-[var(--nb-screen-bg)] select-none",
         className,
       )}
       style={style}
@@ -1226,7 +1226,7 @@ export function PixelComposedScene({
         <div
           data-slot="scene-selection-box"
           aria-hidden="true"
-          className="pointer-events-none absolute border-2 border-dashed border-[#ffe066] shadow-[0_0_0_1px_#14121d]"
+          className="pointer-events-none absolute border-2 border-dashed border-[var(--nb-screen-amber)] shadow-[0_0_0_1px_#14121d]"
           style={{
             left: `${selectedItem.x - selW / 2}%`,
             top: `${selectedItem.y - selH}%`,
@@ -1234,7 +1234,7 @@ export function PixelComposedScene({
             height: `${selH}%`,
           }}
         >
-          <span className="absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap border border-[#14121d] bg-[#ffe066] px-1.5 py-0.5 font-[var(--nb-font-mono)] text-[9px] font-bold text-[#14121d]">
+          <span className="absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap border border-[var(--nb-screen-border)] bg-[var(--nb-screen-amber)] px-1.5 py-0.5 font-[var(--nb-font-mono)] text-[9px] font-bold text-[var(--nb-fg)]">
             {selectedItem.stamp}
           </span>
         </div>
@@ -1756,7 +1756,7 @@ export function PixelSceneComposer({
       tabIndex={0}
       onKeyDown={handleKeyDown}
       className={cn(
-        "nb-frame flex w-full flex-col gap-3 p-3 sm:p-4 lg:p-5 outline-none",
+        "nb-frame flex w-full flex-col gap-3 p-3 sm:p-4 lg:p-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)]",
         className,
       )}
       {...props}
@@ -1916,15 +1916,15 @@ export function PixelSceneComposer({
               selectedUid={selectedUid}
             />
             <div className="pointer-events-none absolute top-2 left-2 flex items-center gap-1.5">
-              <span className="border border-[#14121d] bg-[#14121d]/75 px-1.5 py-0.5 nb-font-mono text-[10px] font-bold text-[#fff8e6]">
+              <span className="border border-[var(--nb-screen-border)] bg-[var(--nb-screen-bg)]/75 px-1.5 py-0.5 nb-font-mono text-[10px] font-bold text-[var(--nb-screen-fg)]">
                 {formatHour(hour)}
               </span>
-              <span className="border border-[#14121d] bg-[#14121d]/75 px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#fff8e6]">
+              <span className="border border-[var(--nb-screen-border)] bg-[var(--nb-screen-bg)]/75 px-1.5 py-0.5 text-[10px] font-bold uppercase text-[var(--nb-screen-fg)]">
                 {resolution}PX
               </span>
             </div>
             <div className="pointer-events-none absolute top-2 right-2">
-              <span className="border border-[#14121d] bg-[#14121d]/70 px-1.5 py-0.5 nb-font-mono text-[10px] text-[#fff8e6]">
+              <span className="border border-[var(--nb-screen-border)] bg-[var(--nb-screen-bg)]/70 px-1.5 py-0.5 nb-font-mono text-[10px] text-[var(--nb-screen-fg)]">
                 {items.length} {t.layerHint}
               </span>
             </div>

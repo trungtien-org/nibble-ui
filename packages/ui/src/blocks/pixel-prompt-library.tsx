@@ -518,7 +518,7 @@ export function PixelPromptLibrary({
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t.searchPlaceholder}
           aria-label={t.searchPlaceholder}
-          className="nb-inset nb-font-mono w-full min-w-0 bg-[var(--nb-bg)] px-2.5 py-1 text-[11px] text-[var(--nb-fg)] outline-none sm:max-w-[230px]"
+          className="nb-inset nb-font-mono w-full min-w-0 bg-[var(--nb-bg)] px-2.5 py-1 text-base sm:text-[11px] text-[var(--nb-fg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)] sm:max-w-[230px]"
         />
       </div>
 

@@ -3606,17 +3606,17 @@ export function PixelPainting({
         className={cn(
           "relative w-full",
           framed
-            ? "p-2.5 sm:p-3.5 bg-[#3b2a1c] border-[3px] border-[#1f160e] shadow-[inset_0_2px_0_#7c5c3e,inset_0_-2px_0_#24180f,4px_4px_0_var(--nb-shadow-color)]"
+            ? "p-2.5 sm:p-3.5 bg-[var(--nb-accent)] border-[3px] border-[var(--nb-screen-border)] shadow-[inset_0_2px_0_#7c5c3e,inset_0_-2px_0_#24180f,4px_4px_0_var(--nb-shadow-color)]"
             : "",
         )}
       >
         {/* Corner Brass Pixel Rivets when framed */}
         {framed && (
           <>
-            <span aria-hidden="true" className="absolute top-1 left-1 w-1.5 h-1.5 bg-[#d4a94f]" />
-            <span aria-hidden="true" className="absolute top-1 right-1 w-1.5 h-1.5 bg-[#d4a94f]" />
-            <span aria-hidden="true" className="absolute bottom-1 left-1 w-1.5 h-1.5 bg-[#d4a94f]" />
-            <span aria-hidden="true" className="absolute bottom-1 right-1 w-1.5 h-1.5 bg-[#d4a94f]" />
+            <span aria-hidden="true" className="absolute top-1 left-1 w-1.5 h-1.5 bg-[var(--nb-screen-amber)]" />
+            <span aria-hidden="true" className="absolute top-1 right-1 w-1.5 h-1.5 bg-[var(--nb-screen-amber)]" />
+            <span aria-hidden="true" className="absolute bottom-1 left-1 w-1.5 h-1.5 bg-[var(--nb-screen-amber)]" />
+            <span aria-hidden="true" className="absolute bottom-1 right-1 w-1.5 h-1.5 bg-[var(--nb-screen-amber)]" />
           </>
         )}
 
@@ -3625,11 +3625,11 @@ export function PixelPainting({
           className={cn(
             "w-full",
             framed
-              ? "p-1.5 bg-[#f2ecdc] border-2 border-[#b89748] shadow-[inset_0_0_0_1px_#261b12]"
+              ? "p-1.5 bg-[var(--nb-surface-alt)] border-2 border-[var(--nb-screen-amber)] shadow-[inset_0_0_0_1px_#261b12]"
               : "border-[var(--nb-border-width)] border-[var(--nb-border)]",
           )}
         >
-          <div className="relative w-full aspect-[16/10] bg-[#070612] overflow-hidden">
+          <div className="relative w-full aspect-[16/10] bg-[var(--nb-screen-bg)] overflow-hidden">
             <canvas
               ref={canvasRef}
               width={dims.w}
@@ -3686,7 +3686,7 @@ export function PixelPainting({
                     onClick={() => handleSceneSelect(item)}
                     aria-pressed={active}
                     className={cn(
-                      "px-1.5 py-1 text-[9.5px] leading-tight font-bold uppercase border cursor-pointer truncate text-center",
+                      "px-1.5 py-1 text-[10px] leading-tight font-bold uppercase border cursor-pointer truncate text-center",
                       active
                         ? "bg-[var(--nb-accent)] text-[var(--nb-accent-fg)] border-[var(--nb-border)]"
                         : "bg-[var(--nb-bg)] border-[var(--nb-border)]/40 hover:border-[var(--nb-border)]",

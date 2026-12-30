@@ -1290,7 +1290,7 @@ export function PixelSpriteEditor({
                 strokeSnapshotPushedRef.current = false;
                 setHoverPos(null);
               }}
-              className="relative aspect-square w-full max-w-[464px] touch-none select-none border-[length:var(--nb-border-width)] border-solid border-[var(--nb-border)] cursor-crosshair"
+              className="relative aspect-square w-full max-w-[29rem] touch-none select-none border-[length:var(--nb-border-width)] border-solid border-[var(--nb-border)] cursor-crosshair"
               style={checkerboardStyle}
             >
               <SpriteSvgPreview pixels={currentFrame} size={size} />

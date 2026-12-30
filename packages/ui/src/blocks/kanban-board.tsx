@@ -419,7 +419,6 @@ export function KanbanBoard({
                   >
                     <input
                       type="text"
-                      autoFocus
                       value={draftTitle}
                       placeholder={addCardPlaceholder}
                       onChange={(e) => setDraftTitle(e.target.value)}
@@ -430,7 +429,7 @@ export function KanbanBoard({
                         }
                       }}
                       aria-label={`New card title for ${column.title}`}
-                      className="nb-inset w-full px-2 py-1.5 text-xs text-[var(--nb-fg)] outline-none"
+                      className="nb-inset w-full px-2 py-1.5 text-base sm:text-xs text-[var(--nb-fg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)]"
                     />
                     <div className="flex items-center justify-end gap-1.5">
                       <button

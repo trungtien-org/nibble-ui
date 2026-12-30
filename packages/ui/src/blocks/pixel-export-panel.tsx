@@ -449,7 +449,7 @@ export function PixelExportPanel({
             value={filename}
             onChange={(e) => setFilename(e.target.value)}
             onBlur={() => setFilename((prev) => replaceExtension(prev, format))}
-            className="nb-inset w-full min-w-0 bg-[var(--nb-bg)] px-2.5 py-1.5 text-xs font-bold text-[var(--nb-fg)] outline-none"
+            className="nb-inset w-full min-w-0 bg-[var(--nb-bg)] px-2.5 py-1.5 text-xs font-bold text-[var(--nb-fg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)]"
           />
         </label>
       </div>

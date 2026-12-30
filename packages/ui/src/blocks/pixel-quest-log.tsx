@@ -401,7 +401,7 @@ export function PixelQuestLog({
           aria-valuemin={0}
           aria-valuemax={xpPerLevel}
           aria-valuenow={levelProgressXp}
-          className="grid grid-cols-16 gap-[3px]"
+          className="grid grid-cols-16 gap-1"
         >
           {Array.from({ length: SEGMENT_COUNT }).map((_, i) => (
             <span

@@ -473,7 +473,7 @@ export function PixelStampGallery({
                 {selected.name[locale]}
               </span>
               {selected.emitsLightAtNight && (
-                <span className="border border-[var(--nb-border)] bg-[var(--nb-warning)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-black">
+                <span className="border border-[var(--nb-border)] bg-[var(--nb-warning)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[var(--nb-fg)]">
                   {t.glowBadge}
                 </span>
               )}

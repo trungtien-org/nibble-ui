@@ -53,9 +53,65 @@ export const RELEASE_CATEGORY_META: Record<
 
 export const RELEASES_DATA: readonly ReleaseEntry[] = [
   {
+    version: "v0.15.0",
+    date: "2026-12-30",
+    latest: true,
+    githubTagUrl: "https://github.com/trungtien-org/nibble-ui/releases/tag/v0.15.0",
+    title: {
+      en: "12 Tactile Pixel Micro-Components, Anti-Clutter Visual Craft & 6/6 Strict UI Audits",
+      vi: "12 Micro-Component Pixel Tinh Xảo, Đại Tu Thẩm Mỹ Chống Rối & 6/6 Kiểm Định Nghiêm Ngặt",
+    },
+    summary: {
+      en: "Adds 12 essential everyday pixel micro-components (SegmentedControl with transform-sliding indicator, NumberStepper with hold-to-repeat, StatusDot, Callout, CopyField, InlineEdit, AvatarGroup, PixelRating, PixelSparkline, PixelMeter, SlideToConfirm, EmptyState), declutters Homepage & Catalog to max 2 bordered layers, calibrates WCAG AA contrast across all 5 eras × Light/Dark, introduces asymmetric 180ms/120ms dialog choreography, overflow-x: clip, and passes all 6 strict surface/alignment/accessibility/data/motion/responsive checks with 0 issues.",
+      vi: "Bổ sung 12 micro-component pixel thiết yếu (SegmentedControl trượt indicator bằng transform, NumberStepper nhấn giữ, StatusDot, Callout, CopyField, InlineEdit, AvatarGroup, PixelRating, PixelSparkline, PixelMeter, SlideToConfirm, EmptyState), giảm rối hộp lồng hộp (tối đa 2 lớp viền) trên Trang chủ & Catalog, hiệu chỉnh tương phản WCAG AA trên cả 5 theme × Sáng/Tối, chuyển động mở/đóng bất đối xứng 180ms/120ms, overflow-x: clip và đạt 0 lỗi trên cả 6 bộ kiểm định nghiêm ngặt.",
+    },
+    stats: {
+      registryItems: 125,
+      docsPages: 122,
+      tests: 492,
+    },
+    categories: ["components", "performance", "skills-cli"],
+    highlights: [
+      {
+        label: { en: "SegmentedControl (Transform Sliding Pill)", vi: "SegmentedControl (Trượt Indicator Transform)" },
+        category: "components",
+        slug: "segmented-control",
+      },
+      {
+        label: { en: "NumberStepper (Hold-to-Repeat & Tabular Nums)", vi: "NumberStepper (Nhấn Giữ & Tabular Nums)" },
+        category: "components",
+        slug: "number-stepper",
+      },
+      {
+        label: { en: "StatusDot & Callout (4 Semantic Tones)", vi: "StatusDot & Callout (4 Tông Ngữ Nghĩa)" },
+        category: "components",
+        slug: "callout",
+      },
+      {
+        label: { en: "CopyField & InlineEdit (Zero Layout Shift)", vi: "CopyField & InlineEdit (Không Nhảy Layout)" },
+        category: "components",
+        slug: "inline-edit",
+      },
+      {
+        label: { en: "AvatarGroup & PixelRating (Heart / Star / EXP)", vi: "AvatarGroup & PixelRating (Tim / Sao / EXP)" },
+        category: "components",
+        slug: "rating",
+      },
+      {
+        label: { en: "PixelSparkline & PixelMeter (3-Zone HP/CPU)", vi: "PixelSparkline & PixelMeter (3 Vùng HP/CPU)" },
+        category: "components",
+        slug: "meter",
+      },
+      {
+        label: { en: "SlideToConfirm (82% Threshold) & EmptyState", vi: "SlideToConfirm (Ngưỡng 82%) & EmptyState" },
+        category: "components",
+        slug: "slide-to-confirm",
+      },
+    ],
+  },
+  {
     version: "v0.14.0",
     date: "2026-12-29",
-    latest: true,
     githubTagUrl: "https://github.com/trungtien-org/nibble-ui/releases/tag/v0.14.0",
     title: {
       en: "JRPG RpgMenu, CRT Curvature & OS 95/98 Audio, Verified shadcn Registry & Standalone CLI/MCP",

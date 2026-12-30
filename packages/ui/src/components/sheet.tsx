@@ -87,7 +87,7 @@ export function SheetPopup({
         data-side={side}
         className={cn(
           "nb-surface relative flex flex-col overflow-hidden",
-          "bg-[var(--nb-surface)] text-[var(--nb-fg)] outline-none",
+          "bg-[var(--nb-surface)] text-[var(--nb-fg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)]",
           "shadow-[0_0_0_2px_var(--nb-border)]",
           SIDE_POPUP_CLASSES[side],
           className,

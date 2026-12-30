@@ -332,7 +332,7 @@ export function HoverCardContent({
       }}
       className={cn(
         "nb-frame fixed z-50 w-64 max-w-[calc(100vw-16px)] p-3",
-        "bg-[var(--nb-surface)] text-xs leading-relaxed text-[var(--nb-fg)] outline-none sm:text-sm",
+        "bg-[var(--nb-surface)] text-xs leading-relaxed text-[var(--nb-fg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)] sm:text-sm",
         className,
       )}
       style={{

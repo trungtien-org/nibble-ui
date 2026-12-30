@@ -2373,74 +2373,144 @@ export function PixelScenicFooter({
     playSound("toggle");
   };
 
-  const themeTone = isNight
-    ? {
-        rootBg: "bg-[#080c20] text-[#f5f0e1]",
-        border: "border-[#2f3d66]",
-        heading: "text-[#fbf6e9]",
-        body: "text-[#c4cee6]",
-        muted: "text-[#9cb0d9]",
-        link: "text-[#e5ecfa] hover:text-[#fde68a]",
-        legal: "text-[#d6e0f5] hover:text-[#fde68a]",
-        input: "border-[#4b5d8f] bg-[#101833]/85 text-[#f5f0e1] placeholder:text-[#8e9ec4] focus:border-[#fbbf24]",
-        button: "border-[#fbbf24] bg-[#fbbf24] text-[#17141f] hover:bg-[#fde047]",
-        social: "border-[#3c4d7a] bg-[#111a38]/75 text-[#fde68a] hover:border-[#fbbf24] hover:bg-[#1a2854]",
-        scrim: "bg-[#080c20]/65 backdrop-blur-[1px] sm:bg-transparent sm:backdrop-blur-none",
-        chipBar: "border-[#33436e] bg-[#0b122b]/85 text-[#e5ecfa]",
-        chipActive: "bg-[#fbbf24] text-[#17141f]",
-        chipIdle: "text-[#b6c4e4] hover:bg-[#1b2952]",
-      }
+  const scenicVars: React.CSSProperties = isNight
+    ? ({
+        "--nb-sf-bg": "#080c20",
+        "--nb-sf-fg": "#f5f0e1",
+        "--nb-sf-border": "#2f3d66",
+        "--nb-sf-heading": "#fbf6e9",
+        "--nb-sf-body": "#c4cee6",
+        "--nb-sf-muted": "#9cb0d9",
+        "--nb-sf-link": "#e5ecfa",
+        "--nb-sf-link-hover": "#fde68a",
+        "--nb-sf-legal": "#d6e0f5",
+        "--nb-sf-input-border": "#4b5d8f",
+        "--nb-sf-input-bg": "rgba(16, 24, 51, 0.85)",
+        "--nb-sf-input-fg": "#f5f0e1",
+        "--nb-sf-input-placeholder": "#8e9ec4",
+        "--nb-sf-input-focus": "#fbbf24",
+        "--nb-sf-btn-border": "#fbbf24",
+        "--nb-sf-btn-bg": "#fbbf24",
+        "--nb-sf-btn-fg": "#17141f",
+        "--nb-sf-btn-hover": "#fde047",
+        "--nb-sf-social-border": "#3c4d7a",
+        "--nb-sf-social-bg": "rgba(17, 26, 56, 0.75)",
+        "--nb-sf-social-fg": "#fde68a",
+        "--nb-sf-social-hover-bg": "#1a2854",
+        "--nb-sf-scrim": "rgba(8, 12, 32, 0.65)",
+        "--nb-sf-chip-border": "#33436e",
+        "--nb-sf-chip-bg": "rgba(11, 18, 43, 0.85)",
+        "--nb-sf-chip-fg": "#e5ecfa",
+        "--nb-sf-chip-active-bg": "#fbbf24",
+        "--nb-sf-chip-active-fg": "#17141f",
+        "--nb-sf-chip-idle-fg": "#b6c4e4",
+        "--nb-sf-chip-idle-hover": "#1b2952",
+      } as React.CSSProperties)
     : isMeadow
-      ? {
-          rootBg: "bg-[#629ad7] text-[#1c2836]",
-          border: "border-[#3d6ea8]",
-          heading: "text-[#1b2633]",
-          body: "text-[#223244]",
-          muted: "text-[#2b3e52]",
-          link: "text-[#1d2d3e] hover:text-[#0f172a] hover:underline",
-          legal: "text-[#2d3430] hover:text-[#111613] underline underline-offset-4",
-          input: "border-[#28405c] bg-[#fcf6ea]/95 text-[#1b2633] placeholder:text-[#5c6f82] focus:border-[#1b2633]",
-          button: "border-[#1b2633] bg-[#1b2633] text-[#fcf6ea] hover:bg-[#2c3c4f]",
-          social: "border-[#28405c]/45 bg-[#fcf6ea]/80 text-[#1b2633] hover:bg-[#fcf6ea]",
-          scrim: "bg-[#fcf6ea]/45 backdrop-blur-[1px] sm:bg-transparent sm:backdrop-blur-none",
-          chipBar: "border-[#28405c]/50 bg-[#fcf6ea]/90 text-[#1b2633]",
-          chipActive: "bg-[#1b2633] text-[#fcf6ea]",
-          chipIdle: "text-[#2d4054] hover:bg-[#e8e0cf]",
-        }
-      : {
-          rootBg: "bg-[#f8f4ea] text-[#241e1b]",
-          border: "border-[#dfd6c5]",
-          heading: "text-[#241e1b]",
-          body: "text-[#493f3a]",
-          muted: "text-[#63564f]",
-          link: "text-[#3d342f] hover:text-[#9c3b61]",
-          legal: "text-[#4a3e38] hover:text-[#9c3b61] underline underline-offset-4",
-          input: "border-[#d89bb0] bg-[#fbf8f1]/95 text-[#241e1b] placeholder:text-[#8c7e76] focus:border-[#c95d82]",
-          button: "border-[#d97e9b] bg-[#df8aa5] text-[#241e1b] hover:bg-[#d17492]",
-          social: "border-[#e6b6c6] bg-[#fbf8f1]/85 text-[#c95d82] hover:border-[#c95d82] hover:bg-[#fbe2ea]",
-          scrim: "bg-[#f8f4ea]/88 backdrop-blur-[1px] sm:bg-transparent sm:backdrop-blur-none",
-          chipBar: "border-[#d9c8bd] bg-[#fbf8f1]/92 text-[#241e1b]",
-          chipActive: "bg-[#c95d82] text-[#fff8fa]",
-          chipIdle: "text-[#574942] hover:bg-[#f4e6eb]",
-        };
+      ? ({
+          "--nb-sf-bg": "#629ad7",
+          "--nb-sf-fg": "#1c2836",
+          "--nb-sf-border": "#3d6ea8",
+          "--nb-sf-heading": "#1b2633",
+          "--nb-sf-body": "#223244",
+          "--nb-sf-muted": "#2b3e52",
+          "--nb-sf-link": "#1d2d3e",
+          "--nb-sf-link-hover": "#0f172a",
+          "--nb-sf-legal": "#2d3430",
+          "--nb-sf-input-border": "#28405c",
+          "--nb-sf-input-bg": "rgba(252, 246, 234, 0.95)",
+          "--nb-sf-input-fg": "#1b2633",
+          "--nb-sf-input-placeholder": "#5c6f82",
+          "--nb-sf-input-focus": "#1b2633",
+          "--nb-sf-btn-border": "#1b2633",
+          "--nb-sf-btn-bg": "#1b2633",
+          "--nb-sf-btn-fg": "#fcf6ea",
+          "--nb-sf-btn-hover": "#2c3c4f",
+          "--nb-sf-social-border": "rgba(40, 64, 92, 0.45)",
+          "--nb-sf-social-bg": "rgba(252, 246, 234, 0.8)",
+          "--nb-sf-social-fg": "#1b2633",
+          "--nb-sf-social-hover-bg": "#fcf6ea",
+          "--nb-sf-scrim": "rgba(252, 246, 234, 0.45)",
+          "--nb-sf-chip-border": "rgba(40, 64, 92, 0.5)",
+          "--nb-sf-chip-bg": "rgba(252, 246, 234, 0.9)",
+          "--nb-sf-chip-fg": "#1b2633",
+          "--nb-sf-chip-active-bg": "#1b2633",
+          "--nb-sf-chip-active-fg": "#fcf6ea",
+          "--nb-sf-chip-idle-fg": "#2d4054",
+          "--nb-sf-chip-idle-hover": "#e8e0cf",
+        } as React.CSSProperties)
+      : ({
+          "--nb-sf-bg": "#f8f4ea",
+          "--nb-sf-fg": "#241e1b",
+          "--nb-sf-border": "#dfd6c5",
+          "--nb-sf-heading": "#241e1b",
+          "--nb-sf-body": "#493f3a",
+          "--nb-sf-muted": "#63564f",
+          "--nb-sf-link": "#3d342f",
+          "--nb-sf-link-hover": "#9c3b61",
+          "--nb-sf-legal": "#4a3e38",
+          "--nb-sf-input-border": "#d89bb0",
+          "--nb-sf-input-bg": "rgba(251, 248, 241, 0.95)",
+          "--nb-sf-input-fg": "#241e1b",
+          "--nb-sf-input-placeholder": "#8c7e76",
+          "--nb-sf-input-focus": "#c95d82",
+          "--nb-sf-btn-border": "#d97e9b",
+          "--nb-sf-btn-bg": "#df8aa5",
+          "--nb-sf-btn-fg": "#241e1b",
+          "--nb-sf-btn-hover": "#d17492",
+          "--nb-sf-social-border": "#e6b6c6",
+          "--nb-sf-social-bg": "rgba(251, 248, 241, 0.85)",
+          "--nb-sf-social-fg": "#c95d82",
+          "--nb-sf-social-hover-bg": "#fbe2ea",
+          "--nb-sf-scrim": "rgba(248, 244, 234, 0.88)",
+          "--nb-sf-chip-border": "#d9c8bd",
+          "--nb-sf-chip-bg": "rgba(251, 248, 241, 0.92)",
+          "--nb-sf-chip-fg": "#241e1b",
+          "--nb-sf-chip-active-bg": "#c95d82",
+          "--nb-sf-chip-active-fg": "#fff8fa",
+          "--nb-sf-chip-idle-fg": "#574942",
+          "--nb-sf-chip-idle-hover": "#f4e6eb",
+        } as React.CSSProperties);
+
+  const themeTone = {
+    rootBg: "bg-[var(--nb-sf-bg)] text-[var(--nb-sf-fg)]",
+    border: "border-[var(--nb-sf-border)]",
+    heading: "text-[var(--nb-sf-heading)]",
+    body: "text-[var(--nb-sf-body)]",
+    muted: "text-[var(--nb-sf-muted)]",
+    link: "text-[var(--nb-sf-link)] hover:text-[var(--nb-sf-link-hover)] hover:underline",
+    legal: "text-[var(--nb-sf-legal)] hover:text-[var(--nb-sf-link-hover)] underline underline-offset-4",
+    input:
+      "border-[var(--nb-sf-input-border)] bg-[var(--nb-sf-input-bg)] text-[var(--nb-sf-input-fg)] placeholder:text-[var(--nb-sf-input-placeholder)] focus:border-[var(--nb-sf-input-focus)]",
+    button:
+      "border-[var(--nb-sf-btn-border)] bg-[var(--nb-sf-btn-bg)] text-[var(--nb-sf-btn-fg)] hover:bg-[var(--nb-sf-btn-hover)]",
+    social:
+      "border-[var(--nb-sf-social-border)] bg-[var(--nb-sf-social-bg)] text-[var(--nb-sf-social-fg)] hover:border-[var(--nb-sf-input-focus)] hover:bg-[var(--nb-sf-social-hover-bg)]",
+    scrim: "bg-[var(--nb-sf-scrim)] backdrop-blur-[1px] sm:bg-transparent sm:backdrop-blur-none",
+    chipBar:
+      "border-[var(--nb-sf-chip-border)] bg-[var(--nb-sf-chip-bg)] text-[var(--nb-sf-chip-fg)]",
+    chipActive: "bg-[var(--nb-sf-chip-active-bg)] text-[var(--nb-sf-chip-active-fg)]",
+    chipIdle:
+      "text-[var(--nb-sf-chip-idle-fg)] hover:bg-[var(--nb-sf-chip-idle-hover)]",
+  };
 
   const defaultBrandNode = (
     <span className="inline-flex items-center gap-2.5">
       {isMeadow ? (
         <span
           aria-hidden="true"
-          className="inline-flex h-8 w-8 items-center justify-center border-2 border-[#2a425e] bg-[#fcf6ea] text-[#1b2633]"
+          className="inline-flex h-8 w-8 items-center justify-center border-2 border-[var(--nb-sf-input-border)] bg-[var(--nb-sf-input-bg)] text-[var(--nb-sf-heading)]"
         >
           <span className="grid grid-cols-3 gap-0.5">
-            <span className="h-1.5 w-1.5 bg-[#1b2633]" />
+            <span className="h-1.5 w-1.5 bg-[var(--nb-sf-heading)]" />
             <span className="h-1.5 w-1.5 bg-transparent" />
-            <span className="h-1.5 w-1.5 bg-[#1b2633]" />
+            <span className="h-1.5 w-1.5 bg-[var(--nb-sf-heading)]" />
             <span className="h-1.5 w-1.5 bg-transparent" />
-            <span className="h-1.5 w-1.5 bg-[#e87752]" />
+            <span className="h-1.5 w-1.5 bg-[var(--nb-accent)]" />
             <span className="h-1.5 w-1.5 bg-transparent" />
-            <span className="h-1.5 w-1.5 bg-[#1b2633]" />
+            <span className="h-1.5 w-1.5 bg-[var(--nb-sf-heading)]" />
             <span className="h-1.5 w-1.5 bg-transparent" />
-            <span className="h-1.5 w-1.5 bg-[#1b2633]" />
+            <span className="h-1.5 w-1.5 bg-[var(--nb-sf-heading)]" />
           </span>
         </span>
       ) : null}
@@ -2466,8 +2536,9 @@ export function PixelScenicFooter({
       data-variant={activeVariant}
       data-bit-depth={activeBitDepth}
       data-locale={locale}
+      style={scenicVars}
       className={cn(
-        "relative w-full overflow-x-hidden overflow-y-hidden border-t-2",
+        "relative w-full overflow-x-clip overflow-y-hidden border-t-2",
         themeTone.rootBg,
         themeTone.border,
         className,
@@ -2522,7 +2593,7 @@ export function PixelScenicFooter({
                     }
                     aria-invalid={status === "error" ? "true" : undefined}
                     className={cn(
-                      "min-w-0 flex-1 border px-3.5 py-2 text-sm outline-none transition-colors disabled:opacity-65",
+                      "min-w-0 flex-1 border px-3.5 py-2 text-base sm:text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)] transition-colors disabled:opacity-65",
                       themeTone.input,
                     )}
                   />
@@ -2549,13 +2620,13 @@ export function PixelScenicFooter({
                 </div>
 
                 {status === "error" && errorMsg ? (
-                  <p role="alert" className={cn("text-xs font-medium", isNight ? "text-[#fca5a5]" : "text-[#a62b4d]")}>
+                  <p role="alert" className={cn("text-xs font-medium", isNight ? "text-[var(--nb-screen-red)]" : "text-[var(--nb-danger)]")}>
                     {errorMsg}
                   </p>
                 ) : null}
 
                 {status === "subscribed" ? (
-                  <p role="status" className={cn("text-xs font-medium", isNight ? "text-[#fde68a]" : "text-[#9c3b61]")}>
+                  <p role="status" className={cn("text-xs font-medium", isNight ? "text-[var(--nb-screen-gold)]" : "text-[var(--nb-sf-social-fg)]")}>
                     {isVi
                       ? "Cảm ơn bạn đã đăng ký nhận tin mới!"
                       : "Thanks for subscribing to updates!"}
@@ -2652,7 +2723,7 @@ export function PixelScenicFooter({
                 themeTone.scrim,
               )}
             >
-              <p className="text-xs font-medium text-[#1e291a]">
+              <p className="text-xs font-medium text-[var(--nb-sf-legal)]">
                 {resolvedCopyright}
               </p>
 

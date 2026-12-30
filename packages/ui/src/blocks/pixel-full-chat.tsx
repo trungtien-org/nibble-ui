@@ -810,7 +810,7 @@ export function PixelFullChat({
                 onKeyDown={handleComposerKeyDown}
                 placeholder={copy.placeholder(activeRoom?.name ?? "room")}
                 aria-label={copy.placeholder(activeRoom?.name ?? "room")}
-                className="w-full resize-none border-0 bg-transparent text-xs sm:text-[13px] font-mono leading-5 text-[var(--nb-fg)] placeholder:text-[var(--nb-muted)] focus:outline-none max-h-24"
+                className="w-full resize-none border-0 bg-transparent text-base sm:text-[13px] font-mono leading-5 text-[var(--nb-fg)] placeholder:text-[var(--nb-muted)] focus-visible:outline-none max-h-24"
               />
             </div>
 

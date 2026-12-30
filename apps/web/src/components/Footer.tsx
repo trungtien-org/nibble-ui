@@ -52,7 +52,7 @@ export function Footer() {
             </Link>
             <Link to="/releases" className="inline-flex items-center gap-1.5 hover:text-[var(--nb-fg)]">
               <span>Releases / Changelog</span>
-              <span className="font-mono text-[10px] font-bold text-[var(--nb-accent)]">v0.14.0</span>
+              <span className="font-mono text-[10px] font-bold text-[var(--nb-accent)]">v0.15.0</span>
             </Link>
           </div>
         </div>

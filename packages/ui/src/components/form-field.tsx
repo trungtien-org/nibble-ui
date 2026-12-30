@@ -394,7 +394,7 @@ export function NumberInput({
         onKeyDown={handleKeyDown}
         className={cn(
           "h-full w-full min-w-0 bg-transparent px-2 text-center font-mono tabular-nums",
-          "outline-none! disabled:cursor-not-allowed",
+          "focus-visible:outline-none! disabled:cursor-not-allowed",
         )}
       />
 

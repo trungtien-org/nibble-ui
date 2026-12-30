@@ -2419,7 +2419,7 @@ export function PixelTerrarium({
             ? NIGHT_STARS.map((star, idx) => (
                 <span
                   key={idx}
-                  className="absolute bg-[#fef9c3]"
+                  className="absolute bg-[var(--nb-surface-alt)]"
                   style={{
                     left: `${star.x}%`,
                     top: `${star.y}%`,
@@ -2468,9 +2468,15 @@ export function PixelTerrarium({
         {/* Grass Meadow Lawn (transparent over Bayer-dithered meadow canvas) */}
         <div
           role="application"
+          tabIndex={0}
           aria-label={copy.stageLabel}
           data-testid="terrarium-lawn"
           onClick={handleLawnClick}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+            }
+          }}
           className={cn(
             "relative z-10 min-h-[15rem] w-full select-none overflow-hidden sm:min-h-[17rem]",
             eraseMode ? "cursor-not-allowed" : "cursor-crosshair",
@@ -2509,7 +2515,7 @@ export function PixelTerrarium({
                   title={locale === "vi" ? meta.labelVi : meta.label}
                   onClick={(event) => handleRemoveItem(event, item.id)}
                   className={cn(
-                    "absolute -translate-x-1/2 -translate-y-full border-0 bg-transparent p-0 outline-none",
+                    "absolute -translate-x-1/2 -translate-y-full border-0 bg-transparent p-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)]",
                     eraseMode
                       ? "cursor-pointer hover:brightness-125 hover:outline hover:outline-2 hover:outline-[var(--nb-danger)]"
                       : "cursor-crosshair",

@@ -37,6 +37,7 @@ import {
 } from "nibble-ui";
 import { HeroPortraitSvg, WizardPortraitSvg } from "../components/BrandMark";
 import { InstallTabs } from "../components/InstallTabs";
+import { MicroComponentsLab } from "../components/Phase15Demos";
 import { createSampleDockItems, createSampleInventory } from "../components/Phase2Demos";
 import { THEME_ERAS, pickText } from "../data/themes";
 import { useI18n } from "../i18n";
@@ -100,8 +101,8 @@ const RPG_SCRIPT: Record<string, RpgNode> = {
     speaker: { en: "ARCHIVE MAGE", vi: "PHÁP SƯ LƯU TRỮ" },
     portrait: "wizard",
     text: {
-      en: "All 113 items compile into /r/*.json and /llms.txt automatically — ready for CLI, built-in MCP server, or AI coding agents!",
-      vi: "Toàn bộ 113 mục tự động xuất ra /r/*.json và /llms.txt — sẵn sàng cài qua CLI, MCP server tích hợp hoặc trợ lý AI!",
+      en: "All 125 items compile into /r/*.json and /llms.txt automatically — ready for CLI, built-in MCP server, or AI coding agents!",
+      vi: "Toàn bộ 125 mục tự động xuất ra /r/*.json và /llms.txt — sẵn sàng cài qua CLI, MCP server tích hợp hoặc trợ lý AI!",
     },
     choices: [
       {
@@ -165,7 +166,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
   const [termPresetLines, setTermPresetLines] = React.useState<
     Array<{ id: string; type: "input" | "output" | "error" | "system"; text: string }>
   >([
-    { id: "b1", type: "system", text: "Nibble OS v0.8.0 — Connected." },
+    { id: "b1", type: "system", text: "Nibble OS v0.15.0 — Connected." },
     {
       id: "b2",
       type: "system",
@@ -246,7 +247,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
               to="/releases"
               className="nb-surface nb-interactive inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-bold text-[var(--nb-accent)] no-underline"
             >
-              <span>{locale === "vi" ? "v0.14.0 · Có gì mới →" : "v0.14.0 · What's New →"}</span>
+              <span>{locale === "vi" ? "v0.15.0 · Có gì mới →" : "v0.15.0 · What's New →"}</span>
             </Link>
           </div>
 
@@ -394,6 +395,9 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
         </div>
       </section>
 
+      {/* 12 MICRO-COMPONENTS LIVE LAB (v0.15.0) */}
+      <MicroComponentsLab />
+
       {/* BENTO SHOWCASE — ALL 8 SIGNATURE BLOCKS */}
       <section id="bento-showcase" className="space-y-8">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
@@ -439,63 +443,67 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
               {t.home.bentoGroupClassic}
             </h3>
           </div>
-          <div className="grid gap-6 lg:grid-cols-2">
-          {/* 1. RpgDialog */}
-          <Card variant="elevated" className="min-w-0 justify-between">
-            <CardHeader>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <CardTitle>{t.home.rpgTitle}</CardTitle>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setRpgNodeId("start");
-                    setRpgReplayKey((k) => k + 1);
-                  }}
-                >
-                  {t.home.rpgReplay}
-                </Button>
+          <div className="grid gap-8 lg:grid-cols-2">
+          {/* 1. RpgDialog — open editorial showcase without outer box-in-box clutter */}
+          <div className="flex min-w-0 flex-col gap-3">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="space-y-0.5">
+                <h4 className="nb-font-display text-base font-bold text-[var(--nb-fg)]">
+                  {t.home.rpgTitle}
+                </h4>
+                <p className="text-xs text-[var(--nb-muted)]">{t.home.rpgBranchTag}</p>
               </div>
-              <CardDescription>{t.home.rpgBranchTag}</CardDescription>
-            </CardHeader>
-            <CardContent className="pt-0 pb-5">
-              <RpgDialog
-                key={`${rpgNodeId}-${rpgReplayKey}-${locale}`}
-                speaker={pickText(currentRpg.speaker, locale)}
-                portrait={
-                  currentRpg.portrait === "wizard" ? (
-                    <WizardPortraitSvg size={48} />
-                  ) : (
-                    <HeroPortraitSvg size={48} />
-                  )
-                }
-                text={pickText(currentRpg.text, locale)}
-                speed={18}
-                choices={currentRpg.choices.map((c) => ({
-                  id: c.id,
-                  label: pickText(c.label, locale),
-                }))}
-                onSelectChoice={(choiceId) => {
-                  const chosen = currentRpg.choices.find((c) => c.id === choiceId);
-                  if (chosen) {
-                    setRpgNodeId(chosen.next);
-                    setRpgReplayKey((k) => k + 1);
-                  }
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setRpgNodeId("start");
+                  setRpgReplayKey((k) => k + 1);
                 }}
-              />
-            </CardContent>
-          </Card>
+              >
+                {t.home.rpgReplay}
+              </Button>
+            </div>
+            <RpgDialog
+              key={`${rpgNodeId}-${rpgReplayKey}-${locale}`}
+              speaker={pickText(currentRpg.speaker, locale)}
+              portrait={
+                currentRpg.portrait === "wizard" ? (
+                  <WizardPortraitSvg size={48} />
+                ) : (
+                  <HeroPortraitSvg size={48} />
+                )
+              }
+              text={pickText(currentRpg.text, locale)}
+              speed={18}
+              choices={currentRpg.choices.map((c) => ({
+                id: c.id,
+                label: pickText(c.label, locale),
+              }))}
+              onSelectChoice={(choiceId) => {
+                const chosen = currentRpg.choices.find((c) => c.id === choiceId);
+                if (chosen) {
+                  setRpgNodeId(chosen.next);
+                  setRpgReplayKey((k) => k + 1);
+                }
+              }}
+            />
+          </div>
 
           {/* 2. StatBar */}
-          <Card variant="elevated" className="min-w-0 justify-between">
-            <CardHeader>
-              <CardTitle>{t.home.statTitle}</CardTitle>
-              <CardDescription>{t.home.statHint}</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4 pb-5">
-              <StatBar label="HP" value={statHp} max={100} kind="hp" />
-              <StatBar label="MP" value={statMp} max={100} kind="mp" />
-              <StatBar label="XP" value={statXp} max={100} kind="xp" />
+          <div className="flex min-w-0 flex-col gap-3">
+            <div className="space-y-0.5">
+              <h4 className="nb-font-display text-base font-bold text-[var(--nb-fg)]">
+                {t.home.statTitle}
+              </h4>
+              <p className="text-xs text-[var(--nb-muted)]">{t.home.statHint}</p>
+            </div>
+            <div className="nb-surface flex flex-1 flex-col justify-between gap-4 bg-[var(--nb-surface)] p-5">
+              <div className="space-y-3.5">
+                <StatBar label="HP" value={statHp} max={100} kind="hp" />
+                <StatBar label="MP" value={statMp} max={100} kind="mp" />
+                <StatBar label="XP" value={statXp} max={100} kind="xp" />
+              </div>
               <div className="flex flex-wrap gap-2 pt-1">
                 <Button
                   size="sm"
@@ -537,17 +545,18 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                   {t.home.statReset}
                 </Button>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
-          {/* 3. PixelWindow */}
-          <Card variant="elevated" className="min-w-0 justify-between">
-            <CardHeader>
-              <CardTitle>{t.home.winTitle}</CardTitle>
-              <CardDescription>{t.home.winHint}</CardDescription>
-            </CardHeader>
-            <CardContent className="pb-5">
-              <PixelWindow
+          {/* 3. PixelWindow — standalone hero frame without redundant outer Card */}
+          <div className="flex min-w-0 flex-col gap-3">
+            <div className="space-y-0.5">
+              <h4 className="nb-font-display text-base font-bold text-[var(--nb-fg)]">
+                {t.home.winTitle}
+              </h4>
+              <p className="text-xs text-[var(--nb-muted)]">{t.home.winHint}</p>
+            </div>
+            <PixelWindow
                 title="WORKSPACE.WIN"
                 menuBar={
                   <div className="flex gap-3 text-[11px] font-bold">
@@ -567,16 +576,17 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                   </p>
                 </div>
               </PixelWindow>
-            </CardContent>
-          </Card>
+          </div>
 
-          {/* 4. RetroTerminal */}
-          <Card variant="elevated" className="min-w-0 justify-between">
-            <CardHeader>
-              <CardTitle>{t.home.termTitle}</CardTitle>
-              <CardDescription>{t.home.termHint}</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3 pb-5">
+          {/* 4. RetroTerminal — standalone hero frame without redundant outer Card */}
+          <div className="flex min-w-0 flex-col gap-3">
+            <div className="space-y-0.5">
+              <h4 className="nb-font-display text-base font-bold text-[var(--nb-fg)]">
+                {t.home.termTitle}
+              </h4>
+              <p className="text-xs text-[var(--nb-muted)]">{t.home.termHint}</p>
+            </div>
+            <div className="space-y-3">
               <RetroTerminal
                 key={termKey}
                 title="NIBBLE_SHELL.SH"
@@ -592,15 +602,15 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                       key={cmd}
                       type="button"
                       onClick={() => runQuickTerminalCmd(cmd)}
-                      className="nb-surface nb-interactive cursor-pointer px-2 py-0.5 font-mono text-[11px] font-bold"
+                      className="nb-surface nb-tactile-chip cursor-pointer px-2 py-0.5 font-mono text-[11px] font-bold"
                     >
                       {cmd}
                     </button>
                   ),
                 )}
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
           </div>
         </div>
 
@@ -612,71 +622,75 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
               {t.home.bentoGroupArcade}
             </h3>
           </div>
-          <div className="grid gap-6 lg:grid-cols-2">
-            {/* 5. PixelPlayer */}
-            <Card variant="elevated" className="min-w-0 justify-between">
-              <CardHeader>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <CardTitle>{t.home.playerTitle}</CardTitle>
-                  <Link to="/docs/components/pixel-player" className="no-underline">
-                    <Button variant="ghost" size="sm">
-                      {t.common.openDemo} →
-                    </Button>
-                  </Link>
+          <div className="grid gap-8 lg:grid-cols-2">
+            {/* 5. PixelPlayer — standalone hero frame */}
+            <div className="flex min-w-0 flex-col gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="space-y-0.5">
+                  <h4 className="nb-font-display text-base font-bold text-[var(--nb-fg)]">
+                    {t.home.playerTitle}
+                  </h4>
+                  <p className="text-xs text-[var(--nb-muted)]">{t.home.playerHint}</p>
                 </div>
-                <CardDescription>{t.home.playerHint}</CardDescription>
-              </CardHeader>
-              <CardContent className="flex justify-center pt-0 pb-5">
+                <Link to="/docs/components/pixel-player" className="no-underline">
+                  <Button variant="ghost" size="sm">
+                    {t.common.openDemo} →
+                  </Button>
+                </Link>
+              </div>
+              <div className="nb-well flex flex-1 items-center justify-center p-5">
                 <PixelPlayer className="max-w-full" />
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
-            {/* 6. InventoryGrid */}
-            <Card variant="elevated" className="min-w-0 justify-between">
-              <CardHeader>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <CardTitle>{t.home.inventoryTitle}</CardTitle>
-                  <Link to="/docs/components/inventory-grid" className="no-underline">
-                    <Button variant="ghost" size="sm">
-                      {t.common.openDemo} →
-                    </Button>
-                  </Link>
+            {/* 6. InventoryGrid — standalone hero frame */}
+            <div className="flex min-w-0 flex-col gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="space-y-0.5">
+                  <h4 className="nb-font-display text-base font-bold text-[var(--nb-fg)]">
+                    {t.home.inventoryTitle}
+                  </h4>
+                  <p className="text-xs text-[var(--nb-muted)]">{t.home.inventoryHint}</p>
                 </div>
-                <CardDescription>{t.home.inventoryHint}</CardDescription>
-              </CardHeader>
-              <CardContent className="pt-0 pb-5">
-                <InventoryGrid
-                  title={isVi ? "TÚI ĐỒ HIỆP SĨ" : "HERO INVENTORY"}
-                  items={bentoInventory}
-                  columns={4}
-                  totalSlots={8}
-                  onEquip={(item) =>
-                    setBentoInventory((prev) =>
-                      prev.map((entry) =>
-                        entry.id === item.id
-                          ? { ...entry, equipped: !entry.equipped }
-                          : entry,
-                      ),
-                    )
-                  }
-                />
-              </CardContent>
-            </Card>
+                <Link to="/docs/components/inventory-grid" className="no-underline">
+                  <Button variant="ghost" size="sm">
+                    {t.common.openDemo} →
+                  </Button>
+                </Link>
+              </div>
+              <InventoryGrid
+                title={isVi ? "TÚI ĐỒ HIỆP SĨ" : "HERO INVENTORY"}
+                items={bentoInventory}
+                columns={4}
+                totalSlots={8}
+                onEquip={(item) =>
+                  setBentoInventory((prev) =>
+                    prev.map((entry) =>
+                      entry.id === item.id
+                        ? { ...entry, equipped: !entry.equipped }
+                        : entry,
+                    ),
+                  )
+                }
+              />
+            </div>
 
             {/* 7. ArcadeDock */}
-            <Card variant="elevated" className="min-w-0 justify-between">
-              <CardHeader>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <CardTitle>{t.home.dockTitle}</CardTitle>
-                  <Link to="/docs/components/arcade-dock" className="no-underline">
-                    <Button variant="ghost" size="sm">
-                      {t.common.openDemo} →
-                    </Button>
-                  </Link>
+            <div className="flex min-w-0 flex-col gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="space-y-0.5">
+                  <h4 className="nb-font-display text-base font-bold text-[var(--nb-fg)]">
+                    {t.home.dockTitle}
+                  </h4>
+                  <p className="text-xs text-[var(--nb-muted)]">{t.home.dockHint}</p>
                 </div>
-                <CardDescription>{t.home.dockHint}</CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-col items-center justify-center gap-4 pt-6 pb-6">
+                <Link to="/docs/components/arcade-dock" className="no-underline">
+                  <Button variant="ghost" size="sm">
+                    {t.common.openDemo} →
+                  </Button>
+                </Link>
+              </div>
+              <div className="nb-well flex flex-1 flex-col items-center justify-center gap-4 p-5">
                 <div className="w-full max-w-full overflow-x-auto px-2 pt-8 pb-2 text-center">
                   <ArcadeDock
                     items={createSampleDockItems(isVi)}
@@ -688,23 +702,25 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                   <span>{t.home.dockActiveLabel}</span>
                   <Badge variant="accent">{bentoDockActive.toUpperCase()}</Badge>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
             {/* 8. CrtOverlay */}
-            <Card variant="elevated" className="min-w-0 justify-between">
-              <CardHeader>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <CardTitle>{t.home.crtTitle}</CardTitle>
-                  <Link to="/docs/components/crt-overlay" className="no-underline">
-                    <Button variant="ghost" size="sm">
-                      {t.common.openDemo} →
-                    </Button>
-                  </Link>
+            <div className="flex min-w-0 flex-col gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="space-y-0.5">
+                  <h4 className="nb-font-display text-base font-bold text-[var(--nb-fg)]">
+                    {t.home.crtTitle}
+                  </h4>
+                  <p className="text-xs text-[var(--nb-muted)]">{t.home.crtHint}</p>
                 </div>
-                <CardDescription>{t.home.crtHint}</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3 pt-0 pb-5">
+                <Link to="/docs/components/crt-overlay" className="no-underline">
+                  <Button variant="ghost" size="sm">
+                    {t.common.openDemo} →
+                  </Button>
+                </Link>
+              </div>
+              <div className="space-y-3">
                 <div className="nb-frame relative isolate overflow-hidden bg-[var(--nb-bg)] p-5">
                   <div className="relative z-10 space-y-2.5 text-center">
                     <Badge variant="outline">{t.home.crtSampleTitle}</Badge>
@@ -735,7 +751,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                         key={lvl}
                         type="button"
                         onClick={() => setBentoCrtIntensity(lvl)}
-                        className={`nb-surface nb-interactive cursor-pointer px-2 py-0.5 text-[10px] font-bold uppercase ${
+                        className={`nb-surface nb-tactile-chip cursor-pointer px-2 py-0.5 text-[10px] font-bold uppercase ${
                           bentoCrtIntensity === lvl
                             ? "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!"
                             : ""
@@ -751,7 +767,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                         key={p}
                         type="button"
                         onClick={() => setBentoCrtPhosphor(p)}
-                        className={`nb-surface nb-interactive cursor-pointer px-2 py-0.5 text-[10px] font-bold uppercase ${
+                        className={`nb-surface nb-tactile-chip cursor-pointer px-2 py-0.5 text-[10px] font-bold uppercase ${
                           bentoCrtPhosphor === p
                             ? "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!"
                             : ""
@@ -762,8 +778,8 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                     ))}
                   </div>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
         </div>
 

@@ -135,7 +135,7 @@ export function TagInput({
     <div data-slot="tag-input" className={cn("flex w-full flex-col gap-2", className)}>
       <div
         data-error={error ? "true" : undefined}
-        onClick={() => inputRef.current?.focus()}
+        onMouseDown={() => inputRef.current?.focus()}
         className={cn(
           "nb-inset flex min-h-10 w-full flex-wrap items-center gap-1.5 px-2.5 py-1.5",
           "has-[:focus-visible]:outline has-[:focus-visible]:outline-[length:var(--nb-unit)] has-[:focus-visible]:outline-[var(--nb-accent)] has-[:focus-visible]:outline-offset-2",

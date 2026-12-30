@@ -6,6 +6,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [0.15.0] — 2026-12-30
+
+**12 Tactile Pixel Micro-Components, Anti-Clutter Visual Craft & 6/6 Strict UI Audits**
+
+### Added
+- **12 Essential Pixel Micro-Components (`packages/ui/src/components/`, `125` total registry items):**
+  - `segmented-control` (`SegmentedControl`): transform-driven sliding indicator (no slide on initial mount), roving arrow-key navigation, `sm`/`md`/`lg` sizes, `fullWidth`, and reduced-motion parity.
+  - `number-stepper` (`NumberStepper`): tactile `− / value / +` quantity control with `tabular-nums`, press-and-hold auto-repeat, min/max clamping, optional unit, and `role="spinbutton"` keyboard support.
+  - `status-dot` (`StatusDot`): crisp square or diamond pixel dot (`online`/`idle`/`busy`/`error`/`offline`) with stepped reduced-motion-safe pulse and semantic accessible text.
+  - `callout` (`Callout`): compact dialogue/system note in 4 tones (`info`/`success`/`warning`/`danger`) with pixel accent bar, optional action slot, and dismiss button.
+  - `copy-field` (`CopyField`): one-tap copy input for commands, IDs, and tokens with pixel tick feedback, `aria-live="polite"` announcement, optional `masked` view, and 8-bit confirm chime.
+  - `inline-edit` (`InlineEdit`): click-to-edit in-place text control (`Enter` commits, `Escape` cancels) with zero layout shift and mobile `>= 16px` typography.
+  - `avatar-group` (`AvatarGroup`): standalone stacked pixel avatars with `+N` overflow badge, hover/focus name tooltips, status dots, and optional invite trigger.
+  - `rating` (`PixelRating`): crisp 16×16 pixel Heart, Star, or EXP-gem rating slider supporting half-step (`0.5`) clicks and keyboard arrow keys.
+  - `sparkline` (`PixelSparkline`): zero-dependency crisp SVG mini sparkline with stepped pixel staircase path, pointer/keyboard scrub reticle, delta readout, and `tabular-nums`.
+  - `meter` (`PixelMeter`, `resolveMeterZone`): semantic 3-zone (`optimal`/`warn`/`critical`) segmented LED meter with `role="meter"` supporting both HP/Mana (`higher-is-better`) and CPU/Heat (`lower-is-better`) thresholds.
+  - `slide-to-confirm` (`SlideToConfirm`): 1:1 pointer slide confirmation committing at `>= 82%` progress (or decisive flick past `65%`) with glide spring-back, full keyboard fallback (`Enter`/`Space`/`ArrowRight`), and optional reset.
+  - `empty-state` (`EmptyState`): clean single-frame empty state with `role="status"`, tonal pixel icon tile, title, single-sentence guidance, primary/secondary action slots, and optional `bordered={false}` for nested panels.
+- **Homepage Live Micro-Components Lab (`apps/web`):** Embedded a live interactive 12-component lab on the homepage alongside dedicated interactive docs pages (`/docs/components/<slug>`) for every new component.
+
+### Changed
+- **Visual Craft & Anti-Clutter Overhaul:**
+  - Reduced nested surface clutter on the Homepage Bento Showcase and Components Catalog to a maximum of 2 bordered layers using spacing and `.nb-well` tonal surfaces.
+  - Calibrated WCAG AA (`>= 4.5:1`) contrast across all 5 pixel eras (`8bit`, `gameboy`, `rpg`, `win98`, `neo`) in both Light and Dark modes (tightening `gameboy` Light/Dark `--nb-muted` tokens).
+  - Introduced canonical motion/tactile tokens (`--nb-dur-fast: 120ms`, `--nb-dur: 180ms`, `--nb-dur-slow: 280ms`, `--nb-dur-glide: 410ms`), asymmetric open (`180ms`) / close (`120ms`) dialog & command choreography, tactile press classes (`.nb-interactive`, `.nb-tactile-chip`, `.nb-tactile-handle`), hover gating (`@media (hover: hover) and (pointer: fine)`), and coarse-pointer `>= 44px` touch targets (`.nb-touch-target`).
+  - Replaced `body { overflow-x: hidden }` with `overflow-x: clip` to preserve `position: sticky`, migrated dark-screen blocks to semantic `--nb-screen-*` tokens, and achieved **0 issues** across all 6 strict UI engineering checks (`surface-theming`, `alignment`, `accessibility`, `data-presentation`, `motion-choreography`, `responsive`).
+
+---
+
 ## [0.14.0] — 2026-12-29
 
 **Competitor Polish (`RpgMenu`, CRT Curvature, OS 95/98 Audio), Bulletproof `shadcn` Registry & Standalone CLI/MCP**

@@ -339,7 +339,7 @@ const EN: Messages = {
   sidebar: {
     gettingStarted: "Getting Started",
     overview: "Overview & Setup",
-    baseComponents: "Base Components (51)",
+    baseComponents: "Base Components (63)",
     signatureBlocks: "Signature Blocks (59)",
     pixelIcons: "Pixel Icons (113)",
     pixelWorld: "Pixel World",
@@ -347,7 +347,7 @@ const EN: Messages = {
     themeStudio: "Theme Studio",
   },
   home: {
-    heroBadge: "51 COMPONENTS · 59 BLOCKS · 9 PAINTINGS · 16 VFX · 12 SKILLS · MCP",
+    heroBadge: "63 COMPONENTS · 59 BLOCKS · 9 PAINTINGS · 16 VFX · 12 SKILLS · MCP",
     heroTitleLine1: "One pixel API.",
     heroTitleLine2: "Five nostalgic eras.",
     heroSubtitle:
@@ -429,7 +429,7 @@ const EN: Messages = {
       "Includes pre-compiled dist/styles.css with all 5 themes and primitives. Zero Tailwind setup required.",
     distRegistryTitle: "shadcn Registry JSON",
     distRegistryDesc:
-      "113 installable registry items (3 base + 51 ui + 59 blocks incl. 4 full-app templates, Game-Dev Studio, RPG/Arcade & SaaS kits) generated from @registry JSDoc pragmas inside /r/registry.json.",
+      "125 installable registry items (3 base + 63 ui + 59 blocks incl. 12 tactile micro-components, 4 full-app templates, Game-Dev Studio, RPG/Arcade & SaaS kits) generated from @registry JSDoc pragmas inside /r/registry.json.",
     distAiTitle: "AI-Ready llms.txt",
     distAiDesc:
       "Structured documentation index exposing APIs, theme tokens, and registry URLs for AI assistants.",
@@ -457,7 +457,7 @@ const EN: Messages = {
       "Override any CSS custom property on :root or a scoped container to customize your palette and pixel scale.",
     aiTitle: "Registry JSON & AI Guide",
     aiDesc:
-      "All 113 registry items (3 base foundation, 51 base components, 59 signature blocks including 4 full-app templates) are served statically with an AI-ready index and built-in MCP server.",
+      "All 125 registry items (3 base foundation, 63 base components, 59 signature blocks including 4 full-app templates) are served statically with an AI-ready index and built-in MCP server.",
     diacriticsTitle: "Vietnamese Pixel Typography Check",
     diacriticsSample:
       "Tiếng Việt sắc nét trên cả 5 thời đại: Ă, Â, Đ, Ê, Ô, Ơ, Ư · “Chào mừng người chơi đến với Nibble UI!”",
@@ -465,7 +465,7 @@ const EN: Messages = {
   catalog: {
     componentsTitle: "Base Components",
     componentsSubtitle:
-      "51 accessible, keyboard-friendly React 19 primitives built on Base UI & Nibble CSS tokens.",
+      "63 accessible, keyboard-friendly React 19 primitives & micro-components built on Base UI & Nibble CSS tokens.",
     blocksTitle: "Signature Blocks",
     blocksSubtitle:
       "59 interactive retro blocks including Game-Dev Studio (Tilemap Editor, 8-Dir Sprite Turntable), RPG/Arcade Suite (Skill Tree, Quest Log, Leaderboard, Save Slots, Arcade 404), SaaS Kit (Pricing, Auth, Bento/Testimonials), 4 full-app templates, Creative Pixel Studio, AI Chat Suite, 64-BIT scene composer, 36 stamps, 9 paintings, and 16 VFX.",
@@ -643,7 +643,7 @@ const VI: Messages = {
   sidebar: {
     gettingStarted: "Bắt đầu",
     overview: "Tổng quan & Cài đặt",
-    baseComponents: "Base Components (51)",
+    baseComponents: "Base Components (63)",
     signatureBlocks: "Signature Blocks (59)",
     pixelIcons: "Pixel Icons (113)",
     pixelWorld: "Thế giới Pixel",
@@ -651,7 +651,7 @@ const VI: Messages = {
     themeStudio: "Theme Studio",
   },
   home: {
-    heroBadge: "51 COMPONENTS · 59 BLOCKS · 9 PAINTINGS · 16 VFX · 12 SKILLS · MCP",
+    heroBadge: "63 COMPONENTS · 59 BLOCKS · 9 PAINTINGS · 16 VFX · 12 SKILLS · MCP",
     heroTitleLine1: "Một API pixel.",
     heroTitleLine2: "Năm thời đại hoài cổ.",
     heroSubtitle:
@@ -733,7 +733,7 @@ const VI: Messages = {
       "Kèm sẵn dist/styles.css đã biên dịch đủ 5 theme và primitive. Không cần cấu hình Tailwind.",
     distRegistryTitle: "shadcn Registry JSON",
     distRegistryDesc:
-      "113 mục registry (3 base + 51 ui + 59 blocks gồm 4 full-app templates, Game-Dev Studio, bộ RPG/Arcade & SaaS) sinh tự động từ JSDoc @registry, phục vụ trực tiếp tại /r/registry.json.",
+      "125 mục registry (3 base + 63 ui + 59 blocks gồm 12 micro-components, 4 full-app templates, Game-Dev Studio, bộ RPG/Arcade & SaaS) sinh tự động từ JSDoc @registry, phục vụ trực tiếp tại /r/registry.json.",
     distAiTitle: "llms.txt sẵn sàng cho AI",
     distAiDesc:
       "Chỉ mục tài liệu có cấu trúc cung cấp API, CSS token và URL registry cho AI coding agent.",
@@ -761,7 +761,7 @@ const VI: Messages = {
       "Ghi đè bất kỳ biến CSS nào trên :root hoặc container riêng để tùy chỉnh bảng màu và tỉ lệ pixel.",
     aiTitle: "Registry JSON & Hướng dẫn AI",
     aiDesc:
-      "Toàn bộ 113 mục registry (3 nền tảng, 51 base component, 59 signature block gồm 4 full-app templates) được xuất tĩnh kèm chỉ mục cho AI và máy chủ MCP tích hợp.",
+      "Toàn bộ 125 mục registry (3 nền tảng, 63 base component, 59 signature block gồm 4 full-app templates) được xuất tĩnh kèm chỉ mục cho AI và máy chủ MCP tích hợp.",
     diacriticsTitle: "Kiểm tra dấu tiếng Việt",
     diacriticsSample:
       "Tiếng Việt sắc nét trên cả 5 thời đại: Ă, Â, Đ, Ê, Ô, Ơ, Ư · “Chào mừng người chơi đến với Nibble UI!”",
@@ -769,7 +769,7 @@ const VI: Messages = {
   catalog: {
     componentsTitle: "Base Components",
     componentsSubtitle:
-      "51 component React 19 nền tảng, hỗ trợ bàn phím và truy cập chuẩn, xây trên Base UI & token Nibble.",
+      "63 component React 19 nền tảng & micro-component, hỗ trợ bàn phím và truy cập chuẩn, xây trên Base UI & token Nibble.",
     blocksTitle: "Signature Blocks",
     blocksSubtitle:
       "59 block retro tương tác gồm Game-Dev Studio (Tilemap Editor, Bàn xoay Sprite 8 hướng), Bộ RPG/Arcade (Skill Tree, Quest Log, Leaderboard, Save Slots, Arcade 404), Gói SaaS (Pricing, Auth, Bento/Testimonials), 4 mẫu Full-App, Creative Pixel Studio, AI Chat đa phòng, xưởng ghép tranh 64-BIT, 36 stamps, 9 tranh 64-BIT và 16 VFX.",

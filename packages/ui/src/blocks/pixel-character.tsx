@@ -1999,11 +1999,11 @@ export function PixelCharacter({
               aria-valuenow={hp}
               aria-valuemin={0}
               aria-valuemax={clampedMaxHp}
-              className="h-2 border border-[var(--nb-border)] bg-[var(--nb-surface-alt)] p-[1px]"
+              className="h-2 border border-[var(--nb-border)] bg-[var(--nb-surface-alt)] p-0.5"
               style={{ width: Math.max(40, Math.round(size * 0.78)) }}
             >
               <div
-                className="h-full transition-all duration-150"
+                className="h-full transition-[width,background-color] duration-150 motion-reduce:transition-none"
                 style={{ width: `${hpPct}%`, backgroundColor: hpColor }}
               />
             </div>

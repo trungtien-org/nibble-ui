@@ -661,7 +661,7 @@ export function PixelFocusTimer({
       {/* Main Content */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-[176px_minmax(0,1fr)] sm:items-center">
         {/* Bayer Canvas */}
-        <div className="nb-inset mx-auto flex h-44 w-44 items-center justify-center border-[length:var(--nb-border-width)] border-solid border-[var(--nb-border)] bg-[#100c14] p-1">
+        <div className="nb-inset mx-auto flex h-44 w-44 items-center justify-center border-[length:var(--nb-border-width)] border-solid border-[var(--nb-border)] bg-[var(--nb-screen-surface)] p-1">
           <canvas
             ref={canvasRef}
             width={64}
@@ -690,7 +690,7 @@ export function PixelFocusTimer({
               aria-valuemin={0}
               aria-valuemax={totalForMode}
               aria-valuenow={totalForMode - secondsLeft}
-              className="mt-3 flex items-center gap-[3px]"
+              className="mt-3 flex items-center gap-1"
             >
               {Array.from({ length: SEGMENT_COUNT }).map((_, i) => (
                 <span

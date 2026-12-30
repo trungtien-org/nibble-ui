@@ -1115,19 +1115,19 @@ export function PixelWeather({
               </div>
             </div>
 
-            <span className="nb-font-mono shrink-0 border border-white/30 bg-[#0b1022]/65 px-1.5 py-0.5 text-[10px] font-bold text-white/95">
+            <span className="nb-font-mono shrink-0 border border-white/30 bg-[var(--nb-screen-bg)]/65 px-1.5 py-0.5 text-[10px] font-bold text-white/95">
               {bitDepth.toUpperCase()}
             </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
-            <span className="border border-white/25 bg-[#0b1022]/70 px-1.5 py-0.5 text-white">
+            <span className="border border-white/25 bg-[var(--nb-screen-bg)]/70 px-1.5 py-0.5 text-white">
               {locale === "vi" ? "Ẩm" : "HUM"}: {resolvedHumidity}%
             </span>
-            <span className="border border-white/25 bg-[#0b1022]/70 px-1.5 py-0.5 text-white">
+            <span className="border border-white/25 bg-[var(--nb-screen-bg)]/70 px-1.5 py-0.5 text-white">
               {locale === "vi" ? "Gió" : "WIND"}: {resolvedWind} km/h
             </span>
-            <span className="border border-white/25 bg-[#0b1022]/70 px-1.5 py-0.5 text-white">
+            <span className="border border-white/25 bg-[var(--nb-screen-bg)]/70 px-1.5 py-0.5 text-white">
               UV: {resolvedUv}
             </span>
           </div>

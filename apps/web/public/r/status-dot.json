@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "status-dot",
+  "type": "registry:ui",
+  "title": "Status Dot",
+  "description": "Crisp pixel status indicator (online, idle, busy, error, offline) with reduced-motion-safe stepped pulse and semantic accessible text.",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "registryDependencies": [
+    "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+    "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
+  ],
+  "files": [
+    {
+      "path": "nibble-ui/components/status-dot.tsx",
+      "type": "registry:ui",
+      "target": "src/components/ui/nibble/status-dot.tsx",
+      "content": "/**\n * @registry\n * name=\"status-dot\"\n * type=\"ui\"\n * title=\"Status Dot\"\n * description=\"Crisp pixel status indicator (online, idle, busy, error, offline) with reduced-motion-safe stepped pulse and semantic accessible text.\"\n * dependencies=\"clsx,tailwind-merge\"\n * registryDependencies=\"nibble-styles\"\n */\n\nimport * as React from \"react\";\nimport { cn } from \"@/lib/nibble/cn\";\n\nexport type StatusDotState = \"online\" | \"idle\" | \"busy\" | \"error\" | \"offline\";\nexport type StatusDotSize = \"sm\" | \"md\" | \"lg\";\nexport type StatusDotShape = \"square\" | \"diamond\";\n\nexport interface StatusDotProps extends React.ComponentPropsWithRef<\"span\"> {\n  /** Semantic status state. Defaults to \"online\". */\n  status?: StatusDotState;\n  /** Optional visible text label paired with the pixel dot. */\n  label?: React.ReactNode;\n  /** Enables a pixel-stepped pulse ring (auto-disabled under reduced motion). */\n  pulse?: boolean;\n  /** Dot size preset. Defaults to \"md\". */\n  size?: StatusDotSize;\n  /** Pixel dot geometry: crisp square or 45-degree rotated diamond. Defaults to \"square\". */\n  shape?: StatusDotShape;\n}\n\nconst STATUS_META: Record<\n  StatusDotState,\n  { colorVar: string; defaultLabel: string; hollow?: boolean }\n> = {\n  online: { colorVar: \"var(--nb-success)\", defaultLabel: \"Online\" },\n  idle: { colorVar: \"var(--nb-warning)\", defaultLabel: \"Idle\" },\n  busy: { colorVar: \"var(--nb-accent)\", defaultLabel: \"Busy\" },\n  error: { colorVar: \"var(--nb-danger)\", defaultLabel: \"Error\" },\n  offline: { colorVar: \"var(--nb-muted)\", defaultLabel: \"Offline\", hollow: true },\n};\n\nconst DOT_SIZES: Record<StatusDotSize, { dot: string; text: string }> = {\n  sm: { dot: \"h-2 w-2\", text: \"text-xs\" },\n  md: { dot: \"h-2.5 w-2.5\", text: \"text-xs\" },\n  lg: { dot: \"h-3 w-3\", text: \"text-sm\" },\n};\n\nexport function StatusDot({\n  status = \"online\",\n  label,\n  pulse = false,\n  size = \"md\",\n  shape = \"square\",\n  className,\n  ref,\n  ...props\n}: StatusDotProps) {\n  const meta = STATUS_META[status];\n  const sizing = DOT_SIZES[size];\n  const shouldPulse = pulse && status !== \"offline\";\n\n  return (\n    <span\n      ref={ref}\n      role=\"status\"\n      data-slot=\"status-dot\"\n      data-status={status}\n      data-pulse={shouldPulse ? \"true\" : \"false\"}\n      className={cn(\n        \"inline-flex items-center gap-2 font-medium leading-none text-[var(--nb-fg)]\",\n        sizing.text,\n        className,\n      )}\n      {...props}\n    >\n      <span className=\"relative inline-flex shrink-0 items-center justify-center\">\n        {shouldPulse && (\n          <span\n            aria-hidden=\"true\"\n            className={cn(\n              \"nb-status-pulse motion-reduce:hidden pointer-events-none absolute inset-0\",\n              shape === \"diamond\" && \"rotate-45\",\n            )}\n            style={{ backgroundColor: meta.colorVar }}\n          />\n        )}\n        <span\n          aria-hidden=\"true\"\n          className={cn(\n            \"relative inline-block border border-[var(--nb-border)]\",\n            sizing.dot,\n            shape === \"diamond\" && \"rotate-45\",\n          )}\n          style={\n            meta.hollow\n              ? {\n                  backgroundColor: \"var(--nb-surface)\",\n                  borderColor: meta.colorVar,\n                  borderWidth: \"2px\",\n                }\n              : { backgroundColor: meta.colorVar }\n          }\n        />\n      </span>\n      {label !== undefined ? (\n        <span className=\"min-w-0 truncate\">{label}</span>\n      ) : (\n        <span className=\"sr-only\">{meta.defaultLabel}</span>\n      )}\n    </span>\n  );\n}\n"
+    }
+  ],
+  "docs": "Import from \"@/components/ui/nibble/status-dot\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/status-dot"
+}

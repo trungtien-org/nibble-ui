@@ -2515,7 +2515,7 @@ export function PixelIsometricWeather({
       {...props}
     >
       {/* 64-BIT Isometric Diorama Viewport */}
-      <div className="relative w-full aspect-[4/3] bg-[#0f172a] border-b-[var(--nb-border-width)] border-[var(--nb-border)] overflow-hidden">
+      <div className="relative w-full aspect-[4/3] bg-[var(--nb-screen-bg)] border-b-[var(--nb-border-width)] border-[var(--nb-border)] overflow-hidden">
         <canvas
           ref={canvasRef}
           width={dims.w}
@@ -2527,7 +2527,7 @@ export function PixelIsometricWeather({
 
         {/* Top Location & Live Temp HUD */}
         <div className="pointer-events-none absolute top-2 left-2 right-2 flex items-start justify-between gap-2">
-          <div className="px-2 py-1 bg-[#0b1020]/65 border border-white/25 text-white">
+          <div className="px-2 py-1 bg-[var(--nb-screen-bg)]/65 border border-white/25 text-white">
             <div className="nb-font-display text-xs font-bold leading-tight tracking-wide">
               {resolvedLocation}
             </div>
@@ -2535,7 +2535,7 @@ export function PixelIsometricWeather({
               {isVi ? preset.labelVi : preset.labelEn}
             </div>
           </div>
-          <div className="px-2 py-1 bg-[#0b1020]/65 border border-white/25 text-white text-right">
+          <div className="px-2 py-1 bg-[var(--nb-screen-bg)]/65 border border-white/25 text-white text-right">
             <div className="nb-font-display text-lg font-bold leading-none">
               {resolvedTemp}°C
             </div>
@@ -2547,10 +2547,10 @@ export function PixelIsometricWeather({
 
         {/* Bottom Compact Metrics Badges */}
         <div className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-1">
-          <span className="nb-font-mono text-[10px] px-1.5 py-0.5 bg-[#0b1020]/65 border border-white/20 text-white">
+          <span className="nb-font-mono text-[10px] px-1.5 py-0.5 bg-[var(--nb-screen-bg)]/65 border border-white/20 text-white">
             {isVi ? "Ẩm" : "HUM"} {resolvedHumidity}%
           </span>
-          <span className="nb-font-mono text-[10px] px-1.5 py-0.5 bg-[#0b1020]/65 border border-white/20 text-white">
+          <span className="nb-font-mono text-[10px] px-1.5 py-0.5 bg-[var(--nb-screen-bg)]/65 border border-white/20 text-white">
             {isVi ? "Gió" : "WND"} {resolvedWind}km/h
           </span>
         </div>
@@ -2610,7 +2610,7 @@ export function PixelIsometricWeather({
                   {day.day}
                 </span>
                 <MiniWeatherIcon condition={day.condition} />
-                <div className="nb-font-mono text-[9.5px] leading-none whitespace-nowrap">
+                <div className="nb-font-mono text-[10px] leading-none whitespace-nowrap">
                   <span className="font-bold">{day.highC}°</span>
                   <span className="text-[var(--nb-muted)]">/{day.lowC}°</span>
                 </div>

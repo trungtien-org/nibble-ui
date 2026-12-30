@@ -440,7 +440,7 @@ export function PixelHeatmap({
           <span />
         )}
         <span className="text-xs font-mono text-[var(--nb-muted)] tabular-nums shrink-0">
-          <strong className="text-[var(--nb-fg)]">{totalCount.toLocaleString()}</strong>{" "}
+          <strong className="text-[var(--nb-fg)]">{totalCount.toLocaleString("en-US")}</strong>{" "}
           {totalLabel}
         </span>
       </div>
@@ -451,7 +451,7 @@ export function PixelHeatmap({
           {/* Day-of-week rail */}
           <div
             aria-hidden="true"
-            className="grid grid-rows-7 gap-[3px] pr-1 text-[9px] font-mono text-[var(--nb-muted)] leading-none select-none"
+            className="grid grid-rows-7 gap-1 pr-1 text-[9px] font-mono text-[var(--nb-muted)] leading-none select-none"
           >
             {weekDayLabels.slice(0, 7).map((lbl, idx) => (
               <span
@@ -467,10 +467,10 @@ export function PixelHeatmap({
           <div
             role="grid"
             aria-label={typeof title === "string" ? title : "Activity heatmap"}
-            className="flex gap-[3px]"
+            className="flex gap-1"
           >
             {columns.map((col, colIdx) => (
-              <div key={`week-${colIdx}`} role="row" className="grid grid-rows-7 gap-[3px]">
+              <div key={`week-${colIdx}`} role="row" className="grid grid-rows-7 gap-1">
                 {col.map((cell, rowIdx) => {
                   if (!cell) {
                     return (

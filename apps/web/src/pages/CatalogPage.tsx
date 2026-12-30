@@ -2,29 +2,37 @@ import * as React from "react";
 import {
   Avatar,
   AvatarFallback,
+  AvatarGroup,
   Badge,
   BellIcon,
   Button,
   CalendarIcon,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
+  Callout,
   Checkbox,
   ChevronRightIcon,
+  CopyField,
   CrtOverlay,
+  EmptyState,
+  FolderIcon,
+  InlineEdit,
   Input,
   Kbd,
+  NumberStepper,
+  PixelMeter,
+  PixelRating,
+  PixelSparkline,
   PixelWindow,
   Progress,
   RpgDialog,
   SearchIcon,
+  SegmentedControl,
   ShieldIcon,
+  SlideToConfirm,
   Slider,
   SparklesIcon,
   Spinner,
   StatBar,
+  StatusDot,
   Switch,
   SwordIcon,
   Tabs,
@@ -152,8 +160,8 @@ function renderThumbnail(name: string): React.ReactNode {
       return (
         <div className="nb-frame w-full max-w-[260px] overflow-hidden">
           <div className="nb-titlebar py-1 text-[10px]">SHELL.SH</div>
-          <div className="bg-[#0f1419] p-2 font-mono text-[11px] text-[#b7f7c2]">
-            <div className="text-[#fbbf24]">$ help</div>
+          <div className="bg-[var(--nb-screen-bg)] p-2 font-mono text-[11px] text-[var(--nb-screen-green)]">
+            <div className="text-[var(--nb-screen-amber)]">$ help</div>
             <div>Ready.</div>
           </div>
         </div>
@@ -267,7 +275,7 @@ function renderThumbnail(name: string): React.ReactNode {
           <div className="flex h-10 w-10 items-center justify-center border-2 border-[var(--nb-info)] bg-[var(--nb-surface)] text-[var(--nb-info)]">
             <ShieldIcon size={16} />
           </div>
-          <div className="flex h-10 w-10 items-center justify-center border-2 border-[#9333ea] bg-[var(--nb-surface)] text-[#9333ea]">
+          <div className="flex h-10 w-10 items-center justify-center border-2 border-[var(--nb-accent)] bg-[var(--nb-surface)] text-[var(--nb-accent)]">
             <SparklesIcon size={16} />
           </div>
           <div className="h-10 w-10 border border-dashed border-[var(--nb-border)]/40 bg-[var(--nb-surface-alt)]/50" />
@@ -569,7 +577,7 @@ function renderThumbnail(name: string): React.ReactNode {
       return (
         <div className="nb-frame w-48 overflow-hidden text-[9px] font-mono">
           <div className="border-b border-[var(--nb-border)] bg-[var(--nb-surface-alt)] px-2 py-0.5 font-bold">App.tsx</div>
-          <div className="bg-[#0f1419] p-2 text-[#b7f7c2]">1  &lt;PixelWorld /&gt;</div>
+          <div className="bg-[var(--nb-screen-bg)] p-2 text-[var(--nb-screen-green)]">1  &lt;PixelWorld /&gt;</div>
         </div>
       );
     case "announcement-bar":
@@ -632,7 +640,7 @@ function renderThumbnail(name: string): React.ReactNode {
     case "pixel-scene":
       return (
         <div className="nb-frame flex h-16 w-48 flex-col justify-end overflow-hidden bg-gradient-to-b from-[#1a2248] to-[#3b4b7a] p-2">
-          <div className="h-4 w-full bg-[#2f6f4e]" />
+          <div className="h-4 w-full bg-[var(--nb-accent)]" />
         </div>
       );
     case "pixel-character":
@@ -650,7 +658,7 @@ function renderThumbnail(name: string): React.ReactNode {
       );
     case "dot-matrix":
       return (
-        <div className="nb-frame bg-[#111] px-4 py-2 font-mono text-sm font-bold tracking-[0.2em] text-[var(--nb-accent)]">
+        <div className="nb-frame bg-[var(--nb-screen-bg)] px-4 py-2 font-mono text-sm font-bold tracking-[0.2em] text-[var(--nb-accent)]">
           20:26
         </div>
       );
@@ -681,7 +689,7 @@ function renderThumbnail(name: string): React.ReactNode {
       );
     case "pixel-flora":
       return (
-        <div className="nb-frame flex items-center gap-2 bg-[#c7e8b5] px-3 py-2 text-[10px] font-bold text-[#1f3b1f]">
+        <div className="nb-frame flex items-center gap-2 bg-[var(--nb-surface-alt)] px-3 py-2 text-[10px] font-bold text-[var(--nb-fg)]">
           <span>25 FLORA</span>
           <span className="text-[9px] opacity-80">TERRARIUM</span>
         </div>
@@ -695,30 +703,30 @@ function renderThumbnail(name: string): React.ReactNode {
       );
     case "pixel-scenic-footer":
       return (
-        <div className="nb-frame flex items-center gap-2 bg-gradient-to-b from-[#b7e3fb] via-[#d7f0fb] to-[#4f8f45] px-3.5 py-2.5 text-[10px] font-bold text-[#132215]">
+        <div className="nb-frame flex items-center gap-2 bg-gradient-to-b from-[#b7e3fb] via-[#d7f0fb] to-[#4f8f45] px-3.5 py-2.5 text-[10px] font-bold text-[var(--nb-fg)]">
           <span>32-BIT</span>
-          <span className="border border-[#132215]/30 bg-white/70 px-1.5 py-0.5 text-[9px]">SCENIC FOOTER</span>
+          <span className="border border-[var(--nb-screen-border)]/30 bg-[var(--nb-surface)]/70 px-1.5 py-0.5 text-[9px]">SCENIC FOOTER</span>
         </div>
       );
     case "pixel-vfx-studio":
       return (
-        <div className="nb-frame flex items-center gap-2 bg-[#131838] px-3.5 py-2.5 text-[10px] font-bold text-[#67e8f9]">
+        <div className="nb-frame flex items-center gap-2 bg-[var(--nb-screen-bg)] px-3.5 py-2.5 text-[10px] font-bold text-[var(--nb-screen-cyan)]">
           <span>VFX</span>
-          <span className="border border-[#67e8f9]/40 bg-[#1d4ed8]/40 px-1.5 py-0.5 text-[9px] text-[#fef08a]">16 FX · JSON</span>
+          <span className="border border-[var(--nb-screen-cyan)]/40 bg-[var(--nb-screen-elevated)]/40 px-1.5 py-0.5 text-[9px] text-[var(--nb-screen-amber)]">16 FX · JSON</span>
         </div>
       );
     case "pixel-isometric-weather":
       return (
-        <div className="nb-frame flex items-center gap-2 bg-gradient-to-b from-[#60aeee] to-[#bae4fa] px-3.5 py-2.5 text-[10px] font-bold text-[#0f2942]">
+        <div className="nb-frame flex items-center gap-2 bg-gradient-to-b from-[#60aeee] to-[#bae4fa] px-3.5 py-2.5 text-[10px] font-bold text-[var(--nb-fg)]">
           <span>ISO</span>
-          <span className="border border-[#0f2942]/30 bg-white/70 px-1.5 py-0.5 text-[9px]">64-BIT ISLAND</span>
+          <span className="border border-[var(--nb-screen-border)]/30 bg-[var(--nb-surface)]/70 px-1.5 py-0.5 text-[9px]">64-BIT ISLAND</span>
         </div>
       );
     case "pixel-painting":
       return (
-        <div className="nb-frame flex items-center gap-2 bg-[#2a183b] px-3.5 py-2.5 text-[10px] font-bold text-[#fde68a]">
+        <div className="nb-frame flex items-center gap-2 bg-[var(--nb-screen-bg)] px-3.5 py-2.5 text-[10px] font-bold text-[var(--nb-screen-amber)]">
           <span>GALLERY</span>
-          <span className="border border-[#fde68a]/40 bg-black/30 px-1.5 py-0.5 text-[9px]">9 STUDIES</span>
+          <span className="border border-[var(--nb-screen-amber)]/40 bg-black/30 px-1.5 py-0.5 text-[9px]">9 STUDIES</span>
         </div>
       );
     case "pixel-scene-composer":
@@ -751,23 +759,23 @@ function renderThumbnail(name: string): React.ReactNode {
       );
     case "pixel-sprite-editor":
       return (
-        <div className="nb-frame flex items-center gap-2 bg-[#1d2b53] px-3.5 py-2.5 text-[10px] font-bold text-[#ffec27]">
+        <div className="nb-frame flex items-center gap-2 bg-[var(--nb-screen-bg)] px-3.5 py-2.5 text-[10px] font-bold text-[var(--nb-screen-amber)]">
           <span>SPRITE</span>
-          <span className="border border-[#ffec27]/50 bg-[#ff004d]/70 px-1.5 py-0.5 text-[9px] text-white">8/16/32PX</span>
+          <span className="border border-[var(--nb-screen-amber)]/50 bg-[var(--nb-accent)]/70 px-1.5 py-0.5 text-[9px] text-white">8/16/32PX</span>
         </div>
       );
     case "pixel-sound-studio":
       return (
-        <div className="nb-frame flex items-center gap-2 bg-[#0f172a] px-3.5 py-2.5 text-[10px] font-bold text-[#2de2e6]">
+        <div className="nb-frame flex items-center gap-2 bg-[var(--nb-screen-bg)] px-3.5 py-2.5 text-[10px] font-bold text-[var(--nb-screen-cyan)]">
           <span>SYNTH</span>
-          <span className="border border-[#2de2e6]/50 bg-[#0891b2]/30 px-1.5 py-0.5 text-[9px] text-[#f9f871]">8-BIT SFX</span>
+          <span className="border border-[var(--nb-screen-cyan)]/50 bg-[var(--nb-screen-elevated)]/30 px-1.5 py-0.5 text-[9px] text-[var(--nb-screen-amber)]">8-BIT SFX</span>
         </div>
       );
     case "pixel-focus-timer":
       return (
-        <div className="nb-frame flex items-center gap-2 bg-[#221e36] px-3.5 py-2.5 text-[10px] font-bold text-[#fde68a]">
+        <div className="nb-frame flex items-center gap-2 bg-[var(--nb-screen-bg)] px-3.5 py-2.5 text-[10px] font-bold text-[var(--nb-screen-amber)]">
           <span>25:00</span>
-          <span className="border border-[#fde68a]/40 bg-[#f59e0b]/25 px-1.5 py-0.5 text-[9px]">POMODORO</span>
+          <span className="border border-[var(--nb-screen-amber)]/40 bg-[var(--nb-screen-amber)]/25 px-1.5 py-0.5 text-[9px]">POMODORO</span>
         </div>
       );
     case "template-ai-workspace":
@@ -922,7 +930,7 @@ function renderThumbnail(name: string): React.ReactNode {
       );
     case "pixel-tilemap-editor":
       return (
-        <div className="nb-frame grid h-14 w-44 grid-cols-6 grid-rows-3 gap-0.5 bg-[#267bb0] p-1">
+        <div className="nb-frame grid h-14 w-44 grid-cols-6 grid-rows-3 gap-0.5 bg-[var(--nb-screen-elevated)] p-1">
           {[
             "#267bb0", "#e6c373", "#4ca64f", "#4ca64f", "#e6c373", "#267bb0",
             "#e6c373", "#4ca64f", "#86dc68", "#b69c7e", "#4ca64f", "#e6c373",
@@ -937,8 +945,8 @@ function renderThumbnail(name: string): React.ReactNode {
         <div className="nb-frame flex h-14 w-44 items-center justify-between bg-[var(--nb-surface)] px-3 py-1.5 text-[9px] font-bold">
           <span className="font-mono text-[var(--nb-muted)]">◄</span>
           <div className="flex flex-col items-center gap-0.5">
-            <span className="h-3 w-4 border border-[var(--nb-border)] bg-[#e86a73]" />
-            <span className="h-4 w-5 border border-[var(--nb-border)] bg-[#f6c28b]" />
+            <span className="h-3 w-4 border border-[var(--nb-border)] bg-[var(--nb-accent)]" />
+            <span className="h-4 w-5 border border-[var(--nb-border)] bg-[var(--nb-surface-alt)]" />
             <span className="font-mono text-[8px] text-[var(--nb-accent)]">8-DIR SE</span>
           </div>
           <span className="font-mono text-[var(--nb-muted)]">►</span>
@@ -972,9 +980,9 @@ function renderThumbnail(name: string): React.ReactNode {
     case "pixel-leaderboard":
       return (
         <div className="nb-frame flex h-14 w-44 items-end justify-center gap-2 bg-[var(--nb-surface)] px-3 pb-1.5 pt-2 text-[8px] font-bold">
-          <div className="flex h-6 w-8 items-center justify-center border border-[var(--nb-border)] bg-[#cbd5e1] text-black">#2</div>
-          <div className="flex h-10 w-8 items-center justify-center border border-[var(--nb-border)] bg-[#facc15] text-black">#1</div>
-          <div className="flex h-4 w-8 items-center justify-center border border-[var(--nb-border)] bg-[#f59e0b] text-black">#3</div>
+          <div className="flex h-6 w-8 items-center justify-center border border-[var(--nb-border)] bg-[var(--nb-surface-alt)] text-[var(--nb-fg)]">#2</div>
+          <div className="flex h-10 w-8 items-center justify-center border border-[var(--nb-border)] bg-[var(--nb-screen-amber)] text-[var(--nb-fg)]">#1</div>
+          <div className="flex h-4 w-8 items-center justify-center border border-[var(--nb-border)] bg-[var(--nb-screen-amber)] text-[var(--nb-fg)]">#3</div>
         </div>
       );
     case "pixel-save-slots":
@@ -991,14 +999,14 @@ function renderThumbnail(name: string): React.ReactNode {
       );
     case "pixel-arcade-404":
       return (
-        <div className="nb-frame flex h-14 w-44 flex-col justify-between bg-[#0f172a] p-1.5 text-[8px] font-bold text-white">
+        <div className="nb-frame flex h-14 w-44 flex-col justify-between bg-[var(--nb-screen-bg)] p-1.5 text-[8px] font-bold text-white">
           <div className="grid grid-cols-6 gap-0.5">
             {["#ef4444", "#ef4444", "#f97316", "#facc15", "#22c55e", "#22c55e"].map((c, i) => (
               <span key={i} className="h-1.5" style={{ backgroundColor: c }} />
             ))}
           </div>
-          <div className="text-center font-mono text-[9px] text-[#facc15]">404 ARCADE</div>
-          <div className="mx-auto h-1 w-10 bg-white" />
+          <div className="text-center font-mono text-[9px] text-[var(--nb-screen-amber)]">404 ARCADE</div>
+          <div className="mx-auto h-1 w-10 bg-[var(--nb-surface)]" />
         </div>
       );
     case "pixel-pricing-table":
@@ -1036,6 +1044,99 @@ function renderThumbnail(name: string): React.ReactNode {
           <div className="flex items-center justify-center border border-[var(--nb-border)] bg-[var(--nb-surface-alt)]">★5</div>
           <div className="flex items-center justify-center border border-[var(--nb-border)] bg-[var(--nb-surface-alt)]">UI</div>
           <div className="col-span-2 flex items-center justify-center border border-[var(--nb-border)] bg-[var(--nb-surface-alt)]">QUOTES</div>
+        </div>
+      );
+    case "segmented-control":
+      return (
+        <SegmentedControl
+          size="sm"
+          defaultValue="a"
+          options={[
+            { value: "a", label: "8-Bit" },
+            { value: "b", label: "RPG" },
+            { value: "c", label: "Neo" },
+          ]}
+        />
+      );
+    case "number-stepper":
+      return <NumberStepper size="sm" defaultValue={5} min={0} max={20} unit="HP" />;
+    case "status-dot":
+      return (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <StatusDot status="online" pulse label="Online" />
+          <StatusDot status="busy" shape="diamond" label="Busy" />
+          <StatusDot status="offline" label="Off" />
+        </div>
+      );
+    case "callout":
+      return (
+        <div className="w-full max-w-[220px]">
+          <Callout tone="info" compact title="Tip">
+            5 pixel eras live.
+          </Callout>
+        </div>
+      );
+    case "copy-field":
+      return (
+        <div className="w-full max-w-[220px]">
+          <CopyField size="sm" value="nbl_v015_pixel" />
+        </div>
+      );
+    case "inline-edit":
+      return (
+        <div className="w-full max-w-[200px]">
+          <InlineEdit defaultValue="Pixel Knight" showActions={false} />
+        </div>
+      );
+    case "avatar-group":
+      return (
+        <AvatarGroup
+          max={3}
+          size="sm"
+          items={[
+            { name: "Aria Blade", status: "online" },
+            { name: "Kai Volt", status: "online" },
+            { name: "Nora Pixel", status: "idle" },
+            { name: "Toby Byte" },
+            { name: "Mina Flux" },
+          ]}
+        />
+      );
+    case "rating":
+      return <PixelRating defaultValue={4.5} allowHalf variant="heart" showValue size="sm" />;
+    case "sparkline":
+      return (
+        <div className="w-full max-w-[180px]">
+          <PixelSparkline
+            data={[42, 48, 55, 51, 60, 58, 60]}
+            width={160}
+            height={34}
+            tone="success"
+            interactive={false}
+          />
+        </div>
+      );
+    case "meter":
+      return (
+        <div className="w-full max-w-[200px]">
+          <PixelMeter label="HP" value={84} size="sm" />
+        </div>
+      );
+    case "slide-to-confirm":
+      return (
+        <div className="w-full max-w-[220px]">
+          <SlideToConfirm label="Slide →" confirmedLabel="Done!" />
+        </div>
+      );
+    case "empty-state":
+      return (
+        <div className="w-full max-w-[220px]">
+          <EmptyState
+            compact
+            bordered={false}
+            icon={<FolderIcon size={16} />}
+            title="Empty slot"
+          />
         </div>
       );
     default:
@@ -1090,9 +1191,20 @@ export function CatalogPage({ mode }: { mode: "components" | "blocks" }) {
         </header>
 
         {filtered.length === 0 ? (
-          <div className="nb-surface py-14 text-center text-sm text-[var(--nb-muted)]">
-            {t.common.noResults}
-          </div>
+          <EmptyState
+            icon={<SearchIcon size={20} />}
+            title={t.common.noResults}
+            description={
+              locale === "vi"
+                ? "Thử từ khóa khác hoặc xóa bộ lọc để xem toàn bộ thư viện."
+                : "Try another keyword or clear the filter to browse every item."
+            }
+            action={
+              <Button size="sm" variant="outline" onClick={() => setFilter("")}>
+                {locale === "vi" ? "Xóa bộ lọc" : "Clear filter"}
+              </Button>
+            }
+          />
         ) : (
           <div
             className={`grid gap-5 ${
@@ -1100,43 +1212,47 @@ export function CatalogPage({ mode }: { mode: "components" | "blocks" }) {
             }`}
           >
             {filtered.map((item) => (
-              <Card key={item.name} variant="elevated" className="h-full overflow-hidden">
-                <div
-                  className="flex min-h-[126px] items-center justify-center border-b-2 border-[var(--nb-border)]/30 p-4"
-                  style={{ backgroundColor: "var(--nb-bg)" }}
-                >
+              <article
+                key={item.name}
+                className="nb-surface flex h-full min-w-0 flex-col overflow-hidden bg-[var(--nb-surface)]"
+              >
+                <div className="nb-well flex min-h-[126px] items-center justify-center p-4">
                   {renderThumbnail(item.name)}
                 </div>
-                <CardHeader className="pb-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <CardTitle className="truncate">{item.title}</CardTitle>
-                    <div className="flex shrink-0 items-center gap-1">
-                      {item.isNew ? (
-                        <Badge variant="accent" className="px-1.5 py-0 text-[9px]">
-                          NEW
-                        </Badge>
-                      ) : null}
-                      <Badge variant="outline" className="text-[10px]">
-                        {item.name}
-                      </Badge>
+                <div className="flex flex-1 flex-col justify-between gap-4 p-4">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="nb-font-display min-w-0 truncate text-base font-bold leading-snug text-[var(--nb-fg)]">
+                        {item.title}
+                      </h2>
+                      <div className="flex shrink-0 items-center gap-1">
+                        {item.isNew ? (
+                          <Badge variant="accent" className="px-1.5 py-0 text-[9px]">
+                            NEW
+                          </Badge>
+                        ) : null}
+                        <span className="nb-font-mono text-[10px] font-semibold text-[var(--nb-muted)]">
+                          {item.name}
+                        </span>
+                      </div>
                     </div>
+                    <p className="line-clamp-2 text-xs leading-relaxed text-[var(--nb-muted)]">
+                      {pickText(item.summary, locale)}
+                    </p>
                   </div>
-                  <CardDescription className="line-clamp-2 text-xs">
-                    {pickText(item.summary, locale)}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="flex items-end justify-between pt-2 pb-4">
-                  <span className="font-mono text-[11px] text-[var(--nb-muted)]">
-                    {item.props.length} props
-                  </span>
-                  <Link to={`/docs/components/${item.name}`} className="no-underline">
-                    <Button size="sm" variant="outline">
-                      {t.common.openDemo}
-                      <ChevronRightIcon size={13} />
-                    </Button>
-                  </Link>
-                </CardContent>
-              </Card>
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="font-mono text-[11px] tabular-nums text-[var(--nb-muted)]">
+                      {item.props.length} props
+                    </span>
+                    <Link to={`/docs/components/${item.name}`} className="no-underline">
+                      <Button size="sm" variant="outline">
+                        {t.common.openDemo}
+                        <ChevronRightIcon size={13} />
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+              </article>
             ))}
           </div>
         )}

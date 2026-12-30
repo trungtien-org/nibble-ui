@@ -258,6 +258,28 @@
       ]
     },
     {
+      "name": "avatar-group",
+      "type": "registry:ui",
+      "title": "Avatar Group",
+      "description": "Overlapping pixel avatar stack with +N overflow counter, keyboard/hover name tooltips, status indicators, and optional invite trigger.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
+      ],
+      "docs": "Import from \"@/components/ui/nibble/avatar-group\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/avatar-group",
+      "files": [
+        {
+          "path": "nibble-ui/components/avatar-group.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/avatar-group.tsx"
+        }
+      ]
+    },
+    {
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
@@ -367,6 +389,29 @@
           "path": "nibble-ui/components/calendar.tsx",
           "type": "registry:ui",
           "target": "src/components/ui/nibble/calendar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "callout",
+      "type": "registry:ui",
+      "title": "Callout",
+      "description": "Compact retro dialogue / system note callout in 4 semantic tones (info, success, warning, danger) with pixel accent bar and optional dismiss.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
+      ],
+      "docs": "Import from \"@/components/ui/nibble/callout\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/callout",
+      "files": [
+        {
+          "path": "nibble-ui/components/callout.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/callout.tsx"
         }
       ]
     },
@@ -553,6 +598,28 @@
       ]
     },
     {
+      "name": "copy-field",
+      "type": "registry:ui",
+      "title": "Copy Field",
+      "description": "One-tap pixel copy field for commands, IDs, and tokens with crisp tick feedback, aria-live announcement, and 8-bit confirm sound.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
+      ],
+      "docs": "Import from \"@/components/ui/nibble/copy-field\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/copy-field",
+      "files": [
+        {
+          "path": "nibble-ui/components/copy-field.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/copy-field.tsx"
+        }
+      ]
+    },
+    {
       "name": "date-picker",
       "type": "registry:ui",
       "title": "Date Picker",
@@ -646,6 +713,28 @@
       ]
     },
     {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty State",
+      "description": "Clean single-frame pixel empty state with role='status', pixel icon tile, title, concise guidance line, and primary action slot.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
+      ],
+      "docs": "Import from \"@/components/ui/nibble/empty-state\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/empty-state",
+      "files": [
+        {
+          "path": "nibble-ui/components/empty-state.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/empty-state.tsx"
+        }
+      ]
+    },
+    {
       "name": "file-dropzone",
       "type": "registry:ui",
       "title": "File Dropzone",
@@ -708,6 +797,28 @@
           "path": "nibble-ui/components/hover-card.tsx",
           "type": "registry:ui",
           "target": "src/components/ui/nibble/hover-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "inline-edit",
+      "type": "registry:ui",
+      "title": "Inline Edit",
+      "description": "Click-to-edit inline pixel text control with Enter to commit, Escape to cancel, zero layout shift, and mobile-safe >= 16px input typography.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
+      ],
+      "docs": "Import from \"@/components/ui/nibble/inline-edit\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/inline-edit",
+      "files": [
+        {
+          "path": "nibble-ui/components/inline-edit.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/inline-edit.tsx"
         }
       ]
     },
@@ -797,6 +908,50 @@
           "path": "nibble-ui/components/layout-primitives.tsx",
           "type": "registry:ui",
           "target": "src/components/ui/nibble/layout-primitives.tsx"
+        }
+      ]
+    },
+    {
+      "name": "meter",
+      "type": "registry:ui",
+      "title": "Pixel Meter",
+      "description": "Semantic 3-zone segmented pixel meter (optimal / warn / critical) for HP, Mana, CPU, or quota with role='meter', zone badge, and tabular-nums.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
+      ],
+      "docs": "Import from \"@/components/ui/nibble/meter\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/meter",
+      "files": [
+        {
+          "path": "nibble-ui/components/meter.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/meter.tsx"
+        }
+      ]
+    },
+    {
+      "name": "number-stepper",
+      "type": "registry:ui",
+      "title": "Number Stepper",
+      "description": "Tactile pixel quantity stepper (- / value / +) with tabular-nums readout, press-and-hold auto-repeat, min/max clamping, and spinbutton keyboard support.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
+      ],
+      "docs": "Import from \"@/components/ui/nibble/number-stepper\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/number-stepper",
+      "files": [
+        {
+          "path": "nibble-ui/components/number-stepper.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/number-stepper.tsx"
         }
       ]
     },
@@ -921,7 +1076,8 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
-        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json"
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/segmented-control.json"
       ],
       "docs": "Import from \"@/components/ui/nibble/radio-group\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/radio-group",
       "files": [
@@ -929,6 +1085,27 @@
           "path": "nibble-ui/components/radio-group.tsx",
           "type": "registry:ui",
           "target": "src/components/ui/nibble/radio-group.tsx"
+        }
+      ]
+    },
+    {
+      "name": "rating",
+      "type": "registry:ui",
+      "title": "Pixel Rating",
+      "description": "Interactive pixel heart, star, or EXP-pip rating slider with half-step precision, arrow-key support, and crisp 16x16 SVG sprites.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json"
+      ],
+      "docs": "Import from \"@/components/ui/nibble/rating\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/rating",
+      "files": [
+        {
+          "path": "nibble-ui/components/rating.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/rating.tsx"
         }
       ]
     },
@@ -997,6 +1174,27 @@
       ]
     },
     {
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "Segmented Control",
+      "description": "Multi-era pixel segmented control with a transform-driven sliding indicator (no mount slide), arrow-key roving focus, and reduced-motion support.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json"
+      ],
+      "docs": "Import from \"@/components/ui/nibble/segmented-control\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/segmented-control",
+      "files": [
+        {
+          "path": "nibble-ui/components/segmented-control.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/segmented-control.tsx"
+        }
+      ]
+    },
+    {
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
@@ -1054,6 +1252,7 @@
         "tailwind-merge"
       ],
       "registryDependencies": [
+        "https://trungtien-org.github.io/nibble-ui/r/empty-state.json",
         "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
         "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
       ],
@@ -1063,6 +1262,28 @@
           "path": "nibble-ui/components/skeleton.tsx",
           "type": "registry:ui",
           "target": "src/components/ui/nibble/skeleton.tsx"
+        }
+      ]
+    },
+    {
+      "name": "slide-to-confirm",
+      "type": "registry:ui",
+      "title": "Slide to Confirm",
+      "description": "High-stakes 1:1 pointer slide confirmation control committing at >= 82% track progress with glide spring-back, full keyboard fallback, and reduced-motion parity.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
+      ],
+      "docs": "Import from \"@/components/ui/nibble/slide-to-confirm\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/slide-to-confirm",
+      "files": [
+        {
+          "path": "nibble-ui/components/slide-to-confirm.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/slide-to-confirm.tsx"
         }
       ]
     },
@@ -1090,6 +1311,28 @@
       ]
     },
     {
+      "name": "sparkline",
+      "type": "registry:ui",
+      "title": "Pixel Sparkline",
+      "description": "Zero-dependency crisp SVG pixel sparkline with hover/keyboard scrub reticle, stepped or smooth path, optional area fill, and tabular-nums readout.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
+      ],
+      "docs": "Import from \"@/components/ui/nibble/sparkline\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/sparkline",
+      "files": [
+        {
+          "path": "nibble-ui/components/sparkline.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/sparkline.tsx"
+        }
+      ]
+    },
+    {
       "name": "spinner",
       "type": "registry:ui",
       "title": "Spinner",
@@ -1108,6 +1351,28 @@
           "path": "nibble-ui/components/spinner.tsx",
           "type": "registry:ui",
           "target": "src/components/ui/nibble/spinner.tsx"
+        }
+      ]
+    },
+    {
+      "name": "status-dot",
+      "type": "registry:ui",
+      "title": "Status Dot",
+      "description": "Crisp pixel status indicator (online, idle, busy, error, offline) with reduced-motion-safe stepped pulse and semantic accessible text.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
+      ],
+      "docs": "Import from \"@/components/ui/nibble/status-dot\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/status-dot",
+      "files": [
+        {
+          "path": "nibble-ui/components/status-dot.tsx",
+          "type": "registry:ui",
+          "target": "src/components/ui/nibble/status-dot.tsx"
         }
       ]
     },

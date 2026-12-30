@@ -251,7 +251,7 @@ function SkillMarkdownView({ content }: { content: string }) {
       }
       blocks.push(
         <div key={`tbl-${i}`} className="nb-surface overflow-x-auto">
-          <table className="w-full min-w-[420px] border-collapse text-left text-xs">
+          <table className="w-full min-w-[26rem] border-collapse text-left text-xs">
             <thead className="border-b-2 border-[var(--nb-border)] bg-[var(--nb-surface-alt)]">
               <tr>
                 {headers.map((h, hi) => (
@@ -573,7 +573,7 @@ export function SkillsPage() {
   const hasActiveFilters = filter !== "all" || query.trim() !== "";
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] space-y-12 px-4 py-6 sm:px-6 lg:py-10">
+    <div className="mx-auto w-full max-w-[90rem] space-y-12 px-4 py-6 sm:px-6 lg:py-10">
       {/* ------------------------------------------------------------------ */}
       {/* 1. HERO SECTION (2 Columns Desktop, 1 Column Mobile)               */}
       {/* ------------------------------------------------------------------ */}
@@ -693,7 +693,7 @@ export function SkillsPage() {
                   <button
                     type="button"
                     onClick={() => void handleCopy("hero-cmd", heroCommand)}
-                    className="nb-interactive inline-flex shrink-0 items-center gap-1 border border-white/25 bg-white/10 px-2.5 py-1 text-[11px] font-bold text-slate-100 hover:bg-white/20"
+                    className="nb-interactive inline-flex shrink-0 items-center gap-1 border border-[var(--nb-screen-border)] bg-[var(--nb-screen-elevated)] px-2.5 py-1 text-[11px] font-bold text-[var(--nb-screen-fg)] hover:brightness-110"
                     aria-label={isVi ? "Chép lệnh cài" : "Copy install command"}
                   >
                     {copiedId === "hero-cmd" ? (
@@ -975,7 +975,7 @@ export function SkillsPage() {
                             buildInstallCommand(FEATURED_SKILL.slug, target),
                           )
                         }
-                        className="nb-interactive inline-flex shrink-0 items-center gap-1 border border-white/25 bg-white/10 px-2 py-1 text-[10px] font-bold text-slate-100 hover:bg-white/20"
+                        className="nb-interactive inline-flex shrink-0 items-center gap-1 border border-[var(--nb-screen-border)] bg-[var(--nb-screen-elevated)] px-2 py-1 text-[10px] font-bold text-[var(--nb-screen-fg)] hover:brightness-110"
                       >
                         {copiedId === `featured-${FEATURED_SKILL.slug}` ? (
                           <CheckIcon size={11} />
@@ -1252,7 +1252,7 @@ export function SkillsPage() {
           ) : (
             /* TABLE VIEW */
             <div className="nb-surface overflow-x-auto">
-              <table className="w-full min-w-[740px] border-collapse text-left text-xs">
+              <table className="w-full min-w-[46rem] border-collapse text-left text-xs">
                 <thead className="border-b-2 border-[var(--nb-border)] bg-[var(--nb-surface-alt)]">
                   <tr>
                     <th className="nb-font-display px-3.5 py-2.5 font-bold uppercase">
@@ -1378,7 +1378,7 @@ export function SkillsPage() {
                   <code className="nb-inset whitespace-nowrap px-1.5 py-0.5 font-mono text-[11px] font-bold text-[var(--nb-fg)]">
                     npx -y @nibble-ui/cli mcp
                   </code>{" "}
-                  over stdio to expose all 113 registry items, all 12{" "}
+                  over stdio to expose all 125 registry items, all 12{" "}
                   <code className="nb-inset whitespace-nowrap px-1 py-0.5 font-mono text-[11px] font-bold text-[var(--nb-fg)]">
                     nbl-*
                   </code>{" "}
@@ -1438,7 +1438,7 @@ export function SkillsPage() {
               : `Exposed MCP Tools (${MCP_TOOLS.length})`}
           </h3>
           <div className="nb-surface overflow-x-auto">
-            <table className="w-full min-w-[680px] border-collapse text-left text-xs">
+            <table className="w-full min-w-[42rem] border-collapse text-left text-xs">
               <thead className="border-b-2 border-[var(--nb-border)] bg-[var(--nb-surface-alt)]">
                 <tr>
                   <th className="nb-font-display px-3.5 py-2.5 font-bold uppercase">
