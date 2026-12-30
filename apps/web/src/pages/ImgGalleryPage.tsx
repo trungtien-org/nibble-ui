@@ -48,9 +48,71 @@ import { Link } from "../lib/router";
 
 const BIT_DEPTHS: readonly PixelBitDepth[] = ["8bit", "16bit", "32bit", "64bit"];
 const PAGE_STEP = 12;
+const LAZY_VIEWPORT_ROOT_MARGIN = "220px";
+
+type GalleryColumns = 2 | 3;
 
 function formatBitLabel(depth: PixelBitDepth): string {
   return depth.replace("bit", "-BIT").toUpperCase();
+}
+
+function getAspectClass(item: ImgGalleryItem): string {
+  const aspect = item.aspect ?? (item.category === "paintings" ? "16/10" : "16/9");
+  if (aspect === "16/10") return "aspect-[16/10]";
+  if (aspect === "4/3") return "aspect-[4/3]";
+  return "aspect-video";
+}
+
+interface ViewportLazyArtCardProps {
+  aspectClass: string;
+  children: (isInView: boolean) => React.ReactNode;
+}
+
+function ViewportLazyArtCard({ aspectClass, children }: ViewportLazyArtCardProps) {
+  const hostRef = React.useRef<HTMLDivElement | null>(null);
+  const [hasEntered, setHasEntered] = React.useState(
+    () => typeof IntersectionObserver === "undefined",
+  );
+  const [isInView, setIsInView] = React.useState(
+    () => typeof IntersectionObserver === "undefined",
+  );
+
+  React.useEffect(() => {
+    const el = hostRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        if (!entry) return;
+        const intersecting = entry.isIntersecting;
+        setIsInView(intersecting);
+        if (intersecting) {
+          setHasEntered(true);
+        }
+      },
+      { rootMargin: LAZY_VIEWPORT_ROOT_MARGIN },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={hostRef}
+      className={`relative w-full overflow-hidden border-b-2 border-[var(--nb-border)] bg-[var(--nb-screen-bg)] ${aspectClass} [&_canvas]:[image-rendering:crisp-edges] [&_canvas]:[image-rendering:pixelated]`}
+    >
+      {hasEntered ? (
+        children(isInView)
+      ) : (
+        <div
+          aria-hidden="true"
+          className="h-full w-full bg-[var(--nb-screen-bg)]/95"
+        />
+      )}
+    </div>
+  );
 }
 
 function renderArtworkPreview(
@@ -243,7 +305,7 @@ function renderLightboxArtwork(
             interactiveSwitcher={false}
             animated={animated}
             locale={locale}
-            className="w-full max-w-[760px]"
+            className="w-full max-w-[920px]"
           />
         </div>
       );
@@ -330,7 +392,7 @@ function renderLightboxArtwork(
             animated={animated}
             interactive
             locale={locale}
-            className="w-full max-w-[560px]"
+            className="w-full max-w-[680px]"
           />
         </div>
       );
@@ -346,7 +408,7 @@ function renderLightboxArtwork(
             compact={false}
             animated={animated}
             locale={locale}
-            className="w-full max-w-[560px]"
+            className="w-full max-w-[680px]"
           />
         </div>
       );
@@ -360,7 +422,8 @@ export function ImgGalleryPage() {
 
   const [activeFilter, setActiveFilter] = React.useState<ImgGalleryFilter>("all");
   const [query, setQuery] = React.useState("");
-  const [bitDepth, setBitDepth] = React.useState<PixelBitDepth>("32bit");
+  const [bitDepth, setBitDepth] = React.useState<PixelBitDepth>("64bit");
+  const [columns, setColumns] = React.useState<GalleryColumns>(2);
   const [paused, setPaused] = React.useState(false);
   const [visibleCount, setVisibleCount] = React.useState(PAGE_STEP);
 
@@ -626,8 +689,42 @@ export function ImgGalleryPage() {
             />
           </div>
 
-          {/* Global Bit-Depth + Pause All */}
+          {/* Global Bit-Depth + Column Layout + Pause All */}
           <div className="flex flex-wrap items-center gap-2">
+            <div
+              role="group"
+              aria-label={isVi ? "Số cột lưới hiển thị" : "Grid column density"}
+              className="hidden border-2 border-[var(--nb-border)] bg-[var(--nb-surface-alt)] p-0.5 md:inline-flex"
+            >
+              {([2, 3] as const).map((colCount) => {
+                const active = columns === colCount;
+                return (
+                  <button
+                    key={colCount}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setColumns(colCount);
+                      playSound("click");
+                    }}
+                    className={`nb-font-mono cursor-pointer px-2 py-1 text-[10px] font-bold uppercase whitespace-nowrap transition-colors ${
+                      active
+                        ? "bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
+                        : "text-[var(--nb-fg)] hover:bg-[var(--nb-surface)]"
+                    }`}
+                  >
+                    {colCount === 2
+                      ? isVi
+                        ? "2 cột (Rõ)"
+                        : "2 Col (Crisp)"
+                      : isVi
+                        ? "3 cột (Gọn)"
+                        : "3 Col (Compact)"}
+                  </button>
+                );
+              })}
+            </div>
+
             <div
               role="group"
               aria-label={isVi ? "Độ phân giải toàn bộ lưới" : "Global grid resolution"}
@@ -741,52 +838,61 @@ export function ImgGalleryPage() {
       ) : (
         <section
           aria-label={isVi ? "Lưới tác phẩm pixel động" : "Animated pixel artwork grid"}
-          className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"
+          className={`grid grid-cols-1 gap-6 md:grid-cols-2 ${
+            columns === 3 ? "xl:grid-cols-3" : ""
+          }`}
         >
           {visibleItems.map((item) => {
             const snippet = item.jsxSnippet(bitDepth);
             const status = copyStatus[item.id];
             const plateNo = item.descriptor.kind === "painting" ? item.descriptor.plateNo : null;
+            const aspectClass = getAspectClass(item);
             return (
               <article
                 key={item.id}
                 className="nb-surface group flex min-w-0 flex-col overflow-hidden bg-[var(--nb-surface)] transition-transform duration-150 hover:-translate-y-0.5"
               >
-                {/* Live Canvas Viewport */}
-                <div className="relative aspect-video w-full overflow-hidden border-b-2 border-[var(--nb-border)] bg-[var(--nb-screen-bg)]">
-                  {renderArtworkPreview(item, bitDepth, effectivelyAnimated, locale)}
-
-                  {/* Clickable Overlay Trigger to Open Lightbox */}
-                  <button
-                    type="button"
-                    onClick={() => handleOpenLightbox(item)}
-                    aria-label={
-                      isVi
-                        ? `Phóng to ${item.title.vi} ở 64-BIT`
-                        : `Inspect ${item.title.en} at 64-BIT`
-                    }
-                    className="absolute inset-0 cursor-pointer bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--nb-accent)]"
-                  />
-
-                  {/* Top Overlay Badges */}
-                  <div className="pointer-events-none absolute left-2 right-2 top-2 flex items-start justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1">
-                      {item.isNew && (
-                        <span className="border border-[var(--nb-border)] bg-[var(--nb-accent)] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[var(--nb-accent-fg)]">
-                          NEW
-                        </span>
+                {/* Live Canvas Viewport (Lazy-mounted + Auto-paused off-screen) */}
+                <ViewportLazyArtCard aspectClass={aspectClass}>
+                  {(isInView) => (
+                    <>
+                      {renderArtworkPreview(
+                        item,
+                        bitDepth,
+                        effectivelyAnimated && isInView,
+                        locale,
                       )}
-                      {plateNo && (
-                        <span className="border border-white/30 bg-[var(--nb-screen-bg)]/75 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-white">
-                          {plateNo}
-                        </span>
+
+                      {/* Clickable Overlay Trigger to Open Lightbox */}
+                      <button
+                        type="button"
+                        onClick={() => handleOpenLightbox(item)}
+                        aria-label={
+                          isVi
+                            ? `Phóng to ${item.title.vi} ở 64-BIT`
+                            : `Inspect ${item.title.en} at 64-BIT`
+                        }
+                        className="absolute inset-0 cursor-pointer bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--nb-accent)]"
+                      />
+
+                      {/* Minimal Gallery Corner Marker (keeps artwork unobstructed) */}
+                      {(item.isNew || plateNo) && (
+                        <div className="pointer-events-none absolute left-2 top-2 flex items-center gap-1 transition-opacity duration-150 opacity-75 group-hover:opacity-100">
+                          {item.isNew && (
+                            <span className="border border-[var(--nb-border)] bg-[var(--nb-accent)]/95 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[var(--nb-accent-fg)]">
+                              NEW
+                            </span>
+                          )}
+                          {plateNo && (
+                            <span className="bg-[var(--nb-screen-bg)]/60 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-white/90">
+                              {plateNo}
+                            </span>
+                          )}
+                        </div>
                       )}
-                    </div>
-                    <span className="border border-white/30 bg-[var(--nb-screen-bg)]/75 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-white">
-                      {formatBitLabel(bitDepth)}
-                    </span>
-                  </div>
-                </div>
+                    </>
+                  )}
+                </ViewportLazyArtCard>
 
                 {/* Compact Card Footer */}
                 <div className="flex flex-1 flex-col justify-between gap-3 p-3.5">
@@ -888,7 +994,7 @@ export function ImgGalleryPage() {
       >
         <DialogPortal>
           <DialogBackdrop />
-          <DialogPopup className="max-h-[95dvh] w-[min(96vw,60rem)] max-w-none overflow-y-auto p-0">
+          <DialogPopup className="max-h-[95dvh] w-[min(96vw,64rem)] max-w-5xl overflow-y-auto p-0">
             {selectedItem && (
               <div className="flex flex-col">
                 {/* Modal Header */}
@@ -946,9 +1052,9 @@ export function ImgGalleryPage() {
                 {/* Live 64-BIT Canvas Stage */}
                 <div
                   ref={lightboxHostRef}
-                  className="bg-[var(--nb-bg)] p-3 sm:p-4"
+                  className="bg-[var(--nb-bg)] p-3 sm:p-4 [&_canvas]:[image-rendering:crisp-edges] [&_canvas]:[image-rendering:pixelated]"
                 >
-                  <div className={selectedItem.descriptor.kind === "terrarium" ? "mx-auto max-w-[780px]" : ""}>
+                  <div className={selectedItem.descriptor.kind === "terrarium" ? "mx-auto max-w-[940px]" : ""}>
                     {renderLightboxArtwork(
                       selectedItem,
                       modalBitDepth,
