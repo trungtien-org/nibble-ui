@@ -173,7 +173,7 @@ export function ThemeStudioPage() {
                 <div className="nb-font-display text-xs font-bold uppercase tracking-wider text-[var(--nb-muted)]">
                   {t.studio.baseThemeLabel}
                 </div>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2">
+                <div className="flex flex-wrap gap-1.5">
                   {THEME_ERAS.map((era) => {
                     const active = baseTheme === era.id;
                     return (
@@ -306,8 +306,8 @@ export function ThemeStudioPage() {
                     return (
                       <div
                         key={palette.id}
-                        className={`nb-surface space-y-2 p-2.5 ${
-                          active ? "border-[var(--nb-accent)]!" : ""
+                        className={`nb-well space-y-2 p-2.5 ${
+                          active ? "ring-2 ring-[var(--nb-accent)]" : ""
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">

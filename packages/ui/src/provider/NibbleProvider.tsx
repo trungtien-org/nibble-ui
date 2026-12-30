@@ -241,15 +241,42 @@ export function NibbleProvider({
     }
   }, [storageKey, theme, mode, density, cursor, soundEnabled, crtEnabled]);
 
+  const hasMountedRef = React.useRef(false);
+  const prevPaletteRef = React.useRef<{ theme: NibbleTheme; mode: NibbleMode }>({ theme, mode });
+
   React.useEffect(() => {
     if (target !== "root" || typeof document === "undefined") return;
     const html = document.documentElement;
+    const paletteChanged =
+      hasMountedRef.current &&
+      (prevPaletteRef.current.theme !== theme || prevPaletteRef.current.mode !== mode);
+    let raf1 = 0;
+    let raf2 = 0;
+    if (paletteChanged) {
+      html.setAttribute("data-nibble-switching", "true");
+    }
     html.setAttribute("data-nibble-theme", theme);
     html.setAttribute("data-nibble-mode", mode);
     html.setAttribute("data-nibble-density", density);
     html.setAttribute("data-nibble-cursor", cursor);
     html.setAttribute("data-nibble-crt", crtEnabled ? "true" : "false");
     html.setAttribute("data-nibble-reduced-motion", reducedMotion ? "true" : "false");
+    html.style.colorScheme = mode;
+    hasMountedRef.current = true;
+    prevPaletteRef.current = { theme, mode };
+    if (paletteChanged && typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+      raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(() => {
+          html.removeAttribute("data-nibble-switching");
+        });
+      });
+    } else if (paletteChanged) {
+      html.removeAttribute("data-nibble-switching");
+    }
+    return () => {
+      if (raf1 && typeof window !== "undefined") window.cancelAnimationFrame(raf1);
+      if (raf2 && typeof window !== "undefined") window.cancelAnimationFrame(raf2);
+    };
   }, [target, theme, mode, density, cursor, crtEnabled, reducedMotion]);
 
   const value = React.useMemo<NibbleContextValue>(

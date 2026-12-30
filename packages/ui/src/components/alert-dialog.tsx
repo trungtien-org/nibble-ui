@@ -155,7 +155,7 @@ const HEADER_TONE_STYLES: Record<AlertDialogTone, string> = {
   warning:
     "flex items-center gap-3 border-b-2 border-[var(--nb-warning)] bg-[color-mix(in_srgb,var(--nb-warning)_22%,var(--nb-surface))] text-[var(--nb-fg)]",
   danger:
-    "flex items-center gap-3 border-b-2 border-[var(--nb-border)] bg-[var(--nb-danger)] text-[var(--nb-bg)]",
+    "flex items-center gap-3 border-b-2 border-[var(--nb-border)] bg-[var(--nb-danger)] text-[var(--nb-status-fg)]",
 };
 
 const HEADER_ICON_TONE: Record<AlertDialogTone, string> = {
@@ -269,11 +269,11 @@ export function AlertDialogFooter({ className, ref, ...props }: AlertDialogFoote
 const ACTION_TONE_STYLES: Record<AlertDialogTone, string> = {
   info: "bg-none! bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!",
   success:
-    "bg-none! bg-[var(--nb-success)]! text-[var(--nb-bg)]! [--nb-border:var(--nb-success)]",
+    "bg-none! bg-[var(--nb-success)]! text-[var(--nb-status-fg)]! [--nb-border:var(--nb-success)]",
   warning:
-    "bg-none! bg-[var(--nb-warning)]! text-[var(--nb-bg)]! [--nb-border:var(--nb-warning)]",
+    "bg-none! bg-[var(--nb-warning)]! text-[var(--nb-status-fg)]! [--nb-border:var(--nb-warning)]",
   danger:
-    "bg-none! bg-[var(--nb-danger)]! text-[var(--nb-bg)]! [--nb-border:var(--nb-danger)]",
+    "bg-none! bg-[var(--nb-danger)]! text-[var(--nb-status-fg)]! [--nb-border:var(--nb-danger)]",
 };
 
 export interface AlertDialogActionProps

@@ -57,7 +57,7 @@ const ACTION_VARIANT_CLASSES: Record<
   secondary: "bg-none! bg-[var(--nb-surface-alt)]! text-[var(--nb-fg)]!",
   outline: "bg-[var(--nb-surface)]! text-[var(--nb-fg)]!",
   danger:
-    "bg-none! bg-[var(--nb-danger)]! text-[var(--nb-bg)]! [--nb-border:var(--nb-danger)]",
+    "bg-none! bg-[var(--nb-danger)]! text-[var(--nb-status-fg)]! [--nb-border:var(--nb-danger)]",
 };
 
 export function ActionButton({
@@ -142,9 +142,9 @@ export function ActionButton({
 
   const statusClass =
     status === "success"
-      ? "bg-none! bg-[var(--nb-success)]! text-[var(--nb-bg)]! [--nb-border:var(--nb-success)]"
+      ? "bg-none! bg-[var(--nb-success)]! text-[var(--nb-status-fg)]! [--nb-border:var(--nb-success)]"
       : status === "error"
-        ? "bg-none! bg-[var(--nb-danger)]! text-[var(--nb-bg)]! [--nb-border:var(--nb-danger)]"
+        ? "bg-none! bg-[var(--nb-danger)]! text-[var(--nb-status-fg)]! [--nb-border:var(--nb-danger)]"
         : ACTION_VARIANT_CLASSES[variant];
 
   return (
@@ -157,7 +157,7 @@ export function ActionButton({
       data-status={status}
       onClick={handleClick}
       className={cn(
-        "nb-frame nb-interactive nb-font-display inline-flex items-center justify-center gap-2",
+        "nb-frame nb-interactive nb-font-display inline-grid place-items-center",
         "whitespace-nowrap font-bold tracking-wide leading-none select-none",
         "disabled:pointer-events-none disabled:opacity-70",
         ACTION_SIZE_CLASSES[size],
@@ -166,39 +166,52 @@ export function ActionButton({
       )}
       {...props}
     >
-      {status === "loading" && (
-        <>
-          <span
-            aria-hidden="true"
-            data-testid="nibble-action-dots"
-            className="inline-flex items-center gap-1"
-          >
-            <span className="nb-blink-cursor inline-block h-[5px] w-[5px] bg-current" />
-            <span
-              className="nb-blink-cursor inline-block h-[5px] w-[5px] bg-current"
-              style={{ animationDelay: "160ms" }}
-            />
-            <span
-              className="nb-blink-cursor inline-block h-[5px] w-[5px] bg-current"
-              style={{ animationDelay: "320ms" }}
-            />
-          </span>
-          <span>{loadingText ?? children}</span>
-        </>
+      {/* Keep idle label width reserved in the grid cell to prevent horizontal jump */}
+      <span
+        aria-hidden={status !== "idle" || undefined}
+        className={cn(
+          "col-start-1 row-start-1 inline-flex items-center justify-center gap-2",
+          status !== "idle" && "invisible",
+        )}
+      >
+        {children}
+      </span>
+      {status !== "idle" && (
+        <span className="col-start-1 row-start-1 inline-flex items-center justify-center gap-2">
+          {status === "loading" && (
+            <>
+              <span
+                aria-hidden="true"
+                data-testid="nibble-action-dots"
+                className="inline-flex items-center gap-1"
+              >
+                <span className="nb-blink-cursor inline-block h-[5px] w-[5px] bg-current" />
+                <span
+                  className="nb-blink-cursor inline-block h-[5px] w-[5px] bg-current"
+                  style={{ animationDelay: "160ms" }}
+                />
+                <span
+                  className="nb-blink-cursor inline-block h-[5px] w-[5px] bg-current"
+                  style={{ animationDelay: "320ms" }}
+                />
+              </span>
+              <span>{loadingText ?? children}</span>
+            </>
+          )}
+          {status === "success" && (
+            <>
+              <CheckIcon size={14} className="shrink-0" />
+              <span>{successText}</span>
+            </>
+          )}
+          {status === "error" && (
+            <>
+              <CloseIcon size={14} className="shrink-0" />
+              <span>{errorText}</span>
+            </>
+          )}
+        </span>
       )}
-      {status === "success" && (
-        <>
-          <CheckIcon size={14} className="shrink-0" />
-          <span>{successText}</span>
-        </>
-      )}
-      {status === "error" && (
-        <>
-          <CloseIcon size={14} className="shrink-0" />
-          <span>{errorText}</span>
-        </>
-      )}
-      {status === "idle" && children}
     </button>
   );
 }
@@ -334,7 +347,7 @@ export function HoldButton({
   const textClass =
     confirmed || progress > 0.55
       ? variant === "danger"
-        ? "text-[var(--nb-bg)]"
+        ? "text-[var(--nb-status-fg)]"
         : "text-[var(--nb-accent-fg)]"
       : "text-[var(--nb-fg)]";
 
@@ -370,7 +383,7 @@ export function HoldButton({
         "whitespace-nowrap bg-[var(--nb-surface)]! font-bold tracking-wide leading-none select-none touch-none",
         "disabled:cursor-not-allowed disabled:opacity-55",
         variant === "danger" && "[--nb-border:var(--nb-danger)]",
-        confirmed && "bg-[var(--nb-success)]! text-[var(--nb-bg)]! [--nb-border:var(--nb-success)]",
+        confirmed && "bg-[var(--nb-success)]! text-[var(--nb-status-fg)]! [--nb-border:var(--nb-success)]",
         ACTION_SIZE_CLASSES[size],
         className,
       )}
@@ -387,7 +400,7 @@ export function HoldButton({
       <span
         className={cn(
           "relative z-10 inline-flex items-center gap-1.5",
-          confirmed ? "text-[var(--nb-bg)]" : textClass,
+          confirmed ? "text-[var(--nb-status-fg)]" : textClass,
         )}
       >
         {confirmed ? (

@@ -405,7 +405,7 @@ export function RetroTerminal({
                   autoCorrect="off"
                   autoCapitalize="none"
                   spellCheck={false}
-                  className="absolute inset-0 h-full w-full bg-transparent text-transparent caret-transparent outline-none focus-visible:outline-none"
+                  className="absolute inset-0 h-full w-full bg-transparent text-base sm:text-sm text-transparent caret-transparent outline-none focus-visible:outline-none"
                 />
               </div>
             </div>

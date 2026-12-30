@@ -29,8 +29,8 @@ body {
 
 /* Keep stepped 8bit borders and hard shadows cleanly readable inside scroll areas */
 .nb-code-panel {
-  background-color: #0d1117;
-  color: #e6edf3;
+  background-color: var(--nb-screen-bg);
+  color: var(--nb-screen-fg);
   border: var(--nb-border-width) solid var(--nb-border);
 }
 

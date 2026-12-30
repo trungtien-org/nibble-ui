@@ -35,6 +35,10 @@ export interface PixelSparklineProps
   showValue?: boolean;
   /** Optional custom value formatter. */
   formatValue?: (value: number) => string;
+  /** Optional custom delta formatter (e.g. for locale formatting or units). */
+  formatDelta?: (delta: number) => string;
+  /** Stretches SVG responsively to container width while preserving viewBox. Defaults to true. */
+  fullWidth?: boolean;
   /** Optional compact metric title shown beside the readout. */
   label?: React.ReactNode;
   /** Accessible chart label. Defaults to "Sparkline chart". */
@@ -60,6 +64,8 @@ export function PixelSparkline({
   interactive = true,
   showValue = true,
   formatValue = (v) => String(v),
+  formatDelta = (d) => (d > 0 ? `+${d}` : String(d)),
+  fullWidth = true,
   label,
   "aria-label": ariaLabel = "Sparkline chart",
   className,
@@ -167,7 +173,8 @@ export function PixelSparkline({
       onKeyDown={handleKeyDown}
       onBlur={() => setActiveIndex(null)}
       className={cn(
-        "inline-flex max-w-full min-w-0 flex-col gap-1.5",
+        "flex max-w-full min-w-0 flex-col gap-1.5",
+        fullWidth ? "w-full" : "inline-flex",
         "focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)] focus-visible:outline-offset-2",
         className,
       )}
@@ -200,7 +207,7 @@ export function PixelSparkline({
                         : "var(--nb-muted)",
                 }}
               >
-                {delta > 0 ? `+${delta}` : delta}
+                {formatDelta(delta)}
               </span>
             </span>
           )}
@@ -221,6 +228,7 @@ export function PixelSparkline({
         }}
         className={cn(
           "block h-auto max-w-full overflow-visible select-none",
+          fullWidth && "w-full",
           interactive && "cursor-crosshair",
         )}
       >

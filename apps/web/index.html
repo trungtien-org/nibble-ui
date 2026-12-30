@@ -16,9 +16,26 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=VT323&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=VT323&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        try {
+          var d = document.documentElement;
+          var lang = localStorage.getItem("nibble-ui-lang");
+          if (lang === "vi" || lang === "en") d.lang = lang;
+          var s = JSON.parse(localStorage.getItem("nibble-ui-web") || "{}");
+          if (s.theme) d.setAttribute("data-nibble-theme", s.theme);
+          if (s.mode === "light" || s.mode === "dark") {
+            d.setAttribute("data-nibble-mode", s.mode);
+            d.style.colorScheme = s.mode;
+          }
+          if (s.density) d.setAttribute("data-nibble-density", s.density);
+          if (typeof s.crtEnabled === "boolean") d.setAttribute("data-nibble-crt", s.crtEnabled ? "true" : "false");
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

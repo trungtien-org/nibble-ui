@@ -4,7 +4,7 @@ import { Link, assetUrl } from "../lib/router";
 import { BrandMark } from "./BrandMark";
 
 export function Footer() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
 
   return (
     <footer className="mt-16 border-t-[length:var(--nb-border-width)] border-[var(--nb-border)] bg-[var(--nb-surface-alt)]">
@@ -39,19 +39,19 @@ export function Footer() {
               {t.sidebar.signatureBlocks}
             </Link>
             <Link to="/templates" className="hover:text-[var(--nb-fg)]">
-              Full-App Templates
+              {locale === "vi" ? "Mẫu Ứng dụng (4 App)" : "Full-App Templates"}
             </Link>
             <Link to="/docs/icons" className="hover:text-[var(--nb-fg)]">
               {t.sidebar.pixelIcons}
             </Link>
             <Link to="/docs/skills" className="hover:text-[var(--nb-fg)]">
-              AI Skills &amp; MCP
+              {locale === "vi" ? "Kỹ năng AI & MCP" : "AI Skills & MCP"}
             </Link>
             <Link to="/themes" className="hover:text-[var(--nb-fg)]">
               {t.nav.themeStudio}
             </Link>
             <Link to="/releases" className="inline-flex items-center gap-1.5 hover:text-[var(--nb-fg)]">
-              <span>Releases / Changelog</span>
+              <span>{locale === "vi" ? "Phiên bản / Nhật ký" : "Releases / Changelog"}</span>
               <span className="font-mono text-[10px] font-bold text-[var(--nb-accent)]">v0.15.0</span>
             </Link>
           </div>

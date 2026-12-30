@@ -69,9 +69,10 @@ const SIZE_MAP: Record<AvatarGroupSize, { box: string; text: string; dot: string
   lg: { box: "h-12 w-12", text: "text-sm", dot: "h-3 w-3" },
 };
 
-const OVERLAP_MAP: Record<AvatarGroupSpacing, string> = {
-  tight: "-ml-3",
-  normal: "-ml-2",
+const OVERLAP_MAP: Record<AvatarGroupSize, Record<AvatarGroupSpacing, string>> = {
+  sm: { tight: "-ml-1.5", normal: "-ml-1" },
+  md: { tight: "-ml-3", normal: "-ml-2" },
+  lg: { tight: "-ml-3", normal: "-ml-2" },
 };
 
 const TONE_STYLE: Record<AvatarGroupTone, React.CSSProperties> = {
@@ -169,8 +170,8 @@ export function AvatarGroup({
           return (
             <div
               key={key}
-              className={cn("relative inline-flex", index > 0 && OVERLAP_MAP[spacing])}
-              style={{ zIndex: isTipOpen ? 30 : visible.length - index }}
+              className={cn("relative inline-flex", index > 0 && OVERLAP_MAP[size][spacing])}
+              style={{ zIndex: isTipOpen ? 30 : index + 1 }}
             >
               <button
                 type="button"
@@ -183,8 +184,8 @@ export function AvatarGroup({
                 onBlur={() => setActiveKey((prev) => (prev === key ? null : prev))}
                 className={cn(
                   "nb-font-display relative inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden font-bold uppercase select-none",
-                  "border-2 border-[var(--nb-border)] ring-2 ring-[var(--nb-surface)]",
-                  "transition-transform duration-150 motion-reduce:transition-none hover:z-20",
+                  "border-2 border-[var(--nb-border)] ring-2 ring-[var(--nb-avatar-ring,var(--nb-surface))]",
+                  "transition-transform duration-[var(--nb-dur-fast)] motion-reduce:transition-none hover:z-20",
                   "focus-visible:z-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)] focus-visible:outline-offset-2",
                   sizing.box,
                   sizing.text,
@@ -206,7 +207,7 @@ export function AvatarGroup({
                     data-status={item.status}
                     aria-hidden="true"
                     className={cn(
-                      "absolute right-0 bottom-0 border border-[var(--nb-surface)]",
+                      "absolute top-0 right-0 border border-[var(--nb-avatar-ring,var(--nb-surface))]",
                       sizing.dot,
                     )}
                     style={{ backgroundColor: STATUS_COLOR[item.status] }}
@@ -231,8 +232,8 @@ export function AvatarGroup({
 
         {hidden.length > 0 && (
           <div
-            className={cn("relative inline-flex", OVERLAP_MAP[spacing])}
-            style={{ zIndex: activeKey === "__overflow" ? 30 : 1 }}
+            className={cn("relative inline-flex", OVERLAP_MAP[size][spacing])}
+            style={{ zIndex: activeKey === "__overflow" ? 30 : visible.length + 1 }}
           >
             <button
               type="button"
@@ -250,7 +251,7 @@ export function AvatarGroup({
               }
               className={cn(
                 "nb-tactile-chip nb-font-mono inline-flex shrink-0 items-center justify-center font-bold tabular-nums",
-                "border-2 border-[var(--nb-border)] bg-[var(--nb-surface-alt)] text-[var(--nb-fg)] ring-2 ring-[var(--nb-surface)]",
+                "border-2 border-[var(--nb-border)] bg-[var(--nb-surface-alt)] text-[var(--nb-fg)] ring-2 ring-[var(--nb-avatar-ring,var(--nb-surface))]",
                 "hover:bg-[var(--nb-accent)] hover:text-[var(--nb-accent-fg)]",
                 "focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)] focus-visible:outline-offset-2",
                 sizing.box,

@@ -49,7 +49,7 @@ export function EmptyState({
       data-compact={compact ? "true" : undefined}
       className={cn(
         "nb-pixel-grid-empty flex w-full min-w-0 flex-col items-center justify-center text-center",
-        bordered && "nb-surface border-dashed",
+        bordered && "border-2 border-dashed border-[var(--nb-border)]/65 bg-[var(--nb-surface)]",
         compact ? "gap-2 px-4 py-6" : "gap-3 px-6 py-10",
         className,
       )}

@@ -635,7 +635,7 @@ export function SkillsPage() {
 
           {/* Hero Right: Install full catalog */}
           <div className="min-w-0 lg:col-span-5">
-            <div className="nb-surface overflow-hidden">
+            <div className="nb-well overflow-hidden border border-[var(--nb-border)]/40">
               <div className="nb-titlebar flex items-center justify-between gap-2 px-3 py-2">
                 <span className="nb-font-display text-xs font-bold uppercase tracking-wide">
                   {isVi ? "Cài trọn bộ catalog" : "Install full catalog"}
@@ -685,32 +685,34 @@ export function SkillsPage() {
                   </button>
                 </div>
 
-                <div className="nb-code-panel flex items-center justify-between gap-2 px-3 py-2.5">
-                  <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs font-bold text-slate-100">
-                    <span className="mr-1.5 select-none text-emerald-400">$</span>
+                <div className="nb-code-panel flex items-stretch justify-between overflow-hidden">
+                  <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap px-3 py-2.5 font-mono text-xs font-bold text-[var(--nb-screen-fg)]">
+                    <span className="mr-1.5 select-none text-[var(--nb-screen-green-strong)]">$</span>
                     {heroCommand}
                   </code>
-                  <button
-                    type="button"
-                    onClick={() => void handleCopy("hero-cmd", heroCommand)}
-                    className="nb-interactive inline-flex shrink-0 items-center gap-1 border border-[var(--nb-screen-border)] bg-[var(--nb-screen-elevated)] px-2.5 py-1 text-[11px] font-bold text-[var(--nb-screen-fg)] hover:brightness-110"
-                    aria-label={isVi ? "Chép lệnh cài" : "Copy install command"}
-                  >
-                    {copiedId === "hero-cmd" ? (
-                      <CheckIcon size={12} />
-                    ) : (
-                      <CopyIcon size={12} />
-                    )}
-                    <span>
-                      {copiedId === "hero-cmd"
-                        ? isVi
-                          ? "Đã chép"
-                          : "Copied"
-                        : isVi
-                          ? "Chép"
-                          : "Copy"}
-                    </span>
-                  </button>
+                  <div className="flex shrink-0 items-center border-l border-[var(--nb-screen-border)] bg-[var(--nb-screen-surface)] px-2">
+                    <button
+                      type="button"
+                      onClick={() => void handleCopy("hero-cmd", heroCommand)}
+                      className="nb-interactive inline-flex shrink-0 items-center gap-1 border border-[var(--nb-screen-border)] bg-[var(--nb-screen-elevated)] px-2.5 py-1 text-[11px] font-bold text-[var(--nb-screen-fg)] hover:brightness-110"
+                      aria-label={isVi ? "Chép lệnh cài" : "Copy install command"}
+                    >
+                      {copiedId === "hero-cmd" ? (
+                        <CheckIcon size={12} />
+                      ) : (
+                        <CopyIcon size={12} />
+                      )}
+                      <span>
+                        {copiedId === "hero-cmd"
+                          ? isVi
+                            ? "Đã chép"
+                            : "Copied"
+                          : isVi
+                            ? "Chép"
+                            : "Copy"}
+                      </span>
+                    </button>
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--nb-border)]/20 pt-2.5 text-[11px] text-[var(--nb-muted)]">
@@ -1365,7 +1367,7 @@ export function SkillsPage() {
                   <code className="nb-inset whitespace-nowrap px-1.5 py-0.5 font-mono text-[11px] font-bold text-[var(--nb-fg)]">
                     npx -y @nibble-ui/cli mcp
                   </code>{" "}
-                  để tra cứu 113 component, 12 skill{" "}
+                  để tra cứu 125 component, 12 skill{" "}
                   <code className="nb-inset whitespace-nowrap px-1 py-0.5 font-mono text-[11px] font-bold text-[var(--nb-fg)]">
                     nbl-*
                   </code>

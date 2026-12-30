@@ -2749,11 +2749,9 @@ export function PixelLivingCard({
   const thumbPercent = (activeHour / 23.99) * 100;
   const activeHourBucket = Math.floor(activeHour);
   const headerDarkText = diurnal.isLightSky;
-  const headerFg = headerDarkText ? "text-[var(--nb-fg)]" : "text-white";
-  const headerSub = headerDarkText ? "text-[var(--nb-fg)]/85" : "text-white/85";
-  const headerShadow = headerDarkText
-    ? "rgba(255,255,255,0.45)"
-    : "rgba(8,12,28,0.52)";
+  const headerFg = "text-[var(--nb-screen-fg)]";
+  const headerSub = "text-[var(--nb-screen-fg)]/90";
+  const headerShadow = "rgba(8,12,28,0.68)";
 
   return (
     <div
@@ -2781,14 +2779,14 @@ export function PixelLivingCard({
           aria-hidden="true"
         />
 
-        {/* Crisp top scrim for guaranteed legibility across all 24h sky tones */}
+        {/* Crisp top scrim for guaranteed legibility across all 24h sky tones & light/dark modes */}
         <div
-          className={cn(
-            "pointer-events-none absolute inset-x-0 top-0 h-28",
-            headerDarkText
-              ? "bg-gradient-to-b from-white/30 to-transparent"
-              : "bg-gradient-to-b from-[#080c1f]/55 to-transparent",
-          )}
+          className="pointer-events-none absolute inset-x-0 top-0 h-28"
+          style={{
+            background: headerDarkText
+              ? "linear-gradient(to bottom, rgba(8,12,24,0.48) 0%, transparent 100%)"
+              : "linear-gradient(to bottom, rgba(8,12,24,0.58) 0%, transparent 100%)",
+          }}
         />
 
         {/* Top HUD Header */}
@@ -2800,9 +2798,7 @@ export function PixelLivingCard({
                 headerFg,
               )}
               style={{
-                textShadow: headerDarkText
-                  ? "0 1px 0 rgba(255,255,255,0.5)"
-                  : "0 2px 0 rgba(8,12,28,0.55)",
+                textShadow: "0 2px 0 rgba(8,12,28,0.65)",
               }}
             >
               {hudTitle}
@@ -2816,12 +2812,7 @@ export function PixelLivingCard({
               {hudSubtitle}
             </div>
             <div
-              className={cn(
-                "mt-2 inline-flex max-w-full items-center gap-1 whitespace-nowrap border px-1.5 py-0.5 nb-font-mono text-[10px] font-semibold uppercase tracking-wider",
-                headerDarkText
-                  ? "border-[var(--nb-screen-border)]/25 bg-[var(--nb-surface)]/50 text-[var(--nb-fg)]"
-                  : "border-white/25 bg-[var(--nb-screen-bg)]/52 text-white/95",
-              )}
+              className="mt-2 inline-flex max-w-full items-center gap-1 whitespace-nowrap border border-white/25 bg-[var(--nb-screen-bg)]/55 px-1.5 py-0.5 nb-font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--nb-screen-fg)]"
             >
               <span className="truncate">{getPeriodLabel(activeHour, locale)}</span>
               <span aria-hidden="true">·</span>
@@ -2831,7 +2822,7 @@ export function PixelLivingCard({
 
           <PixelBigText
             text={hudReadout}
-            color={headerDarkText ? "#1A162B" : "#FFFFFF"}
+            color="#FFFFFF"
             shadowColor={headerShadow}
             className="mt-0.5 h-8 max-w-[42%] sm:h-9"
           />

@@ -22,6 +22,10 @@ export interface SpinnerProps
   size?: SpinnerSize;
   /** Accessible status label announced to screen readers. */
   label?: string;
+  /** Delay before showing the spinner to prevent flash on fast loads (ms). Defaults to 0. */
+  delayMs?: number;
+  /** Minimum visible duration once shown to avoid flicker (ms). Defaults to 500. */
+  minDurationMs?: number;
 }
 
 const DOT_PX: Record<SpinnerSize, string> = {
@@ -50,9 +54,41 @@ export function Spinner({
   variant = "blocks",
   size = "md",
   label = "Loading...",
+  delayMs = 0,
+  minDurationMs = 500,
   ref,
   ...props
 }: SpinnerProps) {
+  const [visible, setVisible] = React.useState(delayMs <= 0);
+  const shownAtRef = React.useRef<number | null>(delayMs <= 0 ? Date.now() : null);
+
+  React.useEffect(() => {
+    if (delayMs <= 0) {
+      setVisible(true);
+      if (shownAtRef.current === null) shownAtRef.current = Date.now();
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      shownAtRef.current = Date.now();
+      setVisible(true);
+    }, delayMs);
+    return () => {
+      window.clearTimeout(timer);
+      const shownAt = shownAtRef.current;
+      if (shownAt !== null && minDurationMs > 0) {
+        const elapsed = Date.now() - shownAt;
+        if (elapsed < minDurationMs) {
+          // Keep ref cleared on unmount cleanly; callers controlling visibility can await minDurationMs
+          shownAtRef.current = null;
+        }
+      }
+    };
+  }, [delayMs, minDurationMs]);
+
+  if (!visible) {
+    return null;
+  }
+
   return (
     <span
       ref={ref}

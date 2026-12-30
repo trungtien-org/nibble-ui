@@ -30,6 +30,7 @@ import {
   RpgDialog,
   RpgMenu,
   SearchIcon,
+  Skeleton,
   SparklesIcon,
   StatBar,
   Switch,
@@ -339,120 +340,85 @@ export interface DemoRenderResult {
   code: string;
 }
 
+function StageSkeletonFallback({ height = "min-h-[280px]" }: { height?: string }) {
+  return (
+    <div
+      aria-busy="true"
+      aria-label="Loading preview stage"
+      className="nb-frame overflow-hidden bg-[var(--nb-surface)]"
+    >
+      <div className="flex items-center justify-between border-b-2 border-[var(--nb-border)]/30 bg-[var(--nb-surface-alt)] px-3 py-2">
+        <Skeleton width={180} height={24} />
+        <Skeleton width={120} height={24} />
+      </div>
+      <div className={`flex ${height} flex-col items-center justify-center gap-3 p-8`}>
+        <Skeleton width={220} height={18} />
+        <Skeleton variant="text" lines={2} className="max-w-sm" />
+      </div>
+    </div>
+  );
+}
+
 export function PreviewStage({ name }: { name: string }) {
   if (PHASE15_NAMES.has(name)) {
     return (
-      <React.Suspense
-        fallback={
-          <div className="nb-frame flex min-h-[280px] items-center justify-center p-8 text-xs font-bold text-[var(--nb-muted)]">
-            Loading micro-component demo...
-          </div>
-        }
-      >
+      <React.Suspense fallback={<StageSkeletonFallback height="min-h-[280px]" />}>
         <LazyPhase15Stage name={name} />
       </React.Suspense>
     );
   }
   if (PHASE13_NAMES.has(name)) {
     return (
-      <React.Suspense
-        fallback={
-          <div className="nb-frame flex min-h-[280px] items-center justify-center p-8 text-xs font-bold text-[var(--nb-muted)]">
-            Loading demo...
-          </div>
-        }
-      >
+      <React.Suspense fallback={<StageSkeletonFallback height="min-h-[280px]" />}>
         <LazyPhase13Stage name={name} />
       </React.Suspense>
     );
   }
   if (PHASE12_NAMES.has(name)) {
     return (
-      <React.Suspense
-        fallback={
-          <div className="nb-frame flex min-h-[280px] items-center justify-center p-8 text-xs font-bold text-[var(--nb-muted)]">
-            Loading demo...
-          </div>
-        }
-      >
+      <React.Suspense fallback={<StageSkeletonFallback height="min-h-[280px]" />}>
         <LazyPhase12Stage name={name} />
       </React.Suspense>
     );
   }
   if (PHASE11_NAMES.has(name)) {
     return (
-      <React.Suspense
-        fallback={
-          <div className="nb-frame flex min-h-[280px] items-center justify-center p-8 text-xs font-bold text-[var(--nb-muted)]">
-            Loading creative studio...
-          </div>
-        }
-      >
+      <React.Suspense fallback={<StageSkeletonFallback height="min-h-[280px]" />}>
         <LazyPhase11Stage name={name} />
       </React.Suspense>
     );
   }
   if (PHASE8_NAMES.has(name)) {
     return (
-      <React.Suspense
-        fallback={
-          <div className="nb-frame flex min-h-[360px] items-center justify-center p-8 text-xs font-bold text-[var(--nb-muted)]">
-            Loading template...
-          </div>
-        }
-      >
+      <React.Suspense fallback={<StageSkeletonFallback height="min-h-[360px]" />}>
         <LazyPhase8Stage name={name} />
       </React.Suspense>
     );
   }
   if (PHASE7_NAMES.has(name)) {
     return (
-      <React.Suspense
-        fallback={
-          <div className="nb-frame flex min-h-[260px] items-center justify-center p-8 text-xs font-bold text-[var(--nb-muted)]">
-            Loading demo...
-          </div>
-        }
-      >
+      <React.Suspense fallback={<StageSkeletonFallback height="min-h-[260px]" />}>
         <LazyPhase7Stage name={name} />
       </React.Suspense>
     );
   }
   if (PHASE6_NAMES.has(name)) {
     return (
-      <React.Suspense
-        fallback={
-          <div className="nb-frame flex min-h-[260px] items-center justify-center p-8 text-xs font-bold text-[var(--nb-muted)]">
-            Loading demo...
-          </div>
-        }
-      >
+      <React.Suspense fallback={<StageSkeletonFallback height="min-h-[260px]" />}>
         <LazyPhase6Stage name={name} />
       </React.Suspense>
     );
   }
   if (PHASE5_NAMES.has(name)) {
     return (
-      <React.Suspense
-        fallback={
-          <div className="nb-frame flex min-h-[260px] items-center justify-center p-8 text-xs font-bold text-[var(--nb-muted)]">
-            Loading demo...
-          </div>
-        }
-      >
+      <React.Suspense fallback={<StageSkeletonFallback height="min-h-[260px]" />}>
         <LazyPhase5Stage name={name} />
       </React.Suspense>
     );
   }
   if (PHASE4_NAMES.has(name)) {
     return (
-      <React.Suspense
-        fallback={
-          <div className="nb-frame flex min-h-[260px] items-center justify-center p-8 text-xs font-bold text-[var(--nb-muted)]">
-            Loading demo...
-          </div>
-        }
-      >
+      <React.Suspense fallback={<StageSkeletonFallback height="min-h-[260px]" />}>
         <LazyPhase4Stage name={name} />
       </React.Suspense>
     );
@@ -489,90 +455,143 @@ function PreviewStageShell({
   onSync: () => void;
   t: ReturnType<typeof useI18n>["t"];
 }) {
+  const [optionsOpen, setOptionsOpen] = React.useState(false);
+
   return (
     <div className="nb-frame overflow-hidden">
-      {/* Stage toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b-[length:var(--nb-border-width)] border-[var(--nb-border)] bg-[var(--nb-surface-alt)] px-3 py-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {THEME_ERAS.map((era) => {
-            const active = stageTheme === era.id;
-            return (
-              <button
-                key={era.id}
-                type="button"
-                onClick={() => onTheme(era.id)}
-                aria-pressed={active}
-                className={`nb-font-display cursor-pointer border-2 px-2 py-0.5 text-[11px] font-bold uppercase ${
-                  active
-                    ? "border-[var(--nb-border)] bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
-                    : "border-transparent bg-[var(--nb-surface)] text-[var(--nb-fg)] hover:border-[var(--nb-border)]"
-                }`}
-              >
-                {era.shortLabel}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5">
-          <div className="inline-flex items-center gap-0.5 border border-[var(--nb-border)]/50 bg-[var(--nb-surface)] p-0.5">
-            {NIBBLE_DENSITIES.map((d) => {
-              const active = stageDensity === d;
-              return (
-                <button
-                  key={d}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => onDensity(d)}
-                  title={`${d} (${DENSITY_PX[d]})`}
-                  className={`nb-font-mono cursor-pointer px-1.5 py-0.5 text-[10px] font-bold uppercase ${
-                    active
-                      ? "bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
-                      : "text-[var(--nb-fg)] hover:bg-[var(--nb-surface-alt)]"
-                  }`}
-                >
-                  {DENSITY_PX[d]}
-                </button>
-              );
-            })}
-          </div>
-          <button
-            type="button"
-            onClick={onToggleMode}
-            className="nb-surface nb-interactive px-2 py-0.5 text-[11px] font-bold uppercase"
-          >
-            {stageMode === "light" ? t.common.light : t.common.dark}
-          </button>
-          <button
-            type="button"
-            onClick={onToggleCrt}
-            className={`nb-surface nb-interactive px-2 py-0.5 text-[11px] font-bold uppercase ${
-              stageCrt ? "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!" : ""
-            }`}
-          >
-            CRT: {stageCrt ? t.common.on : t.common.off}
-          </button>
-          <button
-            type="button"
-            onClick={onSync}
-            className="nb-surface nb-interactive px-2 py-0.5 text-[11px] font-bold"
-          >
-            {synced ? `✓ ${t.common.synced}` : t.common.syncPage}
-          </button>
-        </div>
-      </div>
-
-      {/* Preview / Code Tabs */}
+      {/* Unified Preview / Code + Era toolbar */}
       <Tabs defaultValue="preview" className="w-full">
-        <div className="flex items-center justify-between border-b-2 border-[var(--nb-border)]/40 bg-[var(--nb-surface)] px-3 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b-[length:var(--nb-border-width)] border-[var(--nb-border)] bg-[var(--nb-surface-alt)] px-3 py-2">
           <TabsList>
             <TabsTrigger value="preview">{t.common.preview}</TabsTrigger>
             <TabsTrigger value="code">{t.common.code}</TabsTrigger>
           </TabsList>
-          <span className="hidden text-[11px] text-[var(--nb-muted)] sm:inline">
-            {stageTheme} · {stageMode} · {stageDensity} ({DENSITY_PX[stageDensity]})
-          </span>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1">
+              {THEME_ERAS.map((era) => {
+                const active = stageTheme === era.id;
+                return (
+                  <button
+                    key={era.id}
+                    type="button"
+                    onClick={() => onTheme(era.id)}
+                    aria-pressed={active}
+                    className={`nb-font-display cursor-pointer border-2 px-1.5 py-0.5 text-[10px] font-bold uppercase sm:px-2 sm:text-[11px] ${
+                      active
+                        ? "border-[var(--nb-border)] bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
+                        : "border-transparent bg-[var(--nb-surface)] text-[var(--nb-fg)] hover:border-[var(--nb-border)]"
+                    }`}
+                  >
+                    {era.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={onToggleMode}
+              className="nb-surface nb-interactive px-2 py-0.5 text-[11px] font-bold uppercase"
+            >
+              {stageMode === "light" ? t.common.light : t.common.dark}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setOptionsOpen((prev) => !prev)}
+              aria-expanded={optionsOpen}
+              className="nb-surface nb-interactive px-2 py-0.5 text-[11px] font-bold uppercase sm:hidden"
+            >
+              {optionsOpen ? "Close" : "Options"}
+            </button>
+
+            <div className="hidden items-center gap-1.5 sm:flex">
+              <div className="inline-flex items-center gap-0.5 border border-[var(--nb-border)]/50 bg-[var(--nb-surface)] p-0.5">
+                {NIBBLE_DENSITIES.map((d) => {
+                  const active = stageDensity === d;
+                  return (
+                    <button
+                      key={d}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => onDensity(d)}
+                      title={`${d} (${DENSITY_PX[d]})`}
+                      className={`nb-font-mono cursor-pointer px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                        active
+                          ? "bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
+                          : "text-[var(--nb-fg)] hover:bg-[var(--nb-surface-alt)]"
+                      }`}
+                    >
+                      {DENSITY_PX[d]}
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                onClick={onToggleCrt}
+                className={`nb-surface nb-interactive px-2 py-0.5 text-[11px] font-bold uppercase ${
+                  stageCrt ? "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!" : ""
+                }`}
+              >
+                CRT: {stageCrt ? t.common.on : t.common.off}
+              </button>
+              <button
+                type="button"
+                onClick={onSync}
+                className="nb-surface nb-interactive px-2 py-0.5 text-[11px] font-bold"
+              >
+                {synced ? `✓ ${t.common.synced}` : t.common.syncPage}
+              </button>
+            </div>
+          </div>
         </div>
+
+        {/* Mobile expandable Options drawer */}
+        {optionsOpen && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[var(--nb-border)]/40 bg-[var(--nb-surface)] px-3 py-2 sm:hidden">
+            <div className="inline-flex items-center gap-0.5 border border-[var(--nb-border)]/50 bg-[var(--nb-surface-alt)] p-0.5">
+              {NIBBLE_DENSITIES.map((d) => {
+                const active = stageDensity === d;
+                return (
+                  <button
+                    key={d}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => onDensity(d)}
+                    title={`${d} (${DENSITY_PX[d]})`}
+                    className={`nb-font-mono cursor-pointer px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                      active
+                        ? "bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
+                        : "text-[var(--nb-fg)] hover:bg-[var(--nb-surface)]"
+                    }`}
+                  >
+                    {DENSITY_PX[d]}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={onToggleCrt}
+                className={`nb-surface nb-interactive px-2 py-0.5 text-[11px] font-bold uppercase ${
+                  stageCrt ? "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!" : ""
+                }`}
+              >
+                CRT: {stageCrt ? t.common.on : t.common.off}
+              </button>
+              <button
+                type="button"
+                onClick={onSync}
+                className="nb-surface nb-interactive px-2 py-0.5 text-[11px] font-bold"
+              >
+                {synced ? `✓ ${t.common.synced}` : t.common.syncPage}
+              </button>
+            </div>
+          </div>
+        )}
 
         <TabsContent value="preview" className="mt-0">
           <NibbleProvider

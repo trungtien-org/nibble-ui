@@ -63,7 +63,8 @@ export function Switch({
       data-size={size}
       onCheckedChange={handleCheckedChange}
       className={cn(
-        "nb-inset nb-interactive relative inline-flex shrink-0 items-center p-[2px]",
+        "nb-inset nb-touch-target relative inline-flex shrink-0 cursor-pointer items-center p-[2px]",
+        "transition-colors duration-[var(--nb-dur-fast)] motion-reduce:transition-none",
         "data-[checked]:bg-[var(--nb-accent)]!",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-55",
         "focus-visible:outline focus-visible:outline-[length:var(--nb-unit)] focus-visible:outline-[var(--nb-accent)] focus-visible:outline-offset-2",
@@ -76,7 +77,7 @@ export function Switch({
         className={cn(
           "block border-2 border-[var(--nb-border)] bg-[var(--nb-surface)]",
           "shadow-[inset_1px_1px_0_0_var(--nb-bevel-light),inset_-1px_-1px_0_0_var(--nb-bevel-dark)]",
-          "transition-transform duration-100 [transition-timing-function:steps(3,end)]",
+          "transition-transform duration-[var(--nb-dur-fast)] [transition-timing-function:steps(3,end)] motion-reduce:transition-none",
           "data-[checked]:bg-[var(--nb-accent-fg)]",
           thumbSize,
         )}

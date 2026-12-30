@@ -22,8 +22,8 @@ export const inputWrapperVariants = cva(
   {
     variants: {
       size: {
-        sm: "h-8 px-2.5 text-xs",
-        md: "h-10 px-3 text-sm",
+        sm: "h-9 sm:h-8 px-2.5 text-base sm:text-xs",
+        md: "h-10 px-3 text-base sm:text-sm",
         lg: "h-12 px-3.5 text-base",
       },
       error: {
@@ -165,7 +165,7 @@ export function Input({
           aria-label={clearLabel}
           data-slot="input-clear"
           className={cn(
-            "nb-interactive inline-flex h-5 w-5 shrink-0 items-center justify-center",
+            "nb-interactive nb-touch-target inline-flex h-6 w-6 shrink-0 items-center justify-center",
             "border border-transparent text-[var(--nb-muted)]",
             "hover:border-[var(--nb-border)] hover:bg-[var(--nb-surface-alt)] hover:text-[var(--nb-fg)]",
           )}

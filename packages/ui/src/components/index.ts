@@ -311,7 +311,9 @@ export {
 export { SecretField, type SecretFieldProps } from "./secret-field";
 export {
   Skeleton,
+  SkeletonSlot,
   type SkeletonProps,
+  type SkeletonSlotProps,
   type SkeletonVariant,
 } from "./skeleton";
 export {

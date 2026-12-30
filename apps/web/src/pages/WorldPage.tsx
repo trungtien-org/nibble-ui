@@ -7,7 +7,6 @@ import {
   ChevronRightIcon,
   CodeIcon,
   CopyIcon,
-  DecodeText,
   DotMatrixCard,
   DownloadIcon,
   NIBBLE_DENSITIES,
@@ -154,7 +153,7 @@ export function WorldPage() {
     () => [
       { id: "n1", title: isVi ? "Hệ 8/16/32/64-BIT" : "8/16/32/64-BIT Engine", subtitle: "HD Bayer 4x4 Dither" },
       { id: "n2", title: isVi ? "36 Stamps + 25 Flora" : "36 Stamps + 25 Flora", subtitle: "Composer · PNG · JSX" },
-      { id: "n3", title: isVi ? "113 mục Registry" : "113 Registry Items", subtitle: "4 Templates · 12 Skills · MCP" },
+      { id: "n3", title: isVi ? "125 mục Registry" : "125 Registry Items", subtitle: "4 Templates · 12 Skills · MCP" },
     ],
     [isVi],
   );
@@ -246,13 +245,9 @@ export function WorldPage() {
 
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-3xl space-y-3">
-            <DecodeText
-              as="h1"
-              playKey={locale}
-              speedMs={16}
-              text={t.world.title}
-              className="nb-font-display text-3xl font-bold leading-snug tracking-tight sm:text-4xl lg:text-5xl"
-            />
+            <h1 className="nb-font-display text-3xl font-bold leading-snug tracking-tight sm:text-4xl lg:text-5xl">
+              {t.world.title}
+            </h1>
             <p className="text-sm leading-relaxed text-[var(--nb-muted)] sm:text-base">
               {t.world.subtitle}
             </p>
@@ -1076,12 +1071,12 @@ export function WorldPage() {
           <DotMatrixCard
             title={isVi ? "MỤC REGISTRY" : "REGISTRY"}
             subtitle="V0.15.0"
-            value="113"
+            value="125"
             unit="ITEMS"
             chartType="bars"
             bars={[2, 3, 4, 5, 6, 7, 8, 9, 10, 10]}
             accent
-            footerLeft="51 UI"
+            footerLeft="63 UI"
             footerRight="59 BLK"
           />
         </div>
@@ -1126,7 +1121,7 @@ export function WorldPage() {
                 PixelFolder
               </div>
               <PixelFolder
-                title={isVi ? "Ghi chú v0.8" : "Release Notes"}
+                title={isVi ? "Ghi chú v0.15" : "Release Notes"}
                 subtitle="nibble-ui"
                 itemCount={folderCards.length}
                 cards={folderCards}

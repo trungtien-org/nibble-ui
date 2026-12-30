@@ -211,7 +211,7 @@ export function SegmentedControl({
           data-slot="segmented-control-indicator"
           data-animated={animateIndicator ? "true" : "false"}
           className={cn(
-            "pointer-events-none absolute top-0 left-0 z-0 border-2 border-[var(--nb-border)] bg-[var(--nb-accent)] shadow-[2px_2px_0_0_var(--nb-shadow-color)]",
+            "nb-seg-indicator pointer-events-none absolute top-0 left-0 z-0 border-2 border-[var(--nb-border)] bg-[var(--nb-accent)] shadow-[2px_2px_0_0_var(--nb-shadow-color)]",
             "motion-reduce:transition-none",
           )}
           style={{
@@ -255,7 +255,7 @@ export function SegmentedControl({
             onKeyDown={(e) => handleKeyDown(index, e)}
             className={cn(
               "nb-font-display nb-touch-target relative z-10 inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap font-bold leading-none select-none",
-              "border-2 border-transparent transition-colors duration-150 motion-reduce:transition-none",
+              "border-2 border-transparent transition-colors duration-[var(--nb-dur-fast)] motion-reduce:transition-none",
               "disabled:cursor-not-allowed disabled:opacity-50",
               "focus-visible:outline focus-visible:outline-[length:var(--nb-unit)] focus-visible:outline-[var(--nb-accent)] focus-visible:outline-offset-2",
               SEGMENT_SIZE_CLASSES[size],

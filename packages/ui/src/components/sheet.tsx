@@ -67,7 +67,7 @@ const SIDE_VIEWPORT_CLASSES: Record<SheetSide, string> = {
 const SIDE_POPUP_CLASSES: Record<SheetSide, string> = {
   right: "h-full w-full max-w-md border-l-2 border-t-0 border-r-0 border-b-0",
   left: "h-full w-full max-w-md border-r-2 border-t-0 border-l-0 border-b-0",
-  bottom: "w-full max-h-[85vh] border-t-2 border-l-0 border-r-0 border-b-0",
+  bottom: "w-full max-h-[85dvh] border-t-2 border-l-0 border-r-0 border-b-0",
 };
 
 export function SheetPopup({
@@ -86,7 +86,7 @@ export function SheetPopup({
         data-slot="sheet-popup"
         data-side={side}
         className={cn(
-          "nb-surface relative flex flex-col overflow-hidden",
+          "nb-surface nb-sheet-popup relative flex flex-col overflow-hidden",
           "bg-[var(--nb-surface)] text-[var(--nb-fg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)]",
           "shadow-[0_0_0_2px_var(--nb-border)]",
           SIDE_POPUP_CLASSES[side],
@@ -131,7 +131,7 @@ export function SheetHeader({
         <BaseDialog.Close
           aria-label={closeLabel}
           className={cn(
-            "nb-interactive inline-flex h-6 w-6 shrink-0 items-center justify-center",
+            "nb-interactive nb-touch-target inline-flex h-6 w-6 shrink-0 items-center justify-center",
             "border-2 border-current bg-transparent text-current hover:opacity-80",
           )}
         >

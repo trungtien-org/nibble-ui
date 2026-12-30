@@ -121,7 +121,7 @@ export function CopyField({
             "nb-tactile-chip nb-font-display nb-touch-target inline-flex shrink-0 items-center gap-1.5 border-2 px-2.5 font-bold uppercase tracking-wide",
             size === "sm" ? "h-7 text-[11px]" : "h-8 text-xs",
             copied
-              ? "border-[var(--nb-success)] bg-[var(--nb-success)] text-[var(--nb-bg)]"
+              ? "border-[var(--nb-success)] bg-[var(--nb-success)] text-[var(--nb-status-fg)]"
               : "border-[var(--nb-border)] bg-[var(--nb-surface-alt)] text-[var(--nb-fg)] hover:bg-[var(--nb-accent)] hover:text-[var(--nb-accent-fg)]",
           )}
         >

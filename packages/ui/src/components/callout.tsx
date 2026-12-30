@@ -93,16 +93,21 @@ export function Callout({
       data-slot="callout"
       data-tone={tone}
       className={cn(
-        "nb-surface relative flex w-full min-w-0 items-start gap-3 border-l-4 bg-[var(--nb-surface)]",
-        compact ? "px-3 py-2 text-xs" : "px-4 py-3 text-xs sm:text-sm",
+        "nb-surface relative flex w-full min-w-0 items-start gap-3 overflow-hidden bg-[var(--nb-surface)]",
+        compact ? "py-2 pr-3 pl-4 text-xs" : "py-3 pr-4 pl-5 text-xs sm:text-sm",
         className,
       )}
       style={{
-        borderLeftColor: meta.colorVar,
-        backgroundColor: `color-mix(in srgb, ${meta.colorVar} 8%, var(--nb-surface))`,
+        backgroundColor: `color-mix(in srgb, ${meta.colorVar} 10%, var(--nb-surface))`,
       }}
       {...props}
     >
+      <span
+        aria-hidden="true"
+        data-slot="callout-bar"
+        className="pointer-events-none absolute inset-y-0 left-0 w-1"
+        style={{ backgroundColor: meta.colorVar }}
+      />
       {renderedIcon && (
         <span
           aria-hidden="true"
@@ -114,10 +119,14 @@ export function Callout({
       )}
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        {title && (
+        {title ? (
           <div className="nb-font-display font-bold leading-snug text-[var(--nb-fg)]">
             {title}
           </div>
+        ) : (
+          <span className="nb-font-mono text-[10px] font-bold uppercase tracking-wider" style={{ color: meta.colorVar }}>
+            {meta.label}
+          </span>
         )}
         {children && (
           <div className="min-w-0 leading-relaxed text-[var(--nb-fg)]/90">

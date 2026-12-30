@@ -98,7 +98,7 @@ export function DialogHeader({
         <BaseDialog.Close
           aria-label={closeLabel}
           className={cn(
-            "nb-interactive inline-flex h-6 w-6 shrink-0 items-center justify-center",
+            "nb-interactive nb-touch-target inline-flex h-6 w-6 shrink-0 items-center justify-center",
             "border-2 border-current bg-transparent text-current hover:opacity-80",
           )}
         >

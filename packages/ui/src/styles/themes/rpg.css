@@ -15,8 +15,12 @@
   --nb-shadow-color: #0e163b;
   --nb-danger: #b42336;
   --nb-success: #16794f;
-  --nb-warning: #a16207;
+  --nb-warning: #8e5200;
   --nb-info: #1d4ed8;
+  --nb-status-fg: #ffffff;
+  --nb-dur-fast: 130ms;
+  --nb-dur: 200ms;
+  --nb-dur-glide: 380ms;
   --nb-shadow-offset: calc(var(--nb-unit) + var(--nb-px));
 }
 
@@ -36,6 +40,7 @@
   --nb-success: #5ce1a0;
   --nb-warning: #ffd166;
   --nb-info: #78b9ff;
+  --nb-status-fg: #0b0f19;
 }
 
 /* Signature SNES filigree double border scaled by --nb-px (1px in micro/crisp) */
@@ -53,11 +58,10 @@
     var(--nb-surface-alt) 100%
   );
   border: var(--nb-px) solid var(--nb-border);
-  outline: var(--nb-px) solid var(--nb-bevel-dark);
-  outline-offset: 0px;
   box-shadow:
     inset 0 0 0 var(--nb-px) var(--nb-bevel-light),
     inset 0 0 0 calc(var(--nb-px) * 2) var(--nb-bevel-dark),
+    0 0 0 var(--nb-px) var(--nb-bevel-dark),
     var(--nb-unit) var(--nb-unit) 0 var(--nb-px) var(--nb-shadow-color);
 }
 
@@ -112,4 +116,11 @@
 
 [data-nibble-theme="rpg"] [data-nibble-block="rpg-menu"] [data-active="true"] {
   text-shadow: var(--nb-px) var(--nb-px) 0 color-mix(in srgb, var(--nb-shadow-color) 70%, transparent);
+}
+
+[data-nibble-theme="rpg"] .nb-seg-indicator {
+  border: var(--nb-px) solid var(--nb-bevel-light);
+  box-shadow:
+    0 0 0 var(--nb-px) var(--nb-border),
+    inset 0 0 0 var(--nb-px) color-mix(in srgb, var(--nb-bevel-light) 35%, transparent);
 }

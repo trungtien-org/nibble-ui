@@ -70,7 +70,7 @@ export function DropdownMenuPopup({
     <BaseMenu.Popup
       ref={ref}
       className={cn(
-        "nb-frame min-w-[12rem] max-w-[calc(100vw-1.5rem)] overflow-hidden p-1",
+        "nb-frame nb-popover-popup min-w-[12rem] max-w-[calc(100vw-1.5rem)] overflow-hidden p-1",
         "bg-[var(--nb-surface)]! text-[var(--nb-fg)] outline-none",
         className,
       )}
@@ -101,7 +101,7 @@ export function DropdownMenuItem({
         "text-sm leading-snug text-[var(--nb-fg)] outline-none",
         "data-[highlighted]:bg-[var(--nb-accent)]! data-[highlighted]:text-[var(--nb-accent-fg)]!",
         destructive &&
-          "text-[var(--nb-danger)] data-[highlighted]:bg-[var(--nb-danger)]! data-[highlighted]:text-[var(--nb-bg)]!",
+          "text-[var(--nb-danger)] data-[highlighted]:bg-[var(--nb-danger)]! data-[highlighted]:text-[var(--nb-status-fg)]!",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
         className,
       )}

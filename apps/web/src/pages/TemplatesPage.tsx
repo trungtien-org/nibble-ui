@@ -289,8 +289,8 @@ export function TemplatesPage() {
             <SparklesIcon size={12} />
             <span>
               {isVi
-                ? "MỚI TRONG v0.8 · 4 MẪU FULL-APP"
-                : "NEW IN v0.8 · 4 FULL-APP TEMPLATES"}
+                ? "MỚI TRONG v0.15 · 4 MẪU FULL-APP"
+                : "NEW IN v0.15 · 4 FULL-APP TEMPLATES"}
             </span>
           </Badge>
           <Badge variant="outline">CLI &amp; shadcn Registry Ready</Badge>
@@ -314,11 +314,11 @@ export function TemplatesPage() {
             {[
               { val: "4", label: isVi ? "Mẫu App" : "Templates" },
               { val: "5×2", label: isVi ? "Theme L/D" : "Eras L/D" },
-              { val: "113", label: isVi ? "Mục Reg." : "Registry" },
+              { val: "125", label: isVi ? "Mục Reg." : "Registry" },
               { val: "EN/VI", label: isVi ? "Song ngữ" : "Bilingual" },
             ].map((stat) => (
               <div key={stat.label} className="nb-surface min-w-[78px] px-3 py-2 text-center">
-                <div className="nb-font-display text-base font-bold text-[var(--nb-accent)] sm:text-lg">
+                <div className="nb-font-mono text-base font-bold tabular-nums text-[var(--nb-accent)] sm:text-lg">
                   {stat.val}
                 </div>
                 <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">
@@ -520,25 +520,17 @@ export function TemplatesPage() {
                 </Button>
               </Link>
             </div>
-          </div>
-
-          {/* LIVE HINT BAR */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[var(--nb-border)]/40 bg-[var(--nb-surface)] px-3 py-2 text-[11px]">
-            <div className="flex min-w-0 items-center gap-2">
-              <Badge variant="success" className="shrink-0 px-1.5 py-0 text-[9px]">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+              <Badge variant="success" className="hidden shrink-0 px-1.5 py-0 text-[9px] xl:inline-flex">
                 LIVE
               </Badge>
-              <span className="truncate font-bold text-[var(--nb-fg)]">
+              <span className="hidden truncate text-[11px] font-bold text-[var(--nb-fg)] xl:inline">
                 {activeTemplate.title[lang]}
               </span>
-              <span className="hidden text-[var(--nb-muted)] md:inline">
+              <span className="hidden truncate text-[11px] text-[var(--nb-muted)] 2xl:inline">
                 — {activeTemplate.hint[lang]}
               </span>
             </div>
-            <span className="font-mono text-[10px] uppercase text-[var(--nb-muted)]">
-              {stageTheme} · {stageMode}
-              {viewport !== "desktop" ? ` · ${frameMaxWidth}` : ""}
-            </span>
           </div>
 
           {/* INTERACTIVE STAGE CANVAS */}
