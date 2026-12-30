@@ -66,9 +66,12 @@ export type ImgGalleryDescriptor =
       temperatureC: number;
     };
 
+export type ImgGalleryAspect = "16/10" | "16/9" | "4/3";
+
 export interface ImgGalleryItem {
   id: string;
   category: ImgGalleryCategory;
+  aspect?: ImgGalleryAspect;
   title: LocalizedText;
   subtitle: LocalizedText;
   componentName: string;

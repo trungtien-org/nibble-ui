@@ -728,8 +728,12 @@ function buildMeadowLayers(w: number, h: number): MeadowLayers {
     }
   }
 
+  const skyCanvas = skyBuf.toCanvas();
+  if (skyCanvas) {
+    setBoundedCache(scenicStaticBufferCache, `meadow-sky:${w}x${h}`, skyBuf.data);
+  }
   return {
-    sky: skyBuf.toCanvas(),
+    sky: skyCanvas,
     clouds: cloudBuf.toCanvas(),
     foreground: fgBuf.toCanvas(),
     treeCanopy: canopyBuf.toCanvas(),
@@ -1281,8 +1285,12 @@ function buildSakuraLayers(w: number, h: number): SakuraLayers {
     paintSakuraCluster(swayBuf, cx, cy, rx, ry, bias, 400 + i * 9);
   }
 
+  const baseCanvas = buf.toCanvas();
+  if (baseCanvas) {
+    setBoundedCache(scenicStaticBufferCache, `sakura-pagoda:${w}x${h}`, buf.data);
+  }
   return {
-    base: buf.toCanvas(),
+    base: baseCanvas,
     swayCanopy: swayBuf.toCanvas(),
     petals: buildSakuraPetals(),
   };
@@ -1826,7 +1834,11 @@ function buildNightLayers(w: number, h: number): NightLayers {
     });
   }
 
-  return { base: buf.toCanvas(), pondReflectSource: reflectSrc, stars, lanterns };
+  const baseCanvas = buf.toCanvas();
+  if (baseCanvas) {
+    setBoundedCache(scenicStaticBufferCache, `night-cottage:${w}x${h}`, buf.data);
+  }
+  return { base: baseCanvas, pondReflectSource: reflectSrc, stars, lanterns };
 }
 
 function drawNightFrame(
@@ -1884,11 +1896,10 @@ function drawNightFrame(
       const depth = (y - waterY) / Math.max(1, h - waterY);
       const srcY = clamp(waterY - 1 - Math.floor((y - waterY) * 2.1), 0, waterY - 1);
       const shift = Math.round(Math.sin(depth * 26 - timeSec * 2.4) * (1.2 + depth * 3.0) * sx);
-      ctx.save();
       ctx.globalAlpha = clamp(0.46 - depth * 0.24, 0.14, 0.46);
       ctx.drawImage(layers.pondReflectSource, 0, srcY, w, sliceH, shift, y, w, sliceH);
-      ctx.restore();
     }
+    ctx.globalAlpha = 1;
   }
   // Subtle midnight sapphire-jade water tint & bright moonlit shoreline meniscus
   ctx.fillStyle = "rgba(8, 16, 36, 0.28)";
@@ -2544,8 +2555,12 @@ function buildSakuraCanalLayers(w: number, h: number): SakuraCanalLayers {
     });
   }
 
+  const baseCanvas = buf.toCanvas();
+  if (baseCanvas) {
+    setBoundedCache(scenicStaticBufferCache, `sakura-canal:${w}x${h}`, buf.data);
+  }
   return {
-    base: buf.toCanvas(),
+    base: baseCanvas,
     reflectSource: reflectSrc,
     canopySway: swayBuf.toCanvas(),
     petals,
@@ -2569,7 +2584,7 @@ function drawSakuraCanalFrame(
     ctx.drawImage(layers.base, 0, 0);
   }
 
-  // Mirror-like rippled reflection inside exact canal trapezoid!
+  // Mirror-like rippled reflection inside exact canal trapezoid (direct sub-rect blit, zero clip/save/restore)!
   if (layers.reflectSource) {
     const sliceH = Math.max(1, Math.round(sy));
     for (let y = horizonPx; y < h; y += sliceH) {
@@ -2582,13 +2597,22 @@ function drawSakuraCanalFrame(
 
       const srcY = clamp(horizonPx - 1 - Math.floor((y - horizonPx) * 1.32), 0, horizonPx - 1);
       const wave = Math.round(Math.sin(t * 36 - timeSec * 2.5) * (1.2 + t * 3.4) * sx);
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(xL, y, spanW, sliceH);
-      ctx.clip();
-      ctx.globalAlpha = clamp(0.84 - t * 0.14, 0.45, 0.84);
-      ctx.drawImage(layers.reflectSource, 0, srcY, w, sliceH, wave, y, w, sliceH);
-      ctx.restore();
+      let srcX = xL - wave;
+      let dstX = xL;
+      let drawW = spanW;
+      if (srcX < 0) {
+        dstX -= srcX;
+        drawW += srcX;
+        srcX = 0;
+      }
+      if (srcX + drawW > w) {
+        drawW = w - srcX;
+      }
+      if (drawW > 0) {
+        ctx.globalAlpha = clamp(0.84 - t * 0.14, 0.45, 0.84);
+        ctx.drawImage(layers.reflectSource, srcX, srcY, drawW, sliceH, dstX, y, drawW, sliceH);
+      }
+      ctx.globalAlpha = 1;
 
       // Subtle crimson-rose reflection richness & crisp central sun glint
       ctx.fillStyle = `rgba(92, 24, 52, ${(0.22 + t * 0.18).toFixed(2)})`;
@@ -2606,6 +2630,7 @@ function drawSakuraCanalFrame(
         ctx.fillRect(xR - lRefW - Math.round(4 * sx), y, lRefW, sliceH);
       }
     }
+    ctx.globalAlpha = 1;
   }
 
   // Diagonal volumetric sunset light shafts beaming through arch
@@ -2861,7 +2886,11 @@ function buildKoiTerrariumLayers(w: number, h: number): KoiTerrariumLayers {
     { x: 348, y: 38, r: 9.2, notch: -0.3, lotus: false },
   ];
 
-  return { base: buf.toCanvas(), pads };
+  const baseCanvas = buf.toCanvas();
+  if (baseCanvas) {
+    setBoundedCache(scenicStaticBufferCache, `koi-terrarium:${w}x${h}`, buf.data);
+  }
+  return { base: baseCanvas, pads };
 }
 
 function drawKoiTerrariumFrame(
@@ -3300,7 +3329,11 @@ function buildAutumnBridgeLayers(w: number, h: number): AutumnBridgeLayers {
     });
   }
 
-  return { base: buf.toCanvas(), reflectSource: reflectSrc, leaves };
+  const baseCanvas = buf.toCanvas();
+  if (baseCanvas) {
+    setBoundedCache(scenicStaticBufferCache, `autumn-bridge:${w}x${h}`, buf.data);
+  }
+  return { base: baseCanvas, reflectSource: reflectSrc, leaves };
 }
 
 function drawAutumnBridgeFrame(
@@ -3326,13 +3359,13 @@ function drawAutumnBridgeFrame(
       const t = (y - waterPx) / Math.max(1, h - waterPx);
       const srcY = clamp(waterPx - 1 - Math.floor((y - waterPx) * 1.45), 0, waterPx - 1);
       const shift = Math.round(Math.sin(t * 28 - timeSec * 2.2) * (1.2 + t * 3.2) * sx);
-      ctx.save();
       ctx.globalAlpha = clamp(0.76 - t * 0.28, 0.26, 0.76);
       ctx.drawImage(layers.reflectSource, 0, srcY, w, sliceH, shift, y, w, sliceH);
-      ctx.restore();
+      ctx.globalAlpha = 1;
       ctx.fillStyle = `rgba(32, 18, 22, ${(0.22 + t * 0.24).toFixed(2)})`;
       ctx.fillRect(0, y, w, sliceH);
     }
+    ctx.globalAlpha = 1;
   }
 
   // Soft warm radial lantern halo & shimmering reflection trail beneath left stone lantern
@@ -3389,6 +3422,32 @@ interface AlpineAuroraLayers {
   base: HTMLCanvasElement | null;
   terrain: HTMLCanvasElement | null;
   stars: AuroraStar[];
+  ribbonStrips: readonly (HTMLCanvasElement | null)[];
+  fjordStrips: readonly (HTMLCanvasElement | null)[];
+}
+
+function bakeVerticalGradientStrip(
+  height: number,
+  stops: readonly (readonly [number, string])[],
+): HTMLCanvasElement | null {
+  if (typeof document === "undefined") return null;
+  const c = document.createElement("canvas");
+  c.width = 1;
+  c.height = height;
+  let ctx: CanvasRenderingContext2D | null = null;
+  try {
+    ctx = c.getContext("2d");
+  } catch {
+    return null;
+  }
+  if (!ctx || typeof ctx.createLinearGradient !== "function") return null;
+  const grad = ctx.createLinearGradient(0, 0, 0, height);
+  for (const [offset, color] of stops) {
+    grad.addColorStop(offset, color);
+  }
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1, height);
+  return c;
 }
 
 function drawAuroraCabin(buf: PixelBuffer, cx: number, baseY: number, scale: number): void {
@@ -3531,7 +3590,41 @@ function buildAlpineAuroraLayers(w: number, h: number): AlpineAuroraLayers {
     });
   }
 
-  return { base: skyBuf.toCanvas(), terrain: terBuf.toCanvas(), stars };
+  const ribbonStrips: readonly (HTMLCanvasElement | null)[] = [
+    bakeVerticalGradientStrip(128, [
+      [0, "rgba(139, 92, 246, 0)"],
+      [0.35, "rgba(167, 139, 250, 0.30)"],
+      [0.75, "rgba(34, 211, 238, 0.38)"],
+      [1, "rgba(46, 242, 164, 0.08)"],
+    ]),
+    bakeVerticalGradientStrip(128, [
+      [0, "rgba(192, 132, 252, 0)"],
+      [0.42, "rgba(46, 242, 164, 0.34)"],
+      [0.84, "rgba(167, 243, 208, 0.46)"],
+      [1, "rgba(16, 185, 129, 0)"],
+    ]),
+    bakeVerticalGradientStrip(128, [
+      [0, "rgba(125, 211, 252, 0)"],
+      [0.5, "rgba(34, 211, 238, 0.25)"],
+      [1, "rgba(52, 211, 153, 0)"],
+    ]),
+  ];
+  const fjordStrips: (HTMLCanvasElement | null)[] = [];
+  for (let i = 0; i < 16; i++) {
+    const hueBoost = i / 15;
+    fjordStrips.push(
+      bakeVerticalGradientStrip(64, [
+        [0, `rgba(${Math.round(34 + hueBoost * 80)}, ${Math.round(211 - hueBoost * 45)}, ${Math.round(188 + hueBoost * 58)}, 0.32)`],
+        [0.55, "rgba(22, 110, 130, 0.14)"],
+        [1, "rgba(7, 19, 38, 0)"],
+      ]),
+    );
+  }
+  const baseCanvas = skyBuf.toCanvas();
+  if (baseCanvas) {
+    setBoundedCache(scenicStaticBufferCache, `alpine-aurora:${w}x${h}`, skyBuf.data);
+  }
+  return { base: baseCanvas, terrain: terBuf.toCanvas(), stars, ribbonStrips, fjordStrips };
 }
 
 function drawAlpineAuroraFrame(
@@ -3567,10 +3660,11 @@ function drawAlpineAuroraFrame(
     }
   }
 
-  // Dancing multi-ribbon Aurora Borealis (emerald → cyan → lavender-violet!)
+  // Dancing multi-ribbon Aurora Borealis (pre-baked gradient strips — zero per-frame gradient allocations!)
   const bandStep = Math.max(2, Math.round(3 * sx));
   for (let ribbon = 0; ribbon < 3; ribbon++) {
     const baseY = 58 + ribbon * 20;
+    const strip = layers.ribbonStrips[ribbon];
     for (let x = 0; x < w; x += bandStep) {
       const vx = x / sx;
       const wave =
@@ -3578,24 +3672,9 @@ function drawAlpineAuroraFrame(
         Math.cos(vx * 0.031 - timeSec * 0.35 + ribbon) * 8;
       const cy = (baseY + wave) * sy;
       const heightPx = (24 + Math.sin(vx * 0.02 + timeSec * 0.8 + ribbon) * 10) * sy;
-      const grad = ctx.createLinearGradient(0, cy - heightPx, 0, cy + heightPx * 0.45);
-      if (ribbon === 0) {
-        grad.addColorStop(0, "rgba(139, 92, 246, 0)");
-        grad.addColorStop(0.35, "rgba(167, 139, 250, 0.30)");
-        grad.addColorStop(0.75, "rgba(34, 211, 238, 0.38)");
-        grad.addColorStop(1, "rgba(46, 242, 164, 0.08)");
-      } else if (ribbon === 1) {
-        grad.addColorStop(0, "rgba(192, 132, 252, 0)");
-        grad.addColorStop(0.42, "rgba(46, 242, 164, 0.34)");
-        grad.addColorStop(0.84, "rgba(167, 243, 208, 0.46)");
-        grad.addColorStop(1, "rgba(16, 185, 129, 0)");
-      } else {
-        grad.addColorStop(0, "rgba(125, 211, 252, 0)");
-        grad.addColorStop(0.5, "rgba(34, 211, 238, 0.25)");
-        grad.addColorStop(1, "rgba(52, 211, 153, 0)");
+      if (strip) {
+        ctx.drawImage(strip, 0, 0, 1, 128, x, cy - heightPx, bandStep, heightPx * 1.45);
       }
-      ctx.fillStyle = grad;
-      ctx.fillRect(x, cy - heightPx, bandStep, heightPx * 1.45);
     }
   }
 
@@ -3622,15 +3701,14 @@ function drawAlpineAuroraFrame(
   // Icy fjord mirror bay softly reflecting dancing emerald-violet aurora ribbons & golden cabin trails
   ctx.fillStyle = "#071326";
   ctx.fillRect(0, waterPx, w, h - waterPx);
+  const fjordH = h - waterPx;
   for (let x = 0; x < w; x += bandStep) {
     const vx = x / sx;
-    const reflGrad = ctx.createLinearGradient(0, waterPx, 0, h);
     const hueBoost = (Math.sin(vx * 0.02 + timeSec * 0.7) + 1) * 0.5;
-    reflGrad.addColorStop(0, `rgba(${Math.round(34 + hueBoost * 80)}, ${Math.round(211 - hueBoost * 45)}, ${Math.round(188 + hueBoost * 58)}, 0.32)`);
-    reflGrad.addColorStop(0.55, `rgba(22, 110, 130, 0.14)`);
-    reflGrad.addColorStop(1, "rgba(7, 19, 38, 0)");
-    ctx.fillStyle = reflGrad;
-    ctx.fillRect(x, waterPx, bandStep + 1, h - waterPx);
+    const strip = layers.fjordStrips[clamp(Math.round(hueBoost * 15), 0, 15)];
+    if (strip) {
+      ctx.drawImage(strip, 0, 0, 1, 64, x, waterPx, bandStep + 1, fjordH);
+    }
   }
   for (let row = 0; row < 12; row++) {
     const ry = waterPx + Math.round((3 + row * 5.2) * sy);
@@ -3806,7 +3884,11 @@ function buildLanternHarborLayers(w: number, h: number): LanternHarborLayers {
     });
   }
 
-  return { base: buf.toCanvas(), skyLanterns };
+  const baseCanvas = buf.toCanvas();
+  if (baseCanvas) {
+    setBoundedCache(scenicStaticBufferCache, `lantern-harbor:${w}x${h}`, buf.data);
+  }
+  return { base: baseCanvas, skyLanterns };
 }
 
 function drawLanternHarborFrame(
@@ -4154,6 +4236,113 @@ function usePrefersReducedMotion(): boolean {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Bounded Static Layer & Pixel Buffer Cache (max 16 entries, LRU)            */
+/* -------------------------------------------------------------------------- */
+
+const SCENIC_STATIC_CACHE_MAX = 16;
+
+type ScenicLayerBundle =
+  | { kind: "meadow-sky"; layers: MeadowLayers }
+  | { kind: "sakura-pagoda"; layers: SakuraLayers }
+  | { kind: "night-cottage"; layers: NightLayers }
+  | { kind: "sakura-canal"; layers: SakuraCanalLayers }
+  | { kind: "koi-terrarium"; layers: KoiTerrariumLayers }
+  | { kind: "autumn-bridge"; layers: AutumnBridgeLayers }
+  | { kind: "alpine-aurora"; layers: AlpineAuroraLayers }
+  | { kind: "lantern-harbor"; layers: LanternHarborLayers };
+
+const scenicLayerCache = new Map<string, ScenicLayerBundle>();
+const scenicStaticBufferCache = new Map<string, Uint8ClampedArray>();
+
+function getBoundedCache<T>(map: Map<string, T>, key: string): T | undefined {
+  const value = map.get(key);
+  if (value === undefined) return undefined;
+  map.delete(key);
+  map.set(key, value);
+  return value;
+}
+
+function setBoundedCache<T>(map: Map<string, T>, key: string, value: T): void {
+  if (map.has(key)) {
+    map.delete(key);
+  } else if (map.size >= SCENIC_STATIC_CACHE_MAX) {
+    const oldestKey = map.keys().next().value;
+    if (oldestKey !== undefined) {
+      map.delete(oldestKey);
+    }
+  }
+  map.set(key, value);
+}
+
+function getOrBuildScenicLayers(
+  variant: PixelScenicVariant,
+  w: number,
+  h: number,
+): ScenicLayerBundle {
+  const key = `${variant}:${w}x${h}`;
+  const cached = getBoundedCache(scenicLayerCache, key);
+  if (cached) return cached;
+
+  let bundle: ScenicLayerBundle;
+  let hasCanvas = false;
+  switch (variant) {
+    case "meadow-sky": {
+      const layers = buildMeadowLayers(w, h);
+      hasCanvas = layers.sky !== null;
+      bundle = { kind: variant, layers };
+      break;
+    }
+    case "sakura-pagoda": {
+      const layers = buildSakuraLayers(w, h);
+      hasCanvas = layers.base !== null;
+      bundle = { kind: variant, layers };
+      break;
+    }
+    case "sakura-canal": {
+      const layers = buildSakuraCanalLayers(w, h);
+      hasCanvas = layers.base !== null;
+      bundle = { kind: variant, layers };
+      break;
+    }
+    case "koi-terrarium": {
+      const layers = buildKoiTerrariumLayers(w, h);
+      hasCanvas = layers.base !== null;
+      bundle = { kind: variant, layers };
+      break;
+    }
+    case "autumn-bridge": {
+      const layers = buildAutumnBridgeLayers(w, h);
+      hasCanvas = layers.base !== null;
+      bundle = { kind: variant, layers };
+      break;
+    }
+    case "alpine-aurora": {
+      const layers = buildAlpineAuroraLayers(w, h);
+      hasCanvas = layers.base !== null;
+      bundle = { kind: variant, layers };
+      break;
+    }
+    case "lantern-harbor": {
+      const layers = buildLanternHarborLayers(w, h);
+      hasCanvas = layers.base !== null;
+      bundle = { kind: variant, layers };
+      break;
+    }
+    default: {
+      const layers = buildNightLayers(w, h);
+      hasCanvas = layers.base !== null;
+      bundle = { kind: "night-cottage", layers };
+      break;
+    }
+  }
+
+  if (hasCanvas) {
+    setBoundedCache(scenicLayerCache, key, bundle);
+  }
+  return bundle;
+}
+
+/* -------------------------------------------------------------------------- */
 /* PixelScenicCanvas (Standalone reusable animated pixel backdrop)            */
 /* -------------------------------------------------------------------------- */
 
@@ -4185,42 +4374,44 @@ export function PixelScenicCanvas({
 
     ctx.imageSmoothingEnabled = false;
 
-    const meadow = variant === "meadow-sky" ? buildMeadowLayers(w, h) : null;
-    const sakura = variant === "sakura-pagoda" ? buildSakuraLayers(w, h) : null;
-    const night = variant === "night-cottage" ? buildNightLayers(w, h) : null;
-    const canal = variant === "sakura-canal" ? buildSakuraCanalLayers(w, h) : null;
-    const koi = variant === "koi-terrarium" ? buildKoiTerrariumLayers(w, h) : null;
-    const autumn = variant === "autumn-bridge" ? buildAutumnBridgeLayers(w, h) : null;
-    const aurora = variant === "alpine-aurora" ? buildAlpineAuroraLayers(w, h) : null;
-    const harbor = variant === "lantern-harbor" ? buildLanternHarborLayers(w, h) : null;
+    const bundle = getOrBuildScenicLayers(variant, w, h);
 
     const renderFrame = (timeSec: number) => {
       if (!ctx) return;
       ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, w, h);
-      if (variant === "meadow-sky" && meadow) {
-        drawMeadowFrame(ctx, w, h, timeSec, meadow);
-      } else if (variant === "sakura-pagoda" && sakura) {
-        drawSakuraFrame(ctx, w, h, timeSec, sakura);
-      } else if (variant === "sakura-canal" && canal) {
-        drawSakuraCanalFrame(ctx, w, h, timeSec, canal);
-      } else if (variant === "koi-terrarium" && koi) {
-        drawKoiTerrariumFrame(ctx, w, h, timeSec, koi);
-      } else if (variant === "autumn-bridge" && autumn) {
-        drawAutumnBridgeFrame(ctx, w, h, timeSec, autumn);
-      } else if (variant === "alpine-aurora" && aurora) {
-        drawAlpineAuroraFrame(ctx, w, h, timeSec, aurora);
-      } else if (variant === "lantern-harbor" && harbor) {
-        drawLanternHarborFrame(ctx, w, h, timeSec, harbor);
-      } else if (night) {
-        drawNightFrame(ctx, w, h, timeSec, night);
+      switch (bundle.kind) {
+        case "meadow-sky":
+          drawMeadowFrame(ctx, w, h, timeSec, bundle.layers);
+          break;
+        case "sakura-pagoda":
+          drawSakuraFrame(ctx, w, h, timeSec, bundle.layers);
+          break;
+        case "sakura-canal":
+          drawSakuraCanalFrame(ctx, w, h, timeSec, bundle.layers);
+          break;
+        case "koi-terrarium":
+          drawKoiTerrariumFrame(ctx, w, h, timeSec, bundle.layers);
+          break;
+        case "autumn-bridge":
+          drawAutumnBridgeFrame(ctx, w, h, timeSec, bundle.layers);
+          break;
+        case "alpine-aurora":
+          drawAlpineAuroraFrame(ctx, w, h, timeSec, bundle.layers);
+          break;
+        case "lantern-harbor":
+          drawLanternHarborFrame(ctx, w, h, timeSec, bundle.layers);
+          break;
+        case "night-cottage":
+          drawNightFrame(ctx, w, h, timeSec, bundle.layers);
+          break;
       }
     };
 
     return startViewportRafLoop({
       element: canvas,
       enabled: shouldAnimate,
-      targetFps: 24,
+      targetFps: 48,
       initialTime: shouldAnimate ? 0 : 2.4,
       onFrame: (elapsed) => {
         renderFrame(elapsed);
