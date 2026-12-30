@@ -46,6 +46,7 @@ import {
   WorkflowIcon,
 } from "nibble-ui";
 import { DocsLayout } from "../components/DocsLayout";
+import { rank } from '../lib/rank';
 import { BASE_COMPONENTS, SIGNATURE_BLOCKS, type CatalogItem } from "../data/catalog";
 import { pickText } from "../data/themes";
 import { useI18n } from "../i18n";
@@ -1153,7 +1154,11 @@ function renderThumbnail(name: string): React.ReactNode {
 
 export function CatalogPage({ mode }: { mode: "components" | "blocks" }) {
   const { locale, t } = useI18n();
-  const [filter, setFilter] = React.useState("");
+  // Store the filter on this history entry, not on unrelated catalog visits.
+  const [filter, setFilter] = React.useState<string>(() => history.state?.filter ?? '');
+  React.useEffect(() => {
+    history.replaceState({ ...history.state, filter }, '');
+  }, [filter]);
 
   const items: readonly CatalogItem[] =
     mode === "components" ? BASE_COMPONENTS : SIGNATURE_BLOCKS;
@@ -1161,12 +1166,9 @@ export function CatalogPage({ mode }: { mode: "components" | "blocks" }) {
   const filtered = React.useMemo(() => {
     const q = filter.trim().toLowerCase();
     if (!q) return items;
-    return items.filter(
-      (item) =>
-        item.name.includes(q) ||
-        item.title.toLowerCase().includes(q) ||
-        pickText(item.summary, locale).toLowerCase().includes(q),
-    );
+    return items.map(item => ({ item, score: rank(q, item.title, item.name, item.kind, pickText(item.summary, locale)) }))
+      .filter(entry => Number.isFinite(entry.score))
+      .sort((a, b) => a.score - b.score).map(entry => entry.item);
   }, [items, filter, locale]);
 
   return (
@@ -1174,11 +1176,9 @@ export function CatalogPage({ mode }: { mode: "components" | "blocks" }) {
       <div className="space-y-6">
         <header className="flex flex-col justify-between gap-4 border-b-2 border-[var(--nb-border)]/40 pb-6 sm:flex-row sm:items-end">
           <div className="space-y-2">
-            <Badge variant={mode === "blocks" ? "accent" : "default"}>
-              {mode === "blocks" ? t.catalog.blockTag : t.catalog.baseTag} · {items.length}
-            </Badge>
+
             <h1 className="nb-font-display text-3xl font-bold tracking-tight sm:text-4xl">
-              {mode === "components" ? t.catalog.componentsTitle : t.catalog.blocksTitle}
+              {mode === "components" ? t.catalog.componentsTitle : t.catalog.blocksTitle} <span aria-live="polite" className="text-lg">{filter ? `${filtered.length}/${items.length}` : items.length}</span>
             </h1>
             <p className="max-w-2xl text-sm text-[var(--nb-muted)]">
               {mode === "components"
@@ -1190,6 +1190,8 @@ export function CatalogPage({ mode }: { mode: "components" | "blocks" }) {
             <Input
               size="sm"
               value={filter}
+              aria-label={t.catalog.filterPlaceholder}
+              clearable onClear={() => setFilter('')} clearLabel={locale === 'vi' ? 'Xóa bộ lọc' : 'Clear filter'}
               onChange={(event) => setFilter(event.target.value)}
               placeholder={t.catalog.filterPlaceholder}
               leading={<SearchIcon size={14} />}
@@ -1221,43 +1223,24 @@ export function CatalogPage({ mode }: { mode: "components" | "blocks" }) {
             {filtered.map((item) => (
               <article
                 key={item.name}
-                className="nb-surface flex h-full min-w-0 flex-col overflow-hidden bg-[var(--nb-surface)]"
+                className="relative flex h-full min-w-0 flex-col bg-[var(--nb-surface)] hover:outline-2 focus-within:outline-2"
               >
-                <div className="nb-well flex min-h-[126px] items-center justify-center p-4">
+                <div inert className="flex min-h-[126px] items-center justify-center overflow-hidden bg-[var(--nb-surface-alt)] p-4">
                   {renderThumbnail(item.name)}
                 </div>
                 <div className="flex flex-1 flex-col justify-between gap-4 p-4">
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <h2 className="nb-font-display min-w-0 truncate text-base font-bold leading-snug text-[var(--nb-fg)]">
-                        {item.title}
+                      <h2 className="nb-font-display min-w-0 text-lg font-bold leading-snug [overflow-wrap:anywhere]">
+                        <Link to={`/docs/components/${item.name}`} className="no-underline after:absolute after:inset-0">{item.title}</Link>
                       </h2>
-                      <div className="flex shrink-0 items-center gap-1">
-                        {item.isNew ? (
-                          <Badge variant="accent" className="px-1.5 py-0 text-[9px]">
-                            NEW
-                          </Badge>
-                        ) : null}
-                        <span className="nb-font-mono text-[10px] font-semibold text-[var(--nb-muted)]">
-                          {item.name}
-                        </span>
-                      </div>
+                      <ChevronRightIcon size={16} />
                     </div>
-                    <p className="line-clamp-2 text-xs leading-relaxed text-[var(--nb-muted)]">
+                    <p className="line-clamp-2 text-sm leading-relaxed text-[var(--nb-muted)]">
                       {pickText(item.summary, locale)}
                     </p>
                   </div>
-                  <div className="flex items-center justify-between pt-1">
-                    <span className="font-mono text-[11px] tabular-nums text-[var(--nb-muted)]">
-                      {item.props.length} props
-                    </span>
-                    <Link to={`/docs/components/${item.name}`} className="no-underline">
-                      <Button size="sm" variant="outline">
-                        {t.common.openDemo}
-                        <ChevronRightIcon size={13} />
-                      </Button>
-                    </Link>
-                  </div>
+
                 </div>
               </article>
             ))}

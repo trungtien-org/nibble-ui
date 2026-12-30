@@ -199,7 +199,11 @@ Browse all 12 skills interactively at **[AI Skills Hub](https://trungtien-org.gi
 
 ---
 
-## Complete Catalog (`113` Registry Items)
+## Complete Catalog (`125` Registry Items)
+
+The catalog counts **3 foundations + 63 UI items + 59 blocks**. The four full-app templates are blocks, and all 113 icons share one foundation item. At the registry schema level this is 1 `registry:style`, 65 `registry:ui` (including the provider and icon pack), and 59 `registry:block` entries. These are not 125 individual React components.
+
+Try the home battle: a strike deals 25 damage, a spell costs 40 MP and deals 45, and resting restores up to 40 MP. Every surviving dragon counters for 22 HP. Change eras without resetting the battle. The dragon and loot receipt are showcase compositions, not new package exports. Search with `Ctrl/⌘ + K` for `Button`, then try the size, loading and disabled states and copy the matching React code.
 
 <details>
 <summary><strong>Foundation (3 items) &amp; 113 Pixel SVG Icons (9 categories)</strong></summary>
@@ -398,6 +402,16 @@ Nibble UI is part of the **7-library open-source UI design system collection** b
 ---
 
 ## Local Development & Project Structure
+
+The web build writes a directory index for every public route, including `/docs/components/button`, `/docs/skills` and `/changelog`. A plain static host can redirect to the trailing slash and then serve HTTP 200. Only unknown routes should need the Pages 404 document. Do not use an SPA fallback to verify deep links.
+
+```sh
+node --experimental-strip-types --test scripts/web.test.mjs  # Node 22.6+
+VITE_BASE_PATH=/nibble-ui/ npm run build
+# Mount apps/web/dist at /nibble-ui/ on a static server, then:
+node scripts/check-pages.mjs http://127.0.0.1:4772/nibble-ui/
+# Optional: set PLAYWRIGHT_PATH to an installed playwright/index.mjs for browser checks.
+```
 
 Requires **Node.js >= 22**.
 

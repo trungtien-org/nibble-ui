@@ -62,8 +62,8 @@ export function matchRoute(pathname: string): RouteMatch {
   if (path === "/themes") return { page: "themes" };
 
   if (path.startsWith("/docs/components/")) {
-    const name = decodeURIComponent(path.slice("/docs/components/".length));
-    if (name && !name.includes("/")) {
+    const name = path.slice("/docs/components/".length);
+    if (/^[a-z0-9-]+$/.test(name)) {
       return { page: "detail", name };
     }
   }
@@ -120,7 +120,7 @@ export function RouterProvider({ children }: { children: React.ReactNode }) {
         if (hash) {
           window.requestAnimationFrame(() => {
             const target = document.getElementById(hash);
-            if (target) target.scrollIntoView({ behavior: "smooth" });
+            if (target) target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
           });
         } else {
           window.scrollTo({ top: 0, behavior: "auto" });

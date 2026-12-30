@@ -1,7 +1,6 @@
 import * as React from "react";
 import {
   AvatarGroup,
-  Badge,
   Button,
   Callout,
   Checkbox,
@@ -18,7 +17,6 @@ import {
   PixelSparkline,
   SegmentedControl,
   SlideToConfirm,
-  SparklesIcon,
   StatusDot,
   SwordIcon,
   type PixelRatingVariant,
@@ -565,26 +563,20 @@ export function MicroComponentsLab() {
     <section id="micro-components" className="space-y-6 scroll-mt-24">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div className="space-y-2">
-          <Badge variant="accent">
-            <SparklesIcon size={12} />
-            {isVi ? "V0.15.0 · 12 MICRO-COMPONENTS MỚI" : "V0.15.0 · 12 NEW MICRO-COMPONENTS"}
-          </Badge>
           <h2 className="nb-font-display text-2xl font-bold tracking-tight sm:text-3xl">
             {isVi
-              ? "Những mảnh ghép nhỏ gọn, tinh xảo từng pixel"
-              : "Essential Micro-Components, Crafted to the Pixel"}
+              ? "Điều khiển trong game"
+              : "Game controls"}
           </h2>
           <p className="max-w-2xl text-sm text-[var(--nb-muted)]">
             {isVi
-              ? "12 component nhỏ thiết yếu cho ứng dụng thực tế — phản hồi chạm sắc gọn, 0 box lồng thừa, bàn phím & reduced-motion chuẩn mực."
-              : "12 tactile everyday primitives built from scratch in Nibble's pixel grammar — crisp press feedback, zero box-in-box clutter, full keyboard & reduced-motion parity."}
+              ? "Đổi chế độ chơi, chỉnh số lượng và thử các trạng thái của đội."
+              : "Switch play modes, adjust quantities and try party status indicators."}
           </p>
         </div>
-        <Link to="/docs/components" className="shrink-0 no-underline">
-          <Button variant="outline" size="sm" className="nb-font-mono tabular-nums">
-            {isVi ? "Xem tất cả 125 mục" : "Browse all 125 items"}
-            <ChevronRightIcon size={14} />
-          </Button>
+        <Link to="/docs/components" className="nb-font-display inline-flex shrink-0 items-center gap-1 font-bold">
+          {isVi ? "Xem thành phần UI" : "Browse UI controls"}
+          <ChevronRightIcon size={14} />
         </Link>
       </div>
 

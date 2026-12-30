@@ -17,7 +17,8 @@ import {
   SearchIcon,
   useNibble,
 } from "nibble-ui";
-import { BASE_COMPONENTS, SIGNATURE_BLOCKS } from "../data/catalog";
+import { CATALOG_ITEMS } from "../data/catalog";
+import { rank } from "../lib/rank";
 import { THEME_ERAS, pickText } from "../data/themes";
 import { useI18n } from "../i18n";
 import { copyToClipboard } from "../lib/copy";
@@ -26,6 +27,7 @@ import { useRouter } from "../lib/router";
 interface SearchResult {
   id: string;
   group: string;
+  score?: number;
   title: string;
   subtitle: string;
   badge?: string;
@@ -99,42 +101,16 @@ export function SearchModal({
       }
     }
 
-    for (const item of BASE_COMPONENTS) {
+    for (const item of CATALOG_ITEMS) {
       const desc = pickText(item.summary, locale);
-      if (
-        !q ||
-        item.name.includes(q) ||
-        item.title.toLowerCase().includes(q) ||
-        desc.toLowerCase().includes(q)
-      ) {
+      const group = item.kind === 'block' ? t.search.groupBlocks : t.search.groupComponents;
+      const score = rank(q, item.title, item.name, `${item.kind} ${group}`, desc);
+      if (Number.isFinite(score)) {
         list.push({
-          id: `comp-${item.name}`,
-          group: t.search.groupComponents,
+          id: `item-${item.name}`, group, score,
           title: item.title,
           subtitle: desc,
-          badge: "UI",
-          action: () => {
-            navigate(`/docs/components/${item.name}`);
-            onOpenChange(false);
-          },
-        });
-      }
-    }
-
-    for (const item of SIGNATURE_BLOCKS) {
-      const desc = pickText(item.summary, locale);
-      if (
-        !q ||
-        item.name.includes(q) ||
-        item.title.toLowerCase().includes(q) ||
-        desc.toLowerCase().includes(q)
-      ) {
-        list.push({
-          id: `block-${item.name}`,
-          group: t.search.groupBlocks,
-          title: item.title,
-          subtitle: desc,
-          badge: "BLOCK",
+          badge: item.kind === 'block' ? 'BLOCK' : 'UI',
           action: () => {
             navigate(`/docs/components/${item.name}`);
             onOpenChange(false);
@@ -192,7 +168,8 @@ export function SearchModal({
       });
     }
 
-    return list;
+    const score = (r: SearchResult) => r.score ?? rank(q, r.title, r.id, r.group, r.subtitle);
+    return q ? list.sort((a, b) => score(a) - score(b)) : list;
   }, [query, locale, t, navigate, onOpenChange, setTheme, playSound, copiedIcon]);
 
   React.useEffect(() => {
@@ -207,12 +184,13 @@ export function SearchModal({
   const grouped = React.useMemo(() => {
     const map = new Map<string, Array<{ result: SearchResult; index: number }>>();
     results.forEach((result, index) => {
-      const existing = map.get(result.group) ?? [];
+      const group = query.trim() ? t.search.title : result.group;
+      const existing = map.get(group) ?? [];
       existing.push({ result, index });
-      map.set(result.group, existing);
+      map.set(group, existing);
     });
     return Array.from(map.entries());
-  }, [results]);
+  }, [results, query, t]);
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === "ArrowDown") {
