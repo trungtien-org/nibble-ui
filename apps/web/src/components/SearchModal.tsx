@@ -77,6 +77,12 @@ export function SearchModal({
       { id: "page-icons", title: t.icons.title, subtitle: "/docs/icons", to: "/docs/icons" },
       { id: "page-skills", title: "AI Skills & MCP", subtitle: "/docs/skills — Skills Pack & stdio MCP", to: "/docs/skills" },
       { id: "page-world", title: t.nav.world, subtitle: "/world — 9 Paintings, 16 VFX, Game-Dev Studio & Flora", to: "/world" },
+      {
+        id: "page-img",
+        title: locale === "vi" ? "Ảnh động (Img Gallery)" : "Img — Animated Pixel Gallery",
+        subtitle: "/img — Live pixel artworks, terrariums, scenic scenes & paintings",
+        to: "/img",
+      },
       { id: "page-themes", title: t.nav.themeStudio, subtitle: "/themes", to: "/themes" },
       {
         id: "page-releases",

@@ -47,6 +47,12 @@ export function Footer() {
             <Link to="/docs/skills" className="hover:text-[var(--nb-fg)]">
               {locale === "vi" ? "Kỹ năng AI & MCP" : "AI Skills & MCP"}
             </Link>
+            <Link to="/world" className="hover:text-[var(--nb-fg)]">
+              {locale === "vi" ? "Thế giới Pixel" : "Pixel World"}
+            </Link>
+            <Link to="/img" className="hover:text-[var(--nb-fg)]">
+              {locale === "vi" ? "Thư viện Ảnh động (Img)" : "Animated Pixel Gallery (Img)"}
+            </Link>
             <Link to="/themes" className="hover:text-[var(--nb-fg)]">
               {t.nav.themeStudio}
             </Link>
