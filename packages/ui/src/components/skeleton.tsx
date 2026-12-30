@@ -48,7 +48,7 @@ export function Skeleton({
 }: SkeletonProps) {
   const pulseClass = animated ? "nb-blink-low motion-reduce:animate-none" : "";
   const blockClass = cn(
-    "border-2 border-[var(--nb-border)] bg-[var(--nb-surface-alt)]",
+    "border border-[var(--nb-border)]/25 bg-[var(--nb-surface-alt)]",
     pulseClass,
   );
   const inlineSize: React.CSSProperties = {
@@ -141,6 +141,60 @@ export function Skeleton({
       className={cn(blockClass, "h-16 w-full", className)}
       {...props}
     />
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                SkeletonSlot                                */
+/* -------------------------------------------------------------------------- */
+
+export interface SkeletonSlotProps extends React.ComponentPropsWithRef<"div"> {
+  /** Controls whether the skeleton overlay is shown (true) or the real content (false). */
+  loading: boolean;
+  /** Skeleton placeholder rendered in the exact same grid cell for zero layout shift. */
+  skeleton: React.ReactNode;
+}
+
+/**
+ * Places `skeleton` and `children` in the same CSS grid cell (`col-start-1 row-start-1`)
+ * so toggling `loading` swaps cleanly with zero layout shift.
+ */
+export function SkeletonSlot({
+  loading,
+  skeleton,
+  className,
+  children,
+  ref,
+  ...props
+}: SkeletonSlotProps) {
+  return (
+    <div
+      ref={ref}
+      data-slot="skeleton-slot"
+      data-loading={loading ? "true" : "false"}
+      aria-busy={loading || undefined}
+      className={cn("grid min-w-0", className)}
+      {...props}
+    >
+      <div
+        aria-hidden={!loading || undefined}
+        className={cn(
+          "col-start-1 row-start-1 min-w-0 transition-opacity duration-[var(--nb-dur-fast)] motion-reduce:transition-none",
+          loading ? "opacity-100" : "pointer-events-none invisible opacity-0",
+        )}
+      >
+        {skeleton}
+      </div>
+      <div
+        aria-hidden={loading || undefined}
+        className={cn(
+          "col-start-1 row-start-1 min-w-0 transition-opacity duration-[var(--nb-dur-fast)] motion-reduce:transition-none",
+          loading ? "pointer-events-none invisible opacity-0" : "opacity-100",
+        )}
+      >
+        {children}
+      </div>
+    </div>
   );
 }
 

@@ -239,19 +239,23 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
       <section className="grid items-center gap-10 lg:grid-cols-12">
         <div className="min-w-0 space-y-6 lg:col-span-6">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="accent" className="max-w-full whitespace-normal text-left leading-snug">
+            <Badge variant="accent" className="max-w-full whitespace-nowrap leading-snug">
               <SparklesIcon size={12} className="shrink-0" />
-              <span>{t.home.heroBadge}</span>
+              <span className="nb-font-mono tabular-nums">
+                {locale === "vi"
+                  ? "125 REGISTRY · 5 KỶ NGUYÊN · MCP"
+                  : "125 REGISTRY · 5 PIXEL ERAS · MCP"}
+              </span>
             </Badge>
             <Link
               to="/releases"
-              className="nb-surface nb-interactive inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-bold text-[var(--nb-accent)] no-underline"
+              className="nb-surface nb-interactive inline-flex min-h-6 items-center gap-1 px-2.5 py-0.5 nb-font-mono text-[11px] font-bold tabular-nums text-[var(--nb-accent)] no-underline"
             >
               <span>{locale === "vi" ? "v0.15.0 · Có gì mới →" : "v0.15.0 · What's New →"}</span>
             </Link>
           </div>
 
-          <h1 className="nb-font-display text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.4rem]">
+          <h1 className="nb-font-display text-4xl font-bold leading-[1.16] tracking-tight sm:text-5xl lg:text-[3.4rem]">
             <span className="block">{t.home.heroTitleLine1}</span>
             <span className="block" style={{ color: "var(--nb-accent)" }}>
               {t.home.heroTitleLine2}
@@ -262,21 +266,21 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
             {t.home.heroSubtitle}
           </p>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <Link to="/docs/components" className="no-underline">
-              <Button size="lg">
-                <SwordIcon size={16} />
+          <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center">
+            <Link to="/docs/components" className="col-span-2 no-underline sm:col-auto">
+              <Button size="md" className="w-full sm:w-auto">
+                <SwordIcon size={15} />
                 {t.home.ctaComponents}
               </Button>
             </Link>
             <Link to="/templates" className="no-underline">
-              <Button variant="secondary" size="lg">
-                <SparklesIcon size={16} />
-                {locale === "vi" ? "4 Mẫu Full-App" : "4 App Templates"}
+              <Button variant="secondary" size="md" className="w-full sm:w-auto">
+                <SparklesIcon size={15} />
+                {locale === "vi" ? "4 Mẫu App" : "4 App Templates"}
               </Button>
             </Link>
             <Link to="/themes" className="no-underline">
-              <Button variant="outline" size="lg">
+              <Button variant="ghost" size="md" className="w-full sm:w-auto">
                 {t.home.ctaStudio}
               </Button>
             </Link>
@@ -291,7 +295,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
             <button
               type="button"
               onClick={onOpenSearch}
-              className="inline-flex cursor-pointer items-center gap-1 bg-transparent p-0 text-[var(--nb-fg)] hover:underline"
+              className="inline-flex min-h-6 cursor-pointer items-center gap-1 bg-transparent px-1 text-[var(--nb-fg)] hover:underline"
             >
               <Kbd size="sm">⌘</Kbd>
               <Kbd size="sm">K</Kbd>
@@ -330,7 +334,9 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
 
                 <div className="flex items-center gap-1.5 text-xs font-bold">
                   <CoinIcon size={16} style={{ color: "var(--nb-warning)" }} />
-                  <span className="nb-font-mono">1,337</span>
+                  <span className="nb-font-mono tabular-nums">
+                    {new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US").format(1337)}
+                  </span>
                 </div>
               </div>
 
@@ -350,6 +356,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                 <Button
                   size="sm"
                   variant="danger"
+                  className="nb-font-mono tabular-nums"
                   onClick={() => setHudHp((v) => Math.max(0, v - 25))}
                 >
                   {t.home.hudDamage}
@@ -357,6 +364,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                 <Button
                   size="sm"
                   variant="secondary"
+                  className="nb-font-mono tabular-nums"
                   onClick={() => {
                     setHudHp((v) => Math.min(100, v + 25));
                     setHudMp((v) => Math.min(100, v + 15));
@@ -366,6 +374,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                 </Button>
                 <Button
                   size="sm"
+                  className="nb-font-mono tabular-nums"
                   onClick={() => setHudXp((v) => (v >= 100 ? 15 : Math.min(100, v + 30)))}
                 >
                   <TrophyIcon size={14} />
@@ -625,14 +634,14 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
           <div className="grid gap-8 lg:grid-cols-2">
             {/* 5. PixelPlayer — standalone hero frame */}
             <div className="flex min-w-0 flex-col gap-3">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="space-y-0.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 space-y-0.5">
                   <h4 className="nb-font-display text-base font-bold text-[var(--nb-fg)]">
                     {t.home.playerTitle}
                   </h4>
                   <p className="text-xs text-[var(--nb-muted)]">{t.home.playerHint}</p>
                 </div>
-                <Link to="/docs/components/pixel-player" className="no-underline">
+                <Link to="/docs/components/pixel-player" className="shrink-0 whitespace-nowrap no-underline">
                   <Button variant="ghost" size="sm">
                     {t.common.openDemo} →
                   </Button>
@@ -645,14 +654,14 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
 
             {/* 6. InventoryGrid — standalone hero frame */}
             <div className="flex min-w-0 flex-col gap-3">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="space-y-0.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 space-y-0.5">
                   <h4 className="nb-font-display text-base font-bold text-[var(--nb-fg)]">
                     {t.home.inventoryTitle}
                   </h4>
                   <p className="text-xs text-[var(--nb-muted)]">{t.home.inventoryHint}</p>
                 </div>
-                <Link to="/docs/components/inventory-grid" className="no-underline">
+                <Link to="/docs/components/inventory-grid" className="shrink-0 whitespace-nowrap no-underline">
                   <Button variant="ghost" size="sm">
                     {t.common.openDemo} →
                   </Button>
@@ -677,14 +686,14 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
 
             {/* 7. ArcadeDock */}
             <div className="flex min-w-0 flex-col gap-3">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="space-y-0.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 space-y-0.5">
                   <h4 className="nb-font-display text-base font-bold text-[var(--nb-fg)]">
                     {t.home.dockTitle}
                   </h4>
                   <p className="text-xs text-[var(--nb-muted)]">{t.home.dockHint}</p>
                 </div>
-                <Link to="/docs/components/arcade-dock" className="no-underline">
+                <Link to="/docs/components/arcade-dock" className="shrink-0 whitespace-nowrap no-underline">
                   <Button variant="ghost" size="sm">
                     {t.common.openDemo} →
                   </Button>
@@ -707,14 +716,14 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
 
             {/* 8. CrtOverlay */}
             <div className="flex min-w-0 flex-col gap-3">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="space-y-0.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 space-y-0.5">
                   <h4 className="nb-font-display text-base font-bold text-[var(--nb-fg)]">
                     {t.home.crtTitle}
                   </h4>
                   <p className="text-xs text-[var(--nb-muted)]">{t.home.crtHint}</p>
                 </div>
-                <Link to="/docs/components/crt-overlay" className="no-underline">
+                <Link to="/docs/components/crt-overlay" className="shrink-0 whitespace-nowrap no-underline">
                   <Button variant="ghost" size="sm">
                     {t.common.openDemo} →
                   </Button>
@@ -880,8 +889,8 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                 <SparklesIcon size={12} />
                 <span>
                   {locale === "vi"
-                    ? "MỚI TRONG v0.8 · 4 MẪU ỨNG DỤNG CHẠY THẬT"
-                    : "NEW IN v0.8 · 4 LIVE FULL-APP TEMPLATES"}
+                    ? "MỚI TRONG v0.15 · 4 MẪU ỨNG DỤNG CHẠY THẬT"
+                    : "NEW IN v0.15 · 4 LIVE FULL-APP TEMPLATES"}
                 </span>
               </Badge>
               <h2 className="nb-font-display text-2xl font-bold tracking-tight sm:text-3xl">
@@ -990,23 +999,23 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
             </p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
               <div className="nb-surface space-y-0.5 p-2.5">
-                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">51</div>
+                <div className="nb-font-mono text-lg font-bold tabular-nums text-[var(--nb-accent)]">63</div>
                 <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">UI Components</div>
               </div>
               <div className="nb-surface space-y-0.5 p-2.5">
-                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">59</div>
+                <div className="nb-font-mono text-lg font-bold tabular-nums text-[var(--nb-accent)]">59</div>
                 <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">Blocks (4 Apps)</div>
               </div>
               <div className="nb-surface space-y-0.5 p-2.5">
-                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">113</div>
+                <div className="nb-font-mono text-lg font-bold tabular-nums text-[var(--nb-accent)]">113</div>
                 <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">Pixel Icons</div>
               </div>
               <div className="nb-surface space-y-0.5 p-2.5">
-                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">36</div>
+                <div className="nb-font-mono text-lg font-bold tabular-nums text-[var(--nb-accent)]">36</div>
                 <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">64px Stamps</div>
               </div>
               <div className="nb-surface space-y-0.5 p-2.5">
-                <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)]">113</div>
+                <div className="nb-font-mono text-lg font-bold tabular-nums text-[var(--nb-accent)]">125</div>
                 <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">Registry Items</div>
               </div>
             </div>

@@ -70,7 +70,7 @@ export function PopoverPopup({
     <BasePopover.Popup
       ref={ref}
       className={cn(
-        "nb-frame z-50 min-w-[12rem] max-w-[calc(100vw-1.5rem)] p-3",
+        "nb-frame nb-popover-popup z-50 min-w-[12rem] max-w-[calc(100vw-1.5rem)] p-3",
         "bg-[var(--nb-surface)]! text-[var(--nb-fg)] outline-none",
         className,
       )}

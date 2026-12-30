@@ -28,7 +28,7 @@ export const buttonVariants = cva(
         ghost:
           "bg-transparent text-[var(--nb-fg)] border-2 border-transparent hover:bg-[var(--nb-surface-alt)] hover:border-[var(--nb-border)]",
         danger:
-          "nb-frame bg-none! bg-[var(--nb-danger)]! text-[var(--nb-bg)]! [--nb-border:var(--nb-danger)]",
+          "nb-frame bg-none! bg-[var(--nb-danger)]! text-[var(--nb-status-fg)]! [--nb-border:var(--nb-danger)]",
       },
       size: {
         sm: "h-8 px-3 text-xs",

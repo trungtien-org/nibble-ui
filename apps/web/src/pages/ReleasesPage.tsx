@@ -123,7 +123,7 @@ export function ReleasesPage() {
                     stat.spanFullMobile ? "col-span-2 sm:col-span-1" : ""
                   }`}
                 >
-                  <div className="nb-font-display text-lg font-bold text-[var(--nb-accent)] sm:text-xl">
+                  <div className="nb-font-mono text-lg font-bold tabular-nums text-[var(--nb-accent)] sm:text-xl">
                     {stat.val}
                   </div>
                   <div className="text-[10px] font-bold uppercase tracking-wide text-[var(--nb-muted)]">

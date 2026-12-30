@@ -42,14 +42,23 @@ const NotFoundPage = React.lazy(() =>
 );
 
 function PageLoader() {
+  const [visible, setVisible] = React.useState(false);
+
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => setVisible(true), 300);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
-    <div className="flex min-h-[45vh] items-center justify-center p-10">
-      <div className="nb-surface flex items-center gap-3 px-5 py-3">
-        <Spinner variant="blocks" size="md" label="Loading page..." />
-        <span className="nb-font-display text-xs font-bold uppercase tracking-wider text-[var(--nb-muted)]">
-          Loading...
-        </span>
-      </div>
+    <div className="flex min-h-[45dvh] items-center justify-center p-10">
+      {visible && (
+        <div className="nb-surface flex items-center gap-3 px-5 py-3">
+          <Spinner variant="blocks" size="md" label="Loading page..." delayMs={0} />
+          <span className="nb-font-mono text-xs font-bold uppercase tracking-wider text-[var(--nb-muted)]">
+            Loading...
+          </span>
+        </div>
+      )}
     </div>
   );
 }
@@ -100,7 +109,7 @@ function AppShell() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-svh min-h-dvh flex-col">
       <Header onOpenSearch={() => setSearchOpen(true)} />
       <div className="flex-1">
         <React.Suspense fallback={<PageLoader />}>{renderPage()}</React.Suspense>

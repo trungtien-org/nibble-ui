@@ -129,8 +129,10 @@ export function DocsLayout({ children }: { children: React.ReactNode }) {
 
       {/* Desktop sticky sidebar */}
       <aside className="hidden w-60 shrink-0 lg:block">
-        <div className="sticky top-24 max-h-[calc(100dvh-7.5rem)] overflow-y-auto pr-1">
-          <div className="nb-surface p-3">{sidebarContent}</div>
+        <div className="sticky top-24 p-1">
+          <div className="nb-surface max-h-[calc(100dvh-7.5rem)] overflow-y-auto p-3">
+            {sidebarContent}
+          </div>
         </div>
       </aside>
 

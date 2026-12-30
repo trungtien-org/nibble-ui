@@ -229,8 +229,8 @@ export function NumberStepper({
         onPointerCancel={stopHold}
         className={cn(
           "nb-tactile-chip nb-touch-target inline-flex shrink-0 items-center justify-center",
-          "border-r-2 border-[var(--nb-border)] bg-[var(--nb-surface-alt)] text-[var(--nb-fg)]",
-          "hover:bg-[var(--nb-accent)] hover:text-[var(--nb-accent-fg)]",
+          "nb-stepper-divider border-r-[length:var(--nb-border-width)] border-[var(--nb-border)] bg-[var(--nb-surface-alt)] text-[var(--nb-fg)]",
+          "[@media(hover:hover)]:hover:bg-[var(--nb-accent)] [@media(hover:hover)]:hover:text-[var(--nb-accent-fg)]",
           "disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-[var(--nb-surface-alt)] disabled:hover:text-[var(--nb-fg)]",
           styles.btn,
         )}
@@ -277,8 +277,8 @@ export function NumberStepper({
         onPointerCancel={stopHold}
         className={cn(
           "nb-tactile-chip nb-touch-target inline-flex shrink-0 items-center justify-center",
-          "border-l-2 border-[var(--nb-border)] bg-[var(--nb-surface-alt)] text-[var(--nb-fg)]",
-          "hover:bg-[var(--nb-accent)] hover:text-[var(--nb-accent-fg)]",
+          "nb-stepper-divider border-l-[length:var(--nb-border-width)] border-[var(--nb-border)] bg-[var(--nb-surface-alt)] text-[var(--nb-fg)]",
+          "[@media(hover:hover)]:hover:bg-[var(--nb-accent)] [@media(hover:hover)]:hover:text-[var(--nb-accent-fg)]",
           "disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-[var(--nb-surface-alt)] disabled:hover:text-[var(--nb-fg)]",
           styles.btn,
         )}

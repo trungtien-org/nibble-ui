@@ -325,8 +325,10 @@ export function IconsPage() {
                   onDoubleClick={() => void handleCopyJsx(name)}
                   aria-pressed={isSelected}
                   title={`Select ${name} to export JSX / SVG / PNG · ${titleText}`}
-                  className={`nb-frame nb-interactive flex min-h-[96px] cursor-pointer flex-col items-center justify-center gap-2 p-2.5 text-center ${
-                    isSelected ? "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!" : ""
+                  className={`nb-interactive flex min-h-[96px] cursor-pointer flex-col items-center justify-center gap-2 p-2.5 text-center ${
+                    isSelected
+                      ? "nb-frame bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!"
+                      : "nb-surface"
                   }`}
                 >
                   <Icon size={size} />

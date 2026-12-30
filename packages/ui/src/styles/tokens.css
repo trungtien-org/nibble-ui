@@ -26,6 +26,7 @@
   --nb-success: #1b7f46;
   --nb-warning: #b45309;
   --nb-info: #1565c0;
+  --nb-status-fg: #ffffff;
 
   /* Typography — Vietnamese diacritic friendly */
   --nb-font-display: 'Pixelify Sans', 'Silkscreen', monospace;
@@ -59,6 +60,18 @@
   --nb-screen-red: #ff7b72;
   --nb-screen-purple: #c084fc;
   --nb-screen-gold: #fde68a;
+}
+
+/* Vietnamese diacritic-safe geometric display font */
+html[lang="vi"] {
+  --nb-font-display: 'Chakra Petch', 'JetBrains Mono', monospace;
+}
+
+/* Disable transitions briefly when switching theme/mode to prevent transition storms */
+[data-nibble-switching="true"] *,
+[data-nibble-switching="true"] *::before,
+[data-nibble-switching="true"] *::after {
+  transition: none !important;
 }
 
 /* Pixel density presets — global (on <html>) or scoped (on .nb-root / div) */
@@ -163,6 +176,7 @@
   background-color: var(--nb-surface-alt);
   color: var(--nb-fg);
   border-radius: var(--nb-radius);
+  --nb-avatar-ring: var(--nb-surface-alt);
 }
 
 .nb-interactive,
@@ -214,11 +228,15 @@
   transform: scale(0.9);
 }
 
-/* Coarse-pointer touch target expansion (>= 44px on touch screens) */
+/* Coarse-pointer touch target expansion (>= 44px on touch screens without bloating layout) */
 @media (pointer: coarse) {
   .nb-touch-target {
-    min-width: 44px;
-    min-height: 44px;
+    position: relative;
+  }
+  .nb-touch-target::before {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - 44px) / 2));
   }
 }
 
@@ -363,12 +381,12 @@ html[data-nibble-crt="true"]::after {
   background-image:
     linear-gradient(
       to right,
-      color-mix(in srgb, var(--nb-border) 18%, transparent) 1px,
+      color-mix(in srgb, var(--nb-border) 11%, transparent) 1px,
       transparent 1px
     ),
     linear-gradient(
       to bottom,
-      color-mix(in srgb, var(--nb-border) 18%, transparent) 1px,
+      color-mix(in srgb, var(--nb-border) 11%, transparent) 1px,
       transparent 1px
     );
   background-size: 6px 6px;
@@ -600,6 +618,118 @@ html[data-nibble-crt="true"]::after {
   transition-timing-function: var(--nb-ease-out);
 }
 
+/* Popover, dropdown menu & tooltip choreography */
+@keyframes nb-popover-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.nb-popover-popup {
+  opacity: 1;
+  transform: scale(1);
+  transform-origin: var(--transform-origin, top center);
+  transition:
+    opacity var(--nb-dur-fast) var(--nb-ease-out),
+    transform var(--nb-dur) var(--nb-ease-out);
+  animation: nb-popover-enter var(--nb-dur) var(--nb-ease-out);
+}
+
+.nb-popover-popup[data-side="top"] {
+  transform-origin: bottom center;
+}
+
+.nb-popover-popup[data-side="bottom"] {
+  transform-origin: top center;
+}
+
+.nb-popover-popup[data-side="left"] {
+  transform-origin: right center;
+}
+
+.nb-popover-popup[data-side="right"] {
+  transform-origin: left center;
+}
+
+.nb-popover-popup[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.96);
+  transition-duration: var(--nb-dur-fast);
+}
+
+/* Sheet directional slide choreography */
+@keyframes nb-sheet-in-right {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes nb-sheet-in-left {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+@keyframes nb-sheet-in-bottom {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes nb-sheet-in-top {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(0); }
+}
+
+.nb-sheet-popup {
+  transition: transform var(--nb-dur-slow) var(--nb-ease-out);
+}
+
+.nb-sheet-popup[data-side="right"] {
+  animation: nb-sheet-in-right var(--nb-dur-slow) var(--nb-ease-out);
+}
+.nb-sheet-popup[data-side="right"][data-ending-style] {
+  transform: translateX(100%);
+  transition-duration: var(--nb-dur-fast);
+}
+.nb-sheet-popup[data-side="left"] {
+  animation: nb-sheet-in-left var(--nb-dur-slow) var(--nb-ease-out);
+}
+.nb-sheet-popup[data-side="left"][data-ending-style] {
+  transform: translateX(-100%);
+  transition-duration: var(--nb-dur-fast);
+}
+.nb-sheet-popup[data-side="bottom"] {
+  animation: nb-sheet-in-bottom var(--nb-dur-slow) var(--nb-ease-out);
+}
+.nb-sheet-popup[data-side="bottom"][data-ending-style] {
+  transform: translateY(100%);
+  transition-duration: var(--nb-dur-fast);
+}
+.nb-sheet-popup[data-side="top"] {
+  animation: nb-sheet-in-top var(--nb-dur-slow) var(--nb-ease-out);
+}
+.nb-sheet-popup[data-side="top"][data-ending-style] {
+  transform: translateY(-100%);
+  transition-duration: var(--nb-dur-fast);
+}
+
+/* Smooth grid-template-rows fold for accordion / collapsible */
+.nb-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--nb-dur) var(--nb-ease-out);
+}
+
+.nb-fold[data-open],
+.nb-fold[data-state="open"] {
+  grid-template-rows: 1fr;
+}
+
+.nb-fold > .nb-fold-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
 @keyframes nb-status-pulse {
   0%, 100% {
     opacity: 0.72;
@@ -620,13 +750,18 @@ html[data-nibble-crt="true"]::after {
   .nb-atb-ready,
   .nb-status-pulse,
   .nb-dialog-backdrop,
-  .nb-dialog-popup {
+  .nb-dialog-popup,
+  .nb-popover-popup,
+  .nb-sheet-popup {
     animation: none;
   }
   .nb-tactile-chip,
   .nb-tactile-handle,
   .nb-dialog-backdrop,
-  .nb-dialog-popup {
+  .nb-dialog-popup,
+  .nb-popover-popup,
+  .nb-sheet-popup,
+  .nb-fold {
     transition: none;
   }
 }
@@ -640,7 +775,9 @@ html[data-nibble-crt="true"]::after {
 [data-nibble-reduced-motion="true"] .nb-flow-packet,
 [data-nibble-reduced-motion="true"] .nb-status-pulse,
 [data-nibble-reduced-motion="true"] .nb-dialog-backdrop,
-[data-nibble-reduced-motion="true"] .nb-dialog-popup {
+[data-nibble-reduced-motion="true"] .nb-dialog-popup,
+[data-nibble-reduced-motion="true"] .nb-popover-popup,
+[data-nibble-reduced-motion="true"] .nb-sheet-popup {
   animation: none;
 }
 
@@ -649,6 +786,9 @@ html[data-nibble-crt="true"]::after {
 [data-nibble-reduced-motion="true"] .nb-tactile-chip,
 [data-nibble-reduced-motion="true"] .nb-tactile-handle,
 [data-nibble-reduced-motion="true"] .nb-dialog-backdrop,
-[data-nibble-reduced-motion="true"] .nb-dialog-popup {
+[data-nibble-reduced-motion="true"] .nb-dialog-popup,
+[data-nibble-reduced-motion="true"] .nb-popover-popup,
+[data-nibble-reduced-motion="true"] .nb-sheet-popup,
+[data-nibble-reduced-motion="true"] .nb-fold {
   transition: none;
 }

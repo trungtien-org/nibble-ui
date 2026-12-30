@@ -26,8 +26,8 @@ const InputGroupContext = React.createContext<InputGroupContextValue>({
 });
 
 const SIZE_CLASSES: Record<InputGroupSize, string> = {
-  sm: "h-8 text-xs",
-  md: "h-10 text-sm",
+  sm: "h-9 sm:h-8 text-base sm:text-xs",
+  md: "h-10 text-base sm:text-sm",
   lg: "h-12 text-base",
 };
 

@@ -75,7 +75,7 @@ export function TooltipPopup({
     <BaseTooltip.Popup
       ref={ref}
       className={cn(
-        "nb-surface nb-font-display z-50 max-w-xs px-2.5 py-1",
+        "nb-surface nb-popover-popup nb-font-display z-50 max-w-xs px-2.5 py-1",
         "bg-[var(--nb-fg)]! text-[var(--nb-bg)]! border-2 border-[var(--nb-border)]",
         "shadow-[2px_2px_0_0_var(--nb-shadow-color)]",
         "text-xs font-bold leading-snug tracking-wide outline-none",

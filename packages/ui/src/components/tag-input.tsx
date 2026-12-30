@@ -185,7 +185,7 @@ export function TagInput({
                 : ""
           }
           className={cn(
-            "min-w-[80px] flex-1 bg-transparent py-0.5 text-sm font-mono",
+            "min-w-[80px] flex-1 bg-transparent py-0.5 text-base sm:text-sm font-mono",
             "placeholder:text-[var(--nb-muted)] placeholder:opacity-80",
             "outline-none! disabled:cursor-not-allowed",
           )}

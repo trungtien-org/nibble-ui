@@ -581,7 +581,7 @@ export function MicroComponentsLab() {
           </p>
         </div>
         <Link to="/docs/components" className="shrink-0 no-underline">
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" className="nb-font-mono tabular-nums">
             {isVi ? "Xem tất cả 125 mục" : "Browse all 125 items"}
             <ChevronRightIcon size={14} />
           </Button>
@@ -598,7 +598,7 @@ export function MicroComponentsLab() {
             </span>
             <Link
               to="/docs/components/segmented-control"
-              className="text-[11px] font-bold text-[var(--nb-accent)] no-underline hover:underline"
+              className="inline-flex min-h-6 items-center px-1 text-[11px] font-bold text-[var(--nb-accent)] no-underline hover:underline"
             >
               Docs →
             </Link>
@@ -641,7 +641,7 @@ export function MicroComponentsLab() {
             </span>
             <Link
               to="/docs/components/status-dot"
-              className="text-[11px] font-bold text-[var(--nb-accent)] no-underline hover:underline"
+              className="inline-flex min-h-6 items-center px-1 text-[11px] font-bold text-[var(--nb-accent)] no-underline hover:underline"
             >
               Docs →
             </Link>
@@ -680,7 +680,7 @@ export function MicroComponentsLab() {
             </span>
             <Link
               to="/docs/components/rating"
-              className="text-[11px] font-bold text-[var(--nb-accent)] no-underline hover:underline"
+              className="inline-flex min-h-6 items-center px-1 text-[11px] font-bold text-[var(--nb-accent)] no-underline hover:underline"
             >
               Docs →
             </Link>
@@ -718,7 +718,7 @@ export function MicroComponentsLab() {
             </span>
             <Link
               to="/docs/components/sparkline"
-              className="text-[11px] font-bold text-[var(--nb-accent)] no-underline hover:underline"
+              className="inline-flex min-h-6 items-center px-1 text-[11px] font-bold text-[var(--nb-accent)] no-underline hover:underline"
             >
               Docs →
             </Link>
@@ -757,7 +757,7 @@ export function MicroComponentsLab() {
             </span>
             <Link
               to="/docs/components/slide-to-confirm"
-              className="text-[11px] font-bold text-[var(--nb-accent)] no-underline hover:underline"
+              className="inline-flex min-h-6 items-center px-1 text-[11px] font-bold text-[var(--nb-accent)] no-underline hover:underline"
             >
               Docs →
             </Link>
@@ -791,7 +791,7 @@ export function MicroComponentsLab() {
             </span>
             <Link
               to="/docs/components/empty-state"
-              className="text-[11px] font-bold text-[var(--nb-accent)] no-underline hover:underline"
+              className="inline-flex min-h-6 items-center px-1 text-[11px] font-bold text-[var(--nb-accent)] no-underline hover:underline"
             >
               Docs →
             </Link>

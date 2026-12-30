@@ -51,14 +51,14 @@ const VARIANT_STYLES: Record<ToastVariant, string> = {
   warning:
     "bg-[color-mix(in_srgb,var(--nb-warning)_16%,var(--nb-surface))]! text-[var(--nb-fg)]! [--nb-border:var(--nb-warning)]",
   danger:
-    "bg-[var(--nb-danger)]! text-[var(--nb-bg)]! [--nb-border:var(--nb-danger)]",
+    "bg-[var(--nb-danger)]! text-[var(--nb-status-fg)]! [--nb-border:var(--nb-danger)]",
 };
 
 const VARIANT_ACCENT: Record<ToastVariant, string> = {
   default: "var(--nb-accent)",
   success: "var(--nb-success)",
   warning: "var(--nb-warning)",
-  danger: "var(--nb-bg)",
+  danger: "var(--nb-status-fg)",
 };
 
 function isToastVariant(value: unknown): value is ToastVariant {
@@ -110,7 +110,7 @@ export function ToastViewport({
               toast={item}
               data-variant={variant}
               className={cn(
-                "nb-frame relative flex w-full items-start gap-3 p-3.5 outline-none",
+                "nb-frame nb-popover-popup relative flex w-full items-start gap-3 p-3.5 outline-none",
                 VARIANT_STYLES[variant],
               )}
             >

@@ -1,6 +1,8 @@
+import fs from "node:fs";
+import path from "node:path";
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import {
   AvatarGroup,
   Button,
@@ -15,7 +17,10 @@ import {
   PixelRating,
   PixelSparkline,
   SegmentedControl,
+  Skeleton,
+  SkeletonSlot,
   SlideToConfirm,
+  Spinner,
   StatusDot,
   resolveMeterZone,
 } from "../index";
@@ -302,5 +307,130 @@ describe("Phase 15: 12 Pixel Micro-Components", () => {
     expect(status).toHaveAttribute("data-slot", "empty-state");
     expect(screen.getByText("No quests yet")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "New Quest" })).toBeInTheDocument();
+  });
+
+  it("Callout renders dedicated inner accent bar unaffected by .nb-surface border overrides", () => {
+    const { container } = renderWithProvider(
+      <Callout tone="danger">Connection lost.</Callout>,
+    );
+    const bar = container.querySelector('[data-slot="callout-bar"]');
+    expect(bar).not.toBeNull();
+    expect(bar?.className).toContain("w-1");
+    expect(screen.getByText("Danger")).toBeInTheDocument();
+  });
+
+  it("EmptyState keeps dashed border without .nb-surface override", () => {
+    const { container } = renderWithProvider(
+      <EmptyState title="Empty Chest" />,
+    );
+    const el = container.querySelector('[data-slot="empty-state"]');
+    expect(el?.classList.contains("border-dashed")).toBe(true);
+    expect(el?.classList.contains("nb-surface")).toBe(false);
+  });
+
+  it("AvatarGroup orders zIndex ascending so right-side avatars stay legible", () => {
+    const { container } = renderWithProvider(
+      <AvatarGroup
+        max={3}
+        items={[
+          { name: "Aria Blade" },
+          { name: "Kai Volt" },
+          { name: "Nora Pixel" },
+        ]}
+      />,
+    );
+    const items = container.querySelectorAll('[data-slot="avatar-item"]');
+    const z0 = Number((items[0]?.parentElement as HTMLElement)?.style.zIndex);
+    const z1 = Number((items[1]?.parentElement as HTMLElement)?.style.zIndex);
+    const z2 = Number((items[2]?.parentElement as HTMLElement)?.style.zIndex);
+    expect(z0).toBeLessThan(z1);
+    expect(z1).toBeLessThan(z2);
+  });
+
+  it("SkeletonSlot places skeleton and content in the same grid cell", () => {
+    const { container, rerender } = renderWithProvider(
+      <SkeletonSlot loading skeleton={<Skeleton width={100} height={20} />}>
+        <span>Loaded data</span>
+      </SkeletonSlot>,
+    );
+    const slot = container.querySelector('[data-slot="skeleton-slot"]');
+    expect(slot).toHaveAttribute("data-loading", "true");
+    rerender(
+      <NibbleProvider defaultTheme="8bit" defaultMode="light" defaultSoundEnabled={false}>
+        <SkeletonSlot loading={false} skeleton={<Skeleton width={100} height={20} />}>
+          <span>Loaded data</span>
+        </SkeletonSlot>
+      </NibbleProvider>,
+    );
+    expect(slot).toHaveAttribute("data-loading", "false");
+    expect(screen.getByText("Loaded data")).toBeInTheDocument();
+  });
+
+  it("Spinner respects delayMs before mounting status indicator", async () => {
+    vi.useFakeTimers();
+    try {
+      renderWithProvider(<Spinner delayMs={300} label="Delayed load" />);
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(299);
+      });
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1);
+      });
+      expect(screen.getByRole("status", { name: "Delayed load" })).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("all 5 themes x Light/Dark pass WCAG 2.2 AA (>= 4.5:1) contrast matrix", () => {
+    const lum = (hex: string) => {
+      const h = hex.replace("#", "");
+      const [r, g, b] = [0, 2, 4].map((i) => {
+        const v = parseInt(h.slice(i, i + 2), 16) / 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const contrast = (a: string, b: string) => {
+      const l1 = lum(a);
+      const l2 = lum(b);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    };
+    const parseVars = (block: string) => {
+      const map: Record<string, string> = {};
+      for (const m of block.matchAll(/--nb-([a-z-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)) {
+        map[m[1]!] = m[2]!;
+      }
+      return map;
+    };
+
+    const themesDir = path.resolve(__dirname, "../styles/themes");
+    for (const era of ["8bit", "gameboy", "rpg", "win98", "neo"]) {
+      const css = fs.readFileSync(path.join(themesDir, `${era}.css`), "utf8");
+      const blocks = Array.from(
+        css.matchAll(/\[data-nibble-mode="(light|dark)"\][^{]*\{([^}]+)\}/g),
+      ).filter((m) => m[2]!.includes("--nb-bg:"));
+      expect(blocks.length).toBe(2);
+      for (const match of blocks) {
+        const mode = match[1]!;
+        const v = parseVars(match[2]!);
+        const pairs: Array<[string, string, string]> = [
+          ["fg/bg", v.fg, v.bg],
+          ["fg/surface", v.fg, v.surface],
+          ["muted/bg", v.muted, v.bg],
+          ["muted/surface", v.muted, v.surface],
+          ["muted/surface-alt", v.muted, v["surface-alt"]],
+          ["accent/surface", v.accent, v.surface],
+          ["accent-fg/accent", v["accent-fg"], v.accent],
+          ["status-fg/danger", v["status-fg"], v.danger],
+          ["status-fg/success", v["status-fg"], v.success],
+        ];
+        for (const [label, fg, bg] of pairs) {
+          expect(contrast(fg, bg), `${era} ${mode} ${label} (${fg} on ${bg})`).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
   });
 });

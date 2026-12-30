@@ -86,7 +86,14 @@ function renderThumbnail(name: string): React.ReactNode {
     case "textarea":
       return (
         <div className="w-48">
-          <Textarea rows={2} className="min-h-0 text-[11px]" resize="none" defaultValue="Pixel notes..." />
+          <Textarea
+            rows={2}
+            readOnly
+            tabIndex={-1}
+            className="min-h-0 text-[11px]"
+            resize="none"
+            defaultValue="Pixel notes..."
+          />
         </div>
       );
     case "checkbox":
@@ -407,7 +414,7 @@ function renderThumbnail(name: string): React.ReactNode {
     case "alert":
       return (
         <div className="nb-frame w-48 border-l-4 border-l-[var(--nb-success)] bg-[var(--nb-surface)] px-2.5 py-2 text-[10px] font-bold">
-          ✓ Synced 113 items!
+          ✓ Synced 125 items!
         </div>
       );
     case "alert-dialog":
@@ -583,7 +590,7 @@ function renderThumbnail(name: string): React.ReactNode {
     case "announcement-bar":
       return (
         <div className="nb-frame w-48 bg-[var(--nb-accent)]! px-2.5 py-1.5 text-[10px] font-bold text-[var(--nb-accent-fg)]!">
-          ★ v0.8.0 is live!
+          ★ v0.15.0 is live!
         </div>
       );
     case "context-menu":

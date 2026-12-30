@@ -98,13 +98,14 @@ export function AccordionContent({
     <BaseAccordion.Panel
       ref={ref}
       className={cn(
-        "overflow-hidden bg-[var(--nb-surface)] text-sm leading-relaxed text-[var(--nb-fg)]",
-        "data-[ending-style]:h-0 data-[starting-style]:h-0",
+        "nb-fold bg-[var(--nb-surface)] text-sm leading-relaxed text-[var(--nb-fg)]",
         className,
       )}
       {...props}
     >
-      <div className="px-4 py-3">{children}</div>
+      <div className="nb-fold-inner">
+        <div className="px-4 py-3">{children}</div>
+      </div>
     </BaseAccordion.Panel>
   );
 }

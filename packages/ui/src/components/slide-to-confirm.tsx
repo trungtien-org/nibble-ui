@@ -210,7 +210,7 @@ export function SlideToConfirm({
       <div
         ref={trackRef}
         className={cn(
-          "nb-inset relative flex h-12 w-full min-w-0 items-center overflow-hidden bg-[var(--nb-surface-alt)] p-1 select-none",
+          "nb-inset relative flex h-12 w-full min-w-0 items-center overflow-hidden bg-[var(--nb-surface-alt)]! p-1 select-none",
           disabled && "opacity-55",
         )}
       >
@@ -228,7 +228,7 @@ export function SlideToConfirm({
         {/* Track label */}
         <span
           className={cn(
-            "nb-font-display pointer-events-none relative z-10 w-full truncate px-12 text-center text-xs font-bold uppercase tracking-wider",
+            "nb-font-display pointer-events-none absolute inset-0 z-10 flex items-center justify-center truncate px-12 text-center text-xs font-bold uppercase tracking-wider",
             isConfirmed ? "text-[var(--nb-fg)]" : "text-[var(--nb-muted)]",
           )}
         >
@@ -254,14 +254,17 @@ export function SlideToConfirm({
           onPointerCancel={finishDrag}
           onKeyDown={handleKeyDown}
           className={cn(
-            "nb-tactile-handle nb-touch-target absolute top-1 left-1 z-20 inline-flex h-10 w-10 items-center justify-center border-2 border-[var(--nb-border)]",
+            "nb-tactile-handle nb-touch-target relative z-20 inline-flex h-9 w-9 shrink-0 items-center justify-center border-2 border-[var(--nb-border)]",
             "touch-none shadow-[2px_2px_0_0_var(--nb-shadow-color)]",
             "focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)] focus-visible:outline-offset-2",
             isConfirmed ? "cursor-default" : "cursor-grab active:cursor-grabbing",
           )}
           style={{
             backgroundColor: toneColor,
-            color: "var(--nb-accent-fg)",
+            color:
+              tone === "danger" || isConfirmed
+                ? "var(--nb-status-fg)"
+                : "var(--nb-accent-fg)",
             transform: `translate3d(${thumbOffset}px, 0, 0)`,
             transition: transitionCss,
           }}

@@ -43,6 +43,8 @@ export function Header({ onOpenSearch }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [themeMenuOpen, setThemeMenuOpen] = React.useState(false);
   const themeMenuRef = React.useRef<HTMLDivElement>(null);
+  const themeTriggerRef = React.useRef<HTMLButtonElement>(null);
+  const themeItemRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
 
   const activeEra = THEME_ERAS.find((era) => era.id === theme) ?? THEME_ERAS[0]!;
 
@@ -53,6 +55,12 @@ export function Header({ onOpenSearch }: HeaderProps) {
 
   React.useEffect(() => {
     if (!themeMenuOpen) return;
+    const activeIdx = Math.max(
+      0,
+      THEME_ERAS.findIndex((era) => era.id === theme),
+    );
+    window.setTimeout(() => themeItemRefs.current[activeIdx]?.focus(), 10);
+
     const onPointerDown = (event: PointerEvent) => {
       if (themeMenuRef.current && !themeMenuRef.current.contains(event.target as Node)) {
         setThemeMenuOpen(false);
@@ -61,6 +69,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setThemeMenuOpen(false);
+        themeTriggerRef.current?.focus();
       }
     };
     document.addEventListener("pointerdown", onPointerDown);
@@ -69,7 +78,26 @@ export function Header({ onOpenSearch }: HeaderProps) {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [themeMenuOpen]);
+  }, [themeMenuOpen, theme]);
+
+  const handleThemeMenuKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const items = themeItemRefs.current.filter(Boolean) as HTMLButtonElement[];
+    if (items.length === 0) return;
+    const currentIdx = items.indexOf(document.activeElement as HTMLButtonElement);
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      items[(currentIdx + 1) % items.length]?.focus();
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      items[(currentIdx - 1 + items.length) % items.length]?.focus();
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      items[0]?.focus();
+    } else if (event.key === "End") {
+      event.preventDefault();
+      items[items.length - 1]?.focus();
+    }
+  };
 
   const isTemplateDetail = pathname.startsWith("/docs/components/template-");
   const isBlockDetail =
@@ -167,21 +195,25 @@ export function Header({ onOpenSearch }: HeaderProps) {
             </span>
           </Link>
 
-          <nav aria-label="Primary" className="hidden items-center gap-0.5 md:flex lg:gap-1">
+          <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
             {navItems.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
-                className={`nb-font-display whitespace-nowrap border-2 px-1.5 py-1 text-[10px] font-bold uppercase tracking-tight no-underline transition-colors lg:px-2 lg:text-[11px] lg:tracking-wide ${
+                className={`nb-font-display inline-flex items-center gap-1.5 whitespace-nowrap border-2 px-2 py-1 text-[11px] font-bold uppercase tracking-wide no-underline transition-colors ${
                   item.active
                     ? "border-[var(--nb-border)] bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
-                    : item.highlight
-                      ? "border-[var(--nb-accent)]/60 bg-[var(--nb-accent)]/10 text-[var(--nb-accent)] hover:border-[var(--nb-border)] hover:bg-[var(--nb-accent)] hover:text-[var(--nb-accent-fg)]"
-                      : "border-transparent text-[var(--nb-fg)] hover:border-[var(--nb-border)] hover:bg-[var(--nb-surface-alt)]"
+                    : "border-transparent text-[var(--nb-fg)] hover:border-[var(--nb-border)] hover:bg-[var(--nb-surface-alt)]"
                 }`}
               >
                 <span className="xl:hidden">{item.shortLabel}</span>
                 <span className="hidden xl:inline">{item.label}</span>
+                {item.highlight && !item.active && (
+                  <span
+                    aria-hidden="true"
+                    className="inline-block h-1.5 w-1.5 shrink-0 bg-[var(--nb-accent)]"
+                  />
+                )}
               </Link>
             ))}
           </nav>
@@ -192,6 +224,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
           {/* Compact 5-theme pixel dropdown switcher */}
           <div ref={themeMenuRef} className="relative hidden sm:block">
             <button
+              ref={themeTriggerRef}
               type="button"
               onClick={() => {
                 setThemeMenuOpen((open) => !open);
@@ -213,7 +246,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
               <span>{activeEra.shortLabel}</span>
               <ChevronDownIcon
                 size={12}
-                className={`shrink-0 transition-transform duration-150 ${
+                className={`shrink-0 transition-transform duration-[var(--nb-dur-fast)] ${
                   themeMenuOpen ? "rotate-180" : ""
                 }`}
               />
@@ -223,7 +256,9 @@ export function Header({ onOpenSearch }: HeaderProps) {
               <div
                 role="menu"
                 aria-label={t.nav.theme}
-                className="nb-frame absolute right-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-1rem)] overflow-hidden bg-[var(--nb-surface)]"
+                data-side="bottom"
+                onKeyDown={handleThemeMenuKeyDown}
+                className="nb-frame nb-popover-popup absolute right-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-1rem)] origin-top-right overflow-hidden bg-[var(--nb-surface)]"
               >
                 <div className="flex items-center justify-between border-b-2 border-[var(--nb-border)] bg-[var(--nb-surface-alt)] px-3 py-1.5">
                   <span className="nb-font-display text-[10px] font-bold uppercase tracking-wider text-[var(--nb-muted)]">
@@ -234,18 +269,22 @@ export function Header({ onOpenSearch }: HeaderProps) {
                   </span>
                 </div>
                 <div className="flex flex-col p-1">
-                  {THEME_ERAS.map((era) => {
+                  {THEME_ERAS.map((era, index) => {
                     const active = era.id === theme;
                     const swatches = era.swatches[mode];
                     return (
                       <button
                         key={era.id}
+                        ref={(el) => {
+                          themeItemRefs.current[index] = el;
+                        }}
                         type="button"
                         role="menuitemradio"
                         aria-checked={active}
                         onClick={() => {
                           setTheme(era.id);
                           setThemeMenuOpen(false);
+                          themeTriggerRef.current?.focus();
                           playSound("click");
                         }}
                         className={`flex w-full cursor-pointer items-center justify-between gap-2.5 border-2 px-2.5 py-2 text-left transition-colors ${
@@ -334,7 +373,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
           <button
             type="button"
             onClick={handleToggleCursor}
-            className={`nb-surface nb-interactive nb-font-display hidden h-8 items-center gap-1 px-2 text-[10px] font-bold uppercase sm:inline-flex ${
+            className={`nb-surface nb-interactive nb-font-display hidden h-8 items-center gap-1 px-2 text-[10px] font-bold uppercase xl:inline-flex ${
               cursor === "pixel" ? "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!" : ""
             }`}
             aria-label={cursor === "pixel" ? "Switch to native cursor" : "Enable pixel cursor"}
@@ -352,7 +391,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
           <button
             type="button"
             onClick={handleToggleSound}
-            className={`nb-surface nb-interactive hidden h-8 w-8 items-center justify-center p-0 sm:inline-flex ${
+            className={`nb-surface nb-interactive hidden h-8 w-8 items-center justify-center p-0 xl:inline-flex ${
               soundEnabled ? "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!" : ""
             }`}
             aria-label={soundEnabled ? t.nav.soundOn : t.nav.soundOff}
@@ -374,11 +413,11 @@ export function Header({ onOpenSearch }: HeaderProps) {
             <GithubIcon size={14} />
           </a>
 
-          {/* Mobile Drawer toggle */}
+          {/* Mobile / Tablet Drawer toggle */}
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="nb-surface nb-interactive inline-flex h-8 w-8 items-center justify-center p-0 md:hidden"
+            className="nb-surface nb-interactive inline-flex h-8 w-8 items-center justify-center p-0 lg:hidden"
             aria-label={mobileOpen ? t.nav.close : t.nav.menu}
             aria-expanded={mobileOpen}
           >
@@ -387,26 +426,36 @@ export function Header({ onOpenSearch }: HeaderProps) {
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile / Tablet Drawer */}
       {mobileOpen && (
-        <div className="border-t-2 border-[var(--nb-border)] bg-[var(--nb-surface)] px-4 py-4 md:hidden">
-          <nav aria-label="Mobile" className="flex flex-col gap-1.5">
+        <div className="border-t-2 border-[var(--nb-border)] bg-[var(--nb-surface)] px-4 py-4 lg:hidden">
+          <nav aria-label="Mobile" className="flex flex-col">
             {navItems.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
-                className={`nb-font-display border-2 px-3 py-2 text-sm font-bold uppercase no-underline ${
+                className={`nb-font-display flex items-center justify-between px-3 py-2.5 text-sm font-bold uppercase no-underline ${
                   item.active
-                    ? "border-[var(--nb-border)] bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
-                    : "border-[var(--nb-border)] bg-[var(--nb-surface-alt)] text-[var(--nb-fg)]"
+                    ? "border-2 border-[var(--nb-border)] bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
+                    : "border-b border-[var(--nb-border)]/15 bg-transparent text-[var(--nb-fg)] hover:bg-[var(--nb-surface-alt)]"
                 }`}
               >
-                {item.label}
+                <span>{item.label}</span>
+                {item.highlight && !item.active && (
+                  <span
+                    aria-hidden="true"
+                    className="inline-block h-1.5 w-1.5 bg-[var(--nb-accent)]"
+                  />
+                )}
               </Link>
             ))}
             <Link
               to="/docs/icons"
-              className="nb-font-display border-2 border-[var(--nb-border)] bg-[var(--nb-surface-alt)] px-3 py-2 text-sm font-bold uppercase text-[var(--nb-fg)] no-underline"
+              className={`nb-font-display flex items-center justify-between px-3 py-2.5 text-sm font-bold uppercase no-underline ${
+                pathname === "/docs/icons"
+                  ? "border-2 border-[var(--nb-border)] bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
+                  : "border-b border-[var(--nb-border)]/15 bg-transparent text-[var(--nb-fg)] hover:bg-[var(--nb-surface-alt)]"
+              }`}
             >
               {t.nav.icons}
             </Link>

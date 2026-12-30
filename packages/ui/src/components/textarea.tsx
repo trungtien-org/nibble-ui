@@ -93,7 +93,7 @@ export function Textarea({
       aria-invalid={error || undefined}
       data-error={error ? "true" : undefined}
       className={cn(
-        "nb-inset min-h-[88px] w-full px-3 py-2 text-sm leading-relaxed font-mono",
+        "nb-inset min-h-[88px] w-full px-3 py-2 text-base sm:text-sm leading-relaxed font-mono",
         "placeholder:text-[var(--nb-muted)] placeholder:opacity-80",
         "disabled:cursor-not-allowed disabled:opacity-55",
         resize === "none" || autoResize ? "resize-none" : "resize-y",

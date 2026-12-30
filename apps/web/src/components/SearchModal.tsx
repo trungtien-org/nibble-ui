@@ -47,6 +47,7 @@ export function SearchModal({
   const [activeIndex, setActiveIndex] = React.useState(0);
   const [copiedIcon, setCopiedIcon] = React.useState<string | null>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
+  const optionRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
 
   React.useEffect(() => {
     if (open) {
@@ -198,6 +199,11 @@ export function SearchModal({
     setActiveIndex(0);
   }, [query]);
 
+  React.useEffect(() => {
+    if (!open) return;
+    optionRefs.current[activeIndex]?.scrollIntoView?.({ block: "nearest" });
+  }, [open, activeIndex]);
+
   const grouped = React.useMemo(() => {
     const map = new Map<string, Array<{ result: SearchResult; index: number }>>();
     results.forEach((result, index) => {
@@ -244,14 +250,18 @@ export function SearchModal({
           />
         </div>
 
-        <div className="max-h-[52vh] overflow-y-auto bg-[var(--nb-surface)] p-2">
+        <div
+          role="listbox"
+          aria-label={t.search.title}
+          className="max-h-[52dvh] overflow-y-auto bg-[var(--nb-surface)] p-2"
+        >
           {results.length === 0 ? (
             <div className="py-10 text-center text-sm text-[var(--nb-muted)]">
               {t.common.noResults}
             </div>
           ) : (
             grouped.map(([groupName, entries]) => (
-              <div key={groupName} className="mb-3 last:mb-0">
+              <div key={groupName} role="group" aria-label={groupName} className="mb-3 last:mb-0">
                 <div className="nb-font-display px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--nb-muted)]">
                   {groupName}
                 </div>
@@ -261,7 +271,12 @@ export function SearchModal({
                     return (
                       <button
                         key={result.id}
+                        ref={(el) => {
+                          optionRefs.current[index] = el;
+                        }}
                         type="button"
+                        role="option"
+                        aria-selected={isActive}
                         onMouseEnter={() => setActiveIndex(index)}
                         onClick={result.action}
                         className={`flex w-full cursor-pointer items-center justify-between gap-3 border-2 px-2.5 py-2 text-left transition-colors ${

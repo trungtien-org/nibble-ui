@@ -4,19 +4,23 @@
 [data-nibble-theme="gameboy"] {
   --nb-bg: #9bbc0f;
   --nb-surface: #a7c81e;
-  --nb-surface-alt: #8bac0f;
+  --nb-surface-alt: #91b312;
   --nb-fg: #0f380f;
-  --nb-muted: #183f18;
+  --nb-muted: #153c15;
   --nb-border: #0f380f;
-  --nb-accent: #306230;
+  --nb-accent: #174017;
   --nb-accent-fg: #d9ee88;
   --nb-bevel-light: #bfd957;
   --nb-bevel-dark: #306230;
   --nb-shadow-color: #306230;
   --nb-danger: #0f380f;
-  --nb-success: #306230;
-  --nb-warning: #244f24;
+  --nb-success: #174017;
+  --nb-warning: #143914;
   --nb-info: #0f380f;
+  --nb-status-fg: #d9ee88;
+  --nb-dur-fast: 90ms;
+  --nb-dur: 140ms;
+  --nb-dur-glide: 260ms;
   --nb-shadow-offset: var(--nb-unit);
 }
 
@@ -27,15 +31,16 @@
   --nb-fg: #c2e048;
   --nb-muted: #a9cb32;
   --nb-border: #9bbc0f;
-  --nb-accent: #9bbc0f;
+  --nb-accent: #b4d632;
   --nb-accent-fg: #0f380f;
   --nb-bevel-light: #9bbc0f;
   --nb-bevel-dark: #072107;
   --nb-shadow-color: #072107;
   --nb-danger: #d9ee88;
-  --nb-success: #9bbc0f;
+  --nb-success: #b4d632;
   --nb-warning: #c2e048;
-  --nb-info: #8bac0f;
+  --nb-info: #a6cb2b;
+  --nb-status-fg: #0f380f;
 }
 
 /* Fine LCD micro dot-matrix texture scaled by density */
