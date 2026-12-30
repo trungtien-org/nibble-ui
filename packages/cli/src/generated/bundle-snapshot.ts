@@ -634,7 +634,7 @@ export const BUNDLED_REGISTRY_ITEMS = [
     "name": "pixel-scenic-footer",
     "type": "registry:block",
     "title": "Pixel Scenic Footer",
-    "description": "Reusable animated 8-bit/16-bit/32-bit/64-bit pixel-art scenic footer and canvas block with Bayer 4x4 dithering and 60fps Canvas 2D motion across three curated presets (meadow-sky, sakura-pagoda, night-cottage grand ancient Chinese temple), working newsletter form, bilingual EN/VI labels, and SSR/jsdom-safe fallback."
+    "description": "Reusable animated 8-bit/16-bit/32-bit/64-bit pixel-art scenic footer and canvas block with Bayer 4x4 dithering and 60fps Canvas 2D motion across eight curated presets (meadow-sky, sakura-pagoda, night-cottage grand ancient Chinese temple, sakura-canal overarching cherry blossom village canal, koi-terrarium sunlit pond diorama, autumn-bridge Kyoto vermilion bridge in maple forest, alpine-aurora Nordic fjords under emerald aurora borealis, and lantern-harbor twilight pier with floating sky lanterns), working newsletter form, bilingual EN/VI labels, and SSR/jsdom-safe fallback."
   },
   {
     "name": "pixel-skill-tree",
@@ -671,6 +671,12 @@ export const BUNDLED_REGISTRY_ITEMS = [
     "type": "registry:block",
     "title": "Pixel Stamp & Asset Library",
     "description": "36 animated 32px/64px Bayer-dithered pixel art stamps (sun, moon, trees, flowers, buildings, terrain, critters) with 24-hour lighting and PNG export."
+  },
+  {
+    "name": "pixel-terrarium",
+    "type": "registry:block",
+    "title": "Pixel Terrarium",
+    "description": "Interactive living pixel-art pond terrarium with Bayer 4x4 dithering, 8/16/32/64-bit resolution scaling, four time-of-day lighting presets, volumetric sunbeams, dynamic caustics, leaping frogs, darting Koi, schooling Medaka, fluttering butterflies, ripples, feeding, fireflies, bilingual EN/VI controls, and SSR/jsdom-safe fallback."
   },
   {
     "name": "pixel-tilemap-editor",

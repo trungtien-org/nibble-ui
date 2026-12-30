@@ -4742,30 +4742,41 @@ export function PixelScenicFooter({
         className="pointer-events-none absolute inset-0 h-full w-full"
       />
 
-      {/* Delicate edge gradient scrims on richly detailed new presets to ensure crisp legibility while preserving open center artwork */}
+      {/* Delicate edge & left-column gradient scrims on richly detailed presets to ensure crisp legibility while preserving open center/right artwork */}
       {useEditorialBands ? (
         <>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-56"
+            className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-40"
             style={{
               background:
-                "linear-gradient(180deg, rgba(10, 10, 18, 0.62) 0%, rgba(10, 10, 18, 0.24) 60%, rgba(10, 10, 18, 0) 100%)",
+                "linear-gradient(180deg, rgba(10, 10, 18, 0.56) 0%, rgba(10, 10, 18, 0.2) 55%, rgba(10, 10, 18, 0) 100%)",
             }}
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-56"
+            className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-[62%] max-w-[540px]"
             style={{
               background:
-                "linear-gradient(0deg, rgba(10, 10, 18, 0.68) 0%, rgba(10, 10, 18, 0.28) 58%, rgba(10, 10, 18, 0) 100%)",
+                "linear-gradient(90deg, rgba(10, 10, 18, 0.68) 0%, rgba(10, 10, 18, 0.44) 56%, rgba(10, 10, 18, 0) 100%)",
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-44"
+            style={{
+              background:
+                "linear-gradient(0deg, rgba(10, 10, 18, 0.66) 0%, rgba(10, 10, 18, 0.24) 58%, rgba(10, 10, 18, 0) 100%)",
             }}
           />
         </>
       ) : null}
 
       {/* Responsive editorial content overlay */}
-      <div className="relative z-10 mx-auto flex min-h-[440px] w-full max-w-6xl flex-col justify-between gap-12 px-5 pt-9 pb-5 sm:min-h-[540px] sm:px-8 sm:pt-12 sm:pb-6 lg:min-h-[600px] lg:px-12 lg:pt-14 lg:pb-7">
+      <div
+        className="relative z-10 mx-auto flex min-h-[440px] w-full max-w-6xl flex-col justify-between gap-12 px-5 pt-9 pb-5 sm:min-h-[540px] sm:px-8 sm:pt-12 sm:pb-6 lg:min-h-[600px] lg:px-12 lg:pt-14 lg:pb-7"
+        style={useEditorialBands ? { textShadow: "0 1px 3px rgba(0, 0, 0, 0.72)" } : undefined}
+      >
         {/* Top section: Brand + Tagline (+ optional Newsletter) | Links */}
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           {/* Left column: Brand + Tagline + Newsletter */}
@@ -4979,11 +4990,12 @@ export function PixelScenicFooter({
               role="group"
               aria-label={isVi ? "Tùy chọn phong cảnh" : "Scene controls"}
               className={cn(
-                "flex flex-wrap items-center gap-2 self-start border p-1.5",
+                "flex max-w-full flex-col gap-1.5 self-start border p-1.5 lg:flex-row lg:items-center lg:gap-1.5",
                 themeTone.chipBar,
               )}
+              style={{ textShadow: "none" }}
             >
-              <div className="flex flex-wrap items-center gap-1" role="group" aria-label={isVi ? "Chọn phong cảnh" : "Variant"}>
+              <div className="flex flex-wrap items-center gap-0.5 lg:flex-nowrap" role="group" aria-label={isVi ? "Chọn phong cảnh" : "Variant"}>
                 {SCENIC_VARIANT_ORDER.map((v) => {
                   const selected = activeVariant === v;
                   return (
@@ -4993,7 +5005,7 @@ export function PixelScenicFooter({
                       aria-pressed={selected}
                       onClick={() => handleVariantChange(v)}
                       className={cn(
-                        "cursor-pointer px-2 py-1 text-[11px] font-medium transition-colors",
+                        "cursor-pointer whitespace-nowrap px-2 py-1 text-[10.5px] font-medium transition-colors",
                         selected ? themeTone.chipActive : themeTone.chipIdle,
                       )}
                     >
@@ -5003,9 +5015,9 @@ export function PixelScenicFooter({
                 })}
               </div>
 
-              <span aria-hidden="true" className="hidden h-4 w-px bg-current opacity-25 sm:inline-block" />
+              <span aria-hidden="true" className="hidden h-4 w-px shrink-0 bg-current opacity-25 lg:inline-block" />
 
-              <div className="flex items-center gap-1" role="group" aria-label={isVi ? "Độ sâu pixel" : "Bit depth"}>
+              <div className="flex flex-wrap items-center gap-0.5 lg:flex-nowrap" role="group" aria-label={isVi ? "Độ sâu pixel" : "Bit depth"}>
                 {(["8bit", "16bit", "32bit", "64bit"] as const).map((depth) => {
                   const selected = activeBitDepth === depth;
                   const label =
@@ -5023,7 +5035,7 @@ export function PixelScenicFooter({
                       aria-pressed={selected}
                       onClick={() => handleBitDepthChange(depth)}
                       className={cn(
-                        "cursor-pointer px-2 py-1 font-mono text-[11px] font-medium transition-colors",
+                        "cursor-pointer whitespace-nowrap px-1.5 py-1 font-mono text-[10.5px] font-medium transition-colors",
                         selected ? themeTone.chipActive : themeTone.chipIdle,
                       )}
                     >

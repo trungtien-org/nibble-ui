@@ -25,6 +25,7 @@ import {
   PixelLiquidMeter,
   PixelPainting,
   PixelPalettePicker,
+  PixelPondTerrarium,
   PixelProjectChecklist,
   PixelPromptLibrary,
   PixelSceneComposer,
@@ -464,6 +465,38 @@ export function WorldPage() {
           defaultBitDepth="64bit"
           animated
         />
+
+        {/* 4b. PIXEL POND TERRARIUM — CANVAS 2D LIVING POND */}
+        <div id="pond-terrarium" className="scroll-mt-20 space-y-4 pt-2">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="space-y-1">
+              <Badge variant="accent">64-BIT CANVAS 2D · BAYER 4×4</Badge>
+              <h3 className="nb-font-display text-xl font-bold leading-snug">
+                {isVi
+                  ? "PixelPondTerrarium — Hồ Thủy Sinh Sống Động"
+                  : "PixelPondTerrarium — Living Pond Terrarium"}
+              </h3>
+              <p className="max-w-2xl text-xs text-[var(--nb-muted)] sm:text-sm">
+                {isVi
+                  ? "Hồ cá pixel 8/16/32/64-BIT với ếch nhảy, cá Koi, đàn Medaka, bướm, sóng nước tương tác, cho ăn và 4 chế độ ánh sáng (Nắng trưa, Hoàng hôn, Chạng vạng, Đêm đom đóm)."
+                  : "An 8/16/32/64-BIT living pixel pond with leaping frogs, darting Koi, schooling Medaka, butterflies, interactive ripples, feeding pellets, and 4 time-of-day lighting moods."}
+              </p>
+            </div>
+            <Link to="/docs/components/pixel-terrarium" className="no-underline">
+              <Button size="sm" variant="outline">
+                Docs <ChevronRightIcon size={13} />
+              </Button>
+            </Link>
+          </div>
+
+          <PixelPondTerrarium
+            bitDepth="64bit"
+            defaultTimeOfDay="sunlit"
+            interactive
+            showControls
+            locale={isVi ? "vi" : "en"}
+          />
+        </div>
 
         {/* Sprite & Critter Gallery with 1-click Copy JSX / Copy SVG / Download PNG */}
         <div className="nb-frame space-y-6 p-4 sm:p-6">
@@ -1192,11 +1225,11 @@ export function WorldPage() {
         </div>
       </section>
 
-      {/* 8. ANIMATED 32-BIT PIXEL SCENIC FOOTER SHOWCASE */}
+      {/* 8. ANIMATED 64-BIT PIXEL SCENIC FOOTER SHOWCASE */}
       <section id="scenic-footer" className="scroll-mt-20 space-y-4 [content-visibility:auto] [contain-intrinsic-size:auto_700px]">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1">
-            <Badge variant="accent">ANIMATED 32-BIT SCENIC FOOTER</Badge>
+            <Badge variant="accent">ANIMATED 64-BIT SCENIC FOOTER · 8 PRESETS</Badge>
             <h2 className="nb-font-display text-2xl font-bold leading-snug">
               {isVi
                 ? "10. Footer Phong Cảnh Pixel Động (PixelScenicFooter)"
@@ -1204,8 +1237,8 @@ export function WorldPage() {
             </h2>
             <p className="max-w-2xl text-xs text-[var(--nb-muted)] sm:text-sm">
               {isVi
-                ? "Chuyển đổi trực tiếp giữa Đồng Cỏ Mây, Chùa Anh Đào, Nhà Gỗ Đêm và 3 mức độ phân giải 8-bit / 16-bit / 32-bit ngay ở thanh điều khiển bên dưới chân trang."
-                : "Use the built-in switcher bar below to toggle Meadow Sky, Sakura Pagoda, Night Cottage, and 8-bit / 16-bit / 32-bit pixel densities live."}
+                ? "Chuyển đổi trực tiếp giữa 8 phong cảnh pixel động (Kênh Hoa Đào, Ao Cá Terrarium, Cầu Lá Đỏ, Cực Quang Bắc Âu, Bến Đèn Lồng, Đồng Cỏ Mây, Chùa Anh Đào, Cổ Tự Đêm) cùng 4 mức độ phân giải 8-bit / 16-bit / 32-bit / 64-bit."
+                : "Toggle live between 8 animated pixel-art landscapes (Sakura Canal, Koi Terrarium, Autumn Bridge, Alpine Aurora, Lantern Harbor, Meadow Sky, Sakura Pagoda, Night Cottage) across 8-bit / 16-bit / 32-bit / 64-bit pixel densities."}
             </p>
           </div>
 
@@ -1218,8 +1251,8 @@ export function WorldPage() {
 
         <div className="nb-frame overflow-hidden">
           <PixelScenicFooter
-            variant="sakura-pagoda"
-            bitDepth="32bit"
+            variant="sakura-canal"
+            bitDepth="64bit"
             interactiveSwitcher
             locale={isVi ? "vi" : "en"}
             onSubscribe={() => playSound("confirm")}

@@ -3,8 +3,8 @@ import path from "node:path";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
-  PixelTerrarium,
-  PixelTerrariumCanvas,
+  PixelPondTerrarium,
+  PixelPondTerrariumCanvas,
 } from "../blocks/pixel-terrarium";
 import { NibbleProvider } from "../provider/NibbleProvider";
 
@@ -38,7 +38,7 @@ function createMockCanvasContext() {
   };
 }
 
-describe("PixelTerrarium & PixelTerrariumCanvas", () => {
+describe("PixelPondTerrarium & PixelPondTerrariumCanvas", () => {
   it("declares a valid @registry block pragma with no cross-component imports or any types", () => {
     const source = fs.readFileSync(BLOCK_PATH, "utf8");
     const pragma = parseRegistryPragma(source);
@@ -57,10 +57,10 @@ describe("PixelTerrarium & PixelTerrariumCanvas", () => {
     expect(source).not.toMatch(/:\s*any\b/);
   });
 
-  it("renders default English PixelTerrarium safely in jsdom when getContext('2d') returns null", () => {
+  it("renders default English PixelPondTerrarium safely in jsdom when getContext('2d') returns null", () => {
     render(
       <NibbleProvider>
-        <PixelTerrarium />
+        <PixelPondTerrarium />
       </NibbleProvider>,
     );
 
@@ -91,7 +91,7 @@ describe("PixelTerrarium & PixelTerrariumCanvas", () => {
 
     const { container } = render(
       <NibbleProvider>
-        <PixelTerrarium
+        <PixelPondTerrarium
           onBitDepthChange={onBitDepthChange}
           onTimeOfDayChange={onTimeOfDayChange}
           onToolChange={onToolChange}
@@ -145,7 +145,7 @@ describe("PixelTerrarium & PixelTerrariumCanvas", () => {
 
   it("renders localized Vietnamese copy and hides controls when showControls={false}", () => {
     const { rerender } = render(
-      <PixelTerrarium locale="vi" defaultTimeOfDay="firefly-night" defaultTool="leap" />,
+      <PixelPondTerrarium locale="vi" defaultTimeOfDay="firefly-night" defaultTool="leap" />,
     );
 
     expect(screen.getByText("Hồ thủy sinh sống động")).toBeInTheDocument();
@@ -158,7 +158,7 @@ describe("PixelTerrarium & PixelTerrariumCanvas", () => {
     expect(screen.getByRole("button", { name: "Chạng vạng" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Đêm đom đóm" })).toHaveAttribute("aria-pressed", "true");
 
-    rerender(<PixelTerrarium locale="vi" showControls={false} />);
+    rerender(<PixelPondTerrarium locale="vi" showControls={false} />);
     expect(screen.queryByRole("button", { name: "Tạo sóng" })).not.toBeInTheDocument();
   });
 
@@ -168,10 +168,10 @@ describe("PixelTerrarium & PixelTerrariumCanvas", () => {
     ["32bit", 480, 270, "dusk"],
     ["64bit", 640, 360, "firefly-night"],
   ] as const)(
-    "renders standalone PixelTerrariumCanvas at %s (%dx%d) for %s mood",
+    "renders standalone PixelPondTerrariumCanvas at %s (%dx%d) for %s mood",
     (bitDepth, width, height, timeOfDay) => {
       const { container } = render(
-        <PixelTerrariumCanvas bitDepth={bitDepth} timeOfDay={timeOfDay} interactive={false} />,
+        <PixelPondTerrariumCanvas bitDepth={bitDepth} timeOfDay={timeOfDay} interactive={false} />,
       );
 
       const wrapper = container.querySelector('[data-slot="pixel-terrarium-canvas"]');
@@ -196,7 +196,7 @@ describe("PixelTerrarium & PixelTerrariumCanvas", () => {
     try {
       const { rerender } = render(
         <NibbleProvider>
-          <PixelTerrariumCanvas bitDepth="8bit" tool="ripple" animated={false} />
+          <PixelPondTerrariumCanvas bitDepth="8bit" tool="ripple" animated={false} />
         </NibbleProvider>,
       );
 
@@ -210,7 +210,7 @@ describe("PixelTerrarium & PixelTerrariumCanvas", () => {
 
       rerender(
         <NibbleProvider>
-          <PixelTerrariumCanvas bitDepth="8bit" tool="feed" animated={false} />
+          <PixelPondTerrariumCanvas bitDepth="8bit" tool="feed" animated={false} />
         </NibbleProvider>,
       );
       const callsBeforeFeed = mockCtx.putImageData.mock.calls.length;
@@ -219,7 +219,7 @@ describe("PixelTerrarium & PixelTerrariumCanvas", () => {
 
       rerender(
         <NibbleProvider>
-          <PixelTerrariumCanvas bitDepth="8bit" tool="leap" animated={false} />
+          <PixelPondTerrariumCanvas bitDepth="8bit" tool="leap" animated={false} />
         </NibbleProvider>,
       );
       const callsBeforeLeap = mockCtx.putImageData.mock.calls.length;
@@ -241,7 +241,7 @@ describe("PixelTerrarium & PixelTerrariumCanvas", () => {
     try {
       const { rerender, unmount, container } = render(
         <NibbleProvider reducedMotion>
-          <PixelTerrarium bitDepth="16bit" timeOfDay="dusk" tool="feed" animated />
+          <PixelPondTerrarium bitDepth="16bit" timeOfDay="dusk" tool="feed" animated />
         </NibbleProvider>,
       );
 
@@ -253,7 +253,7 @@ describe("PixelTerrarium & PixelTerrariumCanvas", () => {
 
       rerender(
         <NibbleProvider>
-          <PixelTerrariumCanvas bitDepth="8bit" animated />
+          <PixelPondTerrariumCanvas bitDepth="8bit" animated />
         </NibbleProvider>,
       );
       unmount();

@@ -101,6 +101,7 @@ const PHASE5_NAMES = new Set([
 const PHASE6_NAMES = new Set([
   "pixel-living-card",
   "pixel-scenic-footer",
+  "pixel-terrarium",
   "pixel-vfx-studio",
   "pixel-isometric-weather",
   "pixel-painting",

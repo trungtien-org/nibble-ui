@@ -93,8 +93,8 @@ export const PHASE6_BLOCKS: readonly CatalogItem[] = [
     isNew: true,
     exportsList: ["PixelScenicFooter", "PixelScenicCanvas"],
     summary: {
-      en: "Animated 8/16/32-bit pixel-art scenic footer and canvas banner featuring Meadow Sky, Sakura Pagoda, and Night Cottage presets with Bayer 4×4 dithering and newsletter signup.",
-      vi: "Footer phong cảnh pixel động 8/16/32-bit gồm 3 preset Đồng Cỏ Mây, Chùa Anh Đào và Nhà Gỗ Đêm với phủ dither Bayer 4×4, form đăng ký bản tin và nút đổi cảnh trực tiếp.",
+      en: "Animated 8/16/32/64-bit pixel-art scenic footer and canvas banner featuring 8 curated presets (Sakura Canal, Koi Terrarium, Autumn Bridge, Alpine Aurora, Lantern Harbor, Meadow Sky, Sakura Pagoda, and Night Cottage) with Bayer 4×4 dithering and newsletter signup.",
+      vi: "Footer phong cảnh pixel động 8/16/32/64-bit gồm 8 preset tuyển chọn (Kênh Hoa Đào, Ao Cá Terrarium, Cầu Lá Đỏ, Cực Quang Bắc Âu, Bến Đèn Lồng, Đồng Cỏ Mây, Chùa Anh Đào, Cổ Tự Đêm) với phủ dither Bayer 4×4, form đăng ký bản tin và nút đổi cảnh trực tiếp.",
     },
     dependencies: ["clsx", "tailwind-merge"],
     registryDependencies: ["nibble-styles", "nibble-provider", "pixel-icons"],
@@ -102,20 +102,20 @@ export const PHASE6_BLOCKS: readonly CatalogItem[] = [
     props: [
       {
         name: "variant",
-        type: '"meadow-sky" | "sakura-pagoda" | "night-cottage"',
-        defaultValue: '"meadow-sky"',
+        type: '"meadow-sky" | "sakura-pagoda" | "night-cottage" | "sakura-canal" | "koi-terrarium" | "autumn-bridge" | "alpine-aurora" | "lantern-harbor"',
+        defaultValue: '"sakura-pagoda"',
         description: {
-          en: "Curated animated pixel landscape preset.",
-          vi: "Bối cảnh phong cảnh pixel động được tuyển chọn.",
+          en: "Curated animated pixel landscape preset (8 scenes).",
+          vi: "Bối cảnh phong cảnh pixel động được tuyển chọn (8 cảnh).",
         },
       },
       {
         name: "bitDepth",
-        type: '"8bit" | "16bit" | "32bit"',
+        type: '"8bit" | "16bit" | "32bit" | "64bit"',
         defaultValue: '"32bit"',
         description: {
-          en: "Switches canvas pixel density between 160×90, 288×162, and 480×270.",
-          vi: "Chuyển độ sâu pixel canvas giữa 160×90, 288×162 và 480×270.",
+          en: "Switches canvas pixel density between 160×90, 288×162, 480×270, and 640×360.",
+          vi: "Chuyển độ sâu pixel canvas giữa 160×90, 288×162, 480×270 và 640×360.",
         },
       },
       {
@@ -123,8 +123,8 @@ export const PHASE6_BLOCKS: readonly CatalogItem[] = [
         type: "boolean",
         defaultValue: "false",
         description: {
-          en: "Renders bottom controls to switch scenes and bit-depth presets live.",
-          vi: "Hiển thị thanh nút đổi bối cảnh và bit-depth ngay trên footer.",
+          en: "Renders bottom controls to switch all 8 scenes and bit-depth presets live.",
+          vi: "Hiển thị thanh nút đổi cả 8 bối cảnh và bit-depth ngay trên footer.",
         },
       },
       {
@@ -152,6 +152,67 @@ export const PHASE6_BLOCKS: readonly CatalogItem[] = [
         description: {
           en: "Controls 60fps Canvas 2D motion (honors reduced motion) and EN/VI copy.",
           vi: "Bật/tắt hoạt ảnh Canvas 2D 60fps (tự tôn trọng reduced motion) và ngôn ngữ EN/VI.",
+        },
+      },
+    ],
+  },
+  {
+    name: "pixel-terrarium",
+    title: "Pixel Pond Terrarium",
+    kind: "block",
+    isNew: true,
+    exportsList: ["PixelPondTerrarium", "PixelPondTerrariumCanvas"],
+    summary: {
+      en: "Interactive living pixel-art pond terrarium with Bayer 4×4 dithering, 8/16/32/64-bit scaling, 4 time-of-day moods (Sunlit, Golden, Dusk, Firefly), leaping frogs, darting Koi, schooling Medaka, butterflies, ripples, feeding pellets, and bilingual EN/VI controls.",
+      vi: "Hồ thủy sinh pixel tương tác với phủ dither Bayer 4×4, độ phân giải 8/16/32/64-bit, 4 chế độ ánh sáng (Nắng trưa, Hoàng hôn, Chạng vạng, Đêm đom đóm), ếch nhảy, cá Koi, đàn Medaka, bướm, sóng nước, cho ăn và điều khiển song ngữ EN/VI.",
+    },
+    dependencies: ["clsx", "tailwind-merge"],
+    registryDependencies: ["nibble-styles", "nibble-provider", "pixel-icons"],
+    tokens: ["--nb-surface", "--nb-surface-alt", "--nb-fg", "--nb-muted", "--nb-border", "--nb-accent"],
+    props: [
+      {
+        name: "bitDepth / defaultBitDepth",
+        type: '"8bit" | "16bit" | "32bit" | "64bit"',
+        defaultValue: '"64bit"',
+        description: {
+          en: "Pixel resolution preset from 160×90 (8-BIT) up to 640×360 (64-BIT).",
+          vi: "Độ phân giải pixel từ 160×90 (8-BIT) đến 640×360 (64-BIT).",
+        },
+      },
+      {
+        name: "timeOfDay / defaultTimeOfDay",
+        type: '"sunlit" | "golden" | "dusk" | "firefly-night"',
+        defaultValue: '"sunlit"',
+        description: {
+          en: "Lighting mood with dynamic sunbeams, caustics, lantern glow, and fireflies.",
+          vi: "Chế độ ánh sáng với tia nắng, caustic, ánh đèn đá và đom đóm ban đêm.",
+        },
+      },
+      {
+        name: "tool / defaultTool",
+        type: '"ripple" | "feed" | "leap"',
+        defaultValue: '"ripple"',
+        description: {
+          en: "Click/keyboard interaction tool: ripple water, drop food pellets, or make frogs leap.",
+          vi: "Công cụ tương tác khi nhấn: tạo sóng, thả thức ăn hoặc làm ếch nhảy.",
+        },
+      },
+      {
+        name: "interactive / showControls",
+        type: "boolean / boolean",
+        defaultValue: "true / true",
+        description: {
+          en: "Enables pond pointer/keyboard interactions and toggles the control toolbar.",
+          vi: "Bật tương tác chuột/bàn phím trên mặt hồ và ẩn/hiện thanh công cụ điều khiển.",
+        },
+      },
+      {
+        name: "animated / locale",
+        type: 'boolean / "en" | "vi"',
+        defaultValue: 'true / "en"',
+        description: {
+          en: "Controls Canvas 2D animation (respects reduced motion) and EN/VI copy.",
+          vi: "Bật/tắt chuyển động Canvas 2D (tôn trọng reduced motion) và ngôn ngữ EN/VI.",
         },
       },
     ],

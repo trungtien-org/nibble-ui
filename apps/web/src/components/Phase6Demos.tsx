@@ -4,6 +4,7 @@ import {
   PixelIsometricWeather,
   PixelLivingCard,
   PixelPainting,
+  PixelPondTerrarium,
   PixelScenicFooter,
   PixelVfxStudio,
   type IsometricCondition,
@@ -12,9 +13,22 @@ import {
   type PixelLivingWeather,
   type PixelLivingWorld,
   type PixelPaintingScene,
+  type PixelPondTerrariumTime,
+  type PixelPondTerrariumTool,
   type PixelScenicVariant,
   type PixelVfxEffect,
 } from "nibble-ui";
+
+const SCENIC_VARIANT_OPTIONS: readonly PixelScenicVariant[] = [
+  "sakura-canal",
+  "koi-terrarium",
+  "autumn-bridge",
+  "alpine-aurora",
+  "lantern-harbor",
+  "meadow-sky",
+  "sakura-pagoda",
+  "night-cottage",
+];
 
 const VFX_EFFECT_OPTIONS: readonly PixelVfxEffect[] = [
   "fusion-core",
@@ -90,9 +104,15 @@ export function usePhase6Demo(name: string): DemoRenderResult {
   const [livingAutoPlay, setLivingAutoPlay] = React.useState(false);
 
   // pixel-scenic-footer
-  const [footerVariant, setFooterVariant] = React.useState<PixelScenicVariant>("meadow-sky");
-  const [footerBitDepth, setFooterBitDepth] = React.useState<PixelBitDepth>("32bit");
+  const [footerVariant, setFooterVariant] = React.useState<PixelScenicVariant>("sakura-canal");
+  const [footerBitDepth, setFooterBitDepth] = React.useState<PixelBitDepth>("64bit");
   const [footerNewsletter, setFooterNewsletter] = React.useState(true);
+
+  // pixel-terrarium (pond)
+  const [pondBitDepth, setPondBitDepth] = React.useState<PixelBitDepth>("64bit");
+  const [pondTime, setPondTime] = React.useState<PixelPondTerrariumTime>("sunlit");
+  const [pondTool, setPondTool] = React.useState<PixelPondTerrariumTool>("ripple");
+  const [pondShowControls, setPondShowControls] = React.useState(true);
 
   // pixel-vfx-studio
   const [vfxEffect, setVfxEffect] = React.useState<PixelVfxEffect>("fusion-core");
@@ -179,15 +199,15 @@ export function usePhase6Demo(name: string): DemoRenderResult {
         controls: (
           <>
             <DemoSelect
-              label="variant"
+              label="variant (8)"
               value={footerVariant}
-              options={["meadow-sky", "sakura-pagoda", "night-cottage"]}
+              options={SCENIC_VARIANT_OPTIONS}
               onChange={(v) => setFooterVariant(v as PixelScenicVariant)}
             />
             <DemoSelect
               label="bitDepth"
               value={footerBitDepth}
-              options={["8bit", "16bit", "32bit"]}
+              options={["8bit", "16bit", "32bit", "64bit"]}
               onChange={(v) => setFooterBitDepth(v as PixelBitDepth)}
             />
             <Checkbox
@@ -198,6 +218,53 @@ export function usePhase6Demo(name: string): DemoRenderResult {
           </>
         ),
         code: `import { PixelScenicFooter } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <PixelScenicFooter\n      variant="${footerVariant}"\n      bitDepth="${footerBitDepth}"\n      showNewsletter={${footerNewsletter}}\n      interactiveSwitcher\n      locale="${isVi ? "vi" : "en"}"\n    />\n  );\n}`,
+      };
+
+    case "pixel-terrarium":
+      return {
+        stage: (
+          <div className="w-full max-w-3xl">
+            <PixelPondTerrarium
+              bitDepth={pondBitDepth}
+              onBitDepthChange={setPondBitDepth}
+              timeOfDay={pondTime}
+              onTimeOfDayChange={setPondTime}
+              tool={pondTool}
+              onToolChange={setPondTool}
+              showControls={pondShowControls}
+              interactive
+              locale={isVi ? "vi" : "en"}
+            />
+          </div>
+        ),
+        controls: (
+          <>
+            <DemoSelect
+              label="bitDepth"
+              value={pondBitDepth}
+              options={["8bit", "16bit", "32bit", "64bit"]}
+              onChange={(v) => setPondBitDepth(v as PixelBitDepth)}
+            />
+            <DemoSelect
+              label="timeOfDay"
+              value={pondTime}
+              options={["sunlit", "golden", "dusk", "firefly-night"]}
+              onChange={(v) => setPondTime(v as PixelPondTerrariumTime)}
+            />
+            <DemoSelect
+              label="tool"
+              value={pondTool}
+              options={["ripple", "feed", "leap"]}
+              onChange={(v) => setPondTool(v as PixelPondTerrariumTool)}
+            />
+            <Checkbox
+              label="showControls"
+              checked={pondShowControls}
+              onCheckedChange={setPondShowControls}
+            />
+          </>
+        ),
+        code: `import { PixelPondTerrarium } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <PixelPondTerrarium\n      bitDepth="${pondBitDepth}"\n      timeOfDay="${pondTime}"\n      tool="${pondTool}"\n      showControls={${pondShowControls}}\n      interactive\n      locale="${isVi ? "vi" : "en"}"\n    />\n  );\n}`,
       };
 
     case "pixel-vfx-studio":

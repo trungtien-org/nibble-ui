@@ -26,38 +26,38 @@ import { useNibble, usePixelSound } from "../provider/NibbleProvider";
 /* Public Types                                                               */
 /* -------------------------------------------------------------------------- */
 
-export type PixelTerrariumBitDepth = PixelBitDepth;
-export type PixelTerrariumTime = "sunlit" | "golden" | "dusk" | "firefly-night";
-export type PixelTerrariumTool = "ripple" | "feed" | "leap";
-export type PixelTerrariumLocale = "en" | "vi";
+export type PixelPondTerrariumBitDepth = PixelBitDepth;
+export type PixelPondTerrariumTime = "sunlit" | "golden" | "dusk" | "firefly-night";
+export type PixelPondTerrariumTool = "ripple" | "feed" | "leap";
+export type PixelPondTerrariumLocale = "en" | "vi";
 
-export interface PixelTerrariumCanvasProps
+export interface PixelPondTerrariumCanvasProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
-  bitDepth?: PixelTerrariumBitDepth;
-  timeOfDay?: PixelTerrariumTime;
-  tool?: PixelTerrariumTool;
+  bitDepth?: PixelPondTerrariumBitDepth;
+  timeOfDay?: PixelPondTerrariumTime;
+  tool?: PixelPondTerrariumTool;
   animated?: boolean;
   interactive?: boolean;
-  locale?: PixelTerrariumLocale;
+  locale?: PixelPondTerrariumLocale;
   title?: string;
   className?: string;
 }
 
-export interface PixelTerrariumProps
+export interface PixelPondTerrariumProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
-  bitDepth?: PixelTerrariumBitDepth;
-  defaultBitDepth?: PixelTerrariumBitDepth;
-  onBitDepthChange?: (bitDepth: PixelTerrariumBitDepth) => void;
-  timeOfDay?: PixelTerrariumTime;
-  defaultTimeOfDay?: PixelTerrariumTime;
-  onTimeOfDayChange?: (time: PixelTerrariumTime) => void;
-  tool?: PixelTerrariumTool;
-  defaultTool?: PixelTerrariumTool;
-  onToolChange?: (tool: PixelTerrariumTool) => void;
+  bitDepth?: PixelPondTerrariumBitDepth;
+  defaultBitDepth?: PixelPondTerrariumBitDepth;
+  onBitDepthChange?: (bitDepth: PixelPondTerrariumBitDepth) => void;
+  timeOfDay?: PixelPondTerrariumTime;
+  defaultTimeOfDay?: PixelPondTerrariumTime;
+  onTimeOfDayChange?: (time: PixelPondTerrariumTime) => void;
+  tool?: PixelPondTerrariumTool;
+  defaultTool?: PixelPondTerrariumTool;
+  onToolChange?: (tool: PixelPondTerrariumTool) => void;
   animated?: boolean;
   interactive?: boolean;
   showControls?: boolean;
-  locale?: PixelTerrariumLocale;
+  locale?: PixelPondTerrariumLocale;
   title?: string;
   className?: string;
 }
@@ -69,7 +69,7 @@ export interface PixelTerrariumProps
 const VIRTUAL_W = 480;
 const VIRTUAL_H = 270;
 
-const BIT_DEPTH_SIZES: Record<PixelTerrariumBitDepth, { w: number; h: number }> = {
+const BIT_DEPTH_SIZES: Record<PixelPondTerrariumBitDepth, { w: number; h: number }> = {
   "8bit": { w: 160, h: 90 },
   "16bit": { w: 288, h: 162 },
   "32bit": { w: 480, h: 270 },
@@ -83,21 +83,21 @@ const BAYER_4X4: readonly number[] = [
   15, 7, 13, 5,
 ];
 
-const BIT_DEPTH_ORDER: readonly PixelTerrariumBitDepth[] = [
+const BIT_DEPTH_ORDER: readonly PixelPondTerrariumBitDepth[] = [
   "8bit",
   "16bit",
   "32bit",
   "64bit",
 ];
 
-const TIME_ORDER: readonly PixelTerrariumTime[] = [
+const TIME_ORDER: readonly PixelPondTerrariumTime[] = [
   "sunlit",
   "golden",
   "dusk",
   "firefly-night",
 ];
 
-const TOOL_ORDER: readonly PixelTerrariumTool[] = ["ripple", "feed", "leap"];
+const TOOL_ORDER: readonly PixelPondTerrariumTool[] = ["ripple", "feed", "leap"];
 
 type RGB = readonly [number, number, number];
 
@@ -106,7 +106,7 @@ type RGB = readonly [number, number, number];
 /* -------------------------------------------------------------------------- */
 
 const COPY: Record<
-  PixelTerrariumLocale,
+  PixelPondTerrariumLocale,
   {
     defaultTitle: string;
     canvasLabel: string;
@@ -117,9 +117,9 @@ const COPY: Record<
     toolsGroup: string;
     timeGroup: string;
     depthGroup: string;
-    tools: Record<PixelTerrariumTool, string>;
-    times: Record<PixelTerrariumTime, string>;
-    hints: Record<PixelTerrariumTool, string>;
+    tools: Record<PixelPondTerrariumTool, string>;
+    times: Record<PixelPondTerrariumTime, string>;
+    hints: Record<PixelPondTerrariumTool, string>;
   }
 > = {
   en: {
@@ -312,7 +312,7 @@ interface TerrariumPalette {
   ambientLight: number;
 }
 
-const PALETTES: Record<PixelTerrariumTime, TerrariumPalette> = {
+const PALETTES: Record<PixelPondTerrariumTime, TerrariumPalette> = {
   sunlit: {
     waterDeep: [hexToRgb("#0c2c30"), hexToRgb("#114042"), hexToRgb("#1a5c58"), hexToRgb("#267e70")],
     waterShallow: [hexToRgb("#227e6f"), hexToRgb("#31ab8f"), hexToRgb("#50cfa7"), hexToRgb("#86ecc4")],
@@ -1610,10 +1610,10 @@ interface StaticScene {
   waterMask: Uint8Array;
   depthMap: Float32Array;
   shadeMap: Float32Array;
-  timeOfDay: PixelTerrariumTime;
+  timeOfDay: PixelPondTerrariumTime;
 }
 
-function bakeStaticScene(w: number, h: number, timeOfDay: PixelTerrariumTime): StaticScene {
+function bakeStaticScene(w: number, h: number, timeOfDay: PixelPondTerrariumTime): StaticScene {
   const pal = PALETTES[timeOfDay];
   const sx = w / VIRTUAL_W;
   const sy = h / VIRTUAL_H;
@@ -2720,7 +2720,7 @@ function usePrefersReducedMotion(): boolean {
  * Bare pixel-art pond terrarium canvas without toolbar controls.
  * Safe in SSR/jsdom environments where Canvas 2D context is unavailable.
  */
-export function PixelTerrariumCanvas({
+export function PixelPondTerrariumCanvas({
   bitDepth = "64bit",
   timeOfDay = "sunlit",
   tool = "ripple",
@@ -2732,7 +2732,7 @@ export function PixelTerrariumCanvas({
   onClick,
   onKeyDown,
   ...props
-}: PixelTerrariumCanvasProps) {
+}: PixelPondTerrariumCanvasProps) {
   const nibble = useNibble();
   const { playSound } = usePixelSound();
   const mediaReduced = usePrefersReducedMotion();
@@ -2937,7 +2937,7 @@ export function PixelTerrariumCanvas({
 /* Full Interactive Terrarium Block                                           */
 /* -------------------------------------------------------------------------- */
 
-function renderTimeIcon(time: PixelTerrariumTime): React.ReactNode {
+function renderTimeIcon(time: PixelPondTerrariumTime): React.ReactNode {
   if (time === "sunlit") return <SunIcon size={12} />;
   if (time === "golden") return <FlameIcon size={12} />;
   if (time === "dusk") return <MoonIcon size={12} />;
@@ -2949,7 +2949,7 @@ function renderTimeIcon(time: PixelTerrariumTime): React.ReactNode {
  * time-of-day lighting switcher, 8/16/32/64-bit resolution controls,
  * pause/resume toggle, bilingual EN/VI copy, and Nibble theme compatibility.
  */
-export function PixelTerrarium({
+export function PixelPondTerrarium({
   bitDepth: controlledBitDepth,
   defaultBitDepth = "64bit",
   onBitDepthChange,
@@ -2966,11 +2966,11 @@ export function PixelTerrarium({
   title,
   className,
   ...props
-}: PixelTerrariumProps) {
+}: PixelPondTerrariumProps) {
   const { playSound } = usePixelSound();
-  const [innerBitDepth, setInnerBitDepth] = React.useState<PixelTerrariumBitDepth>(defaultBitDepth);
-  const [innerTime, setInnerTime] = React.useState<PixelTerrariumTime>(defaultTimeOfDay);
-  const [innerTool, setInnerTool] = React.useState<PixelTerrariumTool>(defaultTool);
+  const [innerBitDepth, setInnerBitDepth] = React.useState<PixelPondTerrariumBitDepth>(defaultBitDepth);
+  const [innerTime, setInnerTime] = React.useState<PixelPondTerrariumTime>(defaultTimeOfDay);
+  const [innerTool, setInnerTool] = React.useState<PixelPondTerrariumTool>(defaultTool);
   const [playing, setPlaying] = React.useState(animated);
 
   React.useEffect(() => {
@@ -2983,19 +2983,19 @@ export function PixelTerrarium({
   const copy = COPY[locale];
   const resolvedTitle = title ?? copy.defaultTitle;
 
-  const handleBitDepth = (depth: PixelTerrariumBitDepth) => {
+  const handleBitDepth = (depth: PixelPondTerrariumBitDepth) => {
     if (controlledBitDepth === undefined) setInnerBitDepth(depth);
     onBitDepthChange?.(depth);
     playSound("toggle");
   };
 
-  const handleTime = (next: PixelTerrariumTime) => {
+  const handleTime = (next: PixelPondTerrariumTime) => {
     if (controlledTime === undefined) setInnerTime(next);
     onTimeOfDayChange?.(next);
     playSound("toggle");
   };
 
-  const handleTool = (next: PixelTerrariumTool) => {
+  const handleTool = (next: PixelPondTerrariumTool) => {
     if (controlledTool === undefined) setInnerTool(next);
     onToolChange?.(next);
     playSound("click");
@@ -3052,7 +3052,7 @@ export function PixelTerrarium({
       </div>
 
       {/* Living pixel pond canvas */}
-      <PixelTerrariumCanvas
+      <PixelPondTerrariumCanvas
         bitDepth={activeBitDepth}
         timeOfDay={activeTime}
         tool={activeTool}

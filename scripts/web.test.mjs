@@ -87,7 +87,7 @@ test('every user-facing Nibble link from registry.json, README.md, and llms.txt 
   const registry = JSON.parse(
     fs.readFileSync(path.join(ROOT, 'apps/web/public/r/registry.json'), 'utf8'),
   );
-  assert.equal(registry.items.length, 125);
+  assert.equal(registry.items.length, 126);
 
   // Consumer/Hub URL contract: style -> /docs, all registry:ui & registry:block -> /docs/components/<name>
   for (const item of registry.items) {

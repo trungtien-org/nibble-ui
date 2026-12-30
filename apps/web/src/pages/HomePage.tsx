@@ -1008,8 +1008,8 @@ export function HomePage() {
       {/* SCENIC FOOTER PREVIEW */}
       <section className="nb-frame overflow-hidden">
         <PixelScenicFooter
-          variant="meadow-sky"
-          bitDepth="32bit"
+          variant="sakura-canal"
+          bitDepth="64bit"
           interactiveSwitcher
           locale={locale === "vi" ? "vi" : "en"}
           onSubscribe={() => playSound("confirm")}
