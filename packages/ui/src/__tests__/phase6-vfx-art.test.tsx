@@ -377,7 +377,7 @@ describe("PixelPainting", () => {
         "twin-horizon-sea",
       );
       expect(screen.getByText("NO. 09")).toBeInTheDocument();
-      expect(screen.getByText("9/14 · Độ phân giải")).toBeInTheDocument();
+      expect(screen.getByText("9/20 · Độ phân giải")).toBeInTheDocument();
       expect(mockCtx.putImageData).toHaveBeenCalledTimes(1);
       const { data } = mockCtx.putImageData.mock.calls[0][0] as { data: Uint8ClampedArray };
       const w = 480;

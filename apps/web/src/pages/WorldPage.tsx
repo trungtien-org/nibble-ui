@@ -108,6 +108,12 @@ const PAINTING_GALLERY_ITEMS: ReadonlyArray<{
   { id: "courtyard-sky-well", no: "12", en: "Spring Sky Well", vi: "Giếng Trời Hoa Đào" },
   { id: "golden-blade-sanctum", no: "13", en: "Golden Blade Sanctum", vi: "Thánh Kiếm Ánh Kim" },
   { id: "moebius-isometric-isle", no: "14", en: "Moebius Lighthouse Isle", vi: "Đảo Hải Đăng Moebius" },
+  { id: "wisteria-courtyard", no: "15", en: "Wisteria Courtyard", vi: "Hành Lang Tử Đằng" },
+  { id: "crimson-eaves-sunset", no: "16", en: "Crimson Maple Eaves", vi: "Mái Cổ Lá Đỏ Hoàng Hôn" },
+  { id: "ancient-sky-ruins", no: "17", en: "Sunlit Sky Ruins", vi: "Cột Đá Cổ Đón Nắng" },
+  { id: "crescent-cloud-sea", no: "18", en: "Crescent Starlit Sky", vi: "Trăng Khuyết Biển Mây" },
+  { id: "moebius-canyon-orrery", no: "19", en: "Moebius Canyon Orrery", vi: "Đài Thiên Văn Hẻm Núi" },
+  { id: "rainy-neon-ramen", no: "20", en: "Midnight Ramen Alley", vi: "Hẻm Mì Đêm Mưa" },
 ];
 
 export function WorldPage() {
@@ -706,20 +712,20 @@ export function WorldPage() {
         />
       </section>
 
-      {/* 5. ANIMATED 14-PIECE PIXEL PAINTING GALLERY (64-BIT) */}
+      {/* 5. ANIMATED 20-PIECE PIXEL PAINTING GALLERY (64-BIT) */}
       <section id="paintings" className="scroll-mt-20 space-y-5 [content-visibility:auto] [contain-intrinsic-size:auto_700px]">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1">
-            <Badge variant="accent">MUSEUM PIXEL GALLERY · 14 × 64-BIT</Badge>
+            <Badge variant="accent">MUSEUM PIXEL GALLERY · 20 × 64-BIT</Badge>
             <h2 className="nb-font-display text-2xl font-bold leading-snug">
               {isVi
-                ? "6. Phòng Tranh Pixel Động — Trọn Bộ 14 Tác Phẩm 64-BIT"
-                : "6. Museum Pixel Painting Gallery — All 14 64-BIT Studies"}
+                ? "6. Phòng Tranh Pixel Động — Trọn Bộ 20 Tác Phẩm 64-BIT"
+                : "6. Museum Pixel Painting Gallery — All 20 64-BIT Studies"}
             </h2>
             <p className="max-w-2xl text-xs text-[var(--nb-muted)] sm:text-sm">
               {isVi
-                ? "Chọn nhanh đủ 14 tác phẩm 64-bit chuyển động vẽ bằng Bayer 4×4 trên khung trưng bày chính (mặc định mở Biển Nhật Nguyệt) cùng 3 bức thần thoại/vũ trụ nổi bật phía dưới."
-                : "Switch smoothly across all 14 Bayer 4×4 animated 64-bit paintings inside the hero frame (opening on Sun & Moon Sea) alongside 3 highlighted mythic/cosmic studies below."}
+                ? "Chọn nhanh đủ 20 tác phẩm 64-bit chuyển động vẽ bằng Bayer 4×4 trên khung trưng bày chính (mặc định mở Biển Nhật Nguyệt) cùng 3 bức thần thoại/vũ trụ nổi bật phía dưới."
+                : "Switch smoothly across all 20 Bayer 4×4 animated 64-bit paintings inside the hero frame (opening on Sun & Moon Sea) alongside 3 highlighted mythic/cosmic studies below."}
             </p>
           </div>
           <Link to="/docs/components/pixel-painting" className="no-underline">
@@ -746,7 +752,7 @@ export function WorldPage() {
             <div className="min-w-0 space-y-3 lg:col-span-5">
               <div className="flex items-center justify-between gap-2 border-b-2 border-[var(--nb-border)]/30 pb-2">
                 <span className="nb-font-display text-xs font-bold uppercase tracking-wider text-[var(--nb-muted)]">
-                  {isVi ? "Chọn tranh (Đủ 14 bức)" : "Select study (All 14)"}
+                  {isVi ? "Chọn tranh (Đủ 20 bức)" : "Select study (All 20)"}
                 </span>
                 <Badge variant="outline" className="font-mono text-[10px]">
                   64-BIT
@@ -754,7 +760,7 @@ export function WorldPage() {
               </div>
               <div
                 role="group"
-                aria-label={isVi ? "Chọn 1 trong 14 bức tranh pixel" : "Select one of 14 pixel paintings"}
+                aria-label={isVi ? "Chọn 1 trong 20 bức tranh pixel" : "Select one of 20 pixel paintings"}
                 className="grid grid-cols-2 gap-2 sm:grid-cols-3"
               >
                 {PAINTING_GALLERY_ITEMS.map((item) => {
@@ -786,8 +792,8 @@ export function WorldPage() {
               </div>
               <p className="text-[11px] leading-relaxed text-[var(--nb-muted)]">
                 {isVi
-                  ? "Mẹo: Bấm thẳng các ô 01–14 để chuyển cảnh tức thì mà vẫn giữ trang cuộn siêu nhẹ mượt."
-                  : "Tip: Click plates 01–14 to switch scenes inside a single live 64-bit canvas, keeping scroll ultra smooth."}
+                  ? "Mẹo: Bấm thẳng các ô 01–20 để chuyển cảnh tức thì mà vẫn giữ trang cuộn siêu nhẹ mượt."
+                  : "Tip: Click plates 01–20 to switch scenes inside a single live 64-bit canvas, keeping scroll ultra smooth."}
               </p>
             </div>
           </div>

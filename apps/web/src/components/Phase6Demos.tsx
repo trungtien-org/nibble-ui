@@ -64,6 +64,12 @@ const PAINTING_SCENE_OPTIONS: readonly PixelPaintingScene[] = [
   "courtyard-sky-well",
   "golden-blade-sanctum",
   "moebius-isometric-isle",
+  "wisteria-courtyard",
+  "crimson-eaves-sunset",
+  "ancient-sky-ruins",
+  "crescent-cloud-sea",
+  "moebius-canyon-orrery",
+  "rainy-neon-ramen",
 ];
 import { useI18n } from "../i18n";
 import type { DemoRenderResult } from "./ComponentDemo";
@@ -357,7 +363,7 @@ export function usePhase6Demo(name: string): DemoRenderResult {
         controls: (
           <>
             <DemoSelect
-              label="scene (14)"
+              label="scene (20)"
               value={paintingScene}
               options={PAINTING_SCENE_OPTIONS}
               onChange={(v) => setPaintingScene(v as PixelPaintingScene)}

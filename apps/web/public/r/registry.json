@@ -2148,7 +2148,7 @@
       "name": "pixel-painting",
       "type": "registry:block",
       "title": "Pixel Painting",
-      "description": "Museum-framed animated pixel art paintings (solar cosmos, lunar phase, saturn & rings, world tree, sky island, eclipse citadel, sunlit ruins, hex wave orb, sun & moon sea, long way home, sunlit forest glade, spring sky well, golden blade sanctum, moebius lighthouse isle) rendered with Bayer 4x4 dithering and 3D lighting.",
+      "description": "Museum-framed animated pixel art paintings (solar cosmos, lunar phase, saturn & rings, world tree, sky island, eclipse citadel, sunlit ruins, hex wave orb, sun & moon sea, long way home, sunlit forest glade, spring sky well, golden blade sanctum, moebius lighthouse isle, wisteria courtyard, crimson maple eaves, sunlit sky ruins, crescent starlit sky, moebius canyon orrery, midnight ramen alley) rendered with Bayer 4x4 dithering, 2-layer static cache, and 3D lighting.",
       "dependencies": [
         "clsx",
         "tailwind-merge"

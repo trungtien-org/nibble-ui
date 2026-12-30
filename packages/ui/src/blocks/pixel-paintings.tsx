@@ -3,7 +3,7 @@
  * name="pixel-painting"
  * type="block"
  * title="Pixel Painting"
- * description="Museum-framed animated pixel art paintings (solar cosmos, lunar phase, saturn & rings, world tree, sky island, eclipse citadel, sunlit ruins, hex wave orb, sun & moon sea, long way home, sunlit forest glade, spring sky well, golden blade sanctum, moebius lighthouse isle) rendered with Bayer 4x4 dithering and 3D lighting."
+ * description="Museum-framed animated pixel art paintings (solar cosmos, lunar phase, saturn & rings, world tree, sky island, eclipse citadel, sunlit ruins, hex wave orb, sun & moon sea, long way home, sunlit forest glade, spring sky well, golden blade sanctum, moebius lighthouse isle, wisteria courtyard, crimson maple eaves, sunlit sky ruins, crescent starlit sky, moebius canyon orrery, midnight ramen alley) rendered with Bayer 4x4 dithering, 2-layer static cache, and 3D lighting."
  * dependencies="clsx,tailwind-merge"
  * registryDependencies="nibble-styles,nibble-provider"
  */
@@ -33,7 +33,13 @@ export type PixelPaintingScene =
   | "sunlit-elf-glade"
   | "courtyard-sky-well"
   | "golden-blade-sanctum"
-  | "moebius-isometric-isle";
+  | "moebius-isometric-isle"
+  | "wisteria-courtyard"
+  | "crimson-eaves-sunset"
+  | "ancient-sky-ruins"
+  | "crescent-cloud-sea"
+  | "moebius-canyon-orrery"
+  | "rainy-neon-ramen";
 
 export interface PixelPaintingProps
   extends Omit<React.HTMLAttributes<HTMLElement>, "onChange"> {
@@ -70,6 +76,12 @@ const SCENE_ORDER: readonly PixelPaintingScene[] = [
   "courtyard-sky-well",
   "golden-blade-sanctum",
   "moebius-isometric-isle",
+  "wisteria-courtyard",
+  "crimson-eaves-sunset",
+  "ancient-sky-ruins",
+  "crescent-cloud-sea",
+  "moebius-canyon-orrery",
+  "rainy-neon-ramen",
 ];
 
 const BIT_DEPTH_ORDER: readonly PixelBitDepth[] = ["8bit", "16bit", "32bit", "64bit"];
@@ -190,7 +202,82 @@ const SCENE_META: Record<PixelPaintingScene, SceneMeta> = {
     subtitleVi: "Đảo cắt lớp Isometric · Hải đăng, cá mập voi & bơm mây",
     plateNo: "NO. 14",
   },
+  "wisteria-courtyard": {
+    titleEn: "Wisteria Courtyard",
+    titleVi: "Hành Lang Tử Đằng",
+    subtitleEn: "Upward eaves · Cobalt sky, swaying wisteria & sunlit lattice",
+    subtitleVi: "Mái ngói cổ · Trời xanh coban, hoa tử đằng rũ & nắng sớm",
+    plateNo: "NO. 15",
+  },
+  "crimson-eaves-sunset": {
+    titleEn: "Crimson Maple Eaves",
+    titleVi: "Mái Cổ Lá Đỏ Hoàng Hôn",
+    subtitleEn: "Golden sunset · Backlit maple canopy, temple eaves & falling leaves",
+    subtitleVi: "Hoàng hôn vàng rực · Lá phong đỏ ngược sáng & đèn đá cổ",
+    plateNo: "NO. 16",
+  },
+  "ancient-sky-ruins": {
+    titleEn: "Sunlit Sky Ruins",
+    titleVi: "Cột Đá Cổ Đón Nắng",
+    subtitleEn: "Morning ruins · Vine-draped columns, blue wildflowers & travelers",
+    subtitleVi: "Cột đá cổ phủ dây leo · Đồi hoa xanh biếc & ánh bình minh",
+    plateNo: "NO. 17",
+  },
+  "crescent-cloud-sea": {
+    titleEn: "Crescent Starlit Sky",
+    titleVi: "Trăng Khuyết Biển Mây",
+    subtitleEn: "Abyssal night · Swirling silver clouds, crescent moon & meteors",
+    subtitleVi: "Trời đêm đầy sao · Mây bạc xoáy, trăng khuyết & sao băng",
+    plateNo: "NO. 18",
+  },
+  "moebius-canyon-orrery": {
+    titleEn: "Moebius Canyon Orrery",
+    titleVi: "Đài Thiên Văn Hẻm Núi",
+    subtitleEn: "Ligne claire canyon · Turquoise chasm, stone bridge & rotating brass orrery",
+    subtitleVi: "Hẻm núi đá đỏ · Cầu vòm, trạm gác & vòng thiên cầu đồng xoay",
+    plateNo: "NO. 19",
+  },
+  "rainy-neon-ramen": {
+    titleEn: "Midnight Ramen Alley",
+    titleVi: "Hẻm Mì Đêm Mưa",
+    subtitleEn: "Cozy rain alley · Swaying lanterns, steam, neon ripples & splash rain",
+    subtitleVi: "Hẻm Tokyo đêm mưa · Đèn lồng đỏ, khói mì & bóng neon gợn sóng",
+    plateNo: "NO. 20",
+  },
 };
+
+/* -------------------------------------------------------------------------- */
+/* Bounded 2-Layer Static Base Cache (60fps smooth animated playback)         */
+/* -------------------------------------------------------------------------- */
+
+const MAX_BASE_CACHE = 24;
+const STATIC_BASE_CACHE = new Map<string, Uint8ClampedArray>();
+
+function getStaticBase(
+  scene: PixelPaintingScene,
+  w: number,
+  h: number,
+  bakeFn: (base: Uint8ClampedArray) => void,
+): Uint8ClampedArray {
+  const key = `${scene}:${w}x${h}`;
+  const cached = STATIC_BASE_CACHE.get(key);
+  if (cached) {
+    // Refresh insertion order for lightweight LRU eviction
+    STATIC_BASE_CACHE.delete(key);
+    STATIC_BASE_CACHE.set(key, cached);
+    return cached;
+  }
+  const base = new Uint8ClampedArray(w * h * 4);
+  bakeFn(base);
+  if (STATIC_BASE_CACHE.size >= MAX_BASE_CACHE) {
+    const oldestKey = STATIC_BASE_CACHE.keys().next().value;
+    if (oldestKey !== undefined) {
+      STATIC_BASE_CACHE.delete(oldestKey);
+    }
+  }
+  STATIC_BASE_CACHE.set(key, base);
+  return base;
+}
 
 /* -------------------------------------------------------------------------- */
 /* Shared Math, Noise & Bayer Dither Utilities                                */
@@ -3577,24 +3664,45 @@ function fillPolyRgb(
   colorFn: (x: number, y: number) => RGB,
   alpha = 1,
 ): void {
-  if (pts.length < 3) return;
-  let minX = w;
-  let maxX = -1;
+  const n = pts.length;
+  if (n < 3) return;
   let minY = h;
   let maxY = -1;
-  for (let i = 0; i < pts.length; i++) {
-    if (pts[i][0] < minX) minX = pts[i][0];
-    if (pts[i][0] > maxX) maxX = pts[i][0];
-    if (pts[i][1] < minY) minY = pts[i][1];
-    if (pts[i][1] > maxY) maxY = pts[i][1];
+  for (let i = 0; i < n; i++) {
+    const py = pts[i][1];
+    if (py < minY) minY = py;
+    if (py > maxY) maxY = py;
   }
-  const x0 = Math.max(0, Math.floor(minX));
-  const x1 = Math.min(w - 1, Math.ceil(maxX));
   const y0 = Math.max(0, Math.floor(minY));
   const y1 = Math.min(h - 1, Math.ceil(maxY));
+  const xs: number[] = [];
   for (let y = y0; y <= y1; y++) {
-    for (let x = x0; x <= x1; x++) {
-      if (pointInPoly(x + 0.5, y + 0.5, pts)) {
+    const sy = y + 0.5;
+    xs.length = 0;
+    for (let i = 0, j = n - 1; i < n; j = i++) {
+      const yi = pts[i][1];
+      const yj = pts[j][1];
+      if (yi > sy !== yj > sy) {
+        const xi = pts[i][0];
+        const xj = pts[j][0];
+        xs.push(xi + ((sy - yi) * (xj - xi)) / (yj - yi));
+      }
+    }
+    const len = xs.length;
+    if (len < 2) continue;
+    if (len === 2) {
+      if (xs[0] > xs[1]) {
+        const tmp = xs[0];
+        xs[0] = xs[1];
+        xs[1] = tmp;
+      }
+    } else {
+      xs.sort((a, b) => a - b);
+    }
+    for (let k = 0; k + 1 < len; k += 2) {
+      const xStart = Math.max(0, Math.ceil(xs[k] - 0.5));
+      const xEnd = Math.min(w - 1, Math.floor(xs[k + 1] - 0.5));
+      for (let x = xStart; x <= xEnd; x++) {
         const col = colorFn(x, y);
         if (alpha >= 1) setPixel(data, w, h, x, y, col);
         else blendPixel(data, w, h, x, y, col, alpha);
@@ -3695,12 +3803,7 @@ function bridgeDeckY(nx: number): number {
   return 0.562;
 }
 
-function renderMonochromeRainBridge(
-  w: number,
-  h: number,
-  timeSec: number,
-  data: Uint8ClampedArray,
-): void {
+function bakeMonochromeRainBridge(w: number, h: number, data: Uint8ClampedArray): void {
   const scale = w / 320;
 
   // 1. Sky, misty distant mountain ridge, crisp snow-dusted pine/broadleaf forest & river gorge
@@ -3750,11 +3853,9 @@ function renderMonochromeRainBridge(
           const crownZone = smoothstep(0.46, 0.06, ny) * smoothstep(0.96, 0.62, nx);
           const snowCluster = (nClump - 0.36) * 1.45 + (nFine - 0.44) * 1.15;
           let tVal = 0.09 + crownZone * 0.34 + snowCluster * 0.36 + (stipple - 0.5) * 0.16;
-          // Crisp snow-lit bough crests without hard threshold seams
           if (ny < 0.40 && nClump > 0.54 && nFine > 0.50) {
             tVal = clamp01(tVal + (nClump - 0.54) * 1.6);
           }
-          // Subtle soft misty depth near lower-right behind the railing
           if (isRightForest && ny > 0.42) {
             tVal = clamp01(tVal * 0.72 + 0.04);
           }
@@ -3768,46 +3869,34 @@ function renderMonochromeRainBridge(
         const depth = clamp01((ny - 0.56) / 0.44);
         const bankWobbleL = (fbm(nx * 16, ny * 14, 113) - 0.5) * 0.075;
         const bankWobbleR = (fbm(nx * 14, ny * 12, 127) - 0.5) * 0.095;
-        // Winding stream narrows near bridge piers and opens left-bottom
         const streamLeft = 0.15 - depth * 0.18 + Math.sin(depth * 4.8) * 0.022 + bankWobbleL;
         const streamRight = 0.42 + depth * 0.16 + Math.cos(depth * 3.8) * 0.028 + bankWobbleR;
 
         if (nx >= streamLeft && nx <= streamRight) {
-          // Dark reflective rushing mountain stream with sleek crisp horizontal foam ripples
-          const ripple = Math.sin(ny * (115 - depth * 42) - timeSec * 2.6 + fbm(nx * 24, ny * 18, 131) * 5.0);
-          const foamMask = fbm(nx * 38, ny * 30, 137);
-          const nearEdge = Math.min(nx - streamLeft, streamRight - nx);
-          const edgeFoam = nearEdge < 0.014 && foamMask > 0.56;
+          // Baked base dark reflective stream (animated foam ripples overlay dynamically)
           const refl = Math.exp(-Math.pow((nx - 0.28) * 6.2, 2)) * 0.16 * (1 - depth * 0.42);
-          let wVal = 0.11 + refl + (fbm(nx * 22, ny * 36 - timeSec * 0.25, 149) - 0.5) * 0.14;
-          if (ripple > 0.86 && foamMask > 0.52) wVal = clamp01(wVal + 0.48);
-          if (edgeFoam) wVal = clamp01(wVal + 0.28);
+          const wVal = 0.11 + refl + (fbm(nx * 22, ny * 36, 149) - 0.5) * 0.12;
           rgb = samplePaletteDither(NOIR_RAMP, clamp01(wVal), x, y);
         } else if (nx < streamLeft) {
-          // Left snow-dusted boulder bank sloping organically into water
           const nRock = fbm(nx * 26, ny * 22, 173);
           const nFine = fbm(nx * 52, ny * 44, 179);
           const ridge = Math.sin(ny * 24 + nRock * 4.2) * 0.10;
           const bVal = clamp01(0.46 + (1 - depth) * 0.18 + (nRock - 0.5) * 0.52 + (nFine - 0.5) * 0.28 + ridge);
           rgb = samplePaletteDither(NOIR_RAMP, bVal, x, y);
         } else {
-          // Right retaining cliff wall organically transitioning into snow-draped river boulders
           const wallEdgeY = 0.715 + (nx - 0.55) * 0.08 + (fbm(nx * 16, ny * 8, 181) - 0.5) * 0.065;
           const nRock = fbm(nx * 28, ny * 24, 193);
           const nFine = fbm(nx * 56, ny * 48, 199);
           const bankShade = smoothstep(streamRight, streamRight + 0.11, nx);
           if (ny < wallEdgeY && nx > 0.54) {
-            // Vertical dark craggy retaining wall under boardwalk with bright snow lip
             const lip = ny < 0.605 ? 0.28 : 0;
             const crag = (nRock - 0.5) * 0.46 + (nFine - 0.5) * 0.24;
             const cVal = clamp01(0.14 + lip + crag);
             rgb = samplePaletteDither(NOIR_RAMP, cVal, x, y);
           } else {
-            // Lush organic snow-draped riverside bank fading softly into rocky shadows
             const snowDrift = clamp01(0.32 + bankShade * 0.40 + (nRock - 0.48) * 0.56 + (nFine - 0.5) * 0.24);
             let rVal = snowDrift;
             if (ny > 0.85 && nRock < 0.46) rVal *= 0.45;
-            // Foreground dark gnarled crag corner bottom-right
             const cragDiag = nx + (ny - 0.70) * 0.42 + (nRock - 0.5) * 0.12;
             if (cragDiag > 0.99 && ny > 0.66) {
               rVal = clamp01(0.14 + (nFine - 0.45) * 0.42);
@@ -3851,7 +3940,7 @@ function renderMonochromeRainBridge(
     }
   }
 
-  // 3. Irregular organic snow-capped river boulders (fbm-sculpted, NOT flat ovals!)
+  // 3. Irregular organic snow-capped river boulders
   const rockDefs: readonly [number, number, number, number, number][] = [
     [0.24, 0.73, 13, 6, 301],
     [0.34, 0.80, 10, 5, 311],
@@ -3877,16 +3966,9 @@ function renderMonochromeRainBridge(
         }
       }
     }
-    // Delicate animated water foam riffle hugging rock base
-    const foamW = rxs * 1.15;
-    for (let dx = -Math.floor(foamW); dx <= Math.floor(foamW); dx++) {
-      if (Math.sin(dx * 0.5 + timeSec * 3.0 + seed) > 0.15) {
-        blendPixel(data, w, h, cx + dx, cy + rys * 0.72, [234, 234, 230], 0.58);
-      }
-    }
   }
 
-  // 4. Support Piers underneath the arched bridge with subtle water reflections
+  // 4. Support Piers underneath the arched bridge
   const pierXs = [0.125, 0.428];
   for (const pxNorm of pierXs) {
     const px = Math.round(pxNorm * w);
@@ -3904,15 +3986,9 @@ function renderMonochromeRainBridge(
         }
       }
     }
-    for (let y = botY; y < Math.min(h, botY + Math.round(20 * scale)); y++) {
-      const sway = Math.round(Math.sin(y * 0.55 + timeSec * 2.1) * 1.5);
-      for (let dx = -pw + 1; dx <= pw - 1; dx++) {
-        blendPixel(data, w, h, px + dx + sway, y, [8, 9, 11], 0.36);
-      }
-    }
   }
 
-  // 5. Hero Japanese Arched Wooden Bridge (left to center) + Right Boardwalk
+  // 5. Hero Japanese Arched Wooden Bridge + Right Boardwalk
   for (let x = 0; x < w; x++) {
     const nx = x / w;
     const dy = bridgeDeckY(nx) * h;
@@ -3969,7 +4045,7 @@ function renderMonochromeRainBridge(
     }
   }
 
-  // 6. Lone Traveler holding a paper umbrella on the crest of the bridge
+  // 6. Lone Traveler silhouette & umbrella (static core; scarf animates dynamically)
   const figX = Math.round(w * 0.282);
   const figBaseY = Math.round(bridgeDeckY(0.282) * h) - 1;
   const figH = Math.max(12, Math.round(24 * scale));
@@ -3986,13 +4062,7 @@ function renderMonochromeRainBridge(
   }
   const headY = figBaseY - figH - Math.round(2.5 * scale);
   fillEllipseRgb(data, w, h, figX + 1.2 * scale, headY, 3.2 * scale, 3.3 * scale, [12, 13, 15]);
-  // Subtle pale rim on hood/hairline
   blendPixel(data, w, h, figX - 1 * scale, headY - 2 * scale, [186, 188, 190], 0.8);
-  const scarfLen = Math.round(7.5 * scale);
-  for (let k = 1; k <= scarfLen; k++) {
-    const wy = Math.round(Math.sin(timeSec * 3.8 - k * 0.5) * 0.9 * scale);
-    setPixel(data, w, h, figX - k - 1, figBaseY - Math.round(figH * 0.78) + wy, k < 4 ? [228, 228, 224] : [156, 158, 162]);
-  }
   const umbCx = figX + 1.5 * scale;
   const umbY = headY - Math.round(6.5 * scale);
   drawLineRgb(data, w, h, figX + 3 * scale, figBaseY - Math.round(figH * 0.55), umbCx, umbY, [28, 28, 32], 1, 1);
@@ -4008,8 +4078,78 @@ function renderMonochromeRainBridge(
     }
   }
   drawLineRgb(data, w, h, umbCx, umbY - umbRy - 2.5 * scale, umbCx, umbY - umbRy, [226, 226, 222], 1, 1);
+}
 
-  // 7. Animated Falling Snow & Rain (two parallax layers!)
+function renderMonochromeRainBridge(
+  w: number,
+  h: number,
+  timeSec: number,
+  data: Uint8ClampedArray,
+): void {
+  const base = getStaticBase("monochrome-rain-bridge", w, h, (buf) => bakeMonochromeRainBridge(w, h, buf));
+  data.set(base);
+  const scale = w / 320;
+
+  // Dynamic 1: Animated crisp horizontal stream foam streaks (no fbm!)
+  const streakCount = Math.round(38 * scale);
+  for (let i = 0; i < streakCount; i++) {
+    const depth = (hash2(i, 5, 911) + timeSec * (0.14 + (i % 4) * 0.03)) % 1;
+    const y = Math.floor(h * (0.58 + depth * 0.41));
+    const streamLeft = 0.16 - depth * 0.12 + Math.sin(depth * 4.8) * 0.022;
+    const streamRight = 0.40 + depth * 0.12 + Math.cos(depth * 3.8) * 0.028;
+    const nx = streamLeft + hash2(i, 11, 919) * Math.max(0.06, streamRight - streamLeft);
+    const sx = Math.floor(nx * w);
+    const len = Math.max(2, Math.round((4 + depth * 12) * scale * (0.6 + hash2(i, 3, 929) * 0.7)));
+    const alpha = Math.sin(depth * Math.PI) * 0.56;
+    drawLineRgb(data, w, h, sx, y, sx + len, y, [228, 228, 224], alpha, 1);
+  }
+
+  // Dynamic 2: Water foam riffles hugging boulder bases
+  const rockDefs: readonly [number, number, number, number, number][] = [
+    [0.24, 0.73, 13, 6, 301],
+    [0.34, 0.80, 10, 5, 311],
+    [0.14, 0.86, 17, 8, 317],
+    [0.39, 0.89, 13, 6, 331],
+    [0.19, 0.95, 22, 9, 347],
+  ];
+  for (const [bx, by, rx, ry, seed] of rockDefs) {
+    const cx = bx * w;
+    const cy = by * h;
+    const rxs = rx * scale;
+    const rys = ry * scale;
+    const foamW = rxs * 1.15;
+    for (let dx = -Math.floor(foamW); dx <= Math.floor(foamW); dx++) {
+      if (Math.sin(dx * 0.5 + timeSec * 3.0 + seed) > 0.15) {
+        blendPixel(data, w, h, cx + dx, cy + rys * 0.72, [234, 234, 230], 0.58);
+      }
+    }
+  }
+
+  // Dynamic 3: Gentle pier reflection sway in dark stream
+  const pierXs = [0.125, 0.428];
+  const botY = Math.round(h * 0.80);
+  for (const pxNorm of pierXs) {
+    const px = Math.round(pxNorm * w);
+    const pw = Math.max(4, Math.round(8 * scale));
+    for (let y = botY; y < Math.min(h, botY + Math.round(20 * scale)); y++) {
+      const sway = Math.round(Math.sin(y * 0.55 + timeSec * 2.1) * 1.5);
+      for (let dx = -pw + 1; dx <= pw - 1; dx++) {
+        blendPixel(data, w, h, px + dx + sway, y, [8, 9, 11], 0.36);
+      }
+    }
+  }
+
+  // Dynamic 4: Fluttering traveler scarf
+  const figX = Math.round(w * 0.282);
+  const figBaseY = Math.round(bridgeDeckY(0.282) * h) - 1;
+  const figH = Math.max(12, Math.round(24 * scale));
+  const scarfLen = Math.round(7.5 * scale);
+  for (let k = 1; k <= scarfLen; k++) {
+    const wy = Math.round(Math.sin(timeSec * 3.8 - k * 0.5) * 0.9 * scale);
+    setPixel(data, w, h, figX - k - 1, figBaseY - Math.round(figH * 0.78) + wy, k < 4 ? [228, 228, 224] : [156, 158, 162]);
+  }
+
+  // Dynamic 5: Animated Falling Snow & Rain (two parallax layers)
   const flakeCount = Math.round((w * h) / 600);
   for (let i = 0; i < flakeCount; i++) {
     const fast = i % 3 === 0;
@@ -4061,16 +4201,11 @@ const GLADE_MEADOW_RAMP: readonly RGB[] = [
   [250, 248, 212],
 ];
 
-function renderSunlitElfGlade(
-  w: number,
-  h: number,
-  timeSec: number,
-  data: Uint8ClampedArray,
-): void {
+function bakeSunlitElfGlade(w: number, h: number, data: Uint8ClampedArray): void {
   const scale = w / 320;
   const horizonBaseY = h * 0.59;
 
-  // 1. Backlit misty forest depth + softly undulating mossy meadow floor (no ruler horizon!)
+  // 1. Backlit misty forest depth + softly undulating mossy meadow floor
   for (let y = 0; y < h; y++) {
     const ny = y / h;
     for (let x = 0; x < w; x++) {
@@ -4093,7 +4228,6 @@ function renderSunlitElfGlade(
         const spotMain = Math.exp(-Math.pow((nx - 0.52) * 2.9, 2) - Math.pow((depth - 0.42) * 2.6, 2));
         const spotFore = Math.exp(-Math.pow((nx - 0.55) * 3.0, 2) - Math.pow((depth - 0.88) * 3.2, 2));
         const grassTex = fbm(nx * 26, depth * 20, 43);
-        // Subtle gentle blend at horizon edge instead of harsh dark cut
         const rimMist = Math.exp(-depth * 7.5) * 0.18;
         const mVal = clamp01(0.14 + rimMist + spotMain * 0.66 + spotFore * 0.42 + (grassTex - 0.5) * 0.26 - Math.abs(nx - 0.5) * 0.34);
         const rgb = samplePaletteDither(GLADE_MEADOW_RAMP, mVal, x, y);
@@ -4105,7 +4239,7 @@ function renderSunlitElfGlade(
     }
   }
 
-  // 2. Distant hazy sage tree trunks receding naturally into undulating ground
+  // 2. Distant hazy sage tree trunks
   const farTrunks: readonly [number, number, number, number][] = [
     [0.24, 0.020, 0.36, 0.62],
     [0.33, 0.014, 0.32, 0.60],
@@ -4128,18 +4262,17 @@ function renderSunlitElfGlade(
         setPixel(data, w, h, x, y, col);
       }
     }
-    // Subtle wide mossy base shadow blending trunk roots into forest floor
     fillEllipseRgb(data, w, h, cx, baseY + 1, hw * 3.2, 4.5 * scale, [18, 34, 20], 0.52);
   }
 
-  // 3. Organic overhanging upper canopy leaf arches (balanced so god-rays steal the show!)
+  // 3. Organic overhanging upper canopy leaf arches
   drawLeafCluster(data, w, h, w * 0.18, h * 0.10, w * 0.24, h * 0.16, GLADE_CANOPY_RAMP, 0.45, 0.35, 11);
   drawLeafCluster(data, w, h, w * 0.44, h * 0.05, w * 0.25, h * 0.12, GLADE_CANOPY_RAMP, 0.55, 0.45, 19);
   drawLeafCluster(data, w, h, w * 0.88, h * 0.12, w * 0.20, h * 0.18, GLADE_CANOPY_RAMP, -0.55, 0.4, 27);
   drawLeafCluster(data, w, h, w * 0.32, h * 0.17, w * 0.13, h * 0.08, GLADE_CANOPY_RAMP, 0.50, 0.45, 37);
   drawLeafCluster(data, w, h, w * 0.72, h * 0.20, w * 0.13, h * 0.09, GLADE_CANOPY_RAMP, -0.35, 0.40, 43);
 
-  // 4. Massive dramatic dark ancient oak framing trunks (far left & right)
+  // 4. Massive dramatic dark ancient oak framing trunks
   for (let y = 0; y < h; y++) {
     const ny = y / h;
     const leftW = w * (0.082 + Math.pow(Math.max(0, ny - 0.58) / 0.42, 1.8) * 0.082 + Math.sin(ny * 5.2) * 0.012);
@@ -4147,8 +4280,7 @@ function renderSunlitElfGlade(
       const f = x / Math.max(1, leftW);
       const bark = fbm(x * 0.18, y * 0.06, 71);
       const rim = f > 0.78 ? (f - 0.78) * 2.2 : 0;
-      const bVal = clamp01(0.08 + bark * 0.36 + rim * 0.58);
-      setPixel(data, w, h, x, y, samplePaletteDither(GLADE_BARK_RAMP, bVal, x, y));
+      setPixel(data, w, h, x, y, samplePaletteDither(GLADE_BARK_RAMP, clamp01(0.08 + bark * 0.36 + rim * 0.58), x, y));
     }
     const rightW = w * (0.052 + Math.pow(Math.max(0, ny - 0.62) / 0.38, 1.9) * 0.048);
     for (let x = Math.floor(w - rightW); x < w; x++) {
@@ -4159,26 +4291,25 @@ function renderSunlitElfGlade(
     }
   }
 
-  // 5. Diagonal Volumetric God-Rays slicing gracefully across the clearing & traveler
-  for (let y = 0; y < h; y++) {
+  // 5. Baked base volumetric God-Rays (subtle pulse animates dynamically inside narrow bands!)
+  for (let y = 0; y < Math.floor(h * 0.88); y++) {
     const ny = y / h;
+    const fadeY = 1 - Math.max(0, (ny - 0.66) * 2.4);
     for (let x = 0; x < w; x++) {
       const nx = x / w;
       const rayCoord = nx + ny * 0.46;
       const r1 = Math.exp(-Math.pow((rayCoord - 0.80) * 15, 2));
       const r2 = Math.exp(-Math.pow((rayCoord - 0.91) * 18, 2)) * 0.80;
       const r3 = Math.exp(-Math.pow((rayCoord - 1.03) * 15, 2)) * 0.52;
-      const pulse = 0.90 + Math.sin(timeSec * 0.85) * 0.10;
-      const fadeY = ny < 0.88 ? 1 - Math.max(0, (ny - 0.66) * 2.4) : 0;
-      const beam = (r1 + r2 + r3) * fadeY * pulse;
+      const beam = (r1 + r2 + r3) * fadeY * 0.88;
       if (beam > 0.08 && beam > bayerAt(x, y) * 0.72) {
         const glow: RGB = beam > 0.58 ? [255, 250, 198] : [214, 232, 134];
-        blendPixel(data, w, h, x, y, glow, clamp01(beam * 0.40));
+        blendPixel(data, w, h, x, y, glow, clamp01(beam * 0.38));
       }
     }
   }
 
-  // 6. Lush lavender / periwinkle / white wildflower clusters with stems
+  // 6. Lush lavender / periwinkle / white wildflower clusters
   const flowerCount = Math.round((w * (h - horizonBaseY)) / 36);
   for (let i = 0; i < flowerCount; i++) {
     const fx = Math.floor(hash2(i, 5, 401) * w);
@@ -4205,7 +4336,7 @@ function renderSunlitElfGlade(
     }
   }
 
-  // 7. Sculpted Traveler Silhouette in flowing cream capelet, pleated skirt & crimson ruby staff
+  // 7. Static Traveler Silhouette core + crimson staff & ruby gem
   const tx = Math.round(w * 0.50);
   const footY = Math.round(h * 0.785);
   const figH = Math.max(28, Math.round(54 * scale));
@@ -4213,22 +4344,17 @@ function renderSunlitElfGlade(
   const waistY = footY - Math.round(figH * 0.58);
   const shldrY = footY - Math.round(figH * 0.77);
   const headY = footY - Math.round(figH * 0.89);
-  const wind = Math.sin(timeSec * 2.2) * 2.2 * scale;
 
-  // Soft elliptical contact shadow
   fillEllipseRgb(data, w, h, tx + 2 * scale, footY + 1, 11 * scale, 2.4 * scale, [36, 52, 26], 0.50);
-
-  // Dark tights & leather calf-high traveler boots (slight graceful contrapposto stance)
   drawLineRgb(data, w, h, tx - 2.2 * scale, hipY, tx - 1.5 * scale, footY - 1, [48, 46, 48], 1, Math.max(2, 2.6 * scale));
   drawLineRgb(data, w, h, tx + 1.8 * scale, hipY, tx + 3.2 * scale, footY - 1, [40, 38, 42], 1, Math.max(2, 2.6 * scale));
   drawLineRgb(data, w, h, tx - 2.2 * scale, footY - 7 * scale, tx - 1.2 * scale, footY, [118, 86, 52], 1, Math.max(2, 2.8 * scale));
   drawLineRgb(data, w, h, tx + 2.2 * scale, footY - 7 * scale, tx + 3.4 * scale, footY, [96, 68, 42], 1, Math.max(2, 2.8 * scale));
 
-  // Softly flared pleated coat skirt (sweeping slightly right in breeze!)
   const skirtPts: readonly Pt2[] = [
     [tx - 3.6 * scale, waistY],
     [tx + 3.8 * scale, waistY],
-    [tx + 10.5 * scale + wind * 0.35, hipY + 8 * scale],
+    [tx + 10.5 * scale, hipY + 8 * scale],
     [tx + 2.0 * scale, hipY + 10 * scale],
     [tx - 6.8 * scale, hipY + 8 * scale],
   ];
@@ -4238,7 +4364,6 @@ function renderSunlitElfGlade(
     return x > tx + 1 ? mixRgb([238, 230, 206], [255, 250, 234], fold) : mixRgb([196, 188, 168], [224, 216, 194], fold);
   });
 
-  // Fitted upper ivory bodice + sash
   const torsoPts: readonly Pt2[] = [
     [tx - 4.2 * scale, shldrY],
     [tx + 4.4 * scale, shldrY],
@@ -4248,11 +4373,10 @@ function renderSunlitElfGlade(
   fillPolyRgb(data, w, h, torsoPts, (x) => (x > tx ? [252, 246, 226] : [214, 206, 184]));
   drawLineRgb(data, w, h, tx - 3.6 * scale, waistY, tx + 3.6 * scale, waistY, [206, 168, 66], 1, 1);
 
-  // Flowing shoulder capelet curling gently with golden trim
   const capePts: readonly Pt2[] = [
     [tx - 5.2 * scale, shldrY],
     [tx + 5.0 * scale, shldrY],
-    [tx + 9.2 * scale + wind * 0.25, shldrY + 11 * scale],
+    [tx + 9.2 * scale, shldrY + 11 * scale],
     [tx + 1.0 * scale, shldrY + 12.5 * scale],
     [tx - 8.2 * scale, shldrY + 10.5 * scale],
   ];
@@ -4261,40 +4385,72 @@ function renderSunlitElfGlade(
     return x > tx ? [255, 250, 234] : [214, 206, 186];
   });
 
-  // Diagonal crimson-lacquered staff + gold crescent head & luminous ruby gem
   const staffX0 = tx - 18 * scale;
   const staffY0 = hipY + 7 * scale;
   const staffX1 = tx + 21 * scale;
   const staffY1 = hipY - 9 * scale;
   drawLineRgb(data, w, h, staffX0, staffY0, staffX1, staffY1, [164, 42, 36], 1, Math.max(1, 1.8 * scale));
   drawLineRgb(data, w, h, staffX0, staffY0 - 0.5, staffX1, staffY1 - 0.5, [218, 92, 74], 0.6, 1);
-  // Soft golden aura at staff gem
   drawSoftGlow(data, w, h, staffX1 + 1 * scale, staffY1 - 1 * scale, 9 * scale, [255, 214, 108], 0.34);
   fillEllipseRgb(data, w, h, staffX1 + 1 * scale, staffY1 - 1 * scale, 4.2 * scale, 4.2 * scale, [238, 194, 78]);
   fillEllipseRgb(data, w, h, staffX1 + 1 * scale, staffY1 - 1 * scale, 2.3 * scale, 2.3 * scale, [230, 40, 48]);
   setPixel(data, w, h, staffX1 + 1 * scale, staffY1 - 2 * scale, [255, 212, 210]);
-  drawSparkleStar(data, w, h, staffX1 + 2 * scale, staffY1 - 4 * scale, Math.max(1, Math.round(2.6 * scale)), [255, 255, 234], [255, 212, 118]);
 
-  // Head + graceful windswept silver-white curved hair locks (quadratic tubes!)
   fillEllipseRgb(data, w, h, tx + 0.8 * scale, headY + 0.5 * scale, 3.8 * scale, 4.2 * scale, [238, 224, 212]);
   fillEllipseRgb(data, w, h, tx - 0.6 * scale, headY - 1.2 * scale, 4.4 * scale, 3.8 * scale, [236, 240, 246]);
-  // Sweeping flowing silver hair locks curving softly outward
   const hairRamp: readonly RGB[] = [[164, 170, 184], [216, 222, 232], [248, 250, 255]];
-  drawQuadraticTube(data, w, h, tx - 2.5 * scale, headY - 2 * scale, tx - 9 * scale, headY + 1 * scale, tx - 14 * scale, headY + 6 * scale + wind * 0.4, 2.2 * scale, 0.5 * scale, hairRamp, 0.4, -0.7);
-  drawQuadraticTube(data, w, h, tx - 1.5 * scale, headY + 1 * scale, tx - 7 * scale, headY + 8 * scale, tx - 12 * scale, headY + 12 * scale + wind * 0.5, 1.4 * scale, 0.4 * scale, hairRamp, 0.4, -0.7);
-  drawQuadraticTube(data, w, h, tx + 1.5 * scale, headY + 0.5 * scale, tx + 9 * scale, headY + 4 * scale, tx + 14 * scale, headY + 0.5 * scale - wind * 0.4, 1.6 * scale, 0.4 * scale, hairRamp, 0.4, -0.7);
+  drawQuadraticTube(data, w, h, tx - 2.5 * scale, headY - 2 * scale, tx - 9 * scale, headY + 1 * scale, tx - 14 * scale, headY + 6 * scale, 2.2 * scale, 0.5 * scale, hairRamp, 0.4, -0.7);
+  drawQuadraticTube(data, w, h, tx - 1.5 * scale, headY + 1 * scale, tx - 7 * scale, headY + 8 * scale, tx - 12 * scale, headY + 12 * scale, 1.4 * scale, 0.4 * scale, hairRamp, 0.4, -0.7);
+  drawQuadraticTube(data, w, h, tx + 1.5 * scale, headY + 0.5 * scale, tx + 9 * scale, headY + 4 * scale, tx + 14 * scale, headY + 0.5 * scale, 1.6 * scale, 0.4 * scale, hairRamp, 0.4, -0.7);
 
-  // 8. Dark foreground bush corners framing depth (softer sunlit golden-green highlights)
+  // 8. Dark foreground bush corners
   drawLeafCluster(data, w, h, w * 0.13, h * 0.90, w * 0.17, h * 0.13, GLADE_CANOPY_RAMP, 0.45, -0.5, 61);
   drawLeafCluster(data, w, h, w * 0.90, h * 0.89, w * 0.18, h * 0.17, GLADE_CANOPY_RAMP, -0.55, -0.5, 73, [238, 240, 152], 0.08);
+}
 
-  // 9. Graceful Luminous White Butterfly with SILKY radial glow (no hard circle!)
+function renderSunlitElfGlade(
+  w: number,
+  h: number,
+  timeSec: number,
+  data: Uint8ClampedArray,
+): void {
+  const base = getStaticBase("sunlit-elf-glade", w, h, (buf) => bakeSunlitElfGlade(w, h, buf));
+  data.set(base);
+  const scale = w / 320;
+
+  // Dynamic 1: Subtle breathing shimmer inside the central sunlit beam only
+  const pulse = 0.5 + 0.5 * Math.sin(timeSec * 0.95);
+  const maxY = Math.floor(h * 0.78);
+  const beamAlpha = pulse * 0.12;
+  if (beamAlpha > 0.015) {
+    for (let y = 0; y < maxY; y += 2) {
+      const ny = y / h;
+      const cxBeam = Math.floor((0.80 - ny * 0.46) * w);
+      const halfW = Math.floor(w * 0.045);
+      for (let x = Math.max(0, cxBeam - halfW); x <= Math.min(w - 1, cxBeam + halfW); x += 2) {
+        const dist = Math.abs(x - cxBeam) / halfW;
+        blendPixel(data, w, h, x, y, [255, 250, 206], (1 - dist * dist) * beamAlpha);
+      }
+    }
+  }
+
+  // Dynamic 2: Breathing staff ruby sparkle
+  const tx = Math.round(w * 0.50);
+  const footY = Math.round(h * 0.785);
+  const figH = Math.max(28, Math.round(54 * scale));
+  const hipY = footY - Math.round(figH * 0.43);
+  const staffX1 = tx + 21 * scale;
+  const staffY1 = hipY - 9 * scale;
+  const gemPulse = 0.75 + 0.25 * Math.sin(timeSec * 2.8);
+  drawSoftGlow(data, w, h, staffX1 + 1 * scale, staffY1 - 1 * scale, 10 * scale, [255, 214, 108], 0.18 * gemPulse);
+  drawSparkleStar(data, w, h, staffX1 + 2 * scale, staffY1 - 4 * scale, Math.max(1, Math.round(2.6 * scale * gemPulse)), [255, 255, 234], [255, 212, 118]);
+
+  // Dynamic 3: Graceful Luminous White Butterfly flapping with silky radial glow
   const bfX = w * (0.31 + Math.sin(timeSec * 0.9) * 0.025);
   const bfY = h * (0.89 + Math.cos(timeSec * 1.4) * 0.015);
   const flap = 0.58 + 0.42 * Math.abs(Math.sin(timeSec * 6.0));
   drawSoftGlow(data, w, h, bfX, bfY - 3 * scale, 18 * scale, [236, 246, 255], 0.32);
 
-  // Sculpted forewings & hindwings curving outward like real white swallowtail butterfly
   const fWingL: readonly Pt2[] = [
     [bfX - 0.5 * scale, bfY],
     [bfX - 8 * scale * flap, bfY - 4 * scale],
@@ -4327,7 +4483,7 @@ function renderSunlitElfGlade(
   fillPolyRgb(data, w, h, fWingR, () => [238, 246, 255]);
   drawLineRgb(data, w, h, bfX, bfY + 4 * scale, bfX, bfY - 4 * scale, [142, 160, 192], 1, 1);
 
-  // 10. Drifting golden & periwinkle pollen motes
+  // Dynamic 4: Drifting golden & periwinkle pollen motes
   const moteCount = Math.round((w * h) / 1400);
   for (let i = 0; i < moteCount; i++) {
     const mx = ((hash2(i, 3, 503) * w + Math.sin(timeSec * 0.7 + i) * 10) % w + w) % w;
@@ -4412,12 +4568,7 @@ function drawAirySakuraCluster(
   }
 }
 
-function renderCourtyardSkyWell(
-  w: number,
-  h: number,
-  timeSec: number,
-  data: Uint8ClampedArray,
-): void {
+function bakeCourtyardSkyWell(w: number, h: number, data: Uint8ClampedArray): void {
   const scale = w / 320;
   const cx = w * 0.50;
   const cy = h * 0.43;
@@ -4457,9 +4608,8 @@ function renderCourtyardSkyWell(
       if (inSkyOct || inDoor) {
         const skyBase = clamp01(0.18 + (inDoor ? 0.34 : 0) + (nx - 0.35) * 0.32 + ny * 0.36);
         let rgb = samplePaletteDither(SKY_WELL_BLUE_RAMP, skyBase, x, y);
-        const cloudDrift = timeSec * 0.035;
-        const c1 = fbm(nx * 5.2 + cloudDrift, ny * 8.5 + nx * 2.1, 61);
-        const c2 = fbm(nx * 11 - cloudDrift * 0.6, ny * 12, 79);
+        const c1 = fbm(nx * 5.2 + 0.08, ny * 8.5 + nx * 2.1, 61);
+        const c2 = fbm(nx * 11 - 0.05, ny * 12, 79);
         const wisp = c1 * 0.65 + c2 * 0.35;
         if (wisp > 0.58 && (inDoor || nx > 0.48 || ny > 0.46)) {
           const amt = clamp01((wisp - 0.58) * 3.8);
@@ -4505,7 +4655,6 @@ function renderCourtyardSkyWell(
               rgb = mixRgb(rgb, glassCol, 0.72);
             }
           }
-          // Warm sunlight streak grazing the left doorway pillar
           if (nx > 0.22 && nx < 0.28 && ny > 0.70 && ny < 0.96) {
             rgb = mixRgb(rgb, [196, 138, 86], 0.42);
           }
@@ -4518,7 +4667,7 @@ function renderCourtyardSkyWell(
     }
   }
 
-  // Crisp scalloped kawara semicircular end-cap tiles along every octagon inner lip!
+  // Scalloped kawara end-cap tiles
   for (let i = 0; i < octInner.length; i++) {
     const a = octInner[i];
     const b = octInner[(i + 1) % octInner.length];
@@ -4534,7 +4683,6 @@ function renderCourtyardSkyWell(
   }
   strokePolyRgb(data, w, h, octEave, [16, 14, 18], 0.95, Math.max(2, 2.5 * scale));
 
-  // Architectural support posts flanking lower doorway
   for (let y = Math.floor(h * 0.72); y < h; y++) {
     for (let dx = -Math.round(5 * scale); dx <= Math.round(5 * scale); dx++) {
       setPixel(data, w, h, w * 0.365 + dx, y, dx > 1 ? [86, 62, 48] : [26, 20, 20]);
@@ -4543,7 +4691,6 @@ function renderCourtyardSkyWell(
   }
   drawLineRgb(data, w, h, w * 0.33, h * 0.77, w * 0.67, h * 0.77, [22, 16, 18], 1, Math.max(3, 5 * scale));
 
-  // 2. Gnarled Dark Sakura Branches sweeping gracefully across the open sky (leaving cobalt gaps!)
   const inSkyOrDoor = (x: number, y: number): boolean =>
     pointInPoly(x + 0.5, y + 0.5, octInner) || pointInPoly(x + 0.5, y + 0.5, doorPoly);
 
@@ -4551,7 +4698,6 @@ function renderCourtyardSkyWell(
   drawQuadraticTube(data, w, h, w * 0.26, h * 0.28, w * 0.37, h * 0.43, w * 0.46, h * 0.48, 2.4 * scale, 0.8 * scale, WOOD_WELL_RAMP, -0.5, -0.7);
   drawQuadraticTube(data, w, h, w * 0.79, h * 0.57, w * 0.65, h * 0.47, w * 0.55, h * 0.53, 2.8 * scale, 0.8 * scale, WOOD_WELL_RAMP, 0.4, -0.6);
 
-  // Airy asymmetric blossom clusters letting vivid cobalt sky shine through!
   const upperBlossoms: readonly [number, number, number, number, number][] = [
     [0.29, 0.26, 0.085, 0.075, 11],
     [0.41, 0.18, 0.095, 0.072, 17],
@@ -4566,15 +4712,33 @@ function renderCourtyardSkyWell(
   for (const [bx, by, rx, ry, seed] of upperBlossoms) {
     drawAirySakuraCluster(data, w, h, bx * w, by * h, rx * w, ry * h, seed, inSkyOrDoor);
   }
-  // Delicate twig accents peeking over foreground blossoms for crisp Japanese illustration feel
   drawQuadraticTube(data, w, h, w * 0.22, h * 0.27, w * 0.34, h * 0.33, w * 0.44, h * 0.27, 1.8 * scale, 0.6 * scale, WOOD_WELL_RAMP, -0.5, -0.7);
   drawQuadraticTube(data, w, h, w * 0.78, h * 0.54, w * 0.68, h * 0.50, w * 0.59, h * 0.56, 1.6 * scale, 0.6 * scale, WOOD_WELL_RAMP, 0.4, -0.6);
 
-  // Sakura peeking vividly through the lower doorway
   drawAirySakuraCluster(data, w, h, w * 0.45, h * 0.87, w * 0.095, h * 0.09, 71, inSkyOrDoor);
   drawAirySakuraCluster(data, w, h, w * 0.56, h * 0.94, w * 0.088, h * 0.07, 79, inSkyOrDoor);
 
-  // 3. Warm glowing hanging lantern at lower-left octagon corner (SILKY exponential halo!)
+  const bushRamp: readonly RGB[] = [
+    [14, 28, 16],
+    [26, 54, 26],
+    [52, 92, 38],
+    [92, 138, 58],
+  ];
+  drawLeafCluster(data, w, h, w * 0.13, h * 0.93, w * 0.14, h * 0.11, bushRamp, 0.4, -0.5, 89, [255, 184, 210], 0.08);
+  drawLeafCluster(data, w, h, w * 0.89, h * 0.93, w * 0.14, h * 0.11, bushRamp, -0.5, -0.5, 97, [255, 184, 210], 0.07);
+}
+
+function renderCourtyardSkyWell(
+  w: number,
+  h: number,
+  timeSec: number,
+  data: Uint8ClampedArray,
+): void {
+  const base = getStaticBase("courtyard-sky-well", w, h, (buf) => bakeCourtyardSkyWell(w, h, buf));
+  data.set(base);
+  const scale = w / 320;
+
+  // Dynamic 1: Warm glowing swinging hanging lantern at lower-left octagon corner
   const lanX = w * 0.22;
   const lanY = h * 0.58 + Math.sin(timeSec * 1.4) * 1.2 * scale;
   drawLineRgb(data, w, h, lanX, h * 0.49, lanX, lanY - 8 * scale, [26, 20, 20], 1, 1);
@@ -4587,17 +4751,7 @@ function renderCourtyardSkyWell(
   drawLineRgb(data, w, h, lanX + 6 * scale, lanY - 8 * scale, lanX + 6 * scale, lanY + 8 * scale, [38, 26, 22], 1, 1);
   drawLineRgb(data, w, h, lanX, lanY + 10 * scale, lanX + Math.sin(timeSec * 2.1) * 1.5, lanY + 16 * scale, [196, 48, 42], 1, 1);
 
-  // 4. Lush asymmetric leafy shrubs framing bottom corners (subtle blossom accents!)
-  const bushRamp: readonly RGB[] = [
-    [14, 28, 16],
-    [26, 54, 26],
-    [52, 92, 38],
-    [92, 138, 58],
-  ];
-  drawLeafCluster(data, w, h, w * 0.13, h * 0.93, w * 0.14, h * 0.11, bushRamp, 0.4, -0.5, 89, [255, 184, 210], 0.08);
-  drawLeafCluster(data, w, h, w * 0.89, h * 0.93, w * 0.14, h * 0.11, bushRamp, -0.5, -0.5, 97, [255, 184, 210], 0.07);
-
-  // 5. Animated Drifting Rotating Sakura Petals floating across sky AND dark timber!
+  // Dynamic 2: Drifting Rotating Sakura Petals floating across sky & dark timber
   const petalCount = 46;
   for (let i = 0; i < petalCount; i++) {
     const big = i % 8 === 0;
@@ -4642,18 +4796,12 @@ const GOLD_BLADE_RAMP: readonly RGB[] = [
   [255, 253, 242],
 ];
 
-function renderGoldenBladeSanctum(
-  w: number,
-  h: number,
-  timeSec: number,
-  data: Uint8ClampedArray,
-): void {
+function bakeGoldenBladeSanctum(w: number, h: number, data: Uint8ClampedArray): void {
   const scale = w / 320;
   const cx = w * 0.50;
   const guardY = h * 0.48;
   const pommelY = h * 0.30;
   const tipY = h * 0.93;
-  const pulse = 0.94 + Math.sin(timeSec * 1.9) * 0.06;
 
   // 1. Obsidian void with dramatic chiaroscuro golden atmospheric bloom & razor horizontal flare
   for (let y = 0; y < h; y++) {
@@ -4664,36 +4812,31 @@ function renderGoldenBladeSanctum(
       const dx = nx - 0.50;
       const adx = Math.abs(dx);
 
-      // Pure obsidian radial atmospheric aura centered around lower blade (fades smoothly to #030204!)
       const bDist = Math.hypot(dx * 2.2, (ny - 0.72) * 1.65);
-      const bladeBloom = Math.exp(-bDist * bDist * 5.8) * 0.42 * pulse;
-      const hiltBloom = Math.exp(-(dx * dx * 16 + (ny - 0.48) * (ny - 0.48) * 28)) * 0.32 * pulse;
+      const bladeBloom = Math.exp(-bDist * bDist * 5.8) * 0.42;
+      const hiltBloom = Math.exp(-(dx * dx * 16 + (ny - 0.48) * (ny - 0.48) * 28)) * 0.32;
       let val = bladeBloom + hiltBloom;
 
-      // Sweeping dark sculptural silk cloak drapery folds catching blazing gold edge light!
       if (ny > 0.42 && ny < 0.92) {
         const yFrac = (ny - 0.42) / 0.50;
         const maxSpan = 0.08 + Math.pow(yFrac, 0.85) * 0.34;
         if (adx < maxSpan) {
-          // Dramatic sweeping diagonal silk pleats curving down & outward
-          const pleatPhase = adx * 26 - Math.pow(yFrac, 0.7) * 9.5 + Math.sin(ny * 8 + timeSec * 0.6) * 0.4;
+          const pleatPhase = adx * 26 - Math.pow(yFrac, 0.7) * 9.5 + Math.sin(ny * 8) * 0.4;
           const pleat = Math.pow(Math.max(0, Math.cos(pleatPhase)), 4);
           const litFromBelow = Math.exp(-adx * 7.5) * Math.pow(yFrac, 0.8) * 0.55;
           const fadeBottom = smoothstep(0.92, 0.72, ny);
           const edgeMask = smoothstep(maxSpan, maxSpan * 0.68, adx);
-          const silkVal = (0.04 + pleat * 0.28 + litFromBelow * pulse) * fadeBottom * edgeMask;
-          // Dark billowing rim-lit folds NEVER flood flat yellow!
+          const silkVal = (0.04 + pleat * 0.28 + litFromBelow) * fadeBottom * edgeMask;
           val = Math.max(val, clamp01(silkVal));
         }
       }
 
-      // Continuous razor-sharp horizontal Anamorphic Lens Flare right through the crossguard!
       const flareDy = Math.abs(ny - 0.48);
       if (flareDy < 0.028) {
         const hFalloff = Math.exp(-adx * 2.8);
         const vSharp = Math.exp(-Math.pow(flareDy * 185, 2));
         const vSoft = Math.exp(-Math.pow(flareDy * 56, 2)) * 0.34;
-        val = clamp01(val + (vSharp + vSoft) * hFalloff * 0.98 * pulse);
+        val = clamp01(val + (vSharp + vSoft) * hFalloff * 0.92);
       }
 
       const rgb = samplePaletteDither(GOLD_BLADE_RAMP, clamp01(val), x, y);
@@ -4704,18 +4847,14 @@ function renderGoldenBladeSanctum(
     }
   }
 
-  // 2. Iconic Minimalist Armored Knight Silhouette (Dark Souls / Elden Ring chiaroscuro!)
-  // Delicate backlit sacred golden halo ring behind knight's bowed head
+  // 2. Iconic Minimalist Armored Knight Silhouette
   const headCy = h * 0.23;
   const haloR = 30 * scale;
   drawSoftGlow(data, w, h, cx, headCy + 2 * scale, 46 * scale, [216, 152, 56], 0.18);
   for (let a = 0; a < Math.PI * 2; a += 0.015) {
-    const hx = cx + Math.cos(a) * haloR;
-    const hy = headCy + Math.sin(a) * haloR;
-    blendPixel(data, w, h, hx, hy, [246, 206, 118], 0.48);
+    blendPixel(data, w, h, cx + Math.cos(a) * haloR, headCy + Math.sin(a) * haloR, [246, 206, 118], 0.48);
   }
 
-  // Sweeping left & right hooded shoulder mantle & sleek curved pauldrons
   const mantlePts: readonly Pt2[] = [
     [cx - 12 * scale, h * 0.24],
     [cx, h * 0.14],
@@ -4731,13 +4870,11 @@ function renderGoldenBladeSanctum(
     const edgeGlow = Math.pow(dCenter, 2.2) * 0.55;
     return mixRgb([10, 7, 6], [136, 92, 34], clamp01(edgeGlow * 0.5 + topLit * 0.35));
   });
-  // Razor-thin gold rim light tracing upper hood & outer shoulder armor edges ONLY!
   drawLineRgb(data, w, h, cx, h * 0.14, cx - 12 * scale, h * 0.24, [252, 222, 146], 0.90, 1);
   drawLineRgb(data, w, h, cx, h * 0.14, cx + 12 * scale, h * 0.24, [252, 222, 146], 0.90, 1);
   drawLineRgb(data, w, h, cx - 12 * scale, h * 0.24, cx - 38 * scale, h * 0.36, [238, 192, 102], 0.78, 1);
   drawLineRgb(data, w, h, cx + 12 * scale, h * 0.24, cx + 38 * scale, h * 0.36, [238, 192, 102], 0.78, 1);
 
-  // Subtle recessed dark pointed helm / crown visor inside hood shadow
   const helmPts: readonly Pt2[] = [
     [cx, h * 0.165],
     [cx + 8 * scale, h * 0.22],
@@ -4751,22 +4888,18 @@ function renderGoldenBladeSanctum(
     const rim = Math.abs(x - cx) > 5.5 * scale ? 0.45 : 0;
     return mixRgb([8, 6, 6], [176, 128, 52], clamp01(bounce * 0.28 + rim * 0.45));
   });
-  // Delicate glowing visor crest glint
   drawLineRgb(data, w, h, cx, h * 0.20, cx, h * 0.29, [255, 228, 158], 0.55, 1);
   drawLineRgb(data, w, h, cx - 4.5 * scale, h * 0.245, cx + 4.5 * scale, h * 0.245, [255, 232, 168], 0.65, 1);
 
-  // Sleek dark steel armored forearms angling gracefully in to clasp the sword hilt
   drawLineRgb(data, w, h, cx - 32 * scale, h * 0.38, cx - 6 * scale, h * 0.39, [28, 20, 14], 0.98, Math.max(4, 6.5 * scale));
   drawLineRgb(data, w, h, cx + 32 * scale, h * 0.38, cx + 6 * scale, h * 0.40, [28, 20, 14], 0.98, Math.max(4, 6.5 * scale));
   drawLineRgb(data, w, h, cx - 32 * scale, h * 0.37, cx - 6 * scale, h * 0.38, [238, 192, 102], 0.72, 1);
   drawLineRgb(data, w, h, cx + 32 * scale, h * 0.37, cx + 6 * scale, h * 0.39, [238, 192, 102], 0.72, 1);
 
-  // 3. The Hero Vertical Golden Broadsword (razor-clean beveled geometry!)
-  // Pommel orb
+  // 3. The Hero Vertical Golden Broadsword
   fillEllipseRgb(data, w, h, cx, pommelY, 4.0 * scale, 3.6 * scale, [232, 182, 78]);
   setPixel(data, w, h, cx - 1, pommelY - 1, [255, 250, 224]);
 
-  // Leather-wrapped sword grip
   for (let y = Math.round(pommelY + 3 * scale); y < Math.round(guardY - 3 * scale); y++) {
     const wrap: RGB = Math.sin(y * 1.45) > 0.48 ? [76, 54, 30] : [16, 12, 10];
     for (let dx = -Math.round(2.3 * scale); dx <= Math.round(2.3 * scale); dx++) {
@@ -4774,12 +4907,10 @@ function renderGoldenBladeSanctum(
       setPixel(data, w, h, cx + dx, y, col);
     }
   }
-  // Clasped gauntlet fingers overlapping front of grip subtly
   fillEllipseRgb(data, w, h, cx, h * 0.39, 5.2 * scale, 3.6 * scale, [42, 30, 18]);
   drawLineRgb(data, w, h, cx - 4 * scale, h * 0.38, cx + 4 * scale, h * 0.38, [186, 138, 62], 0.72, 1);
   drawLineRgb(data, w, h, cx - 4 * scale, h * 0.405, cx + 4 * scale, h * 0.405, [156, 112, 46], 0.68, 1);
 
-  // Sculpted winged golden crossguard
   const guardPts: readonly Pt2[] = [
     [cx - 26 * scale, guardY - 0.5 * scale],
     [cx - 9 * scale, guardY - 5 * scale],
@@ -4797,13 +4928,11 @@ function renderGoldenBladeSanctum(
   });
   strokePolyRgb(data, w, h, guardPts, [72, 42, 14], 0.75, 1);
 
-  // Silky incandescent vertical bloom surrounding blade
   for (let y = Math.round(guardY); y <= Math.round(tipY); y += 6) {
     const t = (y - guardY) / Math.max(1, tipY - guardY);
-    drawSoftGlow(data, w, h, cx, y, (14 + t * 10) * scale, [255, 198, 92], 0.14 * pulse);
+    drawSoftGlow(data, w, h, cx, y, (14 + t * 10) * scale, [255, 198, 92], 0.14);
   }
 
-  // Razor-clean double-edged tapering beveled broadsword blade
   const bladeLen = tipY - guardY;
   for (let y = Math.round(guardY + 3 * scale); y <= Math.round(tipY); y++) {
     const t = (y - guardY) / Math.max(1, bladeLen);
@@ -4812,26 +4941,48 @@ function renderGoldenBladeSanctum(
     for (let dx = -Math.ceil(iw); dx <= Math.ceil(iw); dx++) {
       const adx = Math.abs(dx) / Math.max(0.5, iw);
       if (adx > 1.0) continue;
-      // Subtle dark inlaid Gothic fuller diamond right beneath guard (smooth, no choppy stripes!)
       const fullerW = t > 0.04 && t < 0.17 ? (1 - Math.abs((t - 0.105) / 0.065)) * 0.38 : 0;
       let col: RGB;
       if (fullerW > 0 && adx < fullerW) {
         col = [42, 26, 12];
       } else {
-        // Crisp beveled metallic center ridge catching blinding incandescent glow toward tip!
         const heat = clamp01(0.24 + Math.pow(t, 1.35) * 0.72 + (1 - adx) * 0.48 - (dx > 0 ? 0.12 : 0));
         col = samplePaletteDither(GOLD_BLADE_RAMP, clamp01(0.54 + heat * 0.46), Math.round(cx + dx), y);
       }
       setPixel(data, w, h, cx + dx, y, col);
     }
   }
+}
 
-  // Crisp radiant star flares at crossguard core & glowing blade tip
-  drawSoftGlow(data, w, h, cx, guardY, 22 * scale, [255, 228, 152], 0.44 * pulse);
+function renderGoldenBladeSanctum(
+  w: number,
+  h: number,
+  timeSec: number,
+  data: Uint8ClampedArray,
+): void {
+  const base = getStaticBase("golden-blade-sanctum", w, h, (buf) => bakeGoldenBladeSanctum(w, h, buf));
+  data.set(base);
+  const scale = w / 320;
+  const cx = w * 0.50;
+  const guardY = h * 0.48;
+  const tipY = h * 0.93;
+  const pulse = 0.72 + Math.sin(timeSec * 2.1) * 0.28;
+
+  // Dynamic 1: Pulsing radiant star flares at crossguard core & blade tip
+  drawSoftGlow(data, w, h, cx, guardY, 22 * scale, [255, 228, 152], 0.42 * pulse);
   drawSparkleStar(data, w, h, cx, guardY, Math.round(8 * scale), [255, 255, 252], [255, 218, 126]);
-  drawSoftGlow(data, w, h, cx, tipY - 5 * scale, 18 * scale, [255, 206, 102], 0.38 * pulse);
+  drawSoftGlow(data, w, h, cx, tipY - 5 * scale, 18 * scale, [255, 206, 102], 0.36 * pulse);
 
-  // 4. Rising Golden Embers & Ash Sparks floating heavenward
+  // Subtle breathing horizontal flare beam shimmer
+  const gy = Math.round(guardY);
+  const halfSpan = Math.round(w * 0.44);
+  for (let x = Math.max(0, Math.round(cx - halfSpan)); x <= Math.min(w - 1, Math.round(cx + halfSpan)); x++) {
+    const adx = Math.abs(x - cx) / halfSpan;
+    const falloff = Math.exp(-adx * 3.0) * 0.38 * pulse;
+    blendPixel(data, w, h, x, gy, [255, 246, 206], falloff);
+  }
+
+  // Dynamic 2: Rising Golden Embers & Ash Sparks
   const emberCount = 82;
   for (let i = 0; i < emberCount; i++) {
     const xSpread = (hash2(i, 7, 701) - 0.5) * 0.58 * w;
@@ -4945,12 +5096,7 @@ function drawMoebiusPalm(
   }
 }
 
-function renderMoebiusIsometricIsle(
-  w: number,
-  h: number,
-  timeSec: number,
-  data: Uint8ClampedArray,
-): void {
+function bakeMoebiusIsometricIsle(w: number, h: number, data: Uint8ClampedArray): void {
   const scale = (w / 320) * 0.86;
   const cx = w * 0.50;
   const cy = h * 0.715;
@@ -4979,7 +5125,7 @@ function renderMoebiusIsometricIsle(
     }
   }
 
-  // 2. Cutaway Earth Slab & Sandy Seabed (base of the isometric diorama)
+  // 2. Cutaway Earth Slab & Sandy Seabed
   drawIsoBox(data, w, h, iso, -1, 1, -1, 1, -0.34, -0.22, MOEBIUS_SAND_TOP, [186, 134, 102], [142, 98, 78]);
   const earthL: readonly Pt2[] = [iso(-1, 1, -0.28), iso(1, 1, -0.28), iso(1, 1, -0.34), iso(-1, 1, -0.34)];
   const earthR: readonly Pt2[] = [iso(1, -1, -0.28), iso(1, 1, -0.28), iso(1, 1, -0.34), iso(1, -1, -0.34)];
@@ -4988,14 +5134,126 @@ function renderMoebiusIsometricIsle(
   strokePolyRgb(data, w, h, earthL, MOEBIUS_INK, 0.85, 1);
   strokePolyRgb(data, w, h, earthR, MOEBIUS_INK, 0.85, 1);
 
-  // Sunlit caustic bands across sandy seabed
   for (let i = -3; i <= 3; i++) {
     const a = iso(i * 0.25, -0.6, -0.21);
     const b = iso(i * 0.25 + 0.14, 0.85, -0.21);
     drawLineRgb(data, w, h, a[0], a[1], b[0], b[1], [244, 248, 224], 0.50, 1);
   }
 
-  // 3. Submerged rocky seabed details & swaying dark green kelp
+  // Static cliff terraces, arch bridge, houses, awnings, lighthouse & cloud pump
+  drawIsoBox(data, w, h, iso, -0.92, -0.06, -0.92, 0.14, -0.22, 0.42, MOEBIUS_STONE_TOP, MOEBIUS_STONE_LEFT, MOEBIUS_STONE_RIGHT);
+  drawIsoBox(data, w, h, iso, -0.92, -0.22, -0.92, -0.20, 0.42, 0.72, MOEBIUS_STONE_TOP, MOEBIUS_STONE_LEFT, MOEBIUS_STONE_RIGHT);
+  drawIsoBox(data, w, h, iso, 0.12, 0.90, -0.84, 0.18, -0.22, 0.44, MOEBIUS_STONE_TOP, MOEBIUS_STONE_LEFT, MOEBIUS_STONE_RIGHT);
+  drawIsoBox(data, w, h, iso, 0.48, 0.88, -0.80, -0.24, 0.44, 0.62, MOEBIUS_STONE_TOP, MOEBIUS_STONE_LEFT, MOEBIUS_STONE_RIGHT);
+
+  drawIsoBox(data, w, h, iso, -0.08, 0.14, -0.18, 0.12, 0.24, 0.42, MOEBIUS_STONE_TOP, [206, 190, 180], MOEBIUS_STONE_RIGHT);
+  const archPts: readonly Pt2[] = [
+    iso(-0.04, 0.12, 0.12),
+    iso(-0.04, 0.12, 0.24),
+    iso(0.03, 0.12, 0.30),
+    iso(0.10, 0.12, 0.24),
+    iso(0.10, 0.12, 0.12),
+  ];
+  fillPolyRgb(data, w, h, archPts, () => [62, 134, 152]);
+  strokePolyRgb(data, w, h, archPts, MOEBIUS_INK, 0.85, 1);
+
+  drawIsoBox(data, w, h, iso, -0.80, -0.34, -0.36, 0.06, 0.42, 0.78, MOEBIUS_STUCCO_TOP, MOEBIUS_STUCCO_LEFT, MOEBIUS_STUCCO_RIGHT);
+  drawIsoBox(data, w, h, iso, -0.76, -0.38, -0.78, -0.36, 0.72, 1.08, MOEBIUS_STUCCO_TOP, MOEBIUS_STUCCO_LEFT, MOEBIUS_STUCCO_RIGHT);
+
+  const doorPts: readonly Pt2[] = [
+    iso(-0.56, 0.06, 0.42),
+    iso(-0.44, 0.06, 0.42),
+    iso(-0.44, 0.06, 0.62),
+    iso(-0.56, 0.06, 0.62),
+  ];
+  fillPolyRgb(data, w, h, doorPts, () => [54, 108, 146]);
+  strokePolyRgb(data, w, h, doorPts, MOEBIUS_INK, 0.85, 1);
+
+  const awnPts: readonly Pt2[] = [iso(-0.78, 0.06, 0.70), iso(-0.36, 0.06, 0.70), iso(-0.36, 0.22, 0.60), iso(-0.78, 0.22, 0.60)];
+  fillPolyRgb(data, w, h, awnPts, (x) => ((Math.floor(x / (4 * scale)) & 1) === 0 ? MOEBIUS_RED : [248, 244, 232]));
+  strokePolyRgb(data, w, h, awnPts, MOEBIUS_INK, 0.9, 1);
+
+  const awn2: readonly Pt2[] = [iso(-0.72, -0.36, 1.02), iso(-0.40, -0.36, 1.02), iso(-0.40, -0.22, 0.92), iso(-0.72, -0.22, 0.92)];
+  fillPolyRgb(data, w, h, awn2, (x) => ((Math.floor(x / (4 * scale)) & 1) === 0 ? [58, 128, 168] : [248, 244, 232]));
+  strokePolyRgb(data, w, h, awn2, MOEBIUS_INK, 0.9, 1);
+
+  // Hero Red & White Striped Lighthouse
+  const [lhX, lhY] = iso(-0.56, -0.60, 1.08);
+  const lhH = 44 * scale;
+  const lhBotR = 13 * scale;
+  const lhTopR = 8.8 * scale;
+  for (let dy = 0; dy <= Math.ceil(lhH); dy++) {
+    const t = dy / Math.max(1, lhH);
+    const rw = lhBotR + (lhTopR - lhBotR) * t;
+    const band = Math.floor(t * 5) % 2 === 1;
+    const py = lhY - dy;
+    for (let dx = -Math.ceil(rw); dx <= Math.ceil(rw); dx++) {
+      const f = dx / rw;
+      let col: RGB;
+      if (band) col = f > 0.35 ? MOEBIUS_RED_DARK : MOEBIUS_RED;
+      else col = f > 0.35 ? [214, 208, 208] : [250, 245, 234];
+      setPixel(data, w, h, lhX + dx, py, Math.abs(dx) >= rw - 1.1 ? MOEBIUS_INK : col);
+    }
+  }
+  fillEllipseRgb(data, w, h, lhX, lhY - lhH * 0.32, 2.0 * scale, 3.0 * scale, [46, 36, 38]);
+  fillEllipseRgb(data, w, h, lhX, lhY - lhH * 0.72, 1.8 * scale, 2.6 * scale, [46, 36, 38]);
+  const galY = lhY - lhH;
+  fillEllipseRgb(data, w, h, lhX, galY, lhTopR * 1.25, 3.8 * scale, [74, 48, 46]);
+  for (let dy = 0; dy < Math.round(10 * scale); dy++) {
+    for (let dx = -Math.round(6.8 * scale); dx <= Math.round(6.8 * scale); dx++) {
+      const isBar = Math.abs(dx) % Math.max(2, Math.round(3.2 * scale)) === 0;
+      setPixel(data, w, h, lhX + dx, galY - 1 - dy, isBar ? MOEBIUS_INK : [255, 234, 152]);
+    }
+  }
+  const roofPts: readonly Pt2[] = [
+    [lhX - 10 * scale, galY - 10 * scale],
+    [lhX, galY - 20 * scale],
+    [lhX + 10 * scale, galY - 10 * scale],
+  ];
+  fillPolyRgb(data, w, h, roofPts, (x) => (x > lhX ? MOEBIUS_RED_DARK : MOEBIUS_RED));
+  strokePolyRgb(data, w, h, roofPts, MOEBIUS_INK, 0.92, 1);
+  const poleTop = galY - 31 * scale;
+  drawLineRgb(data, w, h, lhX, galY - 20 * scale, lhX, poleTop, MOEBIUS_INK, 1, 1);
+
+  // Cloud-pump machine & tiny coastal villager
+  drawIsoBox(data, w, h, iso, 0.36, 0.52, -0.22, -0.02, 0.44, 0.90, [246, 240, 224], [226, 214, 198], [186, 174, 168]);
+  const [dialX, dialY] = iso(0.44, -0.02, 0.84);
+  fillEllipseRgb(data, w, h, dialX, dialY, 4.8 * scale, 4.8 * scale, [252, 248, 240]);
+  drawLineRgb(data, w, h, dialX, dialY, dialX + 2.8 * scale, dialY - 2.2 * scale, MOEBIUS_RED, 1, 1);
+  fillEllipseRgb(data, w, h, dialX, dialY + 11 * scale, 3.8 * scale, 3.8 * scale, MOEBIUS_RED);
+  fillEllipseRgb(data, w, h, dialX, dialY + 11 * scale, 1.6 * scale, 1.6 * scale, [238, 232, 224]);
+  const [vx, vy] = iso(0.24, -0.08, 0.44);
+  drawLineRgb(data, w, h, vx, vy, vx, vy - 7 * scale, [58, 108, 152], 1, Math.max(2, 2.8 * scale));
+  fillEllipseRgb(data, w, h, vx, vy - 9 * scale, 2.8 * scale, 2.0 * scale, [246, 208, 86]);
+
+  // Palm trees (baked cleanly into static base)
+  drawMoebiusPalm(data, w, h, iso(-0.84, -0.58, 0.72)[0], iso(-0.84, -0.58, 0.72)[1], 29 * scale, -0.25, scale, 2.4, 0.4);
+  drawMoebiusPalm(data, w, h, iso(-0.86, 0.02, 0.42)[0], iso(-0.86, 0.02, 0.42)[1], 22 * scale, -0.18, scale, 2.4, 1.5);
+  drawMoebiusPalm(data, w, h, iso(0.76, -0.60, 0.62)[0], iso(0.76, -0.60, 0.62)[1], 31 * scale, 0.22, scale, 2.4, 2.7);
+  drawMoebiusPalm(data, w, h, iso(0.82, 0.06, 0.44)[0], iso(0.82, 0.06, 0.44)[1], 20 * scale, 0.14, scale, 2.4, 3.6);
+}
+
+function renderMoebiusIsometricIsle(
+  w: number,
+  h: number,
+  timeSec: number,
+  data: Uint8ClampedArray,
+): void {
+  const base = getStaticBase("moebius-isometric-isle", w, h, (buf) => bakeMoebiusIsometricIsle(w, h, buf));
+  data.set(base);
+  const scale = (w / 320) * 0.86;
+  const cx = w * 0.50;
+  const cy = h * 0.715;
+  const isoW = w * 0.215;
+  const isoH = h * 0.16;
+  const isoZ = h * 0.15;
+
+  const iso = (u: number, v: number, z = 0): Pt2 => [
+    cx + (u - v) * isoW,
+    cy + (u + v) * isoH - z * isoZ,
+  ];
+
+  // Dynamic 1: Swaying dark green kelp
   const kelpSpots: readonly [number, number][] = [
     [-0.82, 0.58],
     [-0.52, 0.78],
@@ -5012,7 +5270,7 @@ function renderMoebiusIsometricIsle(
     fillEllipseRgb(data, w, h, kx + 2 * scale, ky, 4 * scale, 2 * scale, [122, 128, 126]);
   }
 
-  // 4. Underwater Hero: Spotted Whale Shark centered cleanly inside front-left bay!
+  // Dynamic 2: Spotted Whale Shark swimming gently + fish
   const sharkU = -0.32 + Math.sin(timeSec * 0.65) * 0.12;
   const sharkV = 0.66 + Math.cos(timeSec * 0.5) * 0.03;
   const [sx, sy] = iso(sharkU, sharkV, -0.02);
@@ -5050,88 +5308,9 @@ function renderMoebiusIsometricIsle(
     fillEllipseRgb(data, w, h, fx + Math.sin(timeSec * 2.2 + i) * 2 * scale, fy, 2.4 * scale, 1.3 * scale, [38, 66, 98]);
   }
 
-  // 5. Elevated Coastal Cliff Island Terraces (Back-left village + Right cloud-pump plateau)
-  drawIsoBox(data, w, h, iso, -0.92, -0.06, -0.92, 0.14, -0.22, 0.42, MOEBIUS_STONE_TOP, MOEBIUS_STONE_LEFT, MOEBIUS_STONE_RIGHT);
-  drawIsoBox(data, w, h, iso, -0.92, -0.22, -0.92, -0.20, 0.42, 0.72, MOEBIUS_STONE_TOP, MOEBIUS_STONE_LEFT, MOEBIUS_STONE_RIGHT);
-  drawIsoBox(data, w, h, iso, 0.12, 0.90, -0.84, 0.18, -0.22, 0.44, MOEBIUS_STONE_TOP, MOEBIUS_STONE_LEFT, MOEBIUS_STONE_RIGHT);
-  drawIsoBox(data, w, h, iso, 0.48, 0.88, -0.80, -0.24, 0.44, 0.62, MOEBIUS_STONE_TOP, MOEBIUS_STONE_LEFT, MOEBIUS_STONE_RIGHT);
-
-  // Connecting Stone Arch Bridge spanning the central canal (proper recessed canal arch!)
-  drawIsoBox(data, w, h, iso, -0.08, 0.14, -0.18, 0.12, 0.24, 0.42, MOEBIUS_STONE_TOP, [206, 190, 180], MOEBIUS_STONE_RIGHT);
-  // Crisp recessed arch polygon on front face of bridge (v = 0.12)
-  const archPts: readonly Pt2[] = [
-    iso(-0.04, 0.12, 0.12),
-    iso(-0.04, 0.12, 0.24),
-    iso(0.03, 0.12, 0.30),
-    iso(0.10, 0.12, 0.24),
-    iso(0.10, 0.12, 0.12),
-  ];
-  fillPolyRgb(data, w, h, archPts, () => [62, 134, 152]);
-  strokePolyRgb(data, w, h, archPts, MOEBIUS_INK, 0.85, 1);
-
-  // 6. Terraced White Stucco Coastal Houses with flush doors & sloping striped awnings
-  drawIsoBox(data, w, h, iso, -0.80, -0.34, -0.36, 0.06, 0.42, 0.78, MOEBIUS_STUCCO_TOP, MOEBIUS_STUCCO_LEFT, MOEBIUS_STUCCO_RIGHT);
-  drawIsoBox(data, w, h, iso, -0.76, -0.38, -0.78, -0.36, 0.72, 1.08, MOEBIUS_STUCCO_TOP, MOEBIUS_STUCCO_LEFT, MOEBIUS_STUCCO_RIGHT);
-
-  // Flush blue door painted cleanly onto the front-left stucco wall (v = 0.06)
-  const doorPts: readonly Pt2[] = [
-    iso(-0.56, 0.06, 0.42),
-    iso(-0.44, 0.06, 0.42),
-    iso(-0.44, 0.06, 0.62),
-    iso(-0.56, 0.06, 0.62),
-  ];
-  fillPolyRgb(data, w, h, doorPts, () => [54, 108, 146]);
-  strokePolyRgb(data, w, h, doorPts, MOEBIUS_INK, 0.85, 1);
-
-  // Red-white striped café awning sloping outward from lower house wall
-  const awnPts: readonly Pt2[] = [iso(-0.78, 0.06, 0.70), iso(-0.36, 0.06, 0.70), iso(-0.36, 0.22, 0.60), iso(-0.78, 0.22, 0.60)];
-  fillPolyRgb(data, w, h, awnPts, (x) => ((Math.floor(x / (4 * scale)) & 1) === 0 ? MOEBIUS_RED : [248, 244, 232]));
-  strokePolyRgb(data, w, h, awnPts, MOEBIUS_INK, 0.9, 1);
-
-  // Blue-white awning on upper terrace
-  const awn2: readonly Pt2[] = [iso(-0.72, -0.36, 1.02), iso(-0.40, -0.36, 1.02), iso(-0.40, -0.22, 0.92), iso(-0.72, -0.22, 0.92)];
-  fillPolyRgb(data, w, h, awn2, (x) => ((Math.floor(x / (4 * scale)) & 1) === 0 ? [58, 128, 168] : [248, 244, 232]));
-  strokePolyRgb(data, w, h, awn2, MOEBIUS_INK, 0.9, 1);
-
-  // 7. HERO RED & WHITE STRIPED LIGHTHOUSE (FULL height + lantern + red dome + flag inside frame!)
+  // Dynamic 3: Lighthouse waving red swallowtail flag
   const [lhX, lhY] = iso(-0.56, -0.60, 1.08);
-  const lhH = 44 * scale;
-  const lhBotR = 13 * scale;
-  const lhTopR = 8.8 * scale;
-  for (let dy = 0; dy <= Math.ceil(lhH); dy++) {
-    const t = dy / Math.max(1, lhH);
-    const rw = lhBotR + (lhTopR - lhBotR) * t;
-    const band = Math.floor(t * 5) % 2 === 1;
-    const py = lhY - dy;
-    for (let dx = -Math.ceil(rw); dx <= Math.ceil(rw); dx++) {
-      const f = dx / rw;
-      let col: RGB;
-      if (band) col = f > 0.35 ? MOEBIUS_RED_DARK : MOEBIUS_RED;
-      else col = f > 0.35 ? [214, 208, 208] : [250, 245, 234];
-      setPixel(data, w, h, lhX + dx, py, Math.abs(dx) >= rw - 1.1 ? MOEBIUS_INK : col);
-    }
-  }
-  fillEllipseRgb(data, w, h, lhX, lhY - lhH * 0.32, 2.0 * scale, 3.0 * scale, [46, 36, 38]);
-  fillEllipseRgb(data, w, h, lhX, lhY - lhH * 0.72, 1.8 * scale, 2.6 * scale, [46, 36, 38]);
-  // Lantern balcony & glowing amber glass room
-  const galY = lhY - lhH;
-  fillEllipseRgb(data, w, h, lhX, galY, lhTopR * 1.25, 3.8 * scale, [74, 48, 46]);
-  for (let dy = 0; dy < Math.round(10 * scale); dy++) {
-    for (let dx = -Math.round(6.8 * scale); dx <= Math.round(6.8 * scale); dx++) {
-      const isBar = Math.abs(dx) % Math.max(2, Math.round(3.2 * scale)) === 0;
-      setPixel(data, w, h, lhX + dx, galY - 1 - dy, isBar ? MOEBIUS_INK : [255, 234, 152]);
-    }
-  }
-  // Conical crimson dome roof & waving swallowtail red pennant flag!
-  const roofPts: readonly Pt2[] = [
-    [lhX - 10 * scale, galY - 10 * scale],
-    [lhX, galY - 20 * scale],
-    [lhX + 10 * scale, galY - 10 * scale],
-  ];
-  fillPolyRgb(data, w, h, roofPts, (x) => (x > lhX ? MOEBIUS_RED_DARK : MOEBIUS_RED));
-  strokePolyRgb(data, w, h, roofPts, MOEBIUS_INK, 0.92, 1);
-  const poleTop = galY - 31 * scale;
-  drawLineRgb(data, w, h, lhX, galY - 20 * scale, lhX, poleTop, MOEBIUS_INK, 1, 1);
+  const poleTop = lhY - 44 * scale - 31 * scale;
   const fWave = Math.sin(timeSec * 5.2) * 1.8 * scale;
   const flagPts: readonly Pt2[] = [
     [lhX, poleTop],
@@ -5143,28 +5322,16 @@ function renderMoebiusIsometricIsle(
   fillPolyRgb(data, w, h, flagPts, () => MOEBIUS_RED);
   strokePolyRgb(data, w, h, flagPts, MOEBIUS_INK, 0.9, 1);
 
-  // 8. Whimsical Moebius Cloud-Pump Machine + Red Hose (behind cloud!) + Fluffy Cartoon Cloud
-  drawIsoBox(data, w, h, iso, 0.36, 0.52, -0.22, -0.02, 0.44, 0.90, [246, 240, 224], [226, 214, 198], [186, 174, 168]);
+  // Dynamic 4: Bobbing fluffy cartoon cloud & flexing red hose
   const [dialX, dialY] = iso(0.44, -0.02, 0.84);
-  fillEllipseRgb(data, w, h, dialX, dialY, 4.8 * scale, 4.8 * scale, [252, 248, 240]);
-  drawLineRgb(data, w, h, dialX, dialY, dialX + 2.8 * scale, dialY - 2.2 * scale, MOEBIUS_RED, 1, 1);
-  fillEllipseRgb(data, w, h, dialX, dialY + 11 * scale, 3.8 * scale, 3.8 * scale, MOEBIUS_RED);
-  fillEllipseRgb(data, w, h, dialX, dialY + 11 * scale, 1.6 * scale, 1.6 * scale, [238, 232, 224]);
-  // Tiny coastal villager
-  const [vx, vy] = iso(0.24, -0.08, 0.44);
-  drawLineRgb(data, w, h, vx, vy, vx, vy - 7 * scale, [58, 108, 152], 1, Math.max(2, 2.8 * scale));
-  fillEllipseRgb(data, w, h, vx, vy - 9 * scale, 2.8 * scale, 2.0 * scale, [246, 208, 86]);
-
   const cloudBob = Math.sin(timeSec * 1.1) * 2.2 * scale;
   const cloudCx = w * 0.65;
   const cloudCy = h * 0.35 + cloudBob;
-  // Red hose drawn BEFORE cloud so it tucks cleanly behind the underside contour!
   drawQuadraticTube(data, w, h, dialX + 4 * scale, dialY + 10 * scale, cloudCx + 22 * scale, h * 0.59, cloudCx - 4 * scale, cloudCy + 10 * scale, 2.4 * scale, 2.0 * scale, [
     [138, 36, 28],
     MOEBIUS_RED,
     [248, 118, 92],
   ], -0.4, -0.7);
-
   const cloudPuffs: readonly [number, number, number, number][] = [
     [-26, 4, 17, 10],
     [-11, -5, 20, 14],
@@ -5178,19 +5345,12 @@ function renderMoebiusIsometricIsle(
   for (const [ox, oy, rx, ry] of cloudPuffs) {
     fillEllipseRgb(data, w, h, cloudCx + ox * scale, cloudCy + oy * scale, rx * scale, ry * scale, [252, 248, 240]);
   }
-  // Subtle Moebius curved puff arcs inside cloud silhouette
   for (let a = 0.2; a < Math.PI * 0.85; a += 0.08) {
     blendPixel(data, w, h, cloudCx - 12 * scale + Math.cos(a) * 6 * scale, cloudCy + 1 * scale + Math.sin(a) * 4 * scale, [196, 190, 200], 0.68);
     blendPixel(data, w, h, cloudCx + 10 * scale + Math.cos(a) * 8 * scale, cloudCy + 1 * scale + Math.sin(a) * 4.5 * scale, [196, 190, 200], 0.68);
   }
 
-  // 9. Four Stylized Swaying Palm Trees around the village & right cliff
-  drawMoebiusPalm(data, w, h, iso(-0.84, -0.58, 0.72)[0], iso(-0.84, -0.58, 0.72)[1], 29 * scale, -0.25, scale, timeSec, 0.4);
-  drawMoebiusPalm(data, w, h, iso(-0.86, 0.02, 0.42)[0], iso(-0.86, 0.02, 0.42)[1], 22 * scale, -0.18, scale, timeSec, 1.5);
-  drawMoebiusPalm(data, w, h, iso(0.76, -0.60, 0.62)[0], iso(0.76, -0.60, 0.62)[1], 31 * scale, 0.22, scale, timeSec, 2.7);
-  drawMoebiusPalm(data, w, h, iso(0.82, 0.06, 0.44)[0], iso(0.82, 0.06, 0.44)[1], 20 * scale, 0.14, scale, timeSec, 3.6);
-
-  // 10. Translucent Turquoise Isometric Water Cutaway Glass Faces (revealing whale shark!)
+  // Dynamic 5: Translucent Turquoise Isometric Water Cutaway Glass Faces (fast scanline fill!)
   const waterTop: readonly Pt2[] = [iso(-1, 0.14, 0.12), iso(1, 0.14, 0.12), iso(1, 1, 0.12), iso(-1, 1, 0.12)];
   const waterL: readonly Pt2[] = [iso(-1, 1, 0.12), iso(1, 1, 0.12), iso(1, 1, -0.22), iso(-1, 1, -0.22)];
   const waterR: readonly Pt2[] = [iso(1, 0.14, 0.12), iso(1, 1, 0.12), iso(1, 1, -0.22), iso(1, 0.14, -0.22)];
@@ -5201,7 +5361,7 @@ function renderMoebiusIsometricIsle(
   strokePolyRgb(data, w, h, waterL, [224, 246, 250], 0.72, 1);
   strokePolyRgb(data, w, h, waterR, MOEBIUS_INK, 0.65, 1);
 
-  // 11. Wooden Pier extending out over the water with pilings reaching seabed!
+  // Wooden Pier extending out over the water
   const pierPilings: readonly [number, number][] = [
     [0.08, 0.78], [0.28, 0.78], [0.08, 0.48], [0.28, 0.48],
   ];
@@ -5215,7 +5375,7 @@ function renderMoebiusIsometricIsle(
   fillPolyRgb(data, w, h, pierDeck, (x, y) => ((Math.floor((x + y) / (3.2 * scale)) & 1) === 0 ? [158, 108, 72] : [132, 86, 56]));
   strokePolyRgb(data, w, h, pierDeck, MOEBIUS_INK, 0.92, 1);
 
-  // 12. Charming Red-White Sailboat bobbing gracefully in the front-left bay!
+  // Dynamic 6: Bobbing Red-White Sailboat
   const boatBob = Math.sin(timeSec * 2.2) * 1.4 * scale;
   const [bx, by0] = iso(-0.34, 0.34, 0.15);
   const by = by0 + boatBob;
@@ -5237,7 +5397,7 @@ function renderMoebiusIsometricIsle(
   strokePolyRgb(data, w, h, sailL, MOEBIUS_INK, 0.9, 1);
   strokePolyRgb(data, w, h, sailR, MOEBIUS_INK, 0.9, 1);
 
-  // 13. Delicate Ink Seagulls circling off the right side against the warm cream sky
+  // Dynamic 7: Circling Ink Seagulls
   const gullPositions: readonly [number, number, number][] = [
     [0.84, 0.30, 0.2],
     [0.88, 0.36, 1.5],
@@ -5252,6 +5412,1860 @@ function renderMoebiusIsometricIsle(
     const flap = Math.sin(timeSec * 4.5 + ph) * 1.8 * scale;
     drawLineRgb(data, w, h, gx - 4 * scale, gy - flap, gx, gy, MOEBIUS_INK, 0.85, 1);
     drawLineRgb(data, w, h, gx, gy, gx + 4 * scale, gy - flap, MOEBIUS_INK, 0.85, 1);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Painting 15: Wisteria Courtyard ("Hành Lang Tử Đằng")                      */
+/* -------------------------------------------------------------------------- */
+
+const WISTERIA_SKY_RAMP: readonly RGB[] = [
+  [10, 62, 174],
+  [20, 98, 214],
+  [44, 138, 238],
+  [92, 180, 248],
+  [164, 218, 254],
+];
+
+const WISTERIA_FLOWER_RAMP: readonly RGB[] = [
+  [46, 18, 96],
+  [78, 36, 146],
+  [118, 68, 196],
+  [162, 114, 232],
+  [208, 170, 250],
+  [244, 226, 255],
+];
+
+const WISTERIA_LEAF_RAMP: readonly RGB[] = [
+  [14, 42, 22],
+  [28, 72, 32],
+  [54, 112, 44],
+  [96, 154, 58],
+  [154, 196, 86],
+  [216, 232, 130],
+];
+
+const WISTERIA_WOOD_RAMP: readonly RGB[] = [
+  [12, 10, 14],
+  [28, 20, 22],
+  [50, 34, 30],
+  [82, 54, 40],
+  [128, 86, 58],
+];
+
+const WISTERIA_TILE_RAMP: readonly RGB[] = [
+  [16, 20, 30],
+  [34, 42, 58],
+  [62, 74, 96],
+  [104, 120, 146],
+  [156, 176, 202],
+];
+
+function drawKumikoLattice(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  pts: readonly Pt2[],
+  scale: number,
+  litGlow: boolean,
+): void {
+  fillPolyRgb(data, w, h, pts, (x, y) => {
+    const ny = y / h;
+    const gx = Math.abs(((x * 1.05) % (12 * scale)) - 6 * scale) < 0.85 * scale;
+    const gy = Math.abs(((y * 1.05) % (12 * scale)) - 6 * scale) < 0.85 * scale;
+    const diag = Math.abs((((x + y) * 0.72) % (16 * scale)) - 8 * scale) < 0.6 * scale;
+    if (gx || gy || diag) return [38, 26, 22];
+    if (litGlow) {
+      const sun = clamp01(1.1 - Math.abs(ny - 0.78) * 1.9);
+      const grain = (hash2(x >> 1, y >> 1, 211) - 0.5) * 0.1;
+      return mixRgb([156, 122, 86], [248, 224, 168], clamp01(sun + grain));
+    }
+    return [74, 92, 118];
+  });
+  strokePolyRgb(data, w, h, pts, [18, 14, 16], 0.96, Math.max(1.5, 2 * scale));
+}
+
+function drawWisteriaRaceme(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  topX: number,
+  topY: number,
+  len: number,
+  spread: number,
+  swayOffset: number,
+  seed: number,
+  brightBoost: number,
+  scale: number,
+): void {
+  // Subtle green calyx stem peeking from top of cluster
+  drawLineRgb(data, w, h, topX, topY - 2 * scale, topX + swayOffset * 0.5, topY + len * 0.72, [42, 86, 40], 0.65, 1);
+
+  // Layered bumpy grape-like floral blossoms (organic scalloped petals, NOT smooth tubes!)
+  const florets = Math.max(14, Math.floor(len / (2.0 * scale)));
+  for (let i = 0; i < florets; i++) {
+    const t = i / florets;
+    const cx = topX + t * t * swayOffset;
+    const cy = topY + t * len;
+    const env = Math.pow(1 - t, 0.72);
+    const widthHere = spread * (0.35 + env * 0.95);
+    const subCount = t > 0.78 ? 2 : t > 0.45 ? 3 : 4;
+    for (let k = 0; k < subCount; k++) {
+      const h1 = hash2(i, k * 3 + 1, seed);
+      const h2 = hash2(i, k * 7 + 5, seed + 19);
+      const ox = (h1 - 0.5) * widthHere * 2.0;
+      const oy = (h2 - 0.5) * 3.8 * scale;
+      const r = (1.1 + env * 1.45 + (h1 * 0.4)) * scale;
+      const sideLit = clamp01(0.5 - ox / (widthHere + 1));
+      const tipLit = t * 0.25;
+      const shade = clamp01(0.18 + sideLit * 0.42 + tipLit + brightBoost + (h2 - 0.5) * 0.22);
+      const col = samplePaletteDither(WISTERIA_FLOWER_RAMP, shade, Math.round(cx + ox), Math.round(cy + oy));
+      fillEllipseRgb(data, w, h, cx + ox, cy + oy, r, r * 0.85, col);
+      // Tiny sunlit pale lilac petal highlight on upper-left florets
+      if (sideLit > 0.58 && h2 > 0.52) {
+        setPixel(data, w, h, cx + ox - r * 0.3, cy + oy - r * 0.3, [246, 234, 255]);
+      }
+    }
+  }
+  // Delicate dangling bud droplets at the very tip
+  const tipX = topX + swayOffset;
+  const tipY = topY + len;
+  setPixel(data, w, h, tipX, tipY + 1, [224, 194, 252]);
+  setPixel(data, w, h, tipX + (hash2(1, 2, seed) - 0.5) * 2, tipY + 3 * scale, [178, 134, 236]);
+}
+
+function bakeWisteriaCourtyard(w: number, h: number, data: Uint8ClampedArray): void {
+  const scale = w / 320;
+
+  // 1. Deep cobalt spring sky with soft diagonal sunlit cirrus clouds
+  for (let y = 0; y < h; y++) {
+    const ny = y / h;
+    for (let x = 0; x < w; x++) {
+      const nx = x / w;
+      const p = (y * w + x) * 4;
+      const skyVal = clamp01(0.08 + ny * 0.58 + (0.48 - nx) * 0.14);
+      let rgb = samplePaletteDither(WISTERIA_SKY_RAMP, skyVal, x, y);
+      const c1 = fbm(nx * 4.2 + ny * 1.6, ny * 6.8 - nx * 1.9, 151);
+      const c2 = fbm(nx * 10 - 1.2, ny * 11, 163);
+      const wisp = c1 * 0.64 + c2 * 0.36;
+      if (wisp > 0.56 && ny < 0.72) {
+        const amt = clamp01((wisp - 0.56) * 2.9);
+        const col: RGB = ny > 0.44 ? [246, 224, 236] : [224, 240, 255];
+        rgb = mixRgb(rgb, col, amt > bayerAt(x, y) ? amt * 0.72 : amt * 0.28);
+      }
+      data[p] = rgb[0];
+      data[p + 1] = rgb[1];
+      data[p + 2] = rgb[2];
+      data[p + 3] = 255;
+    }
+  }
+
+  // 2. Distant sunlit white-walled temple gable & warm sunlit garden foliage
+  const farRoof: readonly Pt2[] = [
+    [w * 0.20, h * 0.65],
+    [w * 0.29, h * 0.56],
+    [w * 0.43, h * 0.58],
+    [w * 0.50, h * 0.66],
+    [w * 0.42, h * 0.72],
+    [w * 0.24, h * 0.72],
+  ];
+  fillPolyRgb(data, w, h, farRoof, (x, y) => {
+    const rib = Math.sin(x * 0.55 + y * 0.25) > 0.25;
+    return rib ? [146, 162, 186] : [76, 88, 114];
+  });
+  strokePolyRgb(data, w, h, farRoof, [24, 28, 38], 0.9, 1);
+  drawLineRgb(data, w, h, w * 0.20, h * 0.65, w * 0.29, h * 0.56, [238, 244, 252], 0.88, 1.5 * scale);
+  drawLineRgb(data, w, h, w * 0.29, h * 0.56, w * 0.43, h * 0.58, [238, 244, 252], 0.88, 1.5 * scale);
+  const farWall: readonly Pt2[] = [
+    [w * 0.25, h * 0.70],
+    [w * 0.44, h * 0.70],
+    [w * 0.48, h * 0.85],
+    [w * 0.24, h * 0.85],
+  ];
+  fillPolyRgb(data, w, h, farWall, () => [228, 224, 214]);
+  // Lush sunlit green courtyard garden filling lower opening cleanly
+  drawLeafCluster(data, w, h, w * 0.48, h * 0.72, w * 0.16, h * 0.12, WISTERIA_LEAF_RAMP, -0.4, -0.6, 211);
+  drawLeafCluster(data, w, h, w * 0.40, h * 0.92, w * 0.20, h * 0.14, WISTERIA_LEAF_RAMP, 0.3, -0.5, 223, [252, 244, 255], 0.08);
+
+  // 3. Dramatic sweeping dark curved tiled roof eave (UPPER-LEFT framing)
+  const leftEavePoly: readonly Pt2[] = [
+    [0, h * 0.14],
+    [w * 0.20, h * 0.18],
+    [w * 0.34, h * 0.15],
+    [w * 0.28, h * 0.25],
+    [w * 0.15, h * 0.40],
+    [0, h * 0.54],
+  ];
+  fillPolyRgb(data, w, h, leftEavePoly, (x, y) => {
+    const rafter = Math.abs(Math.sin((x + y * 0.7) * 0.32)) > 0.6;
+    const shade = clamp01(0.16 + (x / (w * 0.34)) * 0.24 + (rafter ? 0.15 : 0));
+    return samplePaletteDither(WISTERIA_WOOD_RAMP, shade, x, y);
+  });
+  strokePolyRgb(data, w, h, leftEavePoly, [12, 10, 14], 0.95, 1.5 * scale);
+  for (let i = 0; i <= 20; i++) {
+    const t = i / 20;
+    const tx = t * w * 0.33;
+    const ty = h * (0.15 + Math.sin(t * Math.PI * 0.85) * 0.032 - t * t * 0.025);
+    fillEllipseRgb(data, w, h, tx, ty, 3.0 * scale, 2.0 * scale, [126, 142, 168]);
+    fillEllipseRgb(data, w, h, tx, ty, 1.4 * scale, 1.1 * scale, [42, 50, 68]);
+  }
+  drawLineRgb(data, w, h, 0, h * 0.54, w * 0.16, h * 0.37, [88, 60, 44], 0.9, 2 * scale);
+
+  // 4. Lower-left courtyard veranda roof & dark carved corridor wall
+  const botLeftRoof: readonly Pt2[] = [
+    [0, h * 0.52],
+    [w * 0.28, h * 0.68],
+    [w * 0.44, h * 0.79],
+    [w * 0.33, h],
+    [0, h],
+  ];
+  fillPolyRgb(data, w, h, botLeftRoof, (x, y) => {
+    const rib = Math.abs(Math.sin((x - y * 0.5) * 0.28)) > 0.55;
+    return samplePaletteDither(WISTERIA_WOOD_RAMP, clamp01(0.14 + (rib ? 0.16 : 0) + (y / h) * 0.10), x, y);
+  });
+  strokePolyRgb(data, w, h, botLeftRoof, [10, 8, 12], 0.96, 1.5 * scale);
+  drawKumikoLattice(data, w, h, [
+    [0, h * 0.72],
+    [w * 0.15, h * 0.78],
+    [w * 0.15, h],
+    [0, h],
+  ], scale, false);
+
+  // 5. Lower-right sweeping upturned kawara roof & sunlit golden lattice corridor
+  const rightTileSlope: readonly Pt2[] = [
+    [w * 0.42, h * 0.77],
+    [w * 0.70, h * 0.62],
+    [w, h * 0.42],
+    [w, h * 0.62],
+    [w * 0.58, h * 0.90],
+    [w * 0.42, h * 0.84],
+  ];
+  fillPolyRgb(data, w, h, rightTileSlope, (x, y) => {
+    const rib = Math.abs(Math.sin((x + y * 0.9) * 0.42));
+    const tVal = clamp01(0.18 + rib * 0.48 + (1 - y / h) * 0.18);
+    return samplePaletteDither(WISTERIA_TILE_RAMP, tVal, x, y);
+  });
+  strokePolyRgb(data, w, h, rightTileSlope, [12, 14, 20], 0.96, 1.5 * scale);
+
+  const rightWoodUnder: readonly Pt2[] = [
+    [w * 0.52, h * 0.84],
+    [w, h * 0.54],
+    [w, h],
+    [w * 0.56, h],
+  ];
+  fillPolyRgb(data, w, h, rightWoodUnder, (x, y) => {
+    const beam = Math.abs(Math.sin(x * 0.25 + y * 0.18)) > 0.68;
+    return samplePaletteDither(WISTERIA_WOOD_RAMP, clamp01(0.14 + (beam ? 0.16 : 0)), x, y);
+  });
+  drawKumikoLattice(data, w, h, [
+    [w * 0.66, h * 0.80],
+    [w * 0.97, h * 0.62],
+    [w * 0.99, h * 0.96],
+    [w * 0.71, h],
+  ], scale, true);
+
+  for (let i = 0; i <= 22; i++) {
+    const t = i / 22;
+    const tx = w * (0.43 + t * 0.57);
+    const ty = h * (0.77 - t * 0.35 + Math.sin(t * Math.PI) * 0.04);
+    fillEllipseRgb(data, w, h, tx, ty, 2.8 * scale, 2.0 * scale, [132, 150, 178]);
+    fillEllipseRgb(data, w, h, tx, ty, 1.4 * scale, 1.1 * scale, [36, 44, 62]);
+  }
+
+  // Diagonal dark timber pergola beam across top-right supporting the wisteria canopy
+  const pergolaBeam: readonly Pt2[] = [
+    [w * 0.44, 0],
+    [w * 0.58, 0],
+    [w, h * 0.28],
+    [w, h * 0.39],
+  ];
+  fillPolyRgb(data, w, h, pergolaBeam, (x, y) => {
+    const grain = (fbm(x * 0.18, y * 0.18, 251) - 0.5) * 0.18;
+    return samplePaletteDither(WISTERIA_WOOD_RAMP, clamp01(0.22 + grain + (x > w * 0.70 ? 0.08 : 0)), x, y);
+  });
+  strokePolyRgb(data, w, h, pergolaBeam, [10, 8, 12], 0.95, 1.5 * scale);
+
+  // Gnarled woody wisteria vine twisting diagonally across the right roof & overhead beam
+  drawQuadraticTube(data, w, h, w * 0.96, h * 0.43, w * 0.74, h * 0.24, w * 0.54, h * 0.04, 5.2 * scale, 2.2 * scale, WISTERIA_WOOD_RAMP, -0.5, -0.6);
+  drawQuadraticTube(data, w, h, w * 0.78, h * 0.27, w * 0.58, h * 0.26, w * 0.40, h * 0.16, 2.8 * scale, 0.9 * scale, WISTERIA_WOOD_RAMP, -0.4, -0.7);
+
+  // 6. Airy sunlit green wisteria foliage framing top-right pergola (leaving cobalt sky opening!)
+  const leafZones: readonly [number, number, number, number, number][] = [
+    [0.48, 0.06, 0.15, 0.09, 11],
+    [0.64, 0.09, 0.16, 0.10, 19],
+    [0.82, 0.15, 0.16, 0.13, 29],
+    [0.37, 0.15, 0.11, 0.07, 37],
+    [0.58, 0.23, 0.13, 0.08, 47],
+    [0.76, 0.29, 0.15, 0.10, 59],
+    [0.92, 0.34, 0.12, 0.11, 83],
+    [0.66, 0.44, 0.10, 0.07, 67],
+    [0.80, 0.48, 0.10, 0.07, 73],
+    [0.56, 0.68, 0.09, 0.07, 97],
+  ];
+  for (const [lx, ly, rx, ry, seed] of leafZones) {
+    drawLeafCluster(data, w, h, lx * w, ly * h, rx * w, ry * h, WISTERIA_LEAF_RAMP, -0.45, -0.55, seed);
+  }
+}
+
+function renderWisteriaCourtyard(
+  w: number,
+  h: number,
+  timeSec: number,
+  data: Uint8ClampedArray,
+): void {
+  const base = getStaticBase("wisteria-courtyard", w, h, (buf) => bakeWisteriaCourtyard(w, h, buf));
+  data.set(base);
+  const scale = w / 320;
+
+  // Dynamic 1: Organic clustered purple/lavender wisteria racemes hanging naturally FROM foliage!
+  const racemes: readonly [number, number, number, number, number, number][] = [
+    // Upper pergola canopy cascade (grouped asymmetrically with depth!)
+    [0.34, 0.09, 0.24, 5.2, 0.3, 0.08],
+    [0.38, 0.11, 0.17, 4.2, 1.4, 0.14],
+    [0.44, 0.04, 0.31, 6.2, 2.1, 0.06],
+    [0.49, 0.06, 0.27, 5.6, 0.7, 0.12],
+    [0.54, 0.02, 0.34, 6.4, 1.9, 0.16],
+    [0.59, 0.05, 0.28, 5.8, 3.0, 0.04],
+    [0.64, 0.02, 0.30, 6.5, 1.1, 0.14],
+    [0.69, 0.06, 0.33, 6.2, 2.4, 0.08],
+    [0.75, 0.08, 0.29, 6.6, 0.5, 0.16],
+    [0.82, 0.04, 0.28, 6.4, 1.7, 0.10],
+    [0.89, 0.08, 0.26, 6.0, 2.8, 0.05],
+    // Mid-depth sunlit clusters spilling forward across the cobalt sky
+    [0.52, 0.24, 0.25, 5.0, 1.2, 0.18],
+    [0.58, 0.25, 0.29, 5.4, 2.5, 0.14],
+    [0.64, 0.28, 0.24, 4.8, 0.8, 0.20],
+    [0.71, 0.31, 0.26, 5.2, 1.6, 0.16],
+    [0.78, 0.34, 0.22, 4.8, 2.9, 0.12],
+    [0.86, 0.36, 0.20, 4.6, 0.4, 0.08],
+    // Delicate foreground edge clusters draped right along the lower-right eave
+    [0.60, 0.68, 0.15, 4.4, 1.5, 0.04],
+    [0.67, 0.62, 0.17, 4.6, 2.3, 0.08],
+    [0.76, 0.56, 0.18, 4.8, 0.9, 0.06],
+    [0.86, 0.50, 0.19, 4.8, 1.8, 0.04],
+  ];
+  for (let i = 0; i < racemes.length; i++) {
+    const [nx, ny, lenNorm, spread, phase, boost] = racemes[i];
+    const sway = Math.sin(timeSec * 1.45 + phase) * (4.6 + (i % 3) * 1.5) * scale;
+    drawWisteriaRaceme(
+      data, w, h,
+      nx * w, ny * h,
+      lenNorm * h, spread * scale,
+      sway, 400 + i * 29, boost, scale,
+    );
+  }
+
+  // Dynamic 2: Drifting lavender & pale lilac petals floating across sky and timber
+  const petalCount = 42;
+  for (let i = 0; i < petalCount; i++) {
+    const big = i % 7 === 0;
+    const speedY = (big ? 24 : 13 + (i % 5) * 2.5) * scale;
+    const speedX = (-8 + Math.sin(i * 1.9) * 5) * scale;
+    const x0 = hash2(i, 5, 1501) * w;
+    const y0 = hash2(i, 13, 1511) * h;
+    const px = ((x0 + timeSec * speedX + Math.sin(timeSec * 1.5 + i) * 7 * scale) % w + w) % w;
+    const py = ((y0 + timeSec * speedY) % h + h) % h;
+    const col: RGB = i % 3 === 0 ? [244, 226, 255] : i % 2 === 0 ? [196, 152, 244] : [148, 96, 218];
+    if (big) {
+      const ang = timeSec * 2.2 + i;
+      const dx = Math.cos(ang) * 2.8 * scale;
+      const dy = Math.sin(ang) * 1.9 * scale;
+      drawLineRgb(data, w, h, px - dx, py - dy, px + dx, py + dy, col, 0.94, Math.max(1.5, 2.0 * scale));
+    } else {
+      blendPixel(data, w, h, px, py, col, 0.92);
+      blendPixel(data, w, h, px + 1, py, [232, 206, 255], 0.6);
+    }
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Painting 16: Crimson Maple Eaves ("Mái Cổ Lá Đỏ Hoàng Hôn")                */
+/* -------------------------------------------------------------------------- */
+
+const SUNSET_MAPLE_SKY_RAMP: readonly RGB[] = [
+  [54, 62, 108],
+  [104, 78, 126],
+  [178, 86, 102],
+  [228, 118, 76],
+  [248, 168, 76],
+  [255, 218, 112],
+  [255, 248, 198],
+];
+
+const MAPLE_LEAF_RAMP: readonly RGB[] = [
+  [48, 8, 12],
+  [108, 16, 18],
+  [174, 28, 22],
+  [224, 52, 24],
+  [248, 98, 32],
+  [255, 166, 56],
+];
+
+const MAPLE_WOOD_RAMP: readonly RGB[] = [
+  [12, 8, 12],
+  [28, 18, 18],
+  [54, 30, 24],
+  [92, 48, 32],
+  [152, 78, 42],
+];
+
+function drawAiryMapleCluster(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  seed: number,
+  backlitCenterX: number,
+  backlitCenterY: number,
+): void {
+  const x0 = Math.max(0, Math.floor(cx - rx - 3));
+  const x1 = Math.min(w - 1, Math.ceil(cx + rx + 3));
+  const y0 = Math.max(0, Math.floor(cy - ry - 3));
+  const y1 = Math.min(h - 1, Math.ceil(cy + ry + 3));
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const dx = (x - cx) / rx;
+      const dy = (y - cy) / ry;
+      const n1 = fbm(x * 0.14 + seed, y * 0.14 - seed * 0.6, seed);
+      const n2 = fbm(x * 0.36 - seed, y * 0.36 + seed * 0.4, seed + 41);
+      const d = Math.hypot(dx, dy) + (n1 - 0.5) * 0.72;
+      if (d <= 0.96 && (d < 0.52 || n2 > 0.40)) {
+        const toSun = Math.hypot(x - backlitCenterX, y - backlitCenterY) / (w * 0.55);
+        const rimGlow = clamp01(1 - toSun) * 0.55;
+        const val = clamp01(0.24 + rimGlow + (d > 0.52 ? 0.24 : 0) + (n1 - 0.5) * 0.44 + (n2 - 0.5) * 0.32);
+        setPixel(data, w, h, x, y, samplePaletteDither(MAPLE_LEAF_RAMP, val, x, y));
+      }
+    }
+  }
+}
+
+function bakeCrimsonEavesSunset(w: number, h: number, data: Uint8ClampedArray): void {
+  const scale = w / 320;
+  const sunCx = w * 0.45;
+  const sunCy = h * 0.77;
+  const sunR = Math.min(w, h) * 0.088;
+
+  for (let y = 0; y < h; y++) {
+    const ny = y / h;
+    for (let x = 0; x < w; x++) {
+      const nx = x / w;
+      const p = (y * w + x) * 4;
+      const distSun = Math.hypot((x - sunCx) / (w * 0.56), (y - sunCy) / (h * 0.66));
+      const skyBase = clamp01(0.06 + Math.pow(ny, 0.95) * 0.72 + Math.exp(-distSun * distSun * 2.4) * 0.42);
+      let rgb = samplePaletteDither(SUNSET_MAPLE_SKY_RAMP, skyBase, x, y);
+
+      const c1 = fbm(nx * 5.2 + 0.4, ny * 8.0 - 0.6, 1601);
+      const c2 = fbm(nx * 11.5 - 1.1, ny * 14.0, 1613);
+      const cloud = c1 * 0.64 + c2 * 0.36;
+      if (cloud > 0.54 && ny < 0.76) {
+        const amt = clamp01((cloud - 0.54) * 3.0);
+        const litCloud = mixRgb([196, 86, 102], [255, 224, 134], clamp01(ny * 1.15 - distSun * 0.45));
+        rgb = mixRgb(rgb, litCloud, amt > bayerAt(x, y) ? amt * 0.72 : amt * 0.32);
+      }
+
+      const sd = Math.hypot(x - sunCx, y - sunCy);
+      if (sd < sunR * 2.2) {
+        const g = Math.exp(-Math.pow(sd / (sunR * 1.35), 2));
+        rgb = mixRgb(rgb, [255, 248, 206], g * 0.88);
+      }
+      if (sd <= sunR) {
+        rgb = sd < sunR * 0.78 ? [255, 253, 232] : [255, 232, 146];
+      }
+
+      data[p] = rgb[0];
+      data[p + 1] = rgb[1];
+      data[p + 2] = rgb[2];
+      data[p + 3] = 255;
+    }
+  }
+
+  const farTemple: readonly Pt2[] = [
+    [w * 0.14, h * 0.74],
+    [w * 0.28, h * 0.68],
+    [w * 0.40, h * 0.75],
+    [w * 0.35, h * 0.88],
+    [w * 0.16, h * 0.88],
+  ];
+  fillPolyRgb(data, w, h, farTemple, (_, y) => (y < h * 0.76 ? [54, 42, 54] : [36, 28, 34]));
+  drawLineRgb(data, w, h, w * 0.14, h * 0.74, w * 0.28, h * 0.68, [238, 168, 92], 0.65, 1.5 * scale);
+  drawLineRgb(data, w, h, w * 0.28, h * 0.68, w * 0.40, h * 0.75, [246, 188, 108], 0.72, 1.5 * scale);
+
+  const farRightHall: readonly Pt2[] = [
+    [w * 0.50, h * 0.72],
+    [w * 0.69, h * 0.63],
+    [w * 0.82, h * 0.66],
+    [w * 0.80, h * 0.86],
+    [w * 0.50, h * 0.86],
+  ];
+  fillPolyRgb(data, w, h, farRightHall, (_, y) => (y < h * 0.73 ? [46, 36, 46] : [64, 46, 48]));
+  drawLineRgb(data, w, h, w * 0.50, h * 0.72, w * 0.69, h * 0.63, [252, 194, 108], 0.75, 1.5 * scale);
+
+  drawAiryMapleCluster(data, w, h, w * 0.56, h * 0.86, w * 0.15, h * 0.11, 1637, sunCx, sunCy);
+  drawAiryMapleCluster(data, w, h, w * 0.34, h * 0.88, w * 0.16, h * 0.10, 1657, sunCx, sunCy);
+  drawAiryMapleCluster(data, w, h, w * 0.48, h * 0.94, w * 0.18, h * 0.08, 1667, sunCx, sunCy);
+
+  drawQuadraticTube(data, w, h, w * 1.0, h * 0.32, w * 0.78, h * 0.25, w * 0.56, h * 0.14, 4.6 * scale, 1.0 * scale, MAPLE_WOOD_RAMP, -0.5, 0.6);
+  drawQuadraticTube(data, w, h, w * 0.84, h * 0.27, w * 0.70, h * 0.36, w * 0.50, h * 0.42, 3.0 * scale, 0.8 * scale, MAPLE_WOOD_RAMP, -0.5, 0.6);
+  drawQuadraticTube(data, w, h, w * 0.74, h * 0.24, w * 0.62, h * 0.16, w * 0.46, h * 0.12, 2.2 * scale, 0.6 * scale, MAPLE_WOOD_RAMP, -0.5, 0.6);
+
+  const canopyDefs: readonly [number, number, number, number, number][] = [
+    [0.64, 0.20, 0.16, 0.13, 1701],
+    [0.82, 0.22, 0.18, 0.16, 1721],
+    [0.74, 0.36, 0.17, 0.14, 1741],
+    [0.58, 0.39, 0.14, 0.12, 1759],
+    [0.89, 0.44, 0.16, 0.14, 1777],
+    [0.49, 0.14, 0.13, 0.10, 1789],
+    [0.68, 0.53, 0.14, 0.11, 1801],
+    [0.53, 0.56, 0.11, 0.09, 1811],
+  ];
+  for (const [mx, my, rx, ry, seed] of canopyDefs) {
+    drawAiryMapleCluster(data, w, h, mx * w, my * h, rx * w, ry * h, seed, sunCx, sunCy);
+  }
+
+  const topBeam: readonly Pt2[] = [
+    [0, 0],
+    [w, 0],
+    [w, h * 0.15],
+    [w * 0.72, h * 0.08],
+    [w * 0.25, h * 0.09],
+    [0, h * 0.14],
+  ];
+  fillPolyRgb(data, w, h, topBeam, (x, y) => {
+    const groove = Math.abs(Math.sin(y * 0.42)) > 0.65;
+    return samplePaletteDither(MAPLE_WOOD_RAMP, clamp01(0.14 + (groove ? 0.12 : 0) + (y > h * 0.07 ? 0.14 : 0)), x, y);
+  });
+
+  const leftWall: readonly Pt2[] = [
+    [0, h * 0.12],
+    [w * 0.18, h * 0.16],
+    [w * 0.15, h],
+    [0, h],
+  ];
+  fillPolyRgb(data, w, h, leftWall, (x, y) => {
+    const nearEdge = x > w * 0.13;
+    return samplePaletteDither(MAPLE_WOOD_RAMP, clamp01(0.12 + (nearEdge ? 0.28 : 0) + (y / h) * 0.08), x, y);
+  });
+  drawKumikoLattice(data, w, h, [
+    [0, h * 0.42],
+    [w * 0.13, h * 0.46],
+    [w * 0.13, h * 0.96],
+    [0, h * 0.96],
+  ], scale, true);
+
+  const leftCurvedEave: readonly Pt2[] = [
+    [0, h * 0.12],
+    [w * 0.24, h * 0.28],
+    [w * 0.46, h * 0.34],
+    [w * 0.38, h * 0.40],
+    [w * 0.15, h * 0.44],
+    [0, h * 0.38],
+  ];
+  fillPolyRgb(data, w, h, leftCurvedEave, (x, y) => {
+    const rafter = Math.abs(Math.sin((x + y * 0.7) * 0.36)) > 0.62;
+    const warmRim = y > h * 0.34 ? 0.26 : 0;
+    return samplePaletteDither(MAPLE_WOOD_RAMP, clamp01(0.14 + (rafter ? 0.16 : 0) + warmRim), x, y);
+  });
+  strokePolyRgb(data, w, h, leftCurvedEave, [12, 8, 12], 0.96, 1.5 * scale);
+  drawLineRgb(data, w, h, w * 0.15, h * 0.44, w * 0.46, h * 0.34, [248, 152, 68], 0.85, 1.5 * scale);
+
+  const rightFrame: readonly Pt2[] = [
+    [w * 0.76, h * 0.65],
+    [w, h * 0.56],
+    [w, h],
+    [w * 0.76, h],
+  ];
+  fillPolyRgb(data, w, h, rightFrame, () => [20, 14, 16]);
+  drawKumikoLattice(data, w, h, [
+    [w * 0.84, h * 0.70],
+    [w * 0.99, h * 0.64],
+    [w * 0.99, h * 0.96],
+    [w * 0.84, h],
+  ], scale, true);
+
+  const lx = w * 0.74;
+  const ly = h * 0.83;
+  fillPolyRgb(data, w, h, [
+    [lx - 11 * scale, ly + 15 * scale],
+    [lx + 11 * scale, ly + 15 * scale],
+    [lx + 7 * scale, ly + 4 * scale],
+    [lx - 7 * scale, ly + 4 * scale],
+  ], () => [52, 46, 44]);
+  fillPolyRgb(data, w, h, [
+    [lx - 18 * scale, ly - 3 * scale],
+    [lx, ly - 15 * scale],
+    [lx + 18 * scale, ly - 3 * scale],
+    [lx + 12 * scale, ly],
+    [lx - 12 * scale, ly],
+  ], (x) => (x < lx ? [116, 86, 62] : [48, 42, 42]));
+  fillPolyRgb(data, w, h, [
+    [lx - 8 * scale, ly],
+    [lx + 8 * scale, ly],
+    [lx + 8 * scale, ly + 9 * scale],
+    [lx - 8 * scale, ly + 9 * scale],
+  ], (x, y) => (Math.abs(x - lx) > 6 * scale || Math.abs(y - (ly + 4.5 * scale)) < 0.8 ? [34, 28, 28] : [255, 214, 118]));
+  fillEllipseRgb(data, w, h, lx, ly - 16 * scale, 2.5 * scale, 2.8 * scale, [104, 80, 62]);
+
+  drawLeafCluster(data, w, h, w * 0.16, h * 0.96, w * 0.18, h * 0.08, MAPLE_LEAF_RAMP, -0.4, -0.7, 1847, [255, 134, 48], 0.25);
+  drawLeafCluster(data, w, h, w * 0.62, h * 0.96, w * 0.12, h * 0.07, [
+    [16, 26, 18], [32, 48, 26], [62, 82, 36], [108, 128, 52],
+  ], -0.4, -0.6, 1861);
+}
+
+function renderCrimsonEavesSunset(
+  w: number,
+  h: number,
+  timeSec: number,
+  data: Uint8ClampedArray,
+): void {
+  const base = getStaticBase("crimson-eaves-sunset", w, h, (buf) => bakeCrimsonEavesSunset(w, h, buf));
+  data.set(base);
+  const scale = w / 320;
+
+  const sunPulse = 0.72 + Math.sin(timeSec * 1.1) * 0.28;
+  drawSoftGlow(data, w, h, w * 0.45, h * 0.77, 46 * scale, [255, 224, 128], 0.20 * sunPulse);
+
+  const flicker = 0.8 + Math.sin(timeSec * 4.3) * 0.14 + Math.cos(timeSec * 7.1) * 0.06;
+  const lx = w * 0.74;
+  const ly = h * 0.83 + 4.5 * scale;
+  drawSoftGlow(data, w, h, lx, ly, 24 * scale, [255, 186, 78], 0.34 * flicker);
+  fillEllipseRgb(data, w, h, lx, ly, 4.2 * scale, 3.2 * scale, [255, 246, 198], 0.85 * flicker);
+
+  const leafCount = 44;
+  for (let i = 0; i < leafCount; i++) {
+    const big = i % 7 === 0;
+    const speedY = (big ? 26 : 14 + (i % 5) * 3) * scale;
+    const speedX = (-12 + Math.sin(i * 2.1) * 8) * scale;
+    const x0 = hash2(i, 7, 1901) * w;
+    const y0 = hash2(i, 11, 1907) * h;
+    const px = ((x0 + timeSec * speedX + Math.sin(timeSec * 1.7 + i) * 9 * scale) % w + w) % w;
+    const py = ((y0 + timeSec * speedY) % h + h) % h;
+    const ang = timeSec * (2.0 + (i % 4) * 0.5) + i;
+    const col: RGB = i % 4 === 0 ? [255, 146, 42] : i % 2 === 0 ? [232, 46, 26] : [188, 22, 22];
+    if (big) {
+      const r = 4.5 * scale;
+      const c = Math.cos(ang);
+      const s = Math.sin(ang);
+      const pts: readonly Pt2[] = [
+        [px + c * r, py + s * r],
+        [px - s * r * 0.55, py + c * r * 0.55],
+        [px - c * r * 0.8, py - s * r * 0.8],
+        [px + s * r * 0.6, py - c * r * 0.6],
+      ];
+      fillPolyRgb(data, w, h, pts, () => col, 0.96);
+      drawLineRgb(data, w, h, px, py, px - c * r * 1.1, py - s * r * 1.1, [255, 206, 108], 0.55, 1);
+    } else {
+      blendPixel(data, w, h, px, py, col, 0.92);
+      blendPixel(data, w, h, px + Math.cos(ang) * 1.5, py + Math.sin(ang) * 1.5, [255, 134, 52], 0.72);
+    }
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Painting 17: Sunlit Sky Ruins ("Cột Đá Cổ Đón Nắng")                       */
+/* -------------------------------------------------------------------------- */
+
+const RUIN_SKY_RAMP: readonly RGB[] = [
+  [148, 198, 232],
+  [184, 222, 242],
+  [218, 236, 244],
+  [244, 242, 228],
+  [255, 248, 220],
+];
+
+const RUIN_TRAVERTINE_RAMP: readonly RGB[] = [
+  [76, 74, 70],
+  [124, 114, 98],
+  [172, 148, 116],
+  [216, 186, 138],
+  [244, 220, 170],
+  [255, 242, 206],
+];
+
+const RUIN_GRASS_RAMP: readonly RGB[] = [
+  [24, 48, 42],
+  [52, 86, 52],
+  [98, 132, 62],
+  [156, 178, 82],
+  [212, 214, 112],
+  [244, 236, 152],
+];
+
+const RUIN_VINE_RAMP: readonly RGB[] = [
+  [24, 46, 34],
+  [50, 84, 46],
+  [92, 134, 60],
+  [152, 184, 84],
+  [216, 228, 128],
+];
+
+function drawStoneColumn(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  cx: number,
+  topY: number,
+  botY: number,
+  halfW: number,
+  lightFromLeft: number,
+  seed: number,
+  hazeMix = 0,
+): void {
+  const x0 = Math.max(0, Math.floor(cx - halfW - 2));
+  const x1 = Math.min(w - 1, Math.ceil(cx + halfW + 2));
+  const y0 = Math.max(0, Math.floor(topY));
+  const y1 = Math.min(h - 1, Math.ceil(botY));
+  for (let y = y0; y <= y1; y++) {
+    const drumSeam = Math.abs(((y + seed * 7) % 30) - 1) < 0.8;
+    for (let x = x0; x <= x1; x++) {
+      const f = (x - cx) / halfW;
+      if (Math.abs(f) > 1) continue;
+      const nz = Math.sqrt(Math.max(0, 1 - f * f));
+      const fluting = Math.sin(f * Math.PI * 6) * 0.055;
+      const grain = (fbm(x * 0.14, y * 0.10, seed) - 0.5) * 0.28;
+      const lit = clamp01(0.40 + f * -0.46 * lightFromLeft + nz * 0.24 + fluting + grain - (drumSeam ? 0.16 : 0));
+      let col = samplePaletteDither(RUIN_TRAVERTINE_RAMP, lit, x, y);
+      if (hazeMix > 0) {
+        col = mixRgb(col, [252, 244, 218], hazeMix);
+      }
+      setPixel(data, w, h, x, y, col);
+    }
+  }
+}
+
+function drawTravelerSilhouette(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  bx: number,
+  by: number,
+  height: number,
+  cloakCol: RGB,
+  hairCol: RGB,
+  accentCol: RGB,
+  kind: "mage" | "elf" | "ranger",
+): void {
+  const s = height / 46;
+  // Soft morning contact shadow stretching right-diagonal
+  fillEllipseRgb(data, w, h, bx + 6 * s, by + 1, 9 * s, 2.0 * s, [34, 58, 44], 0.42);
+  // Boots & slightly parted contrapposto legs
+  drawLineRgb(data, w, h, bx - 2.2 * s, by - 14 * s, bx - 1.6 * s, by, [44, 38, 44], 1, Math.max(1.5, 2.2 * s));
+  drawLineRgb(data, w, h, bx + 2.0 * s, by - 14 * s, bx + 3.0 * s, by, [38, 34, 42], 1, Math.max(1.5, 2.2 * s));
+  drawLineRgb(data, w, h, bx - 2.0 * s, by - 5 * s, bx - 1.6 * s, by, [88, 60, 40], 1, Math.max(1.6, 2.4 * s));
+  drawLineRgb(data, w, h, bx + 2.3 * s, by - 5 * s, bx + 3.0 * s, by, [74, 50, 34], 1, Math.max(1.6, 2.4 * s));
+
+  if (kind === "mage") {
+    // Graceful billowing dark violet-black robe sweeping softly in breeze
+    const robePts: readonly Pt2[] = [
+      [bx - 4.2 * s, by - 31 * s],
+      [bx + 4.4 * s, by - 31 * s],
+      [bx + 8.5 * s, by - 5 * s],
+      [bx + 1.5 * s, by - 3 * s],
+      [bx - 9.5 * s, by - 6 * s],
+    ];
+    fillPolyRgb(data, w, h, robePts, (x) => (x < bx - 1 * s ? mixRgb(cloakCol, [242, 224, 206], 0.24) : cloakCol));
+    // Sculpted layered violet hair flowing dramatically left in the wind
+    drawQuadraticTube(data, w, h, bx - 1 * s, by - 35 * s, bx - 9 * s, by - 29 * s, bx - 16 * s, by - 22 * s, 3.0 * s, 0.7 * s, [
+      [68, 42, 98], hairCol, accentCol,
+    ], -0.4, -0.6);
+    drawQuadraticTube(data, w, h, bx + 1 * s, by - 34 * s, bx - 4 * s, by - 26 * s, bx - 10 * s, by - 19 * s, 2.4 * s, 0.6 * s, [
+      [68, 42, 98], hairCol, accentCol,
+    ], -0.4, -0.6);
+  } else if (kind === "elf") {
+    // Pleated ivory travel coat with gold border & soft morning rim-light
+    const skirtPts: readonly Pt2[] = [
+      [bx - 4.2 * s, by - 23 * s],
+      [bx + 4.2 * s, by - 23 * s],
+      [bx + 8.5 * s, by - 11 * s],
+      [bx - 7.8 * s, by - 11 * s],
+    ];
+    fillPolyRgb(data, w, h, skirtPts, (x, y) => {
+      if (y > by - 13 * s) return [218, 184, 92];
+      return x < bx ? [246, 248, 252] : [188, 210, 232];
+    });
+    const capePts: readonly Pt2[] = [
+      [bx - 5.6 * s, by - 31 * s],
+      [bx + 5.6 * s, by - 31 * s],
+      [bx + 8.2 * s, by - 22 * s],
+      [bx - 7.8 * s, by - 22 * s],
+    ];
+    fillPolyRgb(data, w, h, capePts, (x, y) => (y > by - 24 * s ? [224, 190, 96] : x < bx ? [252, 252, 250] : [206, 224, 242]));
+    // Small leather suitcase/satchel
+    fillPolyRgb(data, w, h, [
+      [bx - 9.2 * s, by - 18 * s],
+      [bx - 4.8 * s, by - 18 * s],
+      [bx - 4.8 * s, by - 11 * s],
+      [bx - 9.2 * s, by - 11 * s],
+    ], () => [124, 72, 40]);
+    // Delicate silver twintail ribbons curving gracefully in breeze
+    drawQuadraticTube(data, w, h, bx + 2 * s, by - 34 * s, bx + 8 * s, by - 28 * s, bx + 11 * s, by - 17 * s, 1.9 * s, 0.5 * s, [
+      [168, 186, 214], hairCol, [252, 254, 255],
+    ], -0.4, -0.5);
+    drawQuadraticTube(data, w, h, bx - 2 * s, by - 34 * s, bx - 6 * s, by - 29 * s, bx - 8 * s, by - 21 * s, 1.6 * s, 0.5 * s, [
+      [168, 186, 214], hairCol, [252, 254, 255],
+    ], -0.4, -0.5);
+  } else {
+    // Rugged rust-red ranger coat with slung battle-axe
+    const tunicPts: readonly Pt2[] = [
+      [bx - 5.2 * s, by - 31 * s],
+      [bx + 5.2 * s, by - 31 * s],
+      [bx + 6.4 * s, by - 14 * s],
+      [bx - 6.0 * s, by - 14 * s],
+    ];
+    fillPolyRgb(data, w, h, tunicPts, (x) => (x < bx ? [196, 98, 56] : cloakCol));
+    drawLineRgb(data, w, h, bx - 6 * s, by - 15 * s, bx + 7 * s, by - 32 * s, [62, 64, 72], 1, Math.max(1.5, 2.0 * s));
+    fillPolyRgb(data, w, h, [
+      [bx + 4.5 * s, by - 33 * s],
+      [bx + 10 * s, by - 28 * s],
+      [bx + 5.5 * s, by - 24 * s],
+    ], () => [96, 102, 114]);
+  }
+  // Head & sunlit hair cap
+  fillEllipseRgb(data, w, h, bx, by - 35.5 * s, 3.6 * s, 3.8 * s, [242, 224, 210]);
+  fillEllipseRgb(data, w, h, bx, by - 37.0 * s, 4.4 * s, 3.2 * s, hairCol);
+  // Warm golden morning rim pixel on sunlit left shoulder/head
+  setPixel(data, w, h, bx - 3.6 * s, by - 37.5 * s, [255, 246, 212]);
+}
+
+function bakeAncientSkyRuins(w: number, h: number, data: Uint8ClampedArray): void {
+  const scale = w / 320;
+  const sunX = w * 0.34;
+  const sunY = h * 0.50;
+
+  for (let y = 0; y < h; y++) {
+    const ny = y / h;
+    for (let x = 0; x < w; x++) {
+      const nx = x / w;
+      const p = (y * w + x) * 4;
+      const sunGlow = Math.exp(-Math.pow((x - sunX) / (w * 0.44), 2) - Math.pow((y - sunY) / (h * 0.42), 2));
+      const skyVal = clamp01(ny * 0.66 + sunGlow * 0.54 + (0.5 - nx) * 0.08);
+      const rgb = samplePaletteDither(RUIN_SKY_RAMP, skyVal, x, y);
+      data[p] = rgb[0];
+      data[p + 1] = rgb[1];
+      data[p + 2] = rgb[2];
+      data[p + 3] = 255;
+    }
+  }
+
+  // Distant hazy colonnade arches
+  drawStoneColumn(data, w, h, w * 0.42, h * 0.50, h * 0.78, 8 * scale, 1.0, 1711, 0.50);
+  drawStoneColumn(data, w, h, w * 0.56, h * 0.46, h * 0.78, 9 * scale, 1.0, 1723, 0.46);
+  drawStoneColumn(data, w, h, w * 0.69, h * 0.48, h * 0.78, 9 * scale, 1.0, 1733, 0.44);
+  fillPolyRgb(data, w, h, [
+    [w * 0.38, h * 0.47],
+    [w * 0.73, h * 0.44],
+    [w * 0.73, h * 0.51],
+    [w * 0.38, h * 0.53],
+  ], (x, y) => mixRgb(samplePaletteDither(RUIN_TRAVERTINE_RAMP, 0.65, x, y), [254, 244, 212], 0.48));
+
+  // Midground grand broken stone arch & entablature
+  drawStoneColumn(data, w, h, w * 0.31, h * 0.28, h * 0.78, 12 * scale, 1.1, 1747, 0.14);
+  drawStoneColumn(data, w, h, w * 0.53, h * 0.23, h * 0.78, 13 * scale, 1.05, 1759, 0.12);
+  // Subtle classical Doric capitals
+  fillPolyRgb(data, w, h, [
+    [w * 0.265, h * 0.28], [w * 0.355, h * 0.28], [w * 0.348, h * 0.31], [w * 0.272, h * 0.31],
+  ], (x, y) => samplePaletteDither(RUIN_TRAVERTINE_RAMP, 0.72, x, y));
+  fillPolyRgb(data, w, h, [
+    [w * 0.48, h * 0.23], [w * 0.58, h * 0.23], [w * 0.57, h * 0.26], [w * 0.49, h * 0.26],
+  ], (x, y) => samplePaletteDither(RUIN_TRAVERTINE_RAMP, 0.68, x, y));
+  const midLintel: readonly Pt2[] = [
+    [w * 0.27, h * 0.22],
+    [w * 0.56, h * 0.16],
+    [w * 0.59, h * 0.28],
+    [w * 0.27, h * 0.32],
+  ];
+  fillPolyRgb(data, w, h, midLintel, (x, y) => {
+    const tex = (fbm(x * 0.12, y * 0.12, 1777) - 0.5) * 0.28;
+    const val = clamp01(0.56 + (w * 0.35 - x) / w * 0.6 + (h * 0.24 - y) / h * 0.8 + tex);
+    return samplePaletteDither(RUIN_TRAVERTINE_RAMP, val, x, y);
+  });
+
+  // Hero towering right column + broken architrave
+  drawStoneColumn(data, w, h, w * 0.79, h * 0.18, h * 0.84, 24 * scale, 1.15, 1789, 0);
+  fillPolyRgb(data, w, h, [
+    [w * 0.70, h * 0.17], [w * 0.88, h * 0.17], [w * 0.86, h * 0.21], [w * 0.72, h * 0.21],
+  ], (x, y) => samplePaletteDither(RUIN_TRAVERTINE_RAMP, clamp01(0.70 - (x - w * 0.70) / (w * 0.20) * 0.35), x, y));
+  const rightBeam: readonly Pt2[] = [
+    [w * 0.57, h * 0.08],
+    [w * 0.75, h * 0.03],
+    [w * 0.99, h * 0.05],
+    [w * 0.99, h * 0.19],
+    [w * 0.59, h * 0.20],
+  ];
+  fillPolyRgb(data, w, h, rightBeam, (x, y) => {
+    const block = ((x >> 4) % 2) * 0.06;
+    const tex = (fbm(x * 0.13, y * 0.13, 1801) - 0.5) * 0.28;
+    const val = clamp01(0.52 + (y < h * 0.11 ? 0.24 : -0.10) + tex + block);
+    return samplePaletteDither(RUIN_TRAVERTINE_RAMP, val, x, y);
+  });
+  // Natural clinging low-profile moss crests (NOT round balls!)
+  drawLeafCluster(data, w, h, w * 0.65, h * 0.075, w * 0.09, h * 0.032, RUIN_VINE_RAMP, 0.5, -0.5, 1823);
+  drawLeafCluster(data, w, h, w * 0.35, h * 0.22, w * 0.09, h * 0.032, RUIN_VINE_RAMP, 0.5, -0.5, 1831);
+  drawLeafCluster(data, w, h, w * 0.74, h * 0.19, w * 0.05, h * 0.04, RUIN_VINE_RAMP, 0.4, -0.5, 1847);
+
+  // Massive framing foreground-left column with clinging moss on its upper rim
+  drawStoneColumn(data, w, h, w * 0.055, 0, h * 0.88, 34 * scale, -0.35, 1861, 0);
+  drawLeafCluster(data, w, h, w * 0.13, h * 0.04, w * 0.09, h * 0.06, RUIN_VINE_RAMP, 0.55, 0.3, 1871);
+
+  // Smooth undulating sunlit hillside meadow (smooth diagonal morning shadow, ZERO hard seam!)
+  for (let y = Math.floor(h * 0.67); y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const nx = x / w;
+      const hillY = h * (0.715 + Math.sin(nx * Math.PI * 1.15 - 0.5) * 0.045 + (nx - 0.45) * 0.065);
+      if (y < hillY) continue;
+      const depth = (y - hillY) / Math.max(1, h - hillY);
+      const tex = fbm(nx * 28, depth * 22, 1889);
+      // Smooth diagonal shadow cast naturally from left column across foreground meadow!
+      const shadowCoord = nx - depth * 0.34;
+      const sunMask = smoothstep(0.10, 0.44, shadowCoord);
+      const shade = clamp01(0.24 + sunMask * 0.46 + (1 - depth) * 0.14 + (tex - 0.5) * 0.28);
+      setPixel(data, w, h, x, y, samplePaletteDither(RUIN_GRASS_RAMP, shade, x, y));
+    }
+  }
+
+  // Dense organic clusters of vivid cobalt-blue wildflowers across left foreground & scattered right
+  const flowerCount = Math.round((w * h) / 48);
+  for (let i = 0; i < flowerCount; i++) {
+    const fx = Math.floor(hash2(i, 7, 1913) * w);
+    const nx = fx / w;
+    const hillY = h * (0.715 + Math.sin(nx * Math.PI * 1.15 - 0.5) * 0.045 + (nx - 0.45) * 0.065);
+    const depth = Math.pow(hash2(i, 13, 1931), 0.72);
+    const fy = Math.floor(hillY + 2 + depth * (h - hillY - 3));
+    const density = nx < 0.48 ? 1.0 : smoothstep(0.85, 0.35, nx) * 0.45;
+    if (hash2(i, 19, 1949) > density) continue;
+    const col: RGB = i % 4 === 0 ? [126, 186, 252] : i % 3 === 0 ? [58, 124, 232] : [28, 76, 184];
+    setPixel(data, w, h, fx, fy, col);
+    if (depth > 0.38 && i % 2 === 0) {
+      setPixel(data, w, h, fx + 1, fy, col);
+      setPixel(data, w, h, fx, fy + 1, [26, 56, 134]);
+    }
+  }
+
+  // Three gracefully proportioned travelers facing the sunlit ancient archway
+  drawTravelerSilhouette(data, w, h, w * 0.35, h * 0.78, 44 * scale, [46, 36, 54], [156, 98, 198], [224, 174, 250], "mage");
+  drawTravelerSilhouette(data, w, h, w * 0.50, h * 0.86, 48 * scale, [186, 212, 236], [234, 242, 252], [255, 244, 212], "elf");
+  drawTravelerSilhouette(data, w, h, w * 0.63, h * 0.77, 42 * scale, [168, 76, 44], [198, 72, 42], [238, 148, 86], "ranger");
+}
+
+function renderAncientSkyRuins(
+  w: number,
+  h: number,
+  timeSec: number,
+  data: Uint8ClampedArray,
+): void {
+  const base = getStaticBase("ancient-sky-ruins", w, h, (buf) => bakeAncientSkyRuins(w, h, buf));
+  data.set(base);
+  const scale = w / 320;
+
+  const pulse = 0.75 + Math.sin(timeSec * 0.9) * 0.25;
+  drawSoftGlow(data, w, h, w * 0.34, h * 0.50, 56 * scale, [255, 246, 206], 0.16 * pulse);
+
+  // Swaying hanging ivy vines from architraves & left column
+  const vines: readonly [number, number, number, number][] = [
+    [0.63, 0.12, 0.20, 0.4],
+    [0.66, 0.12, 0.26, 1.3],
+    [0.69, 0.13, 0.16, 2.2],
+    [0.14, 0.06, 0.22, 0.9],
+    [0.17, 0.06, 0.16, 1.9],
+    [0.35, 0.24, 0.14, 2.7],
+  ];
+  for (let i = 0; i < vines.length; i++) {
+    const [vx, vy, lenNorm, ph] = vines[i];
+    const len = lenNorm * h;
+    for (let s = 0; s <= Math.ceil(len); s += 2) {
+      const t = s / len;
+      const px = vx * w + Math.sin(timeSec * 1.6 + ph) * t * t * 5 * scale;
+      const py = vy * h + s;
+      const col: RGB = s % 6 === 0 ? [168, 204, 96] : [68, 114, 54];
+      setPixel(data, w, h, px, py, col);
+      if (s % 8 === 0) setPixel(data, w, h, px + 1, py, [122, 164, 72]);
+    }
+  }
+
+  for (let i = 0; i < 5; i++) {
+    const gx = ((hash2(i, 3, 1951) * w + timeSec * (11 + i * 1.8) * scale) % (w + 20)) - 10;
+    const gy = h * (0.11 + hash2(i, 7, 1973) * 0.16) + Math.sin(timeSec * 1.8 + i) * 3 * scale;
+    const flap = Math.sin(timeSec * 5.2 + i * 1.4) * 1.6 * scale;
+    drawLineRgb(data, w, h, gx - 3.5 * scale, gy - flap, gx, gy, [96, 118, 146], 0.72, 1);
+    drawLineRgb(data, w, h, gx, gy, gx + 3.5 * scale, gy - flap, [96, 118, 146], 0.72, 1);
+  }
+
+  for (let i = 0; i < 32; i++) {
+    const mx = ((hash2(i, 5, 1987) * w + timeSec * (9 + (i % 4) * 2) * scale) % w + w) % w;
+    const my = ((hash2(i, 11, 1993) * h + Math.sin(timeSec * 1.2 + i) * 8 * scale - timeSec * 4 * scale) % h + h) % h;
+    const isBlue = i % 3 !== 0;
+    const col: RGB = isBlue ? [92, 162, 248] : [255, 248, 198];
+    blendPixel(data, w, h, mx, my, col, 0.88);
+    if (isBlue && i % 5 === 0) blendPixel(data, w, h, mx + 1, my, [152, 206, 255], 0.65);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Painting 18: Crescent Starlit Sky ("Trăng Khuyết Biển Mây")                */
+/* -------------------------------------------------------------------------- */
+
+const STARLIT_CLOUD_RAMP: readonly RGB[] = [
+  [3, 5, 11],
+  [8, 14, 24],
+  [18, 28, 44],
+  [36, 52, 72],
+  [66, 86, 108],
+  [104, 128, 150],
+  [154, 178, 198],
+  [214, 230, 244],
+];
+
+function bakeCrescentCloudSea(w: number, h: number, data: Uint8ClampedArray): void {
+  const moonCx = w * 0.56;
+  const moonCy = h * 0.21;
+  const moonR = Math.min(w, h) * 0.095;
+
+  for (let y = 0; y < h; y++) {
+    const ny = y / h;
+    for (let x = 0; x < w; x++) {
+      const nx = x / w;
+      const p = (y * w + x) * 4;
+
+      const vaultOpen = Math.exp(-Math.pow((nx - 0.55) / 0.34, 2) - Math.pow((ny - 0.28) / 0.44, 2));
+      const n1 = fbm(nx * 5.2 + Math.sin(ny * 3.0) * 0.45, ny * 4.4 - 0.3, 2111);
+      const n2 = fbm(nx * 11.5 - 1.2, ny * 9.5 + 0.8, 2129);
+      const n3 = fbm(nx * 24.0 + 2.1, ny * 20.0 - 1.1, 2137);
+      const cloudMass = n1 * 0.55 + n2 * 0.30 + n3 * 0.15;
+
+      const flankBias = Math.pow(Math.abs(nx - 0.54) * 1.48, 1.35) * 0.46 + ny * 0.24 - vaultOpen * 0.32;
+      const d = cloudMass + flankBias;
+
+      let rgb: RGB;
+      if (d > 0.62) {
+        const distMoon = Math.hypot(x - moonCx, y - moonCy) / (w * 0.6);
+        const rimHighlight = clamp01(1 - distMoon) * 0.46 + (d < 0.72 ? 0.22 : 0);
+        const shade = clamp01(0.18 + (d - 0.62) * 1.15 + rimHighlight + (n3 - 0.5) * 0.32);
+        rgb = samplePaletteDither(STARLIT_CLOUD_RAMP, shade, x, y);
+      } else {
+        const swirl = fbm(nx * 7.5 + ny * 5.2, ny * 14.0 - nx * 4.0, 2153);
+        const streak = swirl > 0.68 ? (swirl - 0.68) * 1.45 : 0;
+        const val = clamp01(0.02 + ny * 0.08 + streak * 0.42);
+        rgb = samplePaletteDither(STARLIT_CLOUD_RAMP, val, x, y);
+      }
+
+      data[p] = rgb[0];
+      data[p + 1] = rgb[1];
+      data[p + 2] = rgb[2];
+      data[p + 3] = 255;
+    }
+  }
+
+  drawSoftGlow(data, w, h, moonCx, moonCy, moonR * 3.4, [154, 192, 232], 0.28);
+  drawSoftGlow(data, w, h, moonCx, moonCy, moonR * 1.8, [224, 240, 255], 0.38);
+
+  const dustCount = Math.round((w * h) / 240);
+  for (let i = 0; i < dustCount; i++) {
+    const sx = Math.floor(hash2(i, 7, 2203) * w);
+    const sy = Math.floor(hash2(i, 13, 2207) * h);
+    const p = (sy * w + sx) * 4;
+    if (data[p] > 42) continue;
+    if (Math.hypot(sx - moonCx, sy - moonCy) < moonR * 1.15) continue;
+    const bright = hash2(i, 19, 2213);
+    if (bright > 0.68) {
+      setPixel(data, w, h, sx, sy, i % 4 === 0 ? [196, 224, 255] : [234, 240, 250]);
+    } else {
+      blendPixel(data, w, h, sx, sy, [144, 168, 206], 0.62);
+    }
+  }
+
+  // Razor-sharp Crescent Moon
+  const cutCx = moonCx + moonR * 0.42;
+  const cutCy = moonCy - moonR * 0.32;
+  const cutR = moonR * 0.88;
+  for (let y = Math.floor(moonCy - moonR - 2); y <= Math.ceil(moonCy + moonR + 2); y++) {
+    for (let x = Math.floor(moonCx - moonR - 2); x <= Math.ceil(moonCx + moonR + 2); x++) {
+      const dOuter = Math.hypot(x - moonCx, y - moonCy);
+      if (dOuter > moonR + 0.6) continue;
+      const dInner = Math.hypot(x - cutCx, y - cutCy);
+      const maskOuter = clamp01(moonR + 0.5 - dOuter);
+      const maskInner = clamp01(dInner - (cutR - 0.5));
+      const a = maskOuter * maskInner;
+      if (a > 0.05) {
+        const col: RGB = a > 0.72 ? [250, 253, 255] : [198, 222, 246];
+        blendPixel(data, w, h, x, y, col, a);
+      }
+    }
+  }
+}
+
+function renderCrescentCloudSea(
+  w: number,
+  h: number,
+  timeSec: number,
+  data: Uint8ClampedArray,
+): void {
+  const base = getStaticBase("crescent-cloud-sea", w, h, (buf) => bakeCrescentCloudSea(w, h, buf));
+  data.set(base);
+  const scale = w / 320;
+  const moonCx = w * 0.56;
+  const moonCy = h * 0.21;
+  const moonR = Math.min(w, h) * 0.095;
+
+  const haloPulse = 0.7 + Math.sin(timeSec * 1.2) * 0.3;
+  drawSoftGlow(data, w, h, moonCx, moonCy, moonR * 2.5, [202, 226, 255], 0.10 * haloPulse);
+
+  for (let i = 0; i < 52; i++) {
+    const sx = Math.floor(hash2(i, 11, 2269) * w);
+    const sy = Math.floor(hash2(i, 17, 2281) * (h * 0.88));
+    const p = (sy * w + sx) * 4;
+    if (base[p] > 48) continue;
+    if (Math.hypot(sx - moonCx, sy - moonCy) < moonR * 1.3) continue;
+    const tw = Math.sin(timeSec * (1.8 + (i % 5) * 0.45) + i * 2.7);
+    if (tw > 0.25) {
+      const col: RGB = i % 3 === 0 ? [204, 232, 255] : [255, 250, 232];
+      if (i % 5 === 0 && tw > 0.6) {
+        drawSparkleStar(data, w, h, sx, sy, Math.max(1, Math.round(2.4 * scale)), col, [146, 186, 236]);
+      } else {
+        blendPixel(data, w, h, sx, sy, col, clamp01(tw * 0.95));
+      }
+    }
+  }
+
+  // Periodic shooting stars (timed so initial t=2.4s showcases a crisp meteor!)
+  const drawMeteor = (cycleLen: number, offset: number, xStart: number, yStart: number, dx: number, dy: number, tailPx: number) => {
+    const tMod = (timeSec + offset) % cycleLen;
+    const dur = 1.8;
+    if (tMod > dur) return;
+    const prog = tMod / dur;
+    const fade = Math.sin(prog * Math.PI);
+    const hx = xStart + dx * prog;
+    const hy = yStart + dy * prog;
+    const len = Math.round(tailPx * scale);
+    const mag = Math.hypot(dx, dy) || 1;
+    const ux = dx / mag;
+    const uy = dy / mag;
+    for (let k = 0; k < len; k++) {
+      const px = hx - ux * k;
+      const py = hy - uy * k;
+      const tf = (1 - k / len) * fade;
+      blendPixel(data, w, h, px, py, k < 4 ? [255, 255, 252] : [178, 218, 255], tf * 0.96);
+    }
+    drawSparkleStar(data, w, h, hx, hy, Math.max(1, Math.round(2.4 * scale * fade)), [255, 255, 255], [168, 216, 255]);
+  };
+  drawMeteor(6.5, 4.9, w * 0.19, h * 0.20, w * 0.28, h * 0.21, 56);
+  drawMeteor(9.5, 2.2, w * 0.78, h * 0.08, -w * 0.24, h * 0.19, 36);
+
+  for (let i = 0; i < 6; i++) {
+    const speed = (6 + (i % 3) * 3) * scale;
+    const wx = ((hash2(i, 3, 2297) * w + timeSec * speed) % (w + 60)) - 30;
+    const wy = h * (0.48 + i * 0.068);
+    const halfW = (24 + (i % 3) * 14) * scale;
+    for (let dx = -Math.floor(halfW); dx <= Math.floor(halfW); dx++) {
+      const f = 1 - Math.abs(dx) / halfW;
+      blendPixel(data, w, h, wx + dx, wy, [178, 206, 232], f * f * 0.14);
+    }
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Painting 19: Moebius Canyon Orrery ("Đài Thiên Văn Hẻm Núi")               */
+/* -------------------------------------------------------------------------- */
+
+const CANYON_CREAM: RGB = [248, 241, 226];
+const CANYON_INK: RGB = [46, 26, 30];
+const CANYON_TOP: RGB = [244, 212, 166];
+const CANYON_STRATA_L: readonly RGB[] = [
+  [226, 134, 108],
+  [208, 122, 114],
+  [184, 108, 122],
+  [148, 104, 132],
+];
+const CANYON_STRATA_R: readonly RGB[] = [
+  [192, 116, 106],
+  [172, 102, 114],
+  [144, 92, 118],
+  [116, 82, 116],
+];
+const CANYON_RIVER_TOP: RGB = [98, 206, 214];
+const CANYON_BRASS_LIGHT: RGB = [252, 224, 136];
+const CANYON_BRASS_MID: RGB = [224, 166, 62];
+const CANYON_BRASS_DARK: RGB = [158, 104, 34];
+
+function drawCanyonStrataBox(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  isoFn: (u: number, v: number, z: number) => Pt2,
+  u0: number,
+  u1: number,
+  v0: number,
+  v1: number,
+  z0: number,
+  z1: number,
+): void {
+  const top: readonly Pt2[] = [isoFn(u0, v0, z1), isoFn(u1, v0, z1), isoFn(u1, v1, z1), isoFn(u0, v1, z1)];
+  const left: readonly Pt2[] = [isoFn(u0, v1, z1), isoFn(u1, v1, z1), isoFn(u1, v1, z0), isoFn(u0, v1, z0)];
+  const right: readonly Pt2[] = [isoFn(u1, v0, z1), isoFn(u1, v1, z1), isoFn(u1, v1, z0), isoFn(u1, v0, z0)];
+
+  const yTopRef = Math.min(left[0][1], left[1][1]);
+  const yBotRef = Math.max(left[2][1], left[3][1]);
+  const bandH = Math.max(4, (yBotRef - yTopRef) / 4);
+
+  fillPolyRgb(data, w, h, left, (x, y) => {
+    const wob = Math.sin(x * 0.08) * 2.2;
+    const raw = (y + wob - yTopRef) / bandH;
+    const idx = Math.max(0, Math.min(3, Math.floor(raw)));
+    const seam = Math.abs(raw - Math.round(raw)) < 0.07;
+    return seam ? CANYON_INK : CANYON_STRATA_L[idx];
+  });
+  fillPolyRgb(data, w, h, right, (x, y) => {
+    const wob = Math.cos(x * 0.08) * 2.2;
+    const raw = (y + wob - yTopRef) / bandH;
+    const idx = Math.max(0, Math.min(3, Math.floor(raw)));
+    const seam = Math.abs(raw - Math.round(raw)) < 0.07;
+    return seam ? CANYON_INK : CANYON_STRATA_R[idx];
+  });
+  fillPolyRgb(data, w, h, top, (x, y) => {
+    const tex = (hash2(x >> 2, y >> 2, 2411) - 0.5) * 0.08;
+    return mixRgb(CANYON_TOP, [236, 184, 142], clamp01(0.2 + tex));
+  });
+  strokePolyRgb(data, w, h, left, CANYON_INK, 0.92, 1);
+  strokePolyRgb(data, w, h, right, CANYON_INK, 0.92, 1);
+  strokePolyRgb(data, w, h, top, CANYON_INK, 0.95, 1);
+}
+
+function drawCactus(data: Uint8ClampedArray, w: number, h: number, bx: number, by: number, scale: number, sz = 1): void {
+  const s = scale * sz;
+  drawLineRgb(data, w, h, bx, by, bx, by - 12 * s, [86, 148, 86], 1, Math.max(2, 2.8 * s));
+  drawLineRgb(data, w, h, bx - 4 * s, by - 6 * s, bx, by - 6 * s, [86, 148, 86], 1, Math.max(1.5, 2 * s));
+  drawLineRgb(data, w, h, bx - 4 * s, by - 6 * s, bx - 4 * s, by - 10 * s, [108, 174, 98], 1, Math.max(1.5, 2 * s));
+  drawLineRgb(data, w, h, bx + 4 * s, by - 4 * s, bx, by - 4 * s, [68, 122, 72], 1, Math.max(1.5, 2 * s));
+  drawLineRgb(data, w, h, bx + 4 * s, by - 4 * s, bx + 4 * s, by - 8 * s, [68, 122, 72], 1, Math.max(1.5, 2 * s));
+  setPixel(data, w, h, bx - 1, by - 12 * s, CANYON_INK);
+}
+
+function bakeMoebiusCanyonOrrery(w: number, h: number, data: Uint8ClampedArray): void {
+  const scale = (w / 320) * 0.88;
+  const cx = w * 0.50;
+  const cy = h * 0.785;
+  const isoW = w * 0.215;
+  const isoH = h * 0.145;
+  const isoZ = h * 0.145;
+
+  const iso = (u: number, v: number, z = 0): Pt2 => [
+    cx + (u - v) * isoW,
+    cy + (u + v) * isoH - z * isoZ,
+  ];
+
+  // Warm cream archival paper
+  for (let y = 0; y < h; y++) {
+    const ny = y / h;
+    for (let x = 0; x < w; x++) {
+      const nx = x / w;
+      const p = (y * w + x) * 4;
+      const vig = Math.hypot((nx - 0.5) * 1.25, (ny - 0.5) * 1.25);
+      const grain = (hash2(x, y, 2437) - 0.5) * 0.03;
+      const col = mixRgb(CANYON_CREAM, [232, 220, 200], clamp01(vig * 0.58 + grain));
+      data[p] = col[0];
+      data[p + 1] = col[1];
+      data[p + 2] = col[2];
+      data[p + 3] = 255;
+    }
+  }
+
+  // Deep turquoise riverbed slab
+  drawIsoBox(data, w, h, iso, -0.96, 0.96, -0.92, 0.92, -0.44, -0.22, CANYON_RIVER_TOP, [72, 134, 152], [48, 102, 124], CANYON_INK);
+
+  // Stepped left & right red-rock mesa cliffs framing a WIDE clear turquoise river chasm
+  drawCanyonStrataBox(data, w, h, iso, -0.96, -0.22, -0.92, 0.92, -0.22, 0.44);
+  drawCanyonStrataBox(data, w, h, iso, 0.22, 0.96, -0.92, 0.92, -0.22, 0.46);
+  // Subtle recessed back canyon waterfall ridge
+  drawCanyonStrataBox(data, w, h, iso, -0.22, 0.22, -0.92, -0.62, -0.22, 0.34);
+
+  // Towering red-rock spire positioned CLEANLY to the left-rear (never occluded behind orrery!)
+  drawCanyonStrataBox(data, w, h, iso, -0.82, -0.44, -0.84, -0.48, 0.44, 0.98);
+  drawCanyonStrataBox(data, w, h, iso, -0.74, -0.50, -0.78, -0.54, 0.98, 1.52);
+  const [poleX, poleBaseY] = iso(-0.62, -0.66, 1.52);
+  drawLineRgb(data, w, h, poleX, poleBaseY, poleX, poleBaseY - 26 * scale, CANYON_INK, 1, 1.2 * scale);
+
+  // Red-and-white striped desert outpost hut cleanly placed in front-left plateau
+  drawIsoBox(data, w, h, iso, -0.86, -0.54, -0.14, 0.20, 0.44, 0.78, [246, 240, 228], [234, 224, 212], [190, 178, 184], CANYON_INK);
+  const hutAwn: readonly Pt2[] = [
+    iso(-0.88, 0.20, 0.70),
+    iso(-0.52, 0.20, 0.70),
+    iso(-0.52, 0.34, 0.60),
+    iso(-0.88, 0.34, 0.60),
+  ];
+  fillPolyRgb(data, w, h, hutAwn, (x) => ((Math.floor(x / (3.8 * scale)) & 1) === 0 ? [218, 72, 54] : [250, 246, 238]));
+  strokePolyRgb(data, w, h, hutAwn, CANYON_INK, 0.92, 1);
+  const [dishX, dishY] = iso(-0.70, 0.02, 0.80);
+  fillEllipseRgb(data, w, h, dishX, dishY - 4 * scale, 6.2 * scale, 5.2 * scale, [252, 248, 238]);
+  fillEllipseRgb(data, w, h, dishX + 1.5 * scale, dishY - 4 * scale, 3.6 * scale, 3.4 * scale, [212, 206, 208]);
+  drawLineRgb(data, w, h, dishX + 4 * scale, dishY - 2 * scale, dishX + 7 * scale, dishY - 12 * scale, CANYON_INK, 1, 1);
+
+  // Arched stone bridge spanning cleanly across the turquoise canyon chasm!
+  const bridgeTop: readonly Pt2[] = [
+    iso(-0.26, -0.02, 0.48),
+    iso(0.26, -0.02, 0.48),
+    iso(0.26, 0.22, 0.48),
+    iso(-0.26, 0.22, 0.48),
+  ];
+  fillPolyRgb(data, w, h, bridgeTop, () => CANYON_TOP);
+  strokePolyRgb(data, w, h, bridgeTop, CANYON_INK, 0.95, 1);
+  const bridgeFront: readonly Pt2[] = [
+    iso(-0.26, 0.22, 0.48),
+    iso(0.26, 0.22, 0.48),
+    iso(0.26, 0.22, 0.28),
+    iso(0.12, 0.22, 0.36),
+    iso(0.0, 0.22, 0.40),
+    iso(-0.12, 0.22, 0.36),
+    iso(-0.26, 0.22, 0.28),
+  ];
+  fillPolyRgb(data, w, h, bridgeFront, () => [212, 186, 166]);
+  strokePolyRgb(data, w, h, bridgeFront, CANYON_INK, 0.92, 1);
+  // Two tiny red-robed travelers crossing the bridge
+  for (const [tu, tv] of [[-0.08, 0.10], [0.06, 0.08]]) {
+    const [tx, ty] = iso(tu, tv, 0.48);
+    drawLineRgb(data, w, h, tx, ty, tx, ty - 7 * scale, [212, 68, 52], 1, Math.max(2, 2.6 * scale));
+    fillEllipseRgb(data, w, h, tx, ty - 9 * scale, 2.4 * scale, 2.0 * scale, [252, 246, 232]);
+  }
+
+  // White Circular Stone Observatory Building on right plateau
+  const [obsX, obsY] = iso(0.56, -0.18, 0.46);
+  const obsRx = 28 * scale;
+  const obsRy = 13 * scale;
+  const obsH = 26 * scale;
+  for (let dy = 0; dy <= Math.ceil(obsH); dy++) {
+    const py = obsY - dy;
+    const isCornice = dy > obsH - 4 * scale;
+    const rx = isCornice ? obsRx * 1.07 : obsRx;
+    for (let dx = -Math.ceil(rx); dx <= Math.ceil(rx); dx++) {
+      const f = dx / rx;
+      const isCol = !isCornice && (Math.abs(dx) % Math.max(6, Math.round(9 * scale)) === 0);
+      let col: RGB = f > 0.32 ? [196, 192, 206] : f < -0.35 ? [252, 248, 238] : [234, 228, 218];
+      if (isCol) col = [174, 168, 184];
+      if (isCornice) col = [118, 126, 152];
+      setPixel(data, w, h, obsX + dx, py, Math.abs(dx) >= rx - 1.1 ? CANYON_INK : col);
+    }
+  }
+  fillEllipseRgb(data, w, h, obsX - 2 * scale, obsY - 2 * scale, 5.2 * scale, 8.5 * scale, [48, 56, 76]);
+  for (const wx of [-15, 13]) {
+    fillEllipseRgb(data, w, h, obsX + wx * scale, obsY - 12 * scale, 2.2 * scale, 4.2 * scale, [64, 78, 108]);
+  }
+  fillEllipseRgb(data, w, h, obsX, obsY - obsH, obsRx * 1.08, obsRy * 0.85, [238, 234, 226]);
+  fillEllipseRgb(data, w, h, obsX, obsY - obsH - 4 * scale, obsRx * 0.72, obsRy * 0.56, [118, 134, 162]);
+  drawLineRgb(data, w, h, obsX - 8 * scale, obsY - obsH - 6 * scale, obsX + 8 * scale, obsY - obsH - 6 * scale, CANYON_BRASS_DARK, 1, 3 * scale);
+  drawLineRgb(data, w, h, obsX, obsY - obsH - 6 * scale, obsX, obsY - obsH - 18 * scale, CANYON_BRASS_MID, 1, 2.6 * scale);
+
+  // Cacti placed cleanly on top plateau surfaces (never overlapping bridge!)
+  drawCactus(data, w, h, iso(-0.88, 0.56, 0.44)[0], iso(-0.88, 0.56, 0.44)[1], scale, 0.85);
+  drawCactus(data, w, h, iso(-0.34, 0.68, 0.44)[0], iso(-0.34, 0.68, 0.44)[1], scale, 0.75);
+  drawCactus(data, w, h, iso(0.36, 0.58, 0.46)[0], iso(0.36, 0.58, 0.46)[1], scale, 0.9);
+  drawCactus(data, w, h, iso(0.84, 0.22, 0.46)[0], iso(0.84, 0.22, 0.46)[1], scale, 0.8);
+}
+
+// Clean 2-pass smooth brass Ligne Claire ring (ZERO zebra striping!)
+function drawOrreryRing3D(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  cx: number,
+  cy: number,
+  radius: number,
+  rotY: number,
+  tiltX: number,
+  thickness: number,
+  frontHalf: boolean,
+): void {
+  const cosY = Math.cos(rotY);
+  const sinY = Math.sin(rotY);
+  const cosX = Math.cos(tiltX);
+  const sinX = Math.sin(tiltX);
+  const steps = 112;
+  const pts: { x: number; y: number; z: number }[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const a = (i / steps) * Math.PI * 2;
+    const x0 = Math.cos(a) * radius;
+    const y0 = Math.sin(a) * radius;
+    const x1 = x0 * cosY;
+    const z1 = x0 * sinY;
+    const y2 = y0 * cosX - z1 * sinX;
+    const z2 = y0 * sinX + z1 * cosX;
+    if (frontHalf ? z2 >= 0 : z2 < 0) {
+      pts.push({ x: cx + x1, y: cy + y2, z: z2 });
+    }
+  }
+  // Pass 1: Continuous ink outline ribbon
+  for (let i = 0; i < pts.length; i++) {
+    fillEllipseRgb(data, w, h, pts[i].x, pts[i].y, thickness + 0.95, thickness + 0.95, CANYON_INK);
+  }
+  // Pass 2: Smooth continuous brass metallic body inside ink outline
+  for (let i = 0; i < pts.length; i++) {
+    const z2 = pts[i].z;
+    const col: RGB = z2 > radius * 0.2 ? CANYON_BRASS_LIGHT : z2 < -radius * 0.2 ? CANYON_BRASS_DARK : CANYON_BRASS_MID;
+    fillEllipseRgb(data, w, h, pts[i].x, pts[i].y, thickness, thickness, col);
+  }
+}
+
+function renderMoebiusCanyonOrrery(
+  w: number,
+  h: number,
+  timeSec: number,
+  data: Uint8ClampedArray,
+): void {
+  const base = getStaticBase("moebius-canyon-orrery", w, h, (buf) => bakeMoebiusCanyonOrrery(w, h, buf));
+  data.set(base);
+  const scale = (w / 320) * 0.88;
+  const cx = w * 0.50;
+  const cy = h * 0.785;
+  const isoW = w * 0.215;
+  const isoH = h * 0.145;
+  const isoZ = h * 0.145;
+  const iso = (u: number, v: number, z = 0): Pt2 => [
+    cx + (u - v) * isoW,
+    cy + (u + v) * isoH - z * isoZ,
+  ];
+
+  // Dynamic 1: Ripples strictly inside the VISIBLE front turquoise canyon river opening!
+  for (let i = 0; i < 4; i++) {
+    const v = 0.70 + ((hash2(i, 5, 2503) + timeSec * 0.08) % 0.20);
+    const [rx, ry] = iso(-0.14 + (i % 2) * 0.08, v, -0.21);
+    drawLineRgb(data, w, h, rx - 3.5 * scale, ry, rx + 3.5 * scale, ry, [218, 248, 252], 0.72, 1);
+  }
+
+  // Dynamic 2: Fluttering red swallowtail flag atop the LEFT red-rock spire
+  const [poleX, poleBaseY] = iso(-0.62, -0.66, 1.52);
+  const poleTop = poleBaseY - 26 * scale;
+  const fw = Math.sin(timeSec * 5.0) * 2.0 * scale;
+  const flagPts: readonly Pt2[] = [
+    [poleX, poleTop],
+    [poleX + 18 * scale, poleTop + 1.5 * scale + fw],
+    [poleX + 13 * scale, poleTop + 4.5 * scale + fw * 0.5],
+    [poleX + 18 * scale, poleTop + 7.5 * scale + fw],
+    [poleX, poleTop + 6.5 * scale],
+  ];
+  fillPolyRgb(data, w, h, flagPts, () => [218, 66, 52]);
+  strokePolyRgb(data, w, h, flagPts, CANYON_INK, 0.92, 1);
+
+  // Dynamic 3: Colossal Smooth 3D Rotating Brass Armillary Sphere (Orrery)!
+  const [obsX, obsY] = iso(0.56, -0.18, 0.46);
+  const orreryCx = obsX;
+  const orreryCy = obsY - 26 * scale - 46 * scale;
+  const outerR = 39 * scale;
+
+  drawOrreryRing3D(data, w, h, orreryCx, orreryCy, outerR * 0.78, timeSec * 0.55, 0.52, 2.0 * scale, false);
+  drawOrreryRing3D(data, w, h, orreryCx, orreryCy, outerR * 0.58, -timeSec * 0.85, -0.64, 1.6 * scale, false);
+
+  drawLineRgb(data, w, h, orreryCx - 20 * scale, orreryCy - 25 * scale, orreryCx + 20 * scale, orreryCy + 25 * scale, CANYON_BRASS_DARK, 1, 1.4 * scale);
+
+  const moonAng = timeSec * 1.35;
+  const mx = orreryCx + Math.cos(moonAng) * 23 * scale;
+  const my = orreryCy + Math.sin(moonAng) * 9 * scale;
+  const moonFront = Math.sin(moonAng) >= 0;
+  const drawMoon = () => {
+    fillEllipseRgb(data, w, h, mx, my, 5.4 * scale, 5.4 * scale, CANYON_INK);
+    fillEllipseRgb(data, w, h, mx, my, 4.4 * scale, 4.4 * scale, [76, 192, 202]);
+    fillEllipseRgb(data, w, h, mx - 1.2 * scale, my - 1.2 * scale, 2.0 * scale, 2.0 * scale, [186, 238, 242]);
+  };
+  if (!moonFront) drawMoon();
+
+  const pR = 11.5 * scale;
+  fillEllipseRgb(data, w, h, orreryCx, orreryCy, pR + 1.0, pR + 1.0, CANYON_INK);
+  fillEllipseRgb(data, w, h, orreryCx, orreryCy, pR, pR, [224, 86, 56]);
+  fillEllipseRgb(data, w, h, orreryCx - 2.6 * scale, orreryCy - 2.6 * scale, pR * 0.62, pR * 0.62, [242, 134, 88]);
+  fillEllipseRgb(data, w, h, orreryCx - 4.2 * scale, orreryCy - 4.2 * scale, 2.2 * scale, 2.2 * scale, [255, 224, 178]);
+  for (let i = -24; i <= 24; i++) {
+    const t = i / 24;
+    const rx = orreryCx + t * 17 * scale;
+    const ry = orreryCy + Math.sin(Math.acos(Math.max(-1, Math.min(1, t)))) * 4.5 * scale - t * 3.5 * scale;
+    setPixel(data, w, h, rx, ry, CANYON_BRASS_LIGHT);
+    setPixel(data, w, h, rx, ry + 1, CANYON_INK);
+  }
+  if (moonFront) drawMoon();
+
+  drawOrreryRing3D(data, w, h, orreryCx, orreryCy, outerR * 0.58, -timeSec * 0.85, -0.64, 1.6 * scale, true);
+  drawOrreryRing3D(data, w, h, orreryCx, orreryCy, outerR * 0.78, timeSec * 0.55, 0.52, 2.0 * scale, true);
+
+  // Smooth 2-pass outer vertical brass meridian ring (ZERO striped beading!)
+  const outerSteps = 128;
+  for (let i = 0; i < outerSteps; i++) {
+    const a = (i / outerSteps) * Math.PI * 2;
+    fillEllipseRgb(data, w, h, orreryCx + Math.cos(a) * outerR, orreryCy + Math.sin(a) * outerR, 3.2 * scale, 3.2 * scale, CANYON_INK);
+  }
+  for (let i = 0; i < outerSteps; i++) {
+    const a = (i / outerSteps) * Math.PI * 2;
+    const col = Math.sin(a) < 0 ? CANYON_BRASS_LIGHT : CANYON_BRASS_MID;
+    fillEllipseRgb(data, w, h, orreryCx + Math.cos(a) * outerR, orreryCy + Math.sin(a) * outerR, 2.1 * scale, 2.1 * scale, col);
+  }
+
+  const satA = timeSec * 0.9;
+  const sx = orreryCx + Math.cos(satA) * (outerR * 0.86);
+  const sy = orreryCy + Math.sin(satA) * (outerR * 0.86) * 0.35;
+  fillEllipseRgb(data, w, h, sx, sy, 2.8 * scale, 2.8 * scale, CANYON_INK);
+  fillEllipseRgb(data, w, h, sx, sy, 1.9 * scale, 1.9 * scale, [252, 232, 152]);
+
+  const birds: readonly [number, number, number][] = [
+    [0.84, 0.16, 0.2],
+    [0.89, 0.21, 1.4],
+    [0.81, 0.25, 2.5],
+    [0.92, 0.29, 3.7],
+    [0.86, 0.33, 0.9],
+    [0.94, 0.14, 2.0],
+  ];
+  for (let i = 0; i < birds.length; i++) {
+    const [bx0, by0, ph] = birds[i];
+    const bx = bx0 * w + Math.sin(timeSec * 0.8 + ph) * 5.5 * scale;
+    const by = by0 * h + Math.cos(timeSec * 1.1 + ph) * 2.5 * scale;
+    const flap = Math.sin(timeSec * 4.8 + ph) * 1.6 * scale;
+    drawLineRgb(data, w, h, bx - 3.6 * scale, by - flap, bx, by, CANYON_INK, 0.88, 1);
+    drawLineRgb(data, w, h, bx, by, bx + 3.6 * scale, by - flap, CANYON_INK, 0.88, 1);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Painting 20: Midnight Ramen Alley ("Hẻm Mì Đêm Mưa")                       */
+/* -------------------------------------------------------------------------- */
+
+const ALLEY_SKY_RAMP: readonly RGB[] = [
+  [5, 8, 20],
+  [10, 16, 36],
+  [18, 26, 52],
+  [30, 38, 68],
+];
+
+const NEON_CYAN: RGB = [52, 238, 246];
+const NEON_MAGENTA: RGB = [248, 72, 182];
+const NEON_AMBER: RGB = [255, 198, 78];
+
+// Crisp 5x7 bitmap glyphs for authentic glowing Tokyo neon typography
+const NEON_BITMAPS: Record<string, readonly string[]> = {
+  R: ["1110", "1001", "1110", "1010", "1001"],
+  A: ["0110", "1001", "1111", "1001", "1001"],
+  M: ["1001", "1111", "1111", "1001", "1001"],
+  E: ["1111", "1000", "1110", "1000", "1111"],
+  N: ["1001", "1101", "1011", "1001", "1001"],
+  B: ["1110", "1001", "1110", "1001", "1110"],
+  O: ["0110", "1001", "1001", "1001", "0110"],
+  P: ["1110", "1001", "1110", "1000", "1000"],
+  "麵": ["11111", "00100", "11111", "10101", "11111"],
+  "酒": ["10111", "01010", "01111", "01001", "01111"],
+  "湯": ["10111", "00101", "11111", "01010", "10101"],
+};
+
+function drawNeonSignText(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  x: number,
+  y: number,
+  bw: number,
+  bh: number,
+  chars: readonly string[],
+  color: RGB,
+  scale: number,
+): void {
+  drawSoftGlow(data, w, h, x + bw * 0.5, y + bh * 0.5, Math.max(bw, bh) * 1.15, color, 0.28);
+  fillPolyRgb(data, w, h, [
+    [x, y], [x + bw, y], [x + bw, y + bh], [x, y + bh],
+  ], () => [12, 12, 22]);
+  strokePolyRgb(data, w, h, [
+    [x, y], [x + bw, y], [x + bw, y + bh], [x, y + bh],
+  ], color, 0.96, Math.max(1, 1.3 * scale));
+
+  const cellH = (bh - 8 * scale) / chars.length;
+  for (let i = 0; i < chars.length; i++) {
+    const bmp = NEON_BITMAPS[chars[i]];
+    if (!bmp) continue;
+    const cols = bmp[0].length;
+    const rows = bmp.length;
+    const pxW = Math.max(1, Math.floor((bw - 7 * scale) / cols));
+    const pxH = Math.max(1, Math.floor((cellH - 3 * scale) / rows));
+    const ox = Math.floor(x + (bw - cols * pxW) * 0.5);
+    const oy = Math.floor(y + 4 * scale + i * cellH + (cellH - rows * pxH) * 0.5);
+    for (let ry = 0; ry < rows; ry++) {
+      for (let rx = 0; rx < cols; rx++) {
+        if (bmp[ry][rx] !== "1") continue;
+        for (let dy = 0; dy < pxH; dy++) {
+          for (let dx = 0; dx < pxW; dx++) {
+            setPixel(data, w, h, ox + rx * pxW + dx, oy + ry * pxH + dy, color);
+          }
+        }
+        setPixel(data, w, h, ox + rx * pxW, oy + ry * pxH, [255, 252, 255]);
+      }
+    }
+  }
+}
+
+function bakeRainyNeonRamen(w: number, h: number, data: Uint8ClampedArray): void {
+  const scale = w / 320;
+  const roadTopY = Math.floor(h * 0.72);
+  const vpX = w * 0.44;
+
+  // 1. Deep indigo rainy night sky
+  for (let y = 0; y < roadTopY; y++) {
+    const ny = y / roadTopY;
+    for (let x = 0; x < w; x++) {
+      const p = (y * w + x) * 4;
+      const val = clamp01(ny * 0.85 + (fbm(x * 0.025, y * 0.03, 2601) - 0.5) * 0.16);
+      const rgb = samplePaletteDither(ALLEY_SKY_RAMP, val, x, y);
+      data[p] = rgb[0];
+      data[p + 1] = rgb[1];
+      data[p + 2] = rgb[2];
+      data[p + 3] = 255;
+    }
+  }
+
+  // Distant hazy golden alley lamp & soft vanishing point silhouettes
+  drawSoftGlow(data, w, h, vpX, roadTopY - 8 * scale, 56 * scale, [242, 166, 98], 0.24);
+  drawSoftGlow(data, w, h, vpX, roadTopY - 12 * scale, 26 * scale, [255, 224, 152], 0.30);
+
+  // Sagging telephone cables across narrow alley sky
+  for (let c = 0; c < 4; c++) {
+    const yL = h * (0.08 + c * 0.06);
+    const yR = h * (0.05 + c * 0.055);
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40;
+      const cx = w * (0.20 + t * 0.60);
+      const cy = yL + (yR - yL) * t + Math.sin(t * Math.PI) * (10 + c * 3) * scale;
+      setPixel(data, w, h, cx, cy, [10, 12, 22]);
+    }
+  }
+
+  // 2. Left multi-story wooden izakaya facade with vending machine & slatted door
+  const leftWall: readonly Pt2[] = [
+    [0, 0],
+    [w * 0.28, h * 0.08],
+    [w * 0.36, h * 0.72],
+    [0, h * 0.80],
+  ];
+  fillPolyRgb(data, w, h, leftWall, (x, y) => {
+    const plank = Math.abs(Math.sin(x * 0.48)) > 0.62;
+    return plank ? [34, 28, 38] : y < h * 0.38 ? [22, 20, 32] : [28, 24, 34];
+  });
+  strokePolyRgb(data, w, h, leftWall, [10, 10, 18], 0.95, 1.5 * scale);
+  // Sloped corrugated metal awning left
+  fillPolyRgb(data, w, h, [
+    [0, h * 0.44],
+    [w * 0.33, h * 0.50],
+    [w * 0.35, h * 0.56],
+    [0, h * 0.53],
+  ], (x) => ((x >> 3) % 2 === 0 ? [48, 34, 44] : [30, 24, 34]));
+  // Upstairs warm shoji window left
+  drawSoftGlow(data, w, h, w * 0.14, h * 0.27, 26 * scale, [255, 184, 92], 0.26);
+  fillPolyRgb(data, w, h, [
+    [w * 0.06, h * 0.19],
+    [w * 0.22, h * 0.22],
+    [w * 0.23, h * 0.34],
+    [w * 0.06, h * 0.34],
+  ], (x, y) => (Math.abs((x % (9 * scale)) - 4 * scale) < 1 || Math.abs((y % (9 * scale)) - 4 * scale) < 1 ? [38, 26, 24] : [248, 206, 126]));
+  // Glowing cool cyan-white vending machine tucked near left alley wall!
+  drawSoftGlow(data, w, h, w * 0.08, h * 0.66, 26 * scale, [148, 226, 255], 0.24);
+  fillPolyRgb(data, w, h, [
+    [w * 0.03, h * 0.57], [w * 0.12, h * 0.575], [w * 0.12, h * 0.77], [w * 0.03, h * 0.78],
+  ], (x, y) => {
+    if (y < h * 0.68) {
+      const can = (x >> 2) % 3;
+      return can === 0 ? [226, 246, 255] : can === 1 ? [255, 148, 124] : [132, 232, 186];
+    }
+    return [214, 228, 242];
+  });
+  // Warm wooden slatted izakaya sliding doorway
+  drawSoftGlow(data, w, h, w * 0.22, h * 0.65, 22 * scale, [255, 168, 86], 0.24);
+  fillPolyRgb(data, w, h, [
+    [w * 0.15, h * 0.57], [w * 0.28, h * 0.59], [w * 0.28, h * 0.74], [w * 0.15, h * 0.76],
+  ], (x, y) => (y < h * 0.63 ? [38, 24, 28] : Math.abs(Math.sin(x * 0.9)) > 0.55 ? [48, 30, 26] : [224, 152, 74]));
+
+  // 3. Hero Right Ramen Shopfront & multi-story wooden facade
+  const rightWall: readonly Pt2[] = [
+    [w * 0.53, h * 0.06],
+    [w, 0],
+    [w, h * 0.80],
+    [w * 0.50, h * 0.72],
+  ];
+  fillPolyRgb(data, w, h, rightWall, (x, y) => {
+    const plank = Math.abs(Math.sin(x * 0.45)) > 0.62;
+    return plank ? [38, 30, 38] : y < h * 0.40 ? [20, 20, 32] : [30, 24, 34];
+  });
+  strokePolyRgb(data, w, h, rightWall, [10, 10, 18], 0.95, 1.5 * scale);
+
+  fillPolyRgb(data, w, h, [
+    [w * 0.67, h * 0.18],
+    [w * 0.86, h * 0.16],
+    [w * 0.86, h * 0.30],
+    [w * 0.67, h * 0.31],
+  ], (x, y) => (Math.abs((x % (10 * scale)) - 5 * scale) < 1 || Math.abs((y % (10 * scale)) - 5 * scale) < 1 ? [34, 24, 26] : [252, 212, 132]));
+  drawSoftGlow(data, w, h, w * 0.76, h * 0.24, 30 * scale, [255, 192, 96], 0.22);
+
+  // Rich cozy Ramen Stall interior with warm depth, sake shelves & hanging pendant lamp
+  drawSoftGlow(data, w, h, w * 0.73, h * 0.60, 58 * scale, [255, 186, 86], 0.38);
+  fillPolyRgb(data, w, h, [
+    [w * 0.55, h * 0.48],
+    [w * 0.94, h * 0.45],
+    [w * 0.94, h * 0.75],
+    [w * 0.55, h * 0.72],
+  ], (_, y) => mixRgb([242, 194, 114], [116, 62, 34], clamp01((y - h * 0.46) / (h * 0.30))));
+  // Glowing golden overhead pendant bulb illuminating interior
+  drawSoftGlow(data, w, h, w * 0.74, h * 0.54, 34 * scale, [255, 232, 152], 0.48);
+  fillEllipseRgb(data, w, h, w * 0.74, h * 0.54, 3.0 * scale, 2.2 * scale, [255, 252, 224]);
+  // Dark wooden interior sake bottle shelf
+  drawLineRgb(data, w, h, w * 0.56, h * 0.60, w * 0.92, h * 0.59, [58, 34, 24], 1, 2 * scale);
+  for (let b = 0; b < 8; b++) {
+    const bx = w * (0.58 + b * 0.04);
+    setPixel(data, w, h, bx, h * 0.58, b % 2 === 0 ? [226, 238, 224] : [188, 72, 54]);
+    setPixel(data, w, h, bx, h * 0.585, b % 2 === 0 ? [196, 212, 196] : [148, 52, 38]);
+  }
+  // Seated diners & steaming white ramen bowls on wooden bar
+  fillEllipseRgb(data, w, h, w * 0.68, h * 0.60, 4.8 * scale, 5.0 * scale, [36, 22, 20]);
+  fillPolyRgb(data, w, h, [
+    [w * 0.62, h * 0.64], [w * 0.74, h * 0.64], [w * 0.76, h * 0.74], [w * 0.61, h * 0.73],
+  ], () => [42, 24, 22]);
+  fillEllipseRgb(data, w, h, w * 0.83, h * 0.61, 4.4 * scale, 4.6 * scale, [44, 26, 24]);
+  fillPolyRgb(data, w, h, [
+    [w * 0.78, h * 0.65], [w * 0.89, h * 0.65], [w * 0.89, h * 0.75], [w * 0.77, h * 0.74],
+  ], () => [36, 22, 20]);
+  // Wooden counter ledge & tiny white ramen bowls
+  fillPolyRgb(data, w, h, [
+    [w * 0.54, h * 0.65], [w * 0.95, h * 0.65], [w * 0.95, h * 0.68], [w * 0.54, h * 0.68],
+  ], () => [124, 72, 40]);
+  for (const rbx of [0.64, 0.76, 0.86]) {
+    fillEllipseRgb(data, w, h, w * rbx, h * 0.645, 3.2 * scale, 1.8 * scale, [246, 240, 226]);
+  }
+  // Indigo & crimson noren curtains with crisp white crest circles
+  for (let n = 0; n < 5; n++) {
+    const nx0 = w * (0.56 + n * 0.075);
+    const nx1 = nx0 + w * 0.068;
+    const isRed = n === 2;
+    fillPolyRgb(data, w, h, [
+      [nx0, h * 0.45], [nx1, h * 0.445], [nx1, h * 0.545], [nx0, h * 0.55],
+    ], () => (isRed ? [188, 42, 42] : [28, 42, 84]));
+    fillEllipseRgb(data, w, h, (nx0 + nx1) * 0.5, h * 0.50, 3.2 * scale, 3.2 * scale, [244, 234, 214], 0.72);
+    drawLineRgb(data, w, h, nx0, h * 0.548, nx1, h * 0.543, [238, 226, 208], 0.55, 1);
+  }
+  // Angled corrugated metal awning
+  fillPolyRgb(data, w, h, [
+    [w * 0.51, h * 0.40], [w, h * 0.34], [w, h * 0.44], [w * 0.53, h * 0.46],
+  ], (x) => ((Math.floor(x / (6 * scale)) & 1) === 0 ? [58, 48, 56] : [34, 28, 36]));
+  strokePolyRgb(data, w, h, [
+    [w * 0.51, h * 0.40], [w, h * 0.34], [w, h * 0.44], [w * 0.53, h * 0.46],
+  ], [12, 10, 18], 0.95, 1.5 * scale);
+
+  // 4. Crisp Authentic Glowing Vertical Neon Signs
+  drawNeonSignText(data, w, h, w * 0.24, h * 0.13, 21 * scale, 64 * scale, ["R", "A", "M", "E", "N"], NEON_CYAN, scale);
+  drawNeonSignText(data, w, h, w * 0.54, h * 0.11, 20 * scale, 54 * scale, ["O", "P", "E", "N"], NEON_MAGENTA, scale);
+  drawNeonSignText(data, w, h, w * 0.34, h * 0.33, 18 * scale, 42 * scale, ["B", "A", "R"], NEON_AMBER, scale);
+
+  // 5. Wet Rain-Slicked Asphalt Alley Floor with organic puddle reflection pools
+  for (let y = roadTopY; y < h; y++) {
+    const depth = (y - roadTopY) / Math.max(1, h - roadTopY);
+    for (let x = 0; x < w; x++) {
+      const nx = x / w;
+      const p = (y * w + x) * 4;
+      const wetNoise = (fbm(nx * 24, depth * 12, 2683) - 0.5) * 0.12;
+      let col: RGB = mixRgb([26, 26, 40], [10, 12, 22], clamp01(depth * 0.8 + wetNoise));
+      const goldSpill = Math.exp(-Math.pow((nx - 0.72) / 0.24, 2)) * (0.42 - depth * 0.16);
+      col = mixRgb(col, [242, 162, 68], clamp01(goldSpill + wetNoise * 0.4));
+      const cyanSpill = Math.exp(-Math.pow((nx - 0.28) / 0.12, 2)) * (0.36 + depth * 0.08);
+      col = mixRgb(col, NEON_CYAN, clamp01(cyanSpill + wetNoise * 0.3));
+      const magSpill = Math.exp(-Math.pow((nx - 0.54) / 0.11, 2)) * (0.32 + depth * 0.06);
+      col = mixRgb(col, NEON_MAGENTA, clamp01(magSpill + wetNoise * 0.3));
+      const redSpill = Math.exp(-Math.pow((nx - 0.56) / 0.06, 2)) * (0.22 * (1 - depth * 0.3));
+      col = mixRgb(col, [238, 62, 52], clamp01(redSpill));
+      data[p] = col[0];
+      data[p + 1] = col[1];
+      data[p + 2] = col[2];
+      data[p + 3] = 255;
+    }
+  }
+}
+
+function renderRainyNeonRamen(
+  w: number,
+  h: number,
+  timeSec: number,
+  data: Uint8ClampedArray,
+): void {
+  const base = getStaticBase("rainy-neon-ramen", w, h, (buf) => bakeRainyNeonRamen(w, h, buf));
+  data.set(base);
+  const scale = w / 320;
+  const roadTopY = Math.floor(h * 0.72);
+
+  // Dynamic 1: Organic broken wet puddle shimmer ripples (NOT uniform bars!)
+  for (let i = 0; i < 42; i++) {
+    const depth = hash2(i, 3, 2707);
+    const y = Math.floor(roadTopY + 2 + depth * (h - roadTopY - 3));
+    const sway = Math.sin(timeSec * 3.8 + i * 1.3) * (2.5 + depth * 5) * scale;
+    const pulse = 0.35 + 0.65 * Math.max(0, Math.sin(timeSec * 2.8 + i * 2.1));
+    const halfLen = (3 + hash2(i, 7, 2713) * 14) * scale;
+    const band = i % 3;
+    if (band === 0) {
+      const cx = w * (0.26 + (hash2(i, 11, 2719) - 0.5) * 0.12) + sway;
+      drawLineRgb(data, w, h, cx - halfLen, y, cx + halfLen, y, [128, 252, 255], 0.42 * pulse, 1);
+    } else if (band === 1) {
+      const cx = w * (0.53 + (hash2(i, 13, 2729) - 0.5) * 0.10) - sway * 0.7;
+      drawLineRgb(data, w, h, cx - halfLen, y, cx + halfLen, y, [255, 118, 206], 0.38 * pulse, 1);
+    } else {
+      const cx = w * (0.72 + (hash2(i, 17, 2731) - 0.5) * 0.22) + sway * 0.5;
+      drawLineRgb(data, w, h, cx - halfLen, y, cx + halfLen, y, [255, 224, 134], 0.46 * pulse, 1);
+    }
+  }
+
+  // Dynamic 2: Swaying glowing crimson chōchin paper lanterns!
+  const lanterns: readonly [number, number, number, number][] = [
+    [0.54, 0.47, 1.0, 0.2],
+    [0.63, 0.46, 0.92, 1.4],
+    [0.88, 0.44, 1.08, 2.6],
+    [0.29, 0.53, 0.84, 3.2],
+  ];
+  for (let i = 0; i < lanterns.length; i++) {
+    const [lx0, ly0, sz, ph] = lanterns[i];
+    const sway = Math.sin(timeSec * 1.9 + ph) * 2.2 * scale;
+    const lx = lx0 * w + sway;
+    const ly = ly0 * h + 7 * scale;
+    const pulse = 0.86 + Math.sin(timeSec * 2.8 + ph) * 0.14;
+    drawLineRgb(data, w, h, lx0 * w, ly0 * h - 2 * scale, lx, ly - 5 * scale * sz, [20, 14, 18], 1, 1);
+    drawSoftGlow(data, w, h, lx, ly, 20 * scale * sz, [255, 108, 56], 0.30 * pulse);
+    fillEllipseRgb(data, w, h, lx, ly, 5.2 * scale * sz, 7.2 * scale * sz, [230, 52, 42]);
+    fillEllipseRgb(data, w, h, lx, ly, 2.8 * scale * sz, 4.6 * scale * sz, [255, 198, 108], 0.92 * pulse);
+    drawLineRgb(data, w, h, lx - 4 * scale * sz, ly - 6.8 * scale * sz, lx + 4 * scale * sz, ly - 6.8 * scale * sz, [24, 16, 18], 1, 1.5);
+    drawLineRgb(data, w, h, lx - 4 * scale * sz, ly + 6.8 * scale * sz, lx + 4 * scale * sz, ly + 6.8 * scale * sz, [24, 16, 18], 1, 1.5);
+  }
+
+  // Dynamic 3: Delicate curling steam wisps (soft dithered ribbons, NOT flat ovals!)
+  for (let s = 0; s < 5; s++) {
+    const baseBx = w * (0.63 + s * 0.058);
+    for (let k = 0; k < 14; k++) {
+      const prog = ((k / 14) + timeSec * 0.25 + s * 0.17) % 1;
+      const sx = baseBx + Math.sin(prog * 8.0 + timeSec * 2.2 + s * 1.9) * (3.5 + prog * 4.5) * scale;
+      const sy = h * (0.64 - prog * 0.19);
+      const fade = Math.sin(prog * Math.PI) * 0.38;
+      blendPixel(data, w, h, sx, sy, [255, 250, 240], fade);
+      blendPixel(data, w, h, sx + 1, sy, [248, 242, 232], fade * 0.65);
+    }
+  }
+
+  // Dynamic 4: Expanding tiny raindrop splash rings on wet asphalt
+  for (let i = 0; i < 16; i++) {
+    const prog = (hash2(i, 7, 2749) + timeSec * 1.65) % 1;
+    const rx = w * (0.12 + hash2(i, 13, 2753) * 0.76);
+    const ry = roadTopY + hash2(i, 19, 2767) * (h - roadTopY - 4);
+    const rad = (1.5 + prog * 5.2) * scale;
+    const alpha = (1 - prog) * 0.64;
+    for (let k = 0; k < 10; k++) {
+      const a = (k / 10) * Math.PI * 2;
+      blendPixel(data, w, h, rx + Math.cos(a) * rad, ry + Math.sin(a) * rad * 0.35, [212, 242, 255], alpha);
+    }
+  }
+
+  // Dynamic 5: Atmospheric 2-layer slanted pixel rain!
+  const rainCount = Math.round((w * h) / 1100);
+  for (let i = 0; i < rainCount; i++) {
+    const fast = i % 3 === 0;
+    const speedY = (fast ? 190 : 115) * scale;
+    const speedX = (fast ? -34 : -20) * scale;
+    const x0 = hash2(i, 5, 2791) * w;
+    const y0 = hash2(i, 11, 2797) * h;
+    const px = ((x0 + timeSec * speedX) % w + w) % w;
+    const py = ((y0 + timeSec * speedY) % h + h) % h;
+    const len = (fast ? 11 : 6) * scale;
+    const col: RGB = fast ? [216, 236, 255] : [132, 162, 206];
+    drawLineRgb(data, w, h, px, py, px - len * 0.18, py + len, col, fast ? 0.54 : 0.32, 1);
   }
 }
 
@@ -5321,11 +7335,16 @@ export function PixelPainting({
     if (!ctx) return;
     ctx.imageSmoothingEnabled = false;
 
+    let cachedImg: { data: Uint8ClampedArray } | null = null;
+
     const render = (timeSec: number) => {
       if (typeof ctx.createImageData !== "function" || typeof ctx.putImageData !== "function") {
         return;
       }
-      const img = ctx.createImageData(dims.w, dims.h);
+      if (!cachedImg || cachedImg.data.length !== dims.w * dims.h * 4) {
+        cachedImg = ctx.createImageData(dims.w, dims.h);
+      }
+      const img = cachedImg as ImageData;
       switch (scene) {
         case "solar-cosmos":
           renderSolarCosmos(dims.w, dims.h, timeSec, img.data);
@@ -5369,6 +7388,24 @@ export function PixelPainting({
         case "moebius-isometric-isle":
           renderMoebiusIsometricIsle(dims.w, dims.h, timeSec, img.data);
           break;
+        case "wisteria-courtyard":
+          renderWisteriaCourtyard(dims.w, dims.h, timeSec, img.data);
+          break;
+        case "crimson-eaves-sunset":
+          renderCrimsonEavesSunset(dims.w, dims.h, timeSec, img.data);
+          break;
+        case "ancient-sky-ruins":
+          renderAncientSkyRuins(dims.w, dims.h, timeSec, img.data);
+          break;
+        case "crescent-cloud-sea":
+          renderCrescentCloudSea(dims.w, dims.h, timeSec, img.data);
+          break;
+        case "moebius-canyon-orrery":
+          renderMoebiusCanyonOrrery(dims.w, dims.h, timeSec, img.data);
+          break;
+        case "rainy-neon-ramen":
+          renderRainyNeonRamen(dims.w, dims.h, timeSec, img.data);
+          break;
       }
       ctx.putImageData(img, 0, 0);
     };
@@ -5376,7 +7413,7 @@ export function PixelPainting({
     return startViewportRafLoop({
       element: canvas,
       enabled: playing,
-      targetFps: 24,
+      targetFps: 48,
       initialTime: 2.4,
       timeOffset: 2.4,
       onFrame: (timeSec) => {

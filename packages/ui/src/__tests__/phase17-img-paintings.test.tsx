@@ -95,7 +95,7 @@ describe("Phase 17 — PixelPainting (14 scenes, 5 new gallery pieces)", () => {
 
     const root = container.querySelector('[data-slot="pixel-painting"]');
     expect(root).toHaveAttribute("data-scene", "solar-cosmos");
-    expect(screen.getByText("1/14 · Resolution")).toBeInTheDocument();
+    expect(screen.getByText("1/20 · Resolution")).toBeInTheDocument();
 
     for (const item of NEW_SCENES) {
       const btn = screen.getByRole("button", { name: item.titleEn });
@@ -106,7 +106,7 @@ describe("Phase 17 — PixelPainting (14 scenes, 5 new gallery pieces)", () => {
       expect(screen.getByText(item.plateNo)).toBeInTheDocument();
     }
 
-    expect(screen.getByText("14/14 · Resolution")).toBeInTheDocument();
+    expect(screen.getByText("14/20 · Resolution")).toBeInTheDocument();
   });
 
   it("displays Vietnamese titles and counter for all 5 new paintings", () => {
@@ -121,13 +121,13 @@ describe("Phase 17 — PixelPainting (14 scenes, 5 new gallery pieces)", () => {
       </NibbleProvider>,
     );
 
-    expect(screen.getByText("10/14 · Độ phân giải")).toBeInTheDocument();
+    expect(screen.getByText("10/20 · Độ phân giải")).toBeInTheDocument();
     for (const item of NEW_SCENES) {
       expect(screen.getByRole("button", { name: item.titleVi })).toBeInTheDocument();
     }
 
     fireEvent.click(screen.getByRole("button", { name: "Đảo Hải Đăng Moebius" }));
-    expect(screen.getByText("14/14 · Độ phân giải")).toBeInTheDocument();
+    expect(screen.getByText("14/20 · Độ phân giải")).toBeInTheDocument();
     expect(screen.getByText("NO. 14")).toBeInTheDocument();
   });
 
