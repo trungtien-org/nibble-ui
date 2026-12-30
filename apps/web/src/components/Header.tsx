@@ -145,6 +145,13 @@ export function Header({ onOpenSearch }: HeaderProps) {
       active: activePath === "/world",
     },
     {
+      to: "/img",
+      label: locale === "vi" ? "Ảnh động" : "Img",
+      shortLabel: "Img",
+      active: activePath === "/img",
+      highlight: true,
+    },
+    {
       to: "/themes",
       label: t.nav.theme,
       shortLabel: t.nav.theme,
@@ -208,7 +215,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
           </Link>
 
           <nav aria-label={locale === 'vi' ? 'Điều hướng chính' : 'Primary'} className="hidden items-center gap-1 lg:flex">
-            {navItems.slice(0, 5).map((item) => (
+            {navItems.slice(0, 6).map((item) => (
               <Link
                 key={item.to}
                 to={item.to}

@@ -33,6 +33,9 @@ const TemplatesPage = React.lazy(() =>
 const WorldPage = React.lazy(() =>
   import("./pages/WorldPage").then((m) => ({ default: m.WorldPage })),
 );
+const ImgGalleryPage = React.lazy(() =>
+  import("./pages/ImgGalleryPage").then((m) => ({ default: m.ImgGalleryPage })),
+);
 const ThemeStudioPage = React.lazy(() =>
   import("./pages/ThemeStudioPage").then((m) => ({ default: m.ThemeStudioPage })),
 );
@@ -112,6 +115,8 @@ function AppShell() {
         return <TemplatesPage />;
       case "world":
         return <WorldPage />;
+      case "img":
+        return <ImgGalleryPage />;
       case "releases":
         return <ReleasesPage />;
       case "detail":
