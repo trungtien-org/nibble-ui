@@ -2,11 +2,12 @@ import * as React from 'react';
 import { ChevronDownIcon } from 'nibble-ui';
 import { BASE_COMPONENTS, SIGNATURE_BLOCKS } from '../data/catalog';
 import { useI18n } from '../i18n';
-import { Link, useRouter } from '../lib/router';
+import { Link, canonicalRoutePath, useRouter } from '../lib/router';
 
 export function DocsLayout({ children }: { children: React.ReactNode }) {
   const { t, locale } = useI18n();
   const { pathname } = useRouter();
+  const activePath = canonicalRoutePath(pathname);
   const [open, setOpen] = React.useState(false);
   const vi = locale === 'vi';
   const sections = [
@@ -32,7 +33,7 @@ export function DocsLayout({ children }: { children: React.ReactNode }) {
             <div key={section.to}>
               <Link className="nb-font-display mb-2 block px-2 font-bold" to={section.to} onClick={() => setOpen(false)}>{section.title}</Link>
               {section.links.map(([to, title]) => (
-                <Link key={to} to={to!} aria-current={pathname === to ? 'page' : undefined} onClick={() => setOpen(false)}
+                <Link key={to} to={to!} aria-current={activePath === to ? 'page' : undefined} onClick={() => setOpen(false)}
                   className="block px-2 py-1.5 text-sm no-underline [overflow-wrap:anywhere] hover:underline aria-[current=page]:bg-[var(--nb-accent)] aria-[current=page]:text-[var(--nb-accent-fg)]">
                   {title}
                 </Link>

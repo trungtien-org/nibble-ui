@@ -99,7 +99,7 @@ function AppShell() {
       case "home":
         return <HomePage />;
       case "docs":
-        return <DocsPage />;
+        return <DocsPage focusSection={route.section} />;
       case "components":
         return <CatalogPage key="components" mode="components" />;
       case "blocks":

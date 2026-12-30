@@ -403,7 +403,7 @@ Nibble UI is part of the **7-library open-source UI design system collection** b
 
 ## Local Development & Project Structure
 
-The web build writes a directory index for every public route, including `/docs/components/button`, `/docs/skills` and `/changelog`. A plain static host can redirect to the trailing slash and then serve HTTP 200. Only unknown routes should need the Pages 404 document. Do not use an SPA fallback to verify deep links.
+The web build writes a directory index for every public route, including `/docs/components/button`, `/docs/components/nibble-provider`, `/docs/components/pixel-icons`, `/docs/skills` and `/changelog`. A plain static host can redirect to the trailing slash and then serve HTTP 200. Only unknown routes should need the Pages 404 document. Do not use an SPA fallback to verify deep links.
 
 ```sh
 node --experimental-strip-types --test scripts/web.test.mjs  # Node 22.6+

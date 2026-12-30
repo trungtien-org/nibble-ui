@@ -1,3 +1,4 @@
+import * as React from "react";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, useNibble } from "nibble-ui";
 import { CodeBlock } from "../components/CodeBlock";
 import { DocsLayout } from "../components/DocsLayout";
@@ -34,9 +35,23 @@ const PRIMITIVES = [
   { cls: '[data-nibble-crt="true"]', desc: { en: "Non-interactive CRT scanline overlay (fixed on <html> or scoped on containers).", vi: "Lớp phủ scanline CRT không chặn chuột (toàn trang hoặc theo vùng)." } },
 ];
 
-export function DocsPage() {
+export function DocsPage({ focusSection }: { focusSection?: string }) {
   const { locale, t } = useI18n();
   const { theme, setTheme, playSound } = useNibble();
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const hashId = window.location.hash ? window.location.hash.slice(1) : "";
+    const targetId = hashId || focusSection;
+    if (!targetId) return;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(targetId)?.scrollIntoView({
+        behavior: "auto",
+        block: "start",
+      });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [focusSection]);
 
   return (
     <DocsLayout>
@@ -59,7 +74,7 @@ export function DocsPage() {
         </section>
 
         {/* Provider */}
-        <section className="space-y-3">
+        <section id="nibble-provider" className="scroll-mt-24 space-y-3">
           <h2 className="nb-font-display text-xl font-bold">{t.docs.providerTitle}</h2>
           <p className="text-sm leading-relaxed text-[var(--nb-muted)]">
             {t.docs.providerDesc}

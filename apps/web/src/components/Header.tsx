@@ -17,7 +17,7 @@ import {
 import { SIGNATURE_BLOCKS } from "../data/catalog";
 import { THEME_ERAS, pickText } from "../data/themes";
 import { useI18n } from "../i18n";
-import { Link, useRouter } from "../lib/router";
+import { Link, canonicalRoutePath, useRouter } from "../lib/router";
 import { BrandMark } from "./BrandMark";
 
 export interface HeaderProps {
@@ -110,56 +110,57 @@ export function Header({ onOpenSearch }: HeaderProps) {
     }
   };
 
-  const isTemplateDetail = pathname.startsWith("/docs/components/template-");
+  const activePath = canonicalRoutePath(pathname);
+  const isTemplateDetail = activePath.startsWith("/docs/components/template-");
   const isBlockDetail =
     !isTemplateDetail &&
-    SIGNATURE_BLOCKS.some((b) => pathname === `/docs/components/${b.name}`);
+    SIGNATURE_BLOCKS.some((b) => activePath === `/docs/components/${b.name}`);
   const navItems = [
-    { to: "/docs", label: t.nav.docs, shortLabel: t.nav.docs, active: pathname === "/docs" },
+    { to: "/docs", label: t.nav.docs, shortLabel: t.nav.docs, active: activePath === "/docs" },
     {
       to: "/docs/components",
       label: t.nav.components,
       shortLabel: "UI",
       active:
-        pathname === "/docs/components" ||
-        (pathname.startsWith("/docs/components/") && !isBlockDetail && !isTemplateDetail),
+        activePath === "/docs/components" ||
+        (activePath.startsWith("/docs/components/") && !isBlockDetail && !isTemplateDetail),
     },
     {
       to: "/docs/blocks",
       label: t.nav.blocks,
       shortLabel: t.nav.blocks,
-      active: pathname === "/docs/blocks" || isBlockDetail,
+      active: activePath === "/docs/blocks" || isBlockDetail,
     },
     {
       to: "/templates",
       label: locale === "vi" ? "Mẫu App" : "Templates",
       shortLabel: locale === "vi" ? "Mẫu" : "Apps",
-      active: pathname === "/templates" || isTemplateDetail,
+      active: activePath === "/templates" || isTemplateDetail,
       highlight: true,
     },
     {
       to: "/world",
       label: locale === "vi" ? "Thế giới" : "World",
       shortLabel: "World",
-      active: pathname === "/world",
+      active: activePath === "/world",
     },
     {
       to: "/themes",
       label: t.nav.theme,
       shortLabel: t.nav.theme,
-      active: pathname === "/themes",
+      active: activePath === "/themes",
     },
     {
       to: "/skills",
       label: locale === "vi" ? "AI & MCP" : "Skills",
       shortLabel: "Skills",
-      active: pathname === "/skills" || pathname === "/docs/skills",
+      active: activePath === "/skills",
     },
     {
       to: "/releases",
       label: locale === "vi" ? "Phiên bản" : "Releases",
       shortLabel: "v0.15",
-      active: pathname === "/releases" || pathname === "/changelog",
+      active: activePath === "/releases",
     },
   ];
 
@@ -464,7 +465,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
             <Link
               to="/docs/icons"
               className={`nb-font-display flex items-center justify-between px-3 py-2.5 text-sm font-bold uppercase no-underline ${
-                pathname === "/docs/icons"
+                activePath === "/docs/icons"
                   ? "border-2 border-[var(--nb-border)] bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
                   : "border-b border-[var(--nb-border)]/15 bg-transparent text-[var(--nb-fg)] hover:bg-[var(--nb-surface-alt)]"
               }`}

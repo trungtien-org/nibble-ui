@@ -1,74 +1,31 @@
 import * as React from "react";
+import {
+  ROUTE_ALIASES,
+  type RouteMatch,
+  canonicalRoutePath,
+  matchRoute,
+  normalizePath,
+  parseTarget,
+  stripBaseFromPath,
+  withBasePath,
+} from "./route-match";
 
-export type RouteMatch =
-  | { page: "home" }
-  | { page: "docs" }
-  | { page: "components" }
-  | { page: "blocks" }
-  | { page: "icons" }
-  | { page: "skills" }
-  | { page: "templates" }
-  | { page: "world" }
-  | { page: "releases" }
-  | { page: "detail"; name: string }
-  | { page: "themes" }
-  | { page: "not-found"; path: string };
+export { ROUTE_ALIASES, canonicalRoutePath, matchRoute, type RouteMatch };
 
-function getBasePrefix(): string {
-  const raw = import.meta.env.BASE_URL || "/";
-  if (raw === "/" || raw === "./") return "";
-  return raw.replace(/\/+$/, "");
-}
-
-function normalizePath(pathname: string): string {
-  if (!pathname) return "/";
-  const cleaned = pathname.replace(/\/+$/, "");
-  return cleaned === "" ? "/" : cleaned;
+function getRawBase(): string {
+  return import.meta.env?.BASE_URL || "/";
 }
 
 export function stripBase(pathname: string): string {
-  const base = getBasePrefix();
-  const normalized = normalizePath(pathname);
-  if (!base) return normalized;
-  if (normalized === base) return "/";
-  if (normalized.startsWith(`${base}/`)) {
-    return normalizePath(normalized.slice(base.length));
-  }
-  return normalized;
+  return stripBaseFromPath(pathname, getRawBase());
 }
 
 export function withBase(path: string): string {
-  const base = getBasePrefix();
-  const normalized = path.startsWith("/") ? path : `/${path}`;
-  if (!base) return normalized;
-  return normalized === "/" ? `${base}/` : `${base}${normalized}`;
+  return withBasePath(path, getRawBase());
 }
 
 export function assetUrl(path: string): string {
   return withBase(path);
-}
-
-export function matchRoute(pathname: string): RouteMatch {
-  const path = normalizePath(pathname);
-  if (path === "/") return { page: "home" };
-  if (path === "/docs") return { page: "docs" };
-  if (path === "/docs/components") return { page: "components" };
-  if (path === "/docs/blocks") return { page: "blocks" };
-  if (path === "/docs/icons") return { page: "icons" };
-  if (path === "/skills" || path === "/docs/skills") return { page: "skills" };
-  if (path === "/templates") return { page: "templates" };
-  if (path === "/world") return { page: "world" };
-  if (path === "/releases" || path === "/changelog") return { page: "releases" };
-  if (path === "/themes") return { page: "themes" };
-
-  if (path.startsWith("/docs/components/")) {
-    const name = path.slice("/docs/components/".length);
-    if (/^[a-z0-9-]+$/.test(name)) {
-      return { page: "detail", name };
-    }
-  }
-
-  return { page: "not-found", path };
 }
 
 interface RouterContextValue {
@@ -98,14 +55,18 @@ export function RouterProvider({ children }: { children: React.ReactNode }) {
 
   const navigate = React.useCallback(
     (to: string, options?: { replace?: boolean }) => {
-      const [rawPath = "/", hash = ""] = to.split("#");
-      const nextPath = normalizePath(rawPath || "/");
+      const { pathname: nextPath, search, hash } = parseTarget(to);
       const browserPath = withBase(nextPath);
-      const fullTarget = hash ? `${browserPath}#${hash}` : browserPath;
+      const nextHash = hash ? `#${hash}` : "";
+      const fullTarget = `${browserPath}${search}${nextHash}`;
 
       if (typeof window !== "undefined") {
         const current = normalizePath(window.location.pathname);
-        if (current !== normalizePath(browserPath) || window.location.hash !== (hash ? `#${hash}` : "")) {
+        if (
+          current !== normalizePath(browserPath) ||
+          window.location.search !== search ||
+          window.location.hash !== nextHash
+        ) {
           if (options?.replace) {
             window.history.replaceState({}, "", fullTarget);
           } else {
@@ -117,10 +78,22 @@ export function RouterProvider({ children }: { children: React.ReactNode }) {
       setPathname(nextPath);
 
       if (typeof window !== "undefined") {
+        const matched = matchRoute(nextPath);
         if (hash) {
           window.requestAnimationFrame(() => {
             const target = document.getElementById(hash);
-            if (target) target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+            if (target) {
+              target.scrollIntoView({
+                behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                  ? "auto"
+                  : "smooth",
+              });
+            }
+          });
+        } else if (matched.page === "docs" && matched.section) {
+          window.requestAnimationFrame(() => {
+            const target = document.getElementById(matched.section!);
+            if (target) target.scrollIntoView({ behavior: "auto", block: "start" });
           });
         } else {
           window.scrollTo({ top: 0, behavior: "auto" });
