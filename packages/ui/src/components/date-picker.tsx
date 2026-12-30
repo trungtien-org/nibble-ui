@@ -194,7 +194,7 @@ export function DatePicker({
           aria-invalid={error || undefined}
           className={cn(
             "nb-interactive flex h-full min-w-0 flex-1 items-center gap-2 text-left text-sm font-mono",
-            "bg-transparent outline-none!",
+            "bg-transparent focus-visible:outline-none!",
             displayText ? "text-[var(--nb-fg)]" : "text-[var(--nb-muted)]",
           )}
         >

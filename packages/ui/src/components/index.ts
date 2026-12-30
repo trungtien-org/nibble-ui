@@ -289,13 +289,9 @@ export { OtpInput, type OtpInputProps } from "./otp-input";
 export {
   RadioGroup,
   RadioGroupItem,
-  SegmentedControl,
   type RadioGroupProps,
   type RadioGroupItemProps,
   type RadioGroupVariant,
-  type SegmentedControlProps,
-  type SegmentedControlOption,
-  type SegmentedControlSize,
 } from "./radio-group";
 export {
   Combobox,
@@ -315,10 +311,8 @@ export {
 export { SecretField, type SecretFieldProps } from "./secret-field";
 export {
   Skeleton,
-  EmptyState,
   type SkeletonProps,
   type SkeletonVariant,
-  type EmptyStateProps,
 } from "./skeleton";
 export {
   AnimatedNumber,
@@ -487,3 +481,71 @@ export {
   type PixelMarkerTone,
   type PixelMarkerVariant,
 } from "./layout-primitives";
+export {
+  SegmentedControl,
+  type SegmentedControlProps,
+  type SegmentedControlOption,
+  type SegmentedControlSize,
+} from "./segmented-control";
+export {
+  NumberStepper,
+  type NumberStepperProps,
+  type NumberStepperSize,
+} from "./number-stepper";
+export {
+  StatusDot,
+  type StatusDotProps,
+  type StatusDotState,
+  type StatusDotSize,
+  type StatusDotShape,
+} from "./status-dot";
+export {
+  Callout,
+  type CalloutProps,
+  type CalloutTone,
+} from "./callout";
+export {
+  CopyField,
+  type CopyFieldProps,
+  type CopyFieldSize,
+} from "./copy-field";
+export {
+  InlineEdit,
+  type InlineEditProps,
+} from "./inline-edit";
+export {
+  AvatarGroup,
+  type AvatarGroupProps,
+  type AvatarGroupItem,
+  type AvatarGroupStatus,
+  type AvatarGroupSize,
+  type AvatarGroupSpacing,
+  type AvatarGroupTone,
+} from "./avatar-group";
+export {
+  PixelRating,
+  type PixelRatingProps,
+  type PixelRatingVariant,
+  type PixelRatingSize,
+} from "./rating";
+export {
+  PixelSparkline,
+  type PixelSparklineProps,
+  type PixelSparklineTone,
+} from "./sparkline";
+export {
+  PixelMeter,
+  resolveMeterZone,
+  type PixelMeterProps,
+  type PixelMeterZone,
+  type PixelMeterSize,
+} from "./meter";
+export {
+  SlideToConfirm,
+  type SlideToConfirmProps,
+  type SlideToConfirmTone,
+} from "./slide-to-confirm";
+export {
+  EmptyState,
+  type EmptyStateProps,
+} from "./empty-state";

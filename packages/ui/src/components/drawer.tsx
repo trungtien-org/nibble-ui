@@ -156,7 +156,7 @@ export function DrawerPortal({ children }: DrawerPortalProps) {
   return createPortal(children, document.body);
 }
 
-export type DrawerBackdropProps = React.ComponentPropsWithRef<"div">;
+export type DrawerBackdropProps = React.ComponentPropsWithRef<"button">;
 
 export function DrawerBackdrop({
   className,
@@ -167,15 +167,20 @@ export function DrawerBackdrop({
   const { setOpen } = useDrawerContext("DrawerBackdrop");
 
   return (
-    <div
+    <button
       ref={ref}
+      type="button"
+      tabIndex={-1}
       data-slot="drawer-backdrop"
-      aria-hidden="true"
+      aria-label="Close drawer"
       onClick={(e) => {
         onClick?.(e);
         if (!e.defaultPrevented) setOpen(false);
       }}
-      className={cn("fixed inset-0 z-50 bg-black/60 transition-opacity duration-100", className)}
+      className={cn(
+        "nb-dialog-backdrop fixed inset-0 z-50 border-0 bg-black/60 p-0",
+        className,
+      )}
       {...props}
     />
   );
@@ -205,7 +210,7 @@ export function DrawerPopup({
       className={cn(
         "fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88dvh] w-full flex-col overflow-hidden",
         "border-t-[length:var(--nb-border-width)] border-x-[length:var(--nb-border-width)] border-[var(--nb-border)]",
-        "bg-[var(--nb-surface)] text-[var(--nb-fg)] outline-none",
+        "bg-[var(--nb-surface)] text-[var(--nb-fg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)]",
         "shadow-[0_calc(var(--nb-shadow-offset)*-1)_0_0_var(--nb-shadow-color)]",
         "sm:max-w-2xl",
         className,

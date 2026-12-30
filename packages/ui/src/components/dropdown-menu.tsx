@@ -50,7 +50,7 @@ export function DropdownMenuPositioner({
     <BaseMenu.Positioner
       ref={ref}
       sideOffset={sideOffset}
-      className={cn("z-50 outline-none", className)}
+      className={cn("z-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)]", className)}
       {...props}
     />
   );

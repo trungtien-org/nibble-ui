@@ -7,10 +7,10 @@
 *Thư viện component pixel đa thời đại cho React 19 & Tailwind CSS v4 — một API duy nhất, 5 kỷ nguyên pixel, tối ưu typography tiếng Việt.*
 
 <p>
-  <a href="https://trungtien-org.github.io/nibble-ui/releases"><img src="https://img.shields.io/badge/version-v0.14.0-d93025?style=flat-square" alt="Version v0.14.0" /></a>
+  <a href="https://trungtien-org.github.io/nibble-ui/releases"><img src="https://img.shields.io/badge/version-v0.15.0-d93025?style=flat-square" alt="Version v0.15.0" /></a>
   <a href="https://github.com/trungtien-org/nibble-ui/actions/workflows/ci.yml"><img src="https://github.com/trungtien-org/nibble-ui/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
   <a href="https://github.com/trungtien-org/nibble-ui/actions/workflows/pages.yml"><img src="https://github.com/trungtien-org/nibble-ui/actions/workflows/pages.yml/badge.svg" alt="Deploy Pages" /></a>
-  <a href="https://trungtien-org.github.io/nibble-ui/r/registry.json"><img src="https://img.shields.io/badge/shadcn_registry-113_items-1f6feb?style=flat-square" alt="Registry 113 items" /></a>
+  <a href="https://trungtien-org.github.io/nibble-ui/r/registry.json"><img src="https://img.shields.io/badge/shadcn_registry-125_items-1f6feb?style=flat-square" alt="Registry 125 items" /></a>
   <a href="https://trungtien-org.github.io/nibble-ui/docs/icons"><img src="https://img.shields.io/badge/icons-113_pixel_SVGs-8250df?style=flat-square" alt="Icons 113" /></a>
   <a href="https://react.dev"><img src="https://img.shields.io/badge/React-19-0ea5e9?style=flat-square&logo=react&logoColor=white" alt="React 19" /></a>
   <a href="https://tailwindcss.com"><img src="https://img.shields.io/badge/Tailwind-v4-38bdf8?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS v4" /></a>
@@ -23,14 +23,14 @@
   <a href="https://trungtien-org.github.io/nibble-ui/world"><strong>Pixel World</strong></a> ·
   <a href="https://trungtien-org.github.io/nibble-ui/templates"><strong>Templates (4)</strong></a> ·
   <a href="https://trungtien-org.github.io/nibble-ui/skills"><strong>AI Skills (12)</strong></a> ·
-  <a href="https://trungtien-org.github.io/nibble-ui/releases"><strong>Releases (v0.14.0)</strong></a> ·
+  <a href="https://trungtien-org.github.io/nibble-ui/releases"><strong>Releases (v0.15.0)</strong></a> ·
   <a href="https://trungtien-org.github.io/nibble-ui/docs/icons"><strong>Icons (113)</strong></a> ·
   <a href="https://trungtien-org.github.io/nibble-ui/llms.txt"><strong>llms.txt</strong></a>
 </p>
 
 <br />
 
-<img src="./docs/images/hero-showcase.png" alt="Nibble UI v0.14.0 Hero — One pixel API. Five nostalgic eras." width="100%" />
+<img src="./docs/images/hero-showcase.png" alt="Nibble UI v0.15.0 Hero — One pixel API. Five nostalgic eras." width="100%" />
 
 </div>
 
@@ -39,7 +39,8 @@
 ## Highlights — What Makes Nibble UI Different
 
 - **5 Iconic Pixel Eras × 4 Micro-Pixel Densities × Light/Dark** — Switch live between `8bit`, `gameboy`, `rpg`, `win98`, and `neo` across `micro` (1px), `crisp` (2px), `classic` (3px), and `chunky` (4px) borders, complete with optional `PixelCursor`, CRT curvature & scanlines, and zero-asset 8-bit / OS 95-98 Web Audio synthesis (`13` cues).
-- **100% Smoke-Tested `shadcn` Registry (`113` Items / `110` Interactive Docs Pages)** — Every `/r/*.json` file uses full HTTPS `registryDependencies` URLs, explicit `target` paths, and clean `@/` imports (`0` relative `../` imports). Installs straight into any Vite 6 / React 19 / Tailwind CSS v4 app with `npx shadcn@latest add`.
+- **12 Tactile Pixel Micro-Components & Anti-Clutter Craft (`v0.15.0`)** — `SegmentedControl` (transform-sliding pill), `NumberStepper` (hold-to-repeat + `tabular-nums`), `StatusDot`, `Callout`, `CopyField`, `InlineEdit`, `AvatarGroup`, `PixelRating` (Heart/Star/EXP), `PixelSparkline`, `PixelMeter` (3-zone HP/CPU), `SlideToConfirm` (82% threshold + keyboard fallback), and `EmptyState` (`role="status"`). Audited against 6 strict UI engineering checkers (`0` issues), calibrated WCAG AA across all 5 eras × Light/Dark, asymmetric `180ms/120ms` dialog choreography, and max 2 bordered surface layers.
+- **100% Smoke-Tested `shadcn` Registry (`125` Items / `122` Interactive Docs Pages)** — Every `/r/*.json` file uses full HTTPS `registryDependencies` URLs, explicit `target` paths, and clean `@/` imports (`0` relative `../` imports). Installs straight into any Vite 6 / React 19 / Tailwind CSS v4 app with `npx shadcn@latest add`.
 - **Authentic Game & Retro OS Tactile Feel (`v0.14.0`)** — FFVII-inspired `RpgMenu` with an original 16×16 glowing pixel pointing glove cursor (`RpgGloveCursor`) and live **HP / MP / ATB** party gauges; `CrtOverlay` with toggleable barrel glass `curvature`, RGB `apertureGrille`, and motion-safe flicker; `PixelWindow` with OS 95/98 `window-open` / `window-close` Web Audio cues.
 - **64-BIT Living Art & Performance Auto-Freeze** — `9` Bayer-dithered museum paintings, `4` scrubbable 24-hour living worlds, the floating `PixelIsometricWeather` diorama, `36` animated modular stamps, and the drag-and-drop `PixelSceneComposer`. Built-in `useViewportAnimation` freezes off-screen and hidden-tab canvases automatically.
 - **Game-Dev, Creative Pixel Studios & 4 Full-App Templates** — `PixelTilemapEditor` (Wang 16-bitmask auto-tiling), `PixelSpriteTurntable` (8-direction + Aseprite JSON), `PixelSpriteEditor`, `PixelSoundStudio` (live oscilloscope), `PixelVfxStudio` (16 procedural effects), RPG/Arcade blocks (`PixelSkillTree`, `PixelQuestLog`, `PixelLeaderboard`, `PixelSaveSlots`, playable `PixelArcade404`), AI Chat suite, SaaS kit, and `4` live full-app templates.
@@ -47,7 +48,7 @@
 
 ---
 
-## Visual Showcase (`v0.14.0`)
+## Visual Showcase (`v0.15.0`)
 
 | **5 Pixel Eras Theme Studio** | **JRPG `RpgMenu` & `RpgDialog` (RPG Dark Era)** |
 | :---: | :---: |
@@ -162,7 +163,7 @@ Override the registry source with `--registry <url|path>`, `NIBBLE_REGISTRY_URL`
 
 ## AI-Native DX: MCP Server, 12 Modular Skills & `llms.txt`
 
-Nibble UI ships a zero-dependency **stdio MCP Server** (`nibble-ui-mcp v0.14.0`) and **12 modular `nbl-*` AI Skills** (`6` executable Node 22 scripts + `6` playbooks) with bundled offline catalogs so CLI and MCP return all `113` items and `12` skills from any working directory.
+Nibble UI ships a zero-dependency **stdio MCP Server** (`nibble-ui-mcp v0.15.0`) and **12 modular `nbl-*` AI Skills** (`6` executable Node 22 scripts + `6` playbooks) with bundled offline catalogs so CLI and MCP return all `125` items and `12` skills from any working directory.
 
 ### Connect the Built-In MCP Server
 
@@ -216,7 +217,7 @@ Browse all 12 skills interactively at **[AI Skills Hub](https://trungtien-org.gi
 </details>
 
 <details>
-<summary><strong>51 Base UI Components</strong> (click to expand — all linked to Live Docs)</summary>
+<summary><strong>63 Base UI Components (incl. 12 v0.15.0 Micro-Components)</strong> (click to expand — all linked to Live Docs)</summary>
 
 <br />
 
@@ -229,10 +230,12 @@ Browse all 12 skills interactively at **[AI Skills Hub](https://trungtien-org.gi
 | [`animated-number`](https://trungtien-org.github.io/nibble-ui/docs/components/animated-number) | `AnimatedNumber`, `Countdown` | Tabular rolling number counter & 4-tile mechanical countdown |
 | [`announcement-bar`](https://trungtien-org.github.io/nibble-ui/docs/components/announcement-bar) | `AnnouncementBar` | Dismissible announcement ribbon with CTA & countdown |
 | [`avatar`](https://trungtien-org.github.io/nibble-ui/docs/components/avatar) | `Avatar` | Sharp square pixel avatar with fallback & status indicator |
+| [`avatar-group`](https://trungtien-org.github.io/nibble-ui/docs/components/avatar-group) | `AvatarGroup` | Stacked pixel avatars with `+N` overflow & hover/focus tooltips *(v0.15)* |
 | [`badge`](https://trungtien-org.github.io/nibble-ui/docs/components/badge) | `Badge` | Semantic status badge across all 5 themes |
 | [`breadcrumb`](https://trungtien-org.github.io/nibble-ui/docs/components/breadcrumb) | `Breadcrumb` | Wrapping semantic breadcrumb trail with pixel chevron separators |
 | [`button`](https://trungtien-org.github.io/nibble-ui/docs/components/button) | `Button` | Mechanical press button with loading state & 8-bit click FX |
 | [`calendar`](https://trungtien-org.github.io/nibble-ui/docs/components/calendar) | `Calendar` | Single/range pixel calendar with ISO input, event dots & EN/VI locale |
+| [`callout`](https://trungtien-org.github.io/nibble-ui/docs/components/callout) | `Callout` | Compact 4-tone dialogue/system note with pixel accent bar *(v0.15)* |
 | [`card`](https://trungtien-org.github.io/nibble-ui/docs/components/card) | `Card` | Default, elevated, and flat frame card container |
 | [`carousel`](https://trungtien-org.github.io/nibble-ui/docs/components/carousel) | `Carousel` | Swipeable pixel slide carousel with stepped dots & keyboard nav |
 | [`checkbox`](https://trungtien-org.github.io/nibble-ui/docs/components/checkbox) | `Checkbox` | Accessible checkbox with indeterminate state & toggle FX |
@@ -241,31 +244,41 @@ Browse all 12 skills interactively at **[AI Skills Hub](https://trungtien-org.gi
 | [`combobox`](https://trungtien-org.github.io/nibble-ui/docs/components/combobox) | `Combobox` | Searchable single/multi-select combobox with option groups & chips |
 | [`command-menu`](https://trungtien-org.github.io/nibble-ui/docs/components/command-menu) | `CommandMenu` | Keyboard-first command palette (`Cmd/Ctrl+K`) |
 | [`context-menu`](https://trungtien-org.github.io/nibble-ui/docs/components/context-menu) | `ContextMenu`, `Menubar` | Right-click context menu & desktop top menubar |
+| [`copy-field`](https://trungtien-org.github.io/nibble-ui/docs/components/copy-field) | `CopyField` | One-tap pixel copy box with tick feedback & confirm chime *(v0.15)* |
 | [`date-picker`](https://trungtien-org.github.io/nibble-ui/docs/components/date-picker) | `DatePicker` | Popover date picker with ISO string, Today & Clear shortcuts |
-| [`dialog`](https://trungtien-org.github.io/nibble-ui/docs/components/dialog) | `Dialog` | Modal dialog with themed titlebar & close button |
+| [`dialog`](https://trungtien-org.github.io/nibble-ui/docs/components/dialog) | `Dialog` | Modal dialog with themed titlebar & asymmetric 180ms/120ms motion |
 | [`drawer`](https://trungtien-org.github.io/nibble-ui/docs/components/drawer) | `Drawer` | Bottom pull-up mobile drawer with 5-block handle & swipe-to-dismiss |
 | [`dropdown-menu`](https://trungtien-org.github.io/nibble-ui/docs/components/dropdown-menu) | `DropdownMenu` | Keyboard-navigable action menu with groups & destructive items |
+| [`empty-state`](https://trungtien-org.github.io/nibble-ui/docs/components/empty-state) | `EmptyState` | Quiet single-frame empty state with `role="status"` & icon tile *(v0.15)* |
 | [`file-dropzone`](https://trungtien-org.github.io/nibble-ui/docs/components/file-dropzone) | `FileDropzone` | Drag-drop uploader with validation, previews & segmented progress |
 | [`form-field`](https://trungtien-org.github.io/nibble-ui/docs/components/form-field) | `FormField`, `PasswordInput`, `SearchInput`, `NumberInput` | Accessible field wrapper & real-app input primitives |
 | [`hover-card`](https://trungtien-org.github.io/nibble-ui/docs/components/hover-card) | `HoverCard` | Floating hover/focus preview card with viewport clamping |
+| [`inline-edit`](https://trungtien-org.github.io/nibble-ui/docs/components/inline-edit) | `InlineEdit` | Click-to-edit inline text with Enter/Esc & zero layout shift *(v0.15)* |
 | [`input`](https://trungtien-org.github.io/nibble-ui/docs/components/input) | `Input` | Recessed pixel text input with leading/trailing slots & `clearable` |
 | [`input-group`](https://trungtien-org.github.io/nibble-ui/docs/components/input-group) | `InputGroup` | Unified pixel frame input group with start/end addons & buttons |
 | [`kbd`](https://trungtien-org.github.io/nibble-ui/docs/components/kbd) | `Kbd` | Raised mechanical pixel keycap indicator |
 | [`layout-primitives`](https://trungtien-org.github.io/nibble-ui/docs/components/layout-primitives) | `AspectRatio`, `Divider`, `PixelMarker` | Aspect ratio box, pixel separator & semantic text marker |
+| [`meter`](https://trungtien-org.github.io/nibble-ui/docs/components/meter) | `PixelMeter` | Semantic 3-zone segmented LED meter for HP/Mana/CPU *(v0.15)* |
+| [`number-stepper`](https://trungtien-org.github.io/nibble-ui/docs/components/number-stepper) | `NumberStepper` | Tactile `− / value / +` stepper with hold-to-repeat & `tabular-nums` *(v0.15)* |
 | [`otp-input`](https://trungtien-org.github.io/nibble-ui/docs/components/otp-input) | `OtpInput` | Multi-slot OTP input with paste distribution & masked mode |
 | [`pagination`](https://trungtien-org.github.io/nibble-ui/docs/components/pagination) | `Pagination` | Smart ellipsis pagination with compact mobile mode |
 | [`pixel-art`](https://trungtien-org.github.io/nibble-ui/docs/components/pixel-art) | `PixelSprite`, `PixelDither`, `PixelFrame` | ASCII/layered sprites, ordered Bayer dither overlays & stepped frames |
 | [`popover`](https://trungtien-org.github.io/nibble-ui/docs/components/popover) | `Popover` | Anchored Base UI pixel popover overlay |
 | [`progress`](https://trungtien-org.github.io/nibble-ui/docs/components/progress) | `Progress` | Segmented or continuous progress bar |
-| [`radio-group`](https://trungtien-org.github.io/nibble-ui/docs/components/radio-group) | `RadioGroup`, `RadioGroupItem`, `SegmentedControl` | Classic/card radio groups & keyboard segmented control |
+| [`radio-group`](https://trungtien-org.github.io/nibble-ui/docs/components/radio-group) | `RadioGroup`, `RadioGroupItem` | Classic/card accessible pixel radio groups |
+| [`rating`](https://trungtien-org.github.io/nibble-ui/docs/components/rating) | `PixelRating` | Half-step pixel Heart/Star/EXP rating slider *(v0.15)* |
 | [`resizable`](https://trungtien-org.github.io/nibble-ui/docs/components/resizable) | `ResizablePanelGroup`, `ResizablePanel`, `ResizableHandle` | Draggable split panels with 3×2 pixel grip & keyboard resizing |
 | [`scroll-area`](https://trungtien-org.github.io/nibble-ui/docs/components/scroll-area) | `ScrollArea` | Custom segmented pixel scrollbar container synced via ResizeObserver |
 | [`secret-field`](https://trungtien-org.github.io/nibble-ui/docs/components/secret-field) | `SecretField` | Masked API key field with reveal, copy & async rotation |
+| [`segmented-control`](https://trungtien-org.github.io/nibble-ui/docs/components/segmented-control) | `SegmentedControl` | Transform-sliding pixel pill control with arrow-key roving focus *(v0.15)* |
 | [`select`](https://trungtien-org.github.io/nibble-ui/docs/components/select) | `Select`, `SimpleSelect` | Accessible dropdown select + one-line `SimpleSelect` wrapper |
 | [`sheet`](https://trungtien-org.github.io/nibble-ui/docs/components/sheet) | `Sheet` | Slide-in drawer panel (`left`, `right`, `bottom`) |
-| [`skeleton`](https://trungtien-org.github.io/nibble-ui/docs/components/skeleton) | `Skeleton`, `EmptyState` | Stepped pixel loading placeholders & empty state panels |
+| [`skeleton`](https://trungtien-org.github.io/nibble-ui/docs/components/skeleton) | `Skeleton` | Stepped pixel loading placeholders |
+| [`slide-to-confirm`](https://trungtien-org.github.io/nibble-ui/docs/components/slide-to-confirm) | `SlideToConfirm` | 1:1 pointer slide confirm (>= 82% threshold) + keyboard fallback *(v0.15)* |
 | [`slider`](https://trungtien-org.github.io/nibble-ui/docs/components/slider) | `Slider` | Square-thumb pixel slider with segmented track & readout |
+| [`sparkline`](https://trungtien-org.github.io/nibble-ui/docs/components/sparkline) | `PixelSparkline` | Zero-dep stepped SVG sparkline with scrub reticle & `tabular-nums` *(v0.15)* |
 | [`spinner`](https://trungtien-org.github.io/nibble-ui/docs/components/spinner) | `Spinner` | Pure pixel spinner (`dots`, `blocks`, `orbit`) |
+| [`status-dot`](https://trungtien-org.github.io/nibble-ui/docs/components/status-dot) | `StatusDot` | Crisp pixel status dot with reduced-motion-safe stepped pulse *(v0.15)* |
 | [`switch`](https://trungtien-org.github.io/nibble-ui/docs/components/switch) | `Switch` | Mechanical pixel toggle switch with optional FX |
 | [`tabs`](https://trungtien-org.github.io/nibble-ui/docs/components/tabs) | `Tabs` | Pixel tabs with distinct active elevation per theme |
 | [`tag-input`](https://trungtien-org.github.io/nibble-ui/docs/components/tag-input) | `TagInput` | Chip/tag input with Enter/comma, `maxTags` & quick suggestions |
@@ -357,14 +370,14 @@ Browse all 12 skills interactively at **[AI Skills Hub](https://trungtien-org.gi
 
 ## Tiếng Việt (Tóm tắt nhanh)
 
-**Nibble UI `v0.14.0`** là thư viện UI phong cách pixel đa thời đại dành cho **React 19 & Tailwind CSS v4**, tối ưu dấu tiếng Việt sắc nét trên font pixel:
+**Nibble UI `v0.15.0`** là thư viện UI phong cách pixel đa thời đại dành cho **React 19 & Tailwind CSS v4**, tối ưu dấu tiếng Việt sắc nét trên font pixel:
 
-- **1 API duy nhất — 5 kỷ nguyên × 4 mật độ × Sáng/Tối:** `8bit`, `gameboy`, `rpg`, `win98`, `neo` × `1px / 2px / 3px / 4px`, kèm `PixelCursor`, `CrtOverlay` kính cong & lưới phosphor RGB, đồng bộ `prefers-reduced-motion` và `13` hiệu ứng âm thanh Web Audio không cần asset.
-- **113 mục shadcn Registry JSON chuẩn URL HTTPS / 110 trang docs:** Cài ngay bằng `npx shadcn@latest add https://trungtien-org.github.io/nibble-ui/r/<slug>.json` (0 import `../` sót, đã smoke-test thực tế trên Vite 6 + React 19 + Tailwind CSS v4).
-- **Nâng cấp `v0.14.0` từ khảo sát đối thủ ([docs/competitor-study.md](./docs/competitor-study.md)):** `RpgMenu` kiểu JRPG FFVII kèm con trỏ găng tay pixel phát sáng & thanh HP/MP/ATB, `CrtOverlay` có `curvature` + `apertureGrille`, và âm thanh đóng/mở cửa sổ OS 95/98 trong `PixelWindow`.
+- **1 API duy nhất — 5 kỷ nguyên × 4 mật độ × Sáng/Tối:** `8bit`, `gameboy`, `rpg`, `win98`, `neo` × `1px / 2px / 3px / 4px`, độ tương phản chữ WCAG AA đã hiệu chỉnh trên cả 5 theme × Sáng/Tối, `PixelCursor`, `CrtOverlay` kính cong & lưới phosphor RGB, đồng bộ `prefers-reduced-motion` và `13` hiệu ứng âm thanh Web Audio không cần asset.
+- **125 mục shadcn Registry JSON chuẩn URL HTTPS / 122 trang docs:** Cài ngay bằng `npx shadcn@latest add https://trungtien-org.github.io/nibble-ui/r/<slug>.json` (0 import `../` sót, đã smoke-test thực tế trên Vite 6 + React 19 + Tailwind CSS v4).
+- **Nâng cấp `v0.15.0`:** Bổ sung **12 micro-components pixel thiết yếu** (`SegmentedControl`, `NumberStepper`, `StatusDot`, `Callout`, `CopyField`, `InlineEdit`, `AvatarGroup`, `PixelRating`, `PixelSparkline`, `PixelMeter`, `SlideToConfirm`, `EmptyState`), đại tu thẩm mỹ chống hộp lồng hộp (tối đa 2 lớp viền), chuyển động mở/đóng bất đối xứng `180ms/120ms`, `overflow-x: clip`, và đạt **0 lỗi trên cả 6 bộ kiểm định UI nghiêm ngặt**.
 - **Sẵn sàng cho AI Agent:** CLI `@nibble-ui/cli` & **MCP server (8 tools, 3 resources)** đóng gói độc lập chạy từ bất kỳ thư mục nào, **12 AI Skills `nbl-*`** và `llms.txt`.
 
-Liên kết nhanh: **[Docs & Theme Studio](https://trungtien-org.github.io/nibble-ui/)** · **[Pixel World](https://trungtien-org.github.io/nibble-ui/world)** · **[Templates](https://trungtien-org.github.io/nibble-ui/templates)** · **[AI Skills](https://trungtien-org.github.io/nibble-ui/skills)** · **[Releases (`v0.14.0`)](https://trungtien-org.github.io/nibble-ui/releases)** · **[CHANGELOG.md](./CHANGELOG.md)**
+Liên kết nhanh: **[Docs & Theme Studio](https://trungtien-org.github.io/nibble-ui/)** · **[Pixel World](https://trungtien-org.github.io/nibble-ui/world)** · **[Templates](https://trungtien-org.github.io/nibble-ui/templates)** · **[AI Skills](https://trungtien-org.github.io/nibble-ui/skills)** · **[Releases (`v0.15.0`)](https://trungtien-org.github.io/nibble-ui/releases)** · **[CHANGELOG.md](./CHANGELOG.md)**
 
 ---
 
@@ -392,14 +405,14 @@ Requires **Node.js >= 22**.
 npm ci                  # Install workspace dependencies
 npm run dev             # Start apps/web dev server (Vite 6)
 npm run typecheck       # Typecheck packages/ui, packages/cli, and apps/web
-npm test                # Run all 480 tests (472 Vitest UI tests + 8 Node CLI/MCP tests)
+npm test                # Run all 492 tests (484 Vitest UI tests + 8 Node CLI/MCP tests)
 npm run build:registry  # Regenerate apps/web/public/r/*.json, registry.json, llms.txt & CLI snapshot
 npm run build           # Full build: packages/ui -> registry -> packages/cli -> apps/web
 ```
 
 | Path | Description |
 |---|---|
-| `packages/ui` | Core component library (`nibble-ui`): tokens, 5 themes, 4 densities, 113 icons, 51 components, 59 blocks |
+| `packages/ui` | Core component library (`nibble-ui`): tokens, 5 themes, 4 densities, 113 icons, 63 components, 59 blocks |
 | `packages/cli` | Zero-dependency standalone CLI (`@nibble-ui/cli`: `init \| add \| list \| skill \| mcp`) |
 | `skills/` | Open-source AI Skills pack: `catalog.json` + 12 modular `nbl-*` skills (6 executable + 6 playbooks) |
 | `apps/web` | Bilingual EN/VI docs, `/world`, `/templates`, `/skills`, `/releases`, `/docs/icons` & Theme Studio |
@@ -409,5 +422,5 @@ npm run build           # Full build: packages/ui -> registry -> packages/cli ->
 ## Contributing, Releases & License
 
 - **Contributing:** Issues and PRs are welcome! Please run `npm run typecheck && npm test && npm run build && npm run build:registry` and keep `apps/web/public/r/` synchronized before opening a PR.
-- **Latest Release:** [`v0.14.0`](https://trungtien-org.github.io/nibble-ui/releases) — see full notes in [CHANGELOG.md](./CHANGELOG.md).
+- **Latest Release:** [`v0.15.0`](https://trungtien-org.github.io/nibble-ui/releases) — see full notes in [CHANGELOG.md](./CHANGELOG.md).
 - **License:** [MIT](./LICENSE) © 2026 trungtien-org / Nibble UI

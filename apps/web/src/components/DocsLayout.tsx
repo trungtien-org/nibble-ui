@@ -42,7 +42,7 @@ export function DocsLayout({ children }: { children: React.ReactNode }) {
         <SidebarLink to="/releases" active={pathname === "/releases" || pathname === "/changelog"}>
           <span>Releases</span>
           <Badge variant="accent" className="shrink-0 px-1 py-0 text-[9px]">
-            v0.14
+            v0.15
           </Badge>
         </SidebarLink>
       </div>
@@ -113,7 +113,8 @@ export function DocsLayout({ children }: { children: React.ReactNode }) {
           {drawerOpen ? <ChevronDownIcon size={14} /> : <ChevronRightIcon size={14} />}
         </button>
         {drawerOpen && (
-          <div
+          <nav
+            aria-label="Mobile documentation navigation"
             className="nb-surface mt-2 p-3"
             onClick={(event) => {
               if ((event.target as HTMLElement).closest("a")) {
@@ -122,13 +123,13 @@ export function DocsLayout({ children }: { children: React.ReactNode }) {
             }}
           >
             {sidebarContent}
-          </div>
+          </nav>
         )}
       </div>
 
       {/* Desktop sticky sidebar */}
       <aside className="hidden w-60 shrink-0 lg:block">
-        <div className="sticky top-24 max-h-[calc(100vh-7.5rem)] overflow-y-auto pr-1">
+        <div className="sticky top-24 max-h-[calc(100dvh-7.5rem)] overflow-y-auto pr-1">
           <div className="nb-surface p-3">{sidebarContent}</div>
         </div>
       </aside>

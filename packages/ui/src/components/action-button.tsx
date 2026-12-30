@@ -171,7 +171,7 @@ export function ActionButton({
           <span
             aria-hidden="true"
             data-testid="nibble-action-dots"
-            className="inline-flex items-center gap-[3px]"
+            className="inline-flex items-center gap-1"
           >
             <span className="nb-blink-cursor inline-block h-[5px] w-[5px] bg-current" />
             <span

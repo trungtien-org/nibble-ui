@@ -224,7 +224,7 @@ export function ScrollArea({
         <div
           ref={trackYRef}
           data-slot="scroll-area-track-y"
-          onClick={handleTrackYClick}
+          onMouseDown={handleTrackYClick}
           className={cn(
             "absolute right-0 top-0 z-10 w-3 cursor-pointer border-l-[length:var(--nb-border-width)] border-[var(--nb-border)] bg-[var(--nb-surface-alt)]",
             metrics.hasH ? "bottom-3" : "bottom-0",
@@ -250,7 +250,7 @@ export function ScrollArea({
         <div
           ref={trackXRef}
           data-slot="scroll-area-track-x"
-          onClick={handleTrackXClick}
+          onMouseDown={handleTrackXClick}
           className={cn(
             "absolute bottom-0 left-0 z-10 h-3 cursor-pointer border-t-[length:var(--nb-border-width)] border-[var(--nb-border)] bg-[var(--nb-surface-alt)]",
             metrics.hasV ? "right-3" : "right-0",

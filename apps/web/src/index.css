@@ -24,7 +24,7 @@ body {
   color: var(--nb-fg);
   font-family: var(--nb-font-body);
   -webkit-font-smoothing: auto;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Keep stepped 8bit borders and hard shadows cleanly readable inside scroll areas */

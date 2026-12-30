@@ -92,7 +92,7 @@ export function ToastViewport({
         ref={ref}
         aria-live="polite"
         className={cn(
-          "fixed right-4 bottom-4 z-[60] flex w-full max-w-sm flex-col gap-2.5 outline-none",
+          "fixed right-4 bottom-4 z-[60] flex w-full max-w-sm flex-col gap-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)]",
           className,
         )}
         {...props}

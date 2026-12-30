@@ -340,7 +340,7 @@ export function ChatComposer({
           onChange={(e) => setText(e.target.value)}
           onKeyDown={handleKeyDown}
           aria-label={placeholder}
-          className="w-full resize-none border-0 bg-transparent text-sm leading-5 text-[var(--nb-fg)] placeholder:text-[var(--nb-muted)] focus:outline-none font-mono"
+          className="w-full resize-none border-0 bg-transparent text-base sm:text-sm leading-5 text-[var(--nb-fg)] placeholder:text-[var(--nb-muted)] focus-visible:outline-none font-mono"
         />
       </div>
 
@@ -372,7 +372,7 @@ export function ChatComposer({
               value={activeModel}
               disabled={disabled}
               onChange={handleModelChange}
-              className="h-8 px-2 text-xs font-mono font-bold border-2 border-[var(--nb-border)] bg-[var(--nb-surface)] text-[var(--nb-fg)] rounded-none cursor-pointer max-w-[180px]"
+              className="h-8 px-2 text-base sm:text-sm font-mono font-bold border-2 border-[var(--nb-border)] bg-[var(--nb-surface)] text-[var(--nb-fg)] rounded-none cursor-pointer max-w-[180px]"
             >
               {normalizedModels.map((model) => (
                 <option key={model.id} value={model.id}>
@@ -451,7 +451,7 @@ function PixelSpinner() {
   return (
     <span
       aria-hidden="true"
-      className="inline-grid grid-cols-2 gap-[1px] w-3.5 h-3.5 shrink-0 nb-blink-low"
+      className="inline-grid grid-cols-2 gap-0.5 w-3.5 h-3.5 shrink-0 nb-blink-low"
     >
       <span className="bg-[var(--nb-info)]" />
       <span className="bg-[var(--nb-accent)]" />
@@ -920,7 +920,7 @@ export function ContextWindow({
         aria-valuenow={usedPercent}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="nb-inset p-1.5 flex gap-[3px] w-full"
+        className="nb-inset p-1.5 flex gap-1 w-full"
       >
         {cellTones.map((color, idx) => (
           <span

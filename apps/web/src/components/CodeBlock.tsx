@@ -36,14 +36,14 @@ export function CodeBlock({
   return (
     <div className={`nb-code-panel overflow-hidden ${className}`}>
       {label ? (
-        <div className="flex items-center justify-between gap-3 border-b border-white/15 bg-white/5 px-3 py-1.5 text-xs text-slate-300">
+        <div className="flex items-center justify-between gap-3 border-b border-[var(--nb-screen-border)] bg-[var(--nb-screen-surface)] px-3 py-1.5 text-xs text-[var(--nb-screen-muted)]">
           <span className="truncate font-mono font-semibold">{label}</span>
           <button
             type="button"
             onClick={() => {
               void handleCopy();
             }}
-            className="nb-interactive inline-flex shrink-0 items-center gap-1.5 border border-white/25 bg-white/10 px-2 py-0.5 text-[11px] font-bold text-slate-100 hover:bg-white/20"
+            className="nb-interactive inline-flex shrink-0 items-center gap-1.5 border border-[var(--nb-screen-border)] bg-[var(--nb-screen-elevated)] px-2 py-0.5 text-[11px] font-bold text-[var(--nb-screen-fg)] hover:brightness-110"
             aria-label={copied ? t.common.copied : t.common.copy}
           >
             {copied ? <CheckIcon size={12} /> : <CopyIcon size={12} />}
@@ -66,7 +66,7 @@ export function CodeBlock({
             onClick={() => {
               void handleCopy();
             }}
-            className="nb-interactive mr-2 mt-2 inline-flex shrink-0 items-center gap-1 border border-white/25 bg-white/10 px-2 py-1 text-[11px] font-bold text-slate-100 hover:bg-white/20"
+            className="nb-interactive mr-2 mt-2 inline-flex shrink-0 items-center gap-1 border border-[var(--nb-screen-border)] bg-[var(--nb-screen-elevated)] px-2 py-1 text-[11px] font-bold text-[var(--nb-screen-fg)] hover:brightness-110"
             aria-label={copied ? t.common.copied : t.common.copy}
           >
             {copied ? <CheckIcon size={12} /> : <CopyIcon size={12} />}

@@ -29,8 +29,8 @@ export interface OtpInputProps {
   error?: boolean;
   /** Disables all input slots. */
   disabled?: boolean;
-  /** Focuses the first empty slot on mount. */
-  autoFocus?: boolean;
+  /** Focuses the first empty slot on mount when explicitly requested. */
+  focusOnMount?: boolean;
   /** Allows letters in addition to digits. Defaults to false (numeric only). */
   alphanumeric?: boolean;
   /** Placeholder character rendered in empty slots. */
@@ -59,7 +59,7 @@ export function OtpInput({
   masked = false,
   error = false,
   disabled = false,
-  autoFocus = false,
+  focusOnMount = false,
   alphanumeric = false,
   placeholder = "·",
   name,
@@ -86,7 +86,7 @@ export function OtpInput({
   );
 
   React.useEffect(() => {
-    if (!autoFocus || disabled) return;
+    if (!focusOnMount || disabled) return;
     const firstEmpty = slots.findIndex((ch) => ch === "");
     const targetIdx = firstEmpty === -1 ? safeLength - 1 : firstEmpty;
     inputRefs.current[targetIdx]?.focus();

@@ -280,7 +280,7 @@ export const MCP_TOOLS = [
     params: 'type?: "all" | "base" | "ui" | "block"',
     isNew: false,
     descEn:
-      "Lists all 113 registry items grouped by foundation, UI primitives, and signature blocks (incl. 4 full-app templates).",
+      "Lists all 125 registry items grouped by foundation, UI primitives, and signature blocks (incl. 12 tactile micro-components & 4 full-app templates).",
     descVi:
       "Liệt kê toàn bộ 113 mục registry theo nhóm base, UI primitives và signature blocks (gồm 4 full-app templates).",
   },
@@ -360,7 +360,7 @@ export const MCP_RESOURCES = [
   {
     uri: "nibble://registry.json",
     mime: "application/json",
-    descEn: "shadcn-compatible registry JSON index of all 113 items.",
+    descEn: "shadcn-compatible registry JSON index of all 125 items.",
     descVi: "Chỉ mục JSON chuẩn shadcn gồm đầy đủ 113 mục registry.",
   },
   {

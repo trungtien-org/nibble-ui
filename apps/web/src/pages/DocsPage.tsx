@@ -116,7 +116,7 @@ export function DocsPage() {
           <h2 className="nb-font-display text-xl font-bold">{t.docs.primitivesTitle}</h2>
           <p className="text-sm text-[var(--nb-muted)]">{t.docs.primitivesDesc}</p>
           <div className="nb-surface overflow-x-auto">
-            <table className="w-full min-w-[520px] border-collapse text-left text-xs">
+            <table className="w-full min-w-[32rem] border-collapse text-left text-xs">
               <thead className="border-b-2 border-[var(--nb-border)] bg-[var(--nb-surface-alt)]">
                 <tr>
                   <th className="nb-font-display px-3 py-2 font-bold uppercase">Class</th>
@@ -146,7 +146,7 @@ export function DocsPage() {
           <h2 className="nb-font-display text-xl font-bold">{t.docs.tokensTitle}</h2>
           <p className="text-sm text-[var(--nb-muted)]">{t.docs.tokensDesc}</p>
           <div className="nb-surface overflow-x-auto">
-            <table className="w-full min-w-[560px] border-collapse text-left text-xs">
+            <table className="w-full min-w-[35rem] border-collapse text-left text-xs">
               <thead className="border-b-2 border-[var(--nb-border)] bg-[var(--nb-surface-alt)]">
                 <tr>
                   <th className="nb-font-display px-3 py-2 font-bold uppercase">

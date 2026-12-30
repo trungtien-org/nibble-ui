@@ -36,6 +36,29 @@
   --nb-border-width: 2px;
   --nb-shadow-offset: calc(var(--nb-unit) + var(--nb-px));
   --nb-radius: 0px;
+
+  /* Tactile & View Choreography motion tokens (v0.15.0) */
+  --nb-dur-fast: 120ms;
+  --nb-dur: 180ms;
+  --nb-dur-slow: 280ms;
+  --nb-dur-glide: 410ms;
+  --nb-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --nb-ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Semantic dark-screen / CRT / pixel-studio tokens (theme-agnostic phosphor & console surfaces) */
+  --nb-screen-bg: #0c111d;
+  --nb-screen-surface: #111827;
+  --nb-screen-elevated: #172033;
+  --nb-screen-border: #334155;
+  --nb-screen-fg: #f1f5f9;
+  --nb-screen-muted: #94a3b8;
+  --nb-screen-green: #b7f7c2;
+  --nb-screen-green-strong: #4ade80;
+  --nb-screen-amber: #fbbf24;
+  --nb-screen-cyan: #7dd3fc;
+  --nb-screen-red: #ff7b72;
+  --nb-screen-purple: #c084fc;
+  --nb-screen-gold: #fde68a;
 }
 
 /* Pixel density presets — global (on <html>) or scoped (on .nb-root / div) */
@@ -73,7 +96,7 @@
   background-color: var(--nb-bg);
   color: var(--nb-fg);
   font-family: var(--nb-font-body);
-  border-radius: 0px;
+  border-radius: var(--nb-radius);
   position: relative;
   color-scheme: light;
 }
@@ -135,21 +158,68 @@
     inset calc(var(--nb-px) * -1) calc(var(--nb-px) * -1) 0 0 color-mix(in srgb, var(--nb-bevel-light) 65%, transparent);
 }
 
+/* Subtle tonal well (no extra heavy border/shadow — avoids box-in-box clutter) */
+.nb-well {
+  background-color: var(--nb-surface-alt);
+  color: var(--nb-fg);
+  border-radius: var(--nb-radius);
+}
+
 .nb-interactive,
 .nb-btn {
   cursor: pointer;
-  transition: transform 80ms steps(2, end), box-shadow 80ms steps(2, end), background-color 100ms ease;
+  transition:
+    transform var(--nb-dur) var(--nb-ease-out),
+    box-shadow var(--nb-dur-fast) var(--nb-ease-out),
+    background-color var(--nb-dur-fast) var(--nb-ease-out),
+    color var(--nb-dur-fast) var(--nb-ease-out),
+    border-color var(--nb-dur-fast) var(--nb-ease-out);
   user-select: none;
 }
 
-.nb-interactive:hover:not(:disabled):not([aria-disabled="true"]),
-.nb-btn:hover:not(:disabled):not([aria-disabled="true"]) {
-  filter: brightness(1.04);
+@media (hover: hover) and (pointer: fine) {
+  .nb-interactive:hover:not(:disabled):not([aria-disabled="true"]),
+  .nb-btn:hover:not(:disabled):not([aria-disabled="true"]) {
+    filter: brightness(1.04);
+  }
 }
 
 .nb-interactive:active:not(:disabled):not([aria-disabled="true"]),
 .nb-btn:active:not(:disabled):not([aria-disabled="true"]) {
-  transform: translate(var(--nb-px), var(--nb-px));
+  transition-duration: var(--nb-dur-fast);
+  transform: translate(var(--nb-px), var(--nb-px)) scale(0.97);
+}
+
+.nb-tactile-chip {
+  cursor: pointer;
+  transition:
+    transform var(--nb-dur) var(--nb-ease-out),
+    background-color var(--nb-dur-fast) var(--nb-ease-out),
+    color var(--nb-dur-fast) var(--nb-ease-out),
+    border-color var(--nb-dur-fast) var(--nb-ease-out);
+  user-select: none;
+}
+
+.nb-tactile-chip:active:not(:disabled):not([aria-disabled="true"]) {
+  transition-duration: var(--nb-dur-fast);
+  transform: scale(0.94);
+}
+
+.nb-tactile-handle {
+  transition: transform var(--nb-dur-fast) var(--nb-ease-out);
+}
+
+.nb-tactile-handle[data-dragging="true"],
+.nb-tactile-handle:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(0.9);
+}
+
+/* Coarse-pointer touch target expansion (>= 44px on touch screens) */
+@media (pointer: coarse) {
+  .nb-touch-target {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 
 .nb-interactive:disabled,
@@ -483,10 +553,81 @@ html[data-nibble-crt="true"]::after {
     inset 0 -2px 8px rgba(0, 0, 0, 0.28);
 }
 
+/* --- v0.15.0 Asymmetric Dialog/Command Choreography & Status Pulse --- */
+@keyframes nb-surface-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes nb-backdrop-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.nb-dialog-backdrop {
+  transition: opacity var(--nb-dur-fast) var(--nb-ease-out);
+  animation: nb-backdrop-enter var(--nb-dur) var(--nb-ease-out);
+}
+
+.nb-dialog-backdrop[data-ending-style] {
+  opacity: 0;
+  transition-duration: var(--nb-dur-fast);
+}
+
+.nb-dialog-popup {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity var(--nb-dur) var(--nb-ease-out),
+    transform var(--nb-dur) var(--nb-ease-out);
+  animation: nb-surface-enter var(--nb-dur) var(--nb-ease-out);
+}
+
+.nb-dialog-popup[data-ending-style] {
+  opacity: 0;
+  transform: translateY(4px) scale(0.95);
+  transition-duration: var(--nb-dur-fast);
+  transition-timing-function: var(--nb-ease-out);
+}
+
+@keyframes nb-status-pulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+.nb-status-pulse {
+  animation: nb-status-pulse 1.4s steps(4, end) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nb-rpg-glove,
-  .nb-atb-ready {
+  .nb-atb-ready,
+  .nb-status-pulse,
+  .nb-dialog-backdrop,
+  .nb-dialog-popup {
     animation: none;
+  }
+  .nb-tactile-chip,
+  .nb-tactile-handle,
+  .nb-dialog-backdrop,
+  .nb-dialog-popup {
+    transition: none;
   }
 }
 
@@ -496,11 +637,18 @@ html[data-nibble-crt="true"]::after {
 [data-nibble-reduced-motion="true"] .nb-rarity-shimmer,
 [data-nibble-reduced-motion="true"] .nb-rpg-glove,
 [data-nibble-reduced-motion="true"] .nb-atb-ready,
-[data-nibble-reduced-motion="true"] .nb-flow-packet {
+[data-nibble-reduced-motion="true"] .nb-flow-packet,
+[data-nibble-reduced-motion="true"] .nb-status-pulse,
+[data-nibble-reduced-motion="true"] .nb-dialog-backdrop,
+[data-nibble-reduced-motion="true"] .nb-dialog-popup {
   animation: none;
 }
 
 [data-nibble-reduced-motion="true"] .nb-interactive,
-[data-nibble-reduced-motion="true"] .nb-btn {
+[data-nibble-reduced-motion="true"] .nb-btn,
+[data-nibble-reduced-motion="true"] .nb-tactile-chip,
+[data-nibble-reduced-motion="true"] .nb-tactile-handle,
+[data-nibble-reduced-motion="true"] .nb-dialog-backdrop,
+[data-nibble-reduced-motion="true"] .nb-dialog-popup {
   transition: none;
 }

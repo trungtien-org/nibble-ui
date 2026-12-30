@@ -503,7 +503,7 @@ export function ThemeStudioPage() {
                           </div>
                           <Textarea
                             rows={2}
-                            className="min-h-0 text-xs"
+                            className="min-h-0 text-base sm:text-sm"
                             placeholder={t.studio.sampleTextareaPlaceholder}
                           />
                           <div className="flex flex-wrap gap-4 pt-1">

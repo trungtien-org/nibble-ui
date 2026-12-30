@@ -462,7 +462,7 @@ export function PixelQuestionnaire({
                           handleSubmit();
                         }
                       }}
-                      className="nb-inset w-full px-2.5 py-1.5 text-xs font-mono text-[var(--nb-fg)] placeholder:text-[var(--nb-muted)] focus:outline-none"
+                      className="nb-inset w-full px-2.5 py-1.5 text-base sm:text-xs font-mono text-[var(--nb-fg)] placeholder:text-[var(--nb-muted)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)]"
                     />
                   </div>
                 ) : null}

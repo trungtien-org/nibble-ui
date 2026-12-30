@@ -281,7 +281,7 @@ export function TemplatesPage() {
   const frameMaxWidth = getViewportMaxWidth(viewport);
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-10 overflow-x-clip px-3 py-7 sm:px-6 lg:py-10">
+    <div className="mx-auto max-w-[90rem] space-y-10 overflow-x-clip px-3 py-7 sm:px-6 lg:py-10">
       {/* HERO HEADER */}
       <section className="space-y-5">
         <div className="flex flex-wrap items-center gap-2">

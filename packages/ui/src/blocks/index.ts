@@ -166,13 +166,8 @@ export {
 } from "./pixel-folder-deck";
 export {
   PixelControlCenter,
-  AvatarGroup,
   type PixelControlCenterProps,
   type ControlCenterToggle,
-  type AvatarGroupProps,
-  type AvatarGroupItem,
-  type AvatarGroupStatus,
-  type AvatarGroupSize,
 } from "./control-center";
 export {
   PixelFlora,

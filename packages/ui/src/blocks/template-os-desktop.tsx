@@ -986,7 +986,7 @@ export function TemplateOsDesktop({
         {/* 64-BIT Animated Wallpaper Layer (aspect-preserving cover) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden bg-[#0b1024]"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden bg-[var(--nb-screen-bg)]"
         >
           <PixelScene
             scene={scene}
@@ -996,10 +996,6 @@ export function TemplateOsDesktop({
             animated
             className="border-0"
             style={{
-              position: "absolute",
-              left: "50%",
-              top: "50%",
-              transform: "translate(-50%, -50%)",
               minWidth: "100%",
               minHeight: "100%",
               width: "auto",

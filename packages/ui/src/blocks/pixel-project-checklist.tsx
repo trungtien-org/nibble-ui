@@ -290,7 +290,7 @@ export function PixelProjectChecklist({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={percent}
-          className="grid grid-cols-16 gap-[3px]"
+          className="grid grid-cols-16 gap-1"
         >
           {Array.from({ length: SEGMENT_COUNT }).map((_, i) => (
             <span
@@ -441,7 +441,7 @@ export function PixelProjectChecklist({
           onChange={(e) => setDraftTitle(e.target.value)}
           placeholder={t.addPlaceholder}
           aria-label={t.addPlaceholder}
-          className="nb-inset nb-font-mono min-w-0 flex-1 bg-[var(--nb-bg)] px-2.5 py-1.5 text-xs text-[var(--nb-fg)] outline-none"
+          className="nb-inset nb-font-mono min-w-0 flex-1 bg-[var(--nb-bg)] px-2.5 py-1.5 text-base sm:text-xs text-[var(--nb-fg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)]"
         />
         <div className="flex gap-1.5">
           <select

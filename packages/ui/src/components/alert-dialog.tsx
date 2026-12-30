@@ -134,8 +134,8 @@ export function AlertDialogPopup({
           data-nibble-component="alert-dialog"
           data-tone={tone}
           className={cn(
-            "nb-frame relative flex w-full max-w-md max-h-[85vh] flex-col overflow-hidden",
-            "bg-[var(--nb-surface)] text-[var(--nb-fg)] outline-none",
+            "nb-frame nb-dialog-popup relative flex w-full max-w-md max-h-[85dvh] flex-col overflow-hidden",
+            "bg-[var(--nb-surface)] text-[var(--nb-fg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)]",
             POPUP_BORDER_TONE[tone],
             className,
           )}

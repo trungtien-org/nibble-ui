@@ -77,8 +77,8 @@ export function SearchModal({
       { id: "page-themes", title: t.nav.themeStudio, subtitle: "/themes", to: "/themes" },
       {
         id: "page-releases",
-        title: locale === "vi" ? "Phiên bản & Changelog (v0.14.0)" : "Releases / Changelog / What's New",
-        subtitle: "/releases — v0.14.0 to v0.1.0 timeline & CHANGELOG",
+        title: locale === "vi" ? "Phiên bản & Changelog (v0.15.0)" : "Releases / Changelog / What's New",
+        subtitle: "/releases — v0.15.0 to v0.1.0 timeline & CHANGELOG",
         to: "/releases",
       },
     ];

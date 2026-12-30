@@ -2749,8 +2749,8 @@ export function PixelLivingCard({
   const thumbPercent = (activeHour / 23.99) * 100;
   const activeHourBucket = Math.floor(activeHour);
   const headerDarkText = diurnal.isLightSky;
-  const headerFg = headerDarkText ? "text-[#1A162B]" : "text-white";
-  const headerSub = headerDarkText ? "text-[#2E2747]/85" : "text-white/85";
+  const headerFg = headerDarkText ? "text-[var(--nb-fg)]" : "text-white";
+  const headerSub = headerDarkText ? "text-[var(--nb-fg)]/85" : "text-white/85";
   const headerShadow = headerDarkText
     ? "rgba(255,255,255,0.45)"
     : "rgba(8,12,28,0.52)";
@@ -2765,7 +2765,7 @@ export function PixelLivingCard({
       data-hour={activeHour.toFixed(2)}
       data-autoplay={isPlaying ? "true" : "false"}
       className={cn(
-        "relative flex w-full max-w-[340px] flex-col overflow-hidden border-[length:var(--nb-border-width,2px)] border-[var(--nb-border,#17141f)] bg-[#0b1021] text-white shadow-[var(--nb-shadow-offset,3px)_var(--nb-shadow-offset,3px)_0_0_var(--nb-shadow-color,#17141f)] select-none",
+        "relative flex w-full max-w-[340px] flex-col overflow-hidden border-[length:var(--nb-border-width,2px)] border-[var(--nb-border,#17141f)] bg-[var(--nb-screen-surface)] text-white shadow-[var(--nb-shadow-offset,3px)_var(--nb-shadow-offset,3px)_0_0_var(--nb-shadow-color,#17141f)] select-none",
         className,
       )}
       {...rest}
@@ -2819,8 +2819,8 @@ export function PixelLivingCard({
               className={cn(
                 "mt-2 inline-flex max-w-full items-center gap-1 whitespace-nowrap border px-1.5 py-0.5 nb-font-mono text-[10px] font-semibold uppercase tracking-wider",
                 headerDarkText
-                  ? "border-[#1A162B]/25 bg-white/50 text-[#1A162B]"
-                  : "border-white/25 bg-[#080C22]/52 text-white/95",
+                  ? "border-[var(--nb-screen-border)]/25 bg-[var(--nb-surface)]/50 text-[var(--nb-fg)]"
+                  : "border-white/25 bg-[var(--nb-screen-bg)]/52 text-white/95",
               )}
             >
               <span className="truncate">{getPeriodLabel(activeHour, locale)}</span>
@@ -2856,7 +2856,7 @@ export function PixelLivingCard({
                         : "Play 24-hour cycle"
                   }
                   aria-pressed={isPlaying}
-                  className="inline-flex h-6 w-6 cursor-pointer items-center justify-center border border-white/35 bg-[#0B1024]/75 text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-[#FFD166]"
+                  className="inline-flex h-6 w-6 cursor-pointer items-center justify-center border border-white/35 bg-[var(--nb-screen-bg)]/75 text-white transition-colors hover:bg-[var(--nb-surface)]/20 focus-visible:outline-2 focus-visible:outline-[#FFD166]"
                 >
                   <MiniPixelIcon kind={isPlaying ? "pause" : "play"} />
                 </button>
@@ -2899,7 +2899,7 @@ export function PixelLivingCard({
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
               onKeyDown={handleKeyDown}
-              className="relative flex h-12 w-full cursor-ew-resize touch-none items-end gap-[2px] border border-white/25 bg-[#090E22]/72 px-1.5 pb-1.5 pt-2 focus-visible:outline-2 focus-visible:outline-[#FFD166]"
+              className="relative flex h-12 w-full cursor-ew-resize touch-none items-end gap-[2px] border border-white/25 bg-[var(--nb-screen-bg)]/72 px-1.5 pb-1.5 pt-2 focus-visible:outline-2 focus-visible:outline-[#FFD166]"
             >
               {bars.map((val, hIdx) => {
                 const isActive = hIdx === activeHourBucket;
@@ -2911,10 +2911,10 @@ export function PixelLivingCard({
                     className={cn(
                       "block flex-1 transition-colors duration-75",
                       isActive
-                        ? "bg-[#FFD166] shadow-[0_0_0_1px_#FFFFFF]"
+                        ? "bg-[var(--nb-screen-amber)] shadow-[0_0_0_1px_#FFFFFF]"
                         : isDayBar
-                          ? "bg-[#FFE29E]/55"
-                          : "bg-[#8FA6FF]/42",
+                          ? "bg-[var(--nb-screen-amber)]/55"
+                          : "bg-[var(--nb-accent)]/42",
                     )}
                   />
                 );
@@ -2924,9 +2924,9 @@ export function PixelLivingCard({
               <span
                 aria-hidden="true"
                 style={{ left: `${thumbPercent}%` }}
-                className="pointer-events-none absolute -top-1.5 bottom-0 w-[2px] -translate-x-1/2 bg-white shadow-[0_0_0_1px_#090E22]"
+                className="pointer-events-none absolute -top-1.5 bottom-0 w-[2px] -translate-x-1/2 bg-[var(--nb-surface)] shadow-[0_0_0_1px_#090E22]"
               >
-                <span className="absolute -left-[4px] -top-1 h-2.5 w-2.5 border border-[#090E22] bg-[#FFD166]" />
+                <span className="absolute -left-[4px] -top-1 h-2.5 w-2.5 border border-[var(--nb-screen-border)] bg-[var(--nb-screen-amber)]" />
               </span>
             </div>
 

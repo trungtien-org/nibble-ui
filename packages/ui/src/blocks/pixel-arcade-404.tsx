@@ -604,7 +604,7 @@ export function PixelArcade404({
       </div>
 
       {/* Canvas Playfield */}
-      <div className="relative mx-auto w-full overflow-hidden border-[length:var(--nb-border-width)] border-solid border-[var(--nb-border)] bg-[#11101d]">
+      <div className="relative mx-auto w-full overflow-hidden border-[length:var(--nb-border-width)] border-solid border-[var(--nb-border)] bg-[var(--nb-screen-bg)]">
         <canvas
           ref={canvasRef}
           width={CANVAS_W}
@@ -617,8 +617,8 @@ export function PixelArcade404({
         />
 
         {overlayLabel && (
-          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center bg-[#0f0e1a]/55 px-3 text-center">
-            <span className="nb-font-display border-2 border-[#facc15] bg-[#11101d]/90 px-3 py-1 text-sm font-bold tracking-widest text-[#facc15] sm:text-base">
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center bg-[var(--nb-screen-bg)]/55 px-3 text-center">
+            <span className="nb-font-display border-2 border-[var(--nb-screen-amber)] bg-[var(--nb-screen-bg)]/90 px-3 py-1 text-sm font-bold tracking-widest text-[var(--nb-screen-amber)] sm:text-base">
               {overlayLabel}
             </span>
           </div>

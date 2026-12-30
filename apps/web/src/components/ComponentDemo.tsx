@@ -155,6 +155,21 @@ const PHASE13_NAMES = new Set([
   "pixel-marketing-showcase",
 ]);
 
+const PHASE15_NAMES = new Set([
+  "segmented-control",
+  "number-stepper",
+  "status-dot",
+  "callout",
+  "copy-field",
+  "inline-edit",
+  "avatar-group",
+  "rating",
+  "sparkline",
+  "meter",
+  "slide-to-confirm",
+  "empty-state",
+]);
+
 const DENSITY_PX: Record<NibbleDensity, string> = {
   micro: "1px",
   crisp: "2px",
@@ -234,6 +249,24 @@ const LazyPhase13Stage = React.lazy(() =>
   })),
 );
 
+const LazyPhase15Stage = React.lazy(() =>
+  import("./Phase15Demos").then((m) => ({
+    default: function Phase15StageInner({ name }: { name: string }) {
+      const demo = m.usePhase15Demo(name);
+      return (
+        <ManagedStageView
+          demo={
+            demo
+              ? { stage: demo.stage, controls: demo.controls ?? null, code: demo.code }
+              : { stage: null, controls: null, code: "" }
+          }
+          name={name}
+        />
+      );
+    },
+  })),
+);
+
 function ManagedStageView({ demo, name }: { demo: DemoRenderResult; name: string }) {
   const {
     theme: pageTheme,
@@ -307,6 +340,19 @@ export interface DemoRenderResult {
 }
 
 export function PreviewStage({ name }: { name: string }) {
+  if (PHASE15_NAMES.has(name)) {
+    return (
+      <React.Suspense
+        fallback={
+          <div className="nb-frame flex min-h-[280px] items-center justify-center p-8 text-xs font-bold text-[var(--nb-muted)]">
+            Loading micro-component demo...
+          </div>
+        }
+      >
+        <LazyPhase15Stage name={name} />
+      </React.Suspense>
+    );
+  }
   if (PHASE13_NAMES.has(name)) {
     return (
       <React.Suspense

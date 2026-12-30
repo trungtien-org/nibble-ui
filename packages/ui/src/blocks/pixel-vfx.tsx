@@ -2371,10 +2371,10 @@ export function PixelVfxStudio({
         {/* Live Preview Stage */}
         <div className="flex flex-col gap-2 min-w-0">
           <div
-            className="relative aspect-square w-full border-[var(--nb-border-width)] border-[var(--nb-border)] bg-[#0f1320] overflow-hidden flex items-center justify-center p-2"
+            className="relative aspect-square w-full border-[var(--nb-border-width)] border-[var(--nb-border)] bg-[var(--nb-screen-bg)] overflow-hidden flex items-center justify-center p-2"
             style={CHECKER_BG}
           >
-            <div className="absolute inset-0 bg-[#0d111d]/75 pointer-events-none" />
+            <div className="absolute inset-0 bg-[var(--nb-screen-bg)]/75 pointer-events-none" />
             <PixelVfxCanvas
               effect={effect}
               seed={seed}
@@ -2401,7 +2401,7 @@ export function PixelVfxStudio({
               />
             )}
 
-            <div className="absolute top-2 left-2 z-20 nb-font-mono text-[10px] px-1.5 py-0.5 bg-[#0a0e19]/90 text-[#e2e8f0] border border-[#334155]">
+            <div className="absolute top-2 left-2 z-20 nb-font-mono text-[10px] px-1.5 py-0.5 bg-[var(--nb-screen-bg)]/90 text-[var(--nb-screen-fg)] border border-[var(--nb-screen-border)]">
               F {paddedFrame}/{paddedTotal}
             </div>
             <div className="absolute top-2 right-2 z-20 flex items-center gap-1">
@@ -2417,16 +2417,16 @@ export function PixelVfxStudio({
                   "nb-font-mono text-[10px] uppercase px-1.5 py-0.5 border cursor-pointer",
                   showGrid
                     ? "bg-[var(--nb-accent)] text-[var(--nb-accent-fg)] border-[var(--nb-accent)]"
-                    : "bg-[#0a0e19]/90 text-[#cbd5e1] border-[#334155]",
+                    : "bg-[var(--nb-screen-bg)]/90 text-[var(--nb-screen-fg)] border-[var(--nb-screen-border)]",
                 )}
               >
                 {copy.gridOverlay}
               </button>
             </div>
-            <div className="absolute bottom-2 left-2 z-20 nb-font-mono text-[10px] px-1.5 py-0.5 bg-[#0a0e19]/90 text-[#94a3b8] border border-[#334155]">
+            <div className="absolute bottom-2 left-2 z-20 nb-font-mono text-[10px] px-1.5 py-0.5 bg-[var(--nb-screen-bg)]/90 text-[var(--nb-screen-muted)] border border-[var(--nb-screen-border)]">
               SEED #{seed}
             </div>
-            <div className="absolute bottom-2 right-2 z-20 nb-font-mono text-[9px] uppercase px-1.5 py-0.5 bg-[#0a0e19]/90 text-[#cbd5e1] border border-[#334155]">
+            <div className="absolute bottom-2 right-2 z-20 nb-font-mono text-[9px] uppercase px-1.5 py-0.5 bg-[var(--nb-screen-bg)]/90 text-[var(--nb-screen-fg)] border border-[var(--nb-screen-border)]">
               {copy.categories[PIXEL_VFX_EFFECT_CATEGORY[effect]]}
             </div>
           </div>
@@ -2724,7 +2724,7 @@ export function PixelVfxStudio({
                       : "border-[var(--nb-border)]/35 bg-[var(--nb-surface-alt)] opacity-55",
                   )}
                 >
-                  <div className="w-full aspect-square bg-[#0e1220] border border-[var(--nb-border)]/50 overflow-hidden flex items-center justify-center">
+                  <div className="w-full aspect-square bg-[var(--nb-screen-bg)] border border-[var(--nb-border)]/50 overflow-hidden flex items-center justify-center">
                     <PixelVfxCanvas
                       effect={effect}
                       seed={seed}
@@ -2774,14 +2774,14 @@ export function PixelVfxStudio({
                 aria-label={`Frame ${idx + 1}`}
                 aria-pressed={active}
                 className={cn(
-                  "shrink-0 w-12 h-12 sm:w-14 sm:h-14 relative border-[var(--nb-border-width)] bg-[#0f1320] cursor-pointer overflow-hidden",
+                  "shrink-0 w-12 h-12 sm:w-14 sm:h-14 relative border-[var(--nb-border-width)] bg-[var(--nb-screen-bg)] cursor-pointer overflow-hidden",
                   active
                     ? "border-[var(--nb-accent)] ring-1 ring-[var(--nb-accent)]"
                     : "border-[var(--nb-border)]/40 hover:border-[var(--nb-border)]",
                 )}
                 style={CHECKER_BG}
               >
-                <div className="absolute inset-0 bg-[#0d111d]/75 pointer-events-none" />
+                <div className="absolute inset-0 bg-[var(--nb-screen-bg)]/75 pointer-events-none" />
                 <PixelVfxCanvas
                   effect={effect}
                   seed={seed}
@@ -2794,7 +2794,7 @@ export function PixelVfxStudio({
                   stages={stageThumbMemo}
                   className="relative z-10 w-full h-full"
                 />
-                <span className="absolute bottom-0 right-0 z-20 nb-font-mono text-[9px] leading-none px-1 py-0.5 bg-[#090d16]/90 text-[#e2e8f0]">
+                <span className="absolute bottom-0 right-0 z-20 nb-font-mono text-[9px] leading-none px-1 py-0.5 bg-[var(--nb-screen-bg)]/90 text-[var(--nb-screen-fg)]">
                   {idx + 1}
                 </span>
               </button>

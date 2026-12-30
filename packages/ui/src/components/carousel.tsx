@@ -382,7 +382,7 @@ export function CarouselDots({ className, ref, ...props }: CarouselDotsProps) {
             data-state={isActive ? "active" : "inactive"}
             onClick={() => goTo(idx)}
             className={cn(
-              "nb-interactive h-2.5 border border-[var(--nb-border)] transition-all duration-100",
+              "nb-interactive h-2.5 border border-[var(--nb-border)] transition-[width,background-color] duration-150 motion-reduce:transition-none",
               isActive
                 ? "w-6 bg-[var(--nb-accent)]"
                 : "w-2.5 bg-[var(--nb-surface-alt)] hover:bg-[var(--nb-muted)]",

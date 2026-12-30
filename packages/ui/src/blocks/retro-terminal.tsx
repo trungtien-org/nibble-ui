@@ -294,14 +294,14 @@ export function RetroTerminal({
   const lineColorClass = (type: RetroTerminalLine["type"]): string => {
     switch (type) {
       case "input":
-        return "text-[#f8fafc]";
+        return "text-[var(--nb-screen-fg)]";
       case "error":
-        return "text-[#ff7b72]";
+        return "text-[var(--nb-screen-red)]";
       case "system":
-        return "text-[#7dd3fc]";
+        return "text-[var(--nb-screen-cyan)]";
       case "output":
       default:
-        return "text-[#b7f7c2]";
+        return "text-[var(--nb-screen-green)]";
     }
   };
 
@@ -340,14 +340,14 @@ export function RetroTerminal({
 
       <div
         data-slot="viewport"
-        className={cn("relative overflow-hidden bg-[#0f1419]", crt && "nb-crt")}
+        className={cn("relative overflow-hidden bg-[var(--nb-screen-bg)]", crt && "nb-crt")}
       >
         <div
           ref={scrollRef}
-          onClick={handleScreenClick}
+          onMouseDown={handleScreenClick}
           data-slot="screen"
           className={cn(
-            "nb-font-mono max-h-80 min-h-[14rem] overflow-y-auto p-3.5 text-xs leading-relaxed text-[#b7f7c2] sm:text-sm",
+            "nb-font-mono max-h-80 min-h-[14rem] overflow-y-auto p-3.5 text-xs leading-relaxed text-[var(--nb-screen-green)] sm:text-sm",
             interactive && "cursor-text",
           )}
         >
@@ -363,7 +363,7 @@ export function RetroTerminal({
               >
                 {line.type === "input" ? (
                   <>
-                    <span className="mr-2 select-none font-bold text-[#fbbf24]">
+                    <span className="mr-2 select-none font-bold text-[var(--nb-screen-amber)]">
                       {prompt}
                     </span>
                     <span>{line.text}</span>
@@ -378,9 +378,9 @@ export function RetroTerminal({
           {interactive && (
             <div
               data-slot="prompt-row"
-              className="mt-1.5 flex items-center gap-2 text-[#f8fafc]"
+              className="mt-1.5 flex items-center gap-2 text-[var(--nb-screen-fg)]"
             >
-              <span className="shrink-0 select-none font-bold text-[#fbbf24]">
+              <span className="shrink-0 select-none font-bold text-[var(--nb-screen-amber)]">
                 {prompt}
               </span>
               <div className="relative flex min-w-0 flex-1 items-center">
@@ -392,7 +392,7 @@ export function RetroTerminal({
                 </span>
                 <span
                   aria-hidden="true"
-                  className="nb-blink-cursor pointer-events-none inline-block h-4 w-2 shrink-0 bg-[#b7f7c2]"
+                  className="nb-blink-cursor pointer-events-none inline-block h-4 w-2 shrink-0 bg-[var(--nb-screen-surface)]"
                 />
                 <input
                   ref={inputRef}

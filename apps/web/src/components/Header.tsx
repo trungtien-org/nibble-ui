@@ -119,7 +119,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
     {
       to: "/releases",
       label: locale === "vi" ? "Phiên bản" : "Releases",
-      shortLabel: "v0.14",
+      shortLabel: "v0.15",
       active: pathname === "/releases" || pathname === "/changelog",
     },
   ];
@@ -154,7 +154,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
       className="sticky top-0 z-40 border-b-[length:var(--nb-border-width)] border-[var(--nb-border)] bg-[var(--nb-surface)]"
       style={{ boxShadow: "0 3px 0 0 color-mix(in srgb, var(--nb-shadow-color) 20%, transparent)" }}
     >
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-[90rem] items-center justify-between gap-2 px-3 sm:px-6">
         {/* Left: Logo + Primary Nav */}
         <div className="flex min-w-0 items-center gap-2 lg:gap-4">
           <Link

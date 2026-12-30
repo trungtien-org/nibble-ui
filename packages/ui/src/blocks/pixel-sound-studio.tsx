@@ -447,7 +447,7 @@ function PixelOscilloscope({
       role="img"
       aria-label={label}
       data-slot="sound-oscilloscope"
-      className="nb-pixelated nb-inset block h-28 sm:h-32 w-full border-[length:var(--nb-border-width)] border-solid border-[var(--nb-border)] bg-[#0b0e14]"
+      className="nb-pixelated nb-inset block h-28 sm:h-32 w-full border-[length:var(--nb-border-width)] border-solid border-[var(--nb-border)] bg-[var(--nb-screen-surface)]"
     />
   );
 }
@@ -675,9 +675,9 @@ export function PixelSoundStudio({
               className={cn(
                 "px-1.5 py-0.5 text-[10px] font-bold border border-[var(--nb-border)]",
                 sweepDiff > 25
-                  ? "bg-[var(--nb-success)] text-[#090d16]"
+                  ? "bg-[var(--nb-success)] text-[var(--nb-fg)]"
                   : sweepDiff < -25
-                    ? "bg-[var(--nb-warning)] text-[#090d16]"
+                    ? "bg-[var(--nb-warning)] text-[var(--nb-fg)]"
                     : "bg-[var(--nb-surface)] text-[var(--nb-fg)]",
               )}
             >

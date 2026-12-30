@@ -179,12 +179,12 @@ export function CommandMenu({
   return (
     <BaseDialog.Root open={isOpen} onOpenChange={(next) => setOpen(next)}>
       <BaseDialog.Portal>
-        <BaseDialog.Backdrop className="fixed inset-0 z-50 bg-black/60" />
-        <BaseDialog.Viewport className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-[12vh]">
+        <BaseDialog.Backdrop className="nb-dialog-backdrop fixed inset-0 z-50 bg-black/60" />
+        <BaseDialog.Viewport className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-[12dvh]">
           <BaseDialog.Popup
             aria-label={label}
             className={cn(
-              "nb-frame flex w-full max-w-lg flex-col overflow-hidden outline-none",
+              "nb-frame nb-dialog-popup flex w-full max-w-lg flex-col overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)]",
               "bg-[var(--nb-surface)]! text-[var(--nb-fg)]",
               className,
             )}
@@ -239,22 +239,35 @@ export function CommandInput({
     onKeyDown?.(event);
   };
 
+  const innerInputRef = React.useRef<HTMLInputElement | null>(null);
+  const assignRef = React.useCallback(
+    (node: HTMLInputElement | null) => {
+      innerInputRef.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) (ref as React.MutableRefObject<HTMLInputElement | null>).current = node;
+    },
+    [ref],
+  );
+
+  React.useEffect(() => {
+    innerInputRef.current?.focus();
+  }, []);
+
   return (
     <div className="flex items-center gap-2.5 border-b-2 border-[var(--nb-border)] bg-[var(--nb-surface-alt)] px-3.5 py-2.5">
       <SearchIcon size={16} className="shrink-0 text-[var(--nb-muted)]" />
       <input
-        ref={ref}
+        ref={assignRef}
         type="text"
         role="combobox"
         aria-expanded="true"
         aria-autocomplete="list"
-        autoFocus
         value={displayValue}
         onChange={handleChange}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
         className={cn(
-          "w-full bg-transparent text-sm text-[var(--nb-fg)] outline-none",
+          "w-full bg-transparent text-base sm:text-sm text-[var(--nb-fg)] focus-visible:outline-none",
           "placeholder:text-[var(--nb-muted)]",
           className,
         )}
@@ -399,7 +412,7 @@ export function CommandItem({
       onClick={handleClick}
       onMouseEnter={handleMouseEnter}
       className={cn(
-        "flex w-full cursor-pointer items-center justify-between gap-2 px-2.5 py-2 text-left text-sm outline-none",
+        "flex w-full cursor-pointer items-center justify-between gap-2 px-2.5 py-2 text-left text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)]",
         "text-[var(--nb-fg)]",
         isActive && "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!",
         "disabled:cursor-not-allowed disabled:opacity-50",

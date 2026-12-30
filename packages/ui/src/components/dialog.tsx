@@ -37,8 +37,7 @@ export function DialogBackdrop({ className, ref, ...props }: DialogBackdropProps
     <BaseDialog.Backdrop
       ref={ref}
       className={cn(
-        "fixed inset-0 z-50 bg-black/60",
-        "transition-opacity duration-100",
+        "nb-dialog-backdrop fixed inset-0 z-50 bg-black/60",
         className,
       )}
       {...props}
@@ -57,8 +56,8 @@ export function DialogPopup({ className, children, ref, ...props }: DialogPopupP
       <BaseDialog.Popup
         ref={ref}
         className={cn(
-          "nb-frame relative flex w-full max-w-lg max-h-[85vh] flex-col overflow-y-auto",
-          "text-[var(--nb-fg)] outline-none",
+          "nb-frame nb-dialog-popup relative flex w-full max-w-lg max-h-[85dvh] flex-col overflow-y-auto",
+          "text-[var(--nb-fg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)]",
           className,
         )}
         {...props}

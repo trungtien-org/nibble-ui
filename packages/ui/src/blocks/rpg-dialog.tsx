@@ -277,7 +277,7 @@ export function RpgDialog({
       onClick={handleBoxClick}
       onKeyDown={handleBoxKeyDown}
       className={cn(
-        "relative pt-3 outline-none",
+        "relative pt-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nb-accent)]",
         !hasChoices && "cursor-pointer",
         className,
       )}
@@ -480,7 +480,7 @@ function MiniGauge({
         aria-valuemin={0}
         aria-valuemax={max}
         aria-valuenow={Math.max(0, Math.min(max, value))}
-        className="nb-inset h-2 w-full overflow-hidden bg-[var(--nb-bg)] p-[1px]"
+        className="nb-inset h-2 w-full overflow-hidden bg-[var(--nb-bg)] p-0.5"
       >
         <div
           className={cn(
