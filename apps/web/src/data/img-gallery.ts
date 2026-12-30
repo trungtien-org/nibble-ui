@@ -98,14 +98,141 @@ export const IMG_GALLERY_CATEGORIES: readonly ImgGalleryCategoryMeta[] = [
 ];
 
 /*
- * Newly commissioned museum paintings (NO. 10–14) live at the very front of
- * IMG_GALLERY_ITEMS so visitors landing on /img see them immediately above the
- * fold, while still sharing category "paintings" and isNew: true.
+ * Newly commissioned museum paintings (NO. 15–20, followed by NO. 10–14) live
+ * at the very front of IMG_GALLERY_ITEMS so visitors landing on /img see them
+ * immediately above the fold, while sharing category "paintings" and isNew: true.
  */
 const NEW_PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
+    id: "painting-wisteria-courtyard",
+    category: "paintings",
+    aspect: "16/10",
+    isNew: true,
+    title: { en: "Wisteria Courtyard", vi: "Hành Lang Tử Đằng" },
+    subtitle: {
+      en: "Upward eaves · Cobalt sky, swaying wisteria & sunlit lattice",
+      vi: "Mái ngói cổ · Trời xanh coban, hoa tử đằng rũ & nắng sớm",
+    },
+    componentName: "PixelPainting",
+    docsPath: "/docs/components/pixel-painting",
+    tags: ["wisteria", "courtyard", "eaves", "spring", "cobalt", "painting"],
+    jsxSnippet: (bitDepth) =>
+      `<PixelPainting scene="wisteria-courtyard" bitDepth="${bitDepth}" framed animated />`,
+    descriptor: {
+      kind: "painting",
+      scene: "wisteria-courtyard",
+      plateNo: "NO. 15",
+    },
+  },
+  {
+    id: "painting-crimson-eaves-sunset",
+    category: "paintings",
+    aspect: "16/10",
+    isNew: true,
+    title: { en: "Crimson Maple Eaves", vi: "Mái Cổ Lá Đỏ Hoàng Hôn" },
+    subtitle: {
+      en: "Golden sunset · Backlit maple canopy, temple eaves & falling leaves",
+      vi: "Hoàng hôn vàng rực · Lá phong đỏ ngược sáng & đèn đá cổ",
+    },
+    componentName: "PixelPainting",
+    docsPath: "/docs/components/pixel-painting",
+    tags: ["maple", "autumn", "sunset", "crimson", "eaves", "painting"],
+    jsxSnippet: (bitDepth) =>
+      `<PixelPainting scene="crimson-eaves-sunset" bitDepth="${bitDepth}" framed animated />`,
+    descriptor: {
+      kind: "painting",
+      scene: "crimson-eaves-sunset",
+      plateNo: "NO. 16",
+    },
+  },
+  {
+    id: "painting-ancient-sky-ruins",
+    category: "paintings",
+    aspect: "16/10",
+    isNew: true,
+    title: { en: "Sunlit Sky Ruins", vi: "Cột Đá Cổ Đón Nắng" },
+    subtitle: {
+      en: "Morning ruins · Vine-draped columns, blue wildflowers & travelers",
+      vi: "Cột đá cổ phủ dây leo · Đồi hoa xanh biếc & ánh bình minh",
+    },
+    componentName: "PixelPainting",
+    docsPath: "/docs/components/pixel-painting",
+    tags: ["ruins", "columns", "vines", "morning", "sky", "painting"],
+    jsxSnippet: (bitDepth) =>
+      `<PixelPainting scene="ancient-sky-ruins" bitDepth="${bitDepth}" framed animated />`,
+    descriptor: {
+      kind: "painting",
+      scene: "ancient-sky-ruins",
+      plateNo: "NO. 17",
+    },
+  },
+  {
+    id: "painting-crescent-cloud-sea",
+    category: "paintings",
+    aspect: "16/10",
+    isNew: true,
+    title: { en: "Crescent Starlit Sky", vi: "Trăng Khuyết Biển Mây" },
+    subtitle: {
+      en: "Abyssal night · Swirling silver clouds, crescent moon & meteors",
+      vi: "Trời đêm đầy sao · Mây bạc xoáy, trăng khuyết & sao băng",
+    },
+    componentName: "PixelPainting",
+    docsPath: "/docs/components/pixel-painting",
+    tags: ["crescent", "moon", "stars", "clouds", "meteor", "night", "painting"],
+    jsxSnippet: (bitDepth) =>
+      `<PixelPainting scene="crescent-cloud-sea" bitDepth="${bitDepth}" framed animated />`,
+    descriptor: {
+      kind: "painting",
+      scene: "crescent-cloud-sea",
+      plateNo: "NO. 18",
+    },
+  },
+  {
+    id: "painting-moebius-canyon-orrery",
+    category: "paintings",
+    aspect: "16/10",
+    isNew: true,
+    title: { en: "Moebius Canyon Orrery", vi: "Đài Thiên Văn Hẻm Núi" },
+    subtitle: {
+      en: "Ligne claire canyon · Turquoise chasm, stone bridge & rotating brass orrery",
+      vi: "Hẻm núi đá đỏ · Cầu vòm, trạm gác & vòng thiên cầu đồng xoay",
+    },
+    componentName: "PixelPainting",
+    docsPath: "/docs/components/pixel-painting",
+    tags: ["moebius", "canyon", "orrery", "observatory", "bridge", "painting"],
+    jsxSnippet: (bitDepth) =>
+      `<PixelPainting scene="moebius-canyon-orrery" bitDepth="${bitDepth}" framed animated />`,
+    descriptor: {
+      kind: "painting",
+      scene: "moebius-canyon-orrery",
+      plateNo: "NO. 19",
+    },
+  },
+  {
+    id: "painting-rainy-neon-ramen",
+    category: "paintings",
+    aspect: "16/10",
+    isNew: true,
+    title: { en: "Midnight Ramen Alley", vi: "Hẻm Mì Đêm Mưa" },
+    subtitle: {
+      en: "Cozy rain alley · Swaying lanterns, steam, neon ripples & splash rain",
+      vi: "Hẻm Tokyo đêm mưa · Đèn lồng đỏ, khói mì & bóng neon gợn sóng",
+    },
+    componentName: "PixelPainting",
+    docsPath: "/docs/components/pixel-painting",
+    tags: ["ramen", "neon", "rain", "alley", "lantern", "tokyo", "painting"],
+    jsxSnippet: (bitDepth) =>
+      `<PixelPainting scene="rainy-neon-ramen" bitDepth="${bitDepth}" framed animated />`,
+    descriptor: {
+      kind: "painting",
+      scene: "rainy-neon-ramen",
+      plateNo: "NO. 20",
+    },
+  },
+  {
     id: "painting-monochrome-rain-bridge",
     category: "paintings",
+    aspect: "16/10",
     isNew: true,
     title: { en: "Long Way Home", vi: "Đường Dài Về Nhà" },
     subtitle: {
@@ -126,6 +253,7 @@ const NEW_PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-sunlit-elf-glade",
     category: "paintings",
+    aspect: "16/10",
     isNew: true,
     title: { en: "Sunlit Forest Glade", vi: "Khu Rừng Nắng Xiên" },
     subtitle: {
@@ -146,6 +274,7 @@ const NEW_PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-courtyard-sky-well",
     category: "paintings",
+    aspect: "16/10",
     isNew: true,
     title: { en: "Spring Sky Well", vi: "Giếng Trời Hoa Đào" },
     subtitle: {
@@ -166,6 +295,7 @@ const NEW_PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-golden-blade-sanctum",
     category: "paintings",
+    aspect: "16/10",
     isNew: true,
     title: { en: "Golden Blade Sanctum", vi: "Thánh Kiếm Ánh Kim" },
     subtitle: {
@@ -186,6 +316,7 @@ const NEW_PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-moebius-isometric-isle",
     category: "paintings",
+    aspect: "16/10",
     isNew: true,
     title: { en: "Moebius Lighthouse Isle", vi: "Đảo Hải Đăng Moebius" },
     subtitle: {
@@ -409,6 +540,7 @@ const PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-solar-cosmos",
     category: "paintings",
+    aspect: "16/10",
     title: { en: "Solar Cosmos", vi: "Vũ Trụ Mặt Trời" },
     subtitle: {
       en: "Plasma corona · Bayer 4×4 procedural study",
@@ -424,6 +556,7 @@ const PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-lunar-orbit",
     category: "paintings",
+    aspect: "16/10",
     title: { en: "Lunar Phase", vi: "Mặt Trăng Chuyển Pha" },
     subtitle: {
       en: "Rotating 3D sphere · Phase shadow & earthshine",
@@ -439,6 +572,7 @@ const PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-saturn-rings",
     category: "paintings",
+    aspect: "16/10",
     title: { en: "Saturn & Rings", vi: "Sao Thổ & Vành Đai" },
     subtitle: {
       en: "Ray-cast gas giant · Cassini gap & twin moons",
@@ -454,6 +588,7 @@ const PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-world-tree-star",
     category: "paintings",
+    aspect: "16/10",
     title: { en: "World Tree", vi: "Cây Thế Giới" },
     subtitle: {
       en: "Mythic Yggdrasil · Roots cradling a living star",
@@ -469,6 +604,7 @@ const PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-sky-island",
     category: "paintings",
+    aspect: "16/10",
     title: { en: "Sky Island", vi: "Đảo Thiên Không" },
     subtitle: {
       en: "Floating sanctuary · Twin falls & sea of clouds",
@@ -484,6 +620,7 @@ const PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-eclipse-citadel",
     category: "paintings",
+    aspect: "16/10",
     title: { en: "Eclipse Citadel", vi: "Tháp Nhật Thực" },
     subtitle: {
       en: "Gothic spire silhouetted under a radiant eclipse",
@@ -499,6 +636,7 @@ const PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-sunlit-ruins",
     category: "paintings",
+    aspect: "16/10",
     title: { en: "Sunlit Ruins", vi: "Phế Tích Đón Nắng" },
     subtitle: {
       en: "Overgrown stone arches bathed in warm golden rays",
@@ -514,6 +652,7 @@ const PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-hex-wave-orb",
     category: "paintings",
+    aspect: "16/10",
     title: { en: "Hex Wave Orb", vi: "Cầu Sóng Lục Giác" },
     subtitle: {
       en: "Crystalline hexagonal sphere over rippled light",
@@ -529,6 +668,7 @@ const PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-twin-horizon-sea",
     category: "paintings",
+    aspect: "16/10",
     title: { en: "Sun & Moon Sea", vi: "Biển Nhật Nguyệt" },
     subtitle: {
       en: "Split-horizon ocean mirroring dawn and moonlight",
