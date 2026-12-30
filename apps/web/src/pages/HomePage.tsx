@@ -14,7 +14,6 @@ import {
   CoinIcon,
   CrtOverlay,
   InventoryGrid,
-  Kbd,
   NibbleProvider,
   PixelLivingCard,
   PixelPlayer,
@@ -29,14 +28,15 @@ import {
   Switch,
   SwordIcon,
   TerminalIcon,
-  TrophyIcon,
   type CrtIntensity,
   type CrtPhosphor,
   type InventoryItem,
   useNibble,
 } from "nibble-ui";
 import { HeroPortraitSvg, WizardPortraitSvg } from "../components/BrandMark";
-import { InstallTabs } from "../components/InstallTabs";
+import { battle, startBattle } from "../lib/battle";
+import { DragonPortrait } from '../components/DragonPortrait';
+import { LootDrop } from "../components/LootDrop";
 import { MicroComponentsLab } from "../components/Phase15Demos";
 import { createSampleDockItems, createSampleInventory } from "../components/Phase2Demos";
 import { THEME_ERAS, pickText } from "../data/themes";
@@ -101,8 +101,8 @@ const RPG_SCRIPT: Record<string, RpgNode> = {
     speaker: { en: "ARCHIVE MAGE", vi: "PHÁP SƯ LƯU TRỮ" },
     portrait: "wizard",
     text: {
-      en: "All 125 items compile into /r/*.json and /llms.txt automatically — ready for CLI, built-in MCP server, or AI coding agents!",
-      vi: "Toàn bộ 125 mục tự động xuất ra /r/*.json và /llms.txt — sẵn sàng cài qua CLI, MCP server tích hợp hoặc trợ lý AI!",
+      en: "The registry generates /r/*.json and /llms.txt automatically for the CLI, MCP server and coding agents.",
+      vi: "Registry tự động xuất /r/*.json và /llms.txt cho CLI, máy chủ MCP và trợ lý lập trình.",
     },
     choices: [
       {
@@ -134,7 +134,7 @@ const RPG_SCRIPT: Record<string, RpgNode> = {
   },
 };
 
-export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
+export function HomePage() {
   const {
     theme,
     setTheme,
@@ -148,9 +148,20 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
   const { locale, t } = useI18n();
 
   // Hero Mini HUD state
-  const [hudHp, setHudHp] = React.useState(82);
-  const [hudMp, setHudMp] = React.useState(65);
-  const [hudXp, setHudXp] = React.useState(45);
+  const [{ hp, mp, enemy, damage }, move] = React.useReducer(battle, startBattle);
+  const [hudClosed, setHudClosed] = React.useState(false);
+  const primaryAction = React.useRef<HTMLButtonElement>(null);
+  const restoreFocus = React.useRef(false);
+  // Only transfer focus after an explicit HUD action removes or disables its trigger.
+  React.useLayoutEffect(() => {
+    if (!restoreFocus.current) return;
+    restoreFocus.current = false;
+    primaryAction.current?.focus();
+  }, [hudClosed, hp, enemy, mp]);
+  const toggleHud = () => {
+    restoreFocus.current = true;
+    setHudClosed(closed => !closed);
+  };
 
   // Bento RpgDialog state
   const [rpgNodeId, setRpgNodeId] = React.useState("start");
@@ -234,28 +245,12 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-16 px-4 py-10 sm:px-6 lg:py-14">
+    <div className="mx-auto max-w-7xl space-y-16 px-4 py-5 sm:px-6 lg:py-14">
       {/* HERO */}
-      <section className="grid items-center gap-10 lg:grid-cols-12">
-        <div className="min-w-0 space-y-6 lg:col-span-6">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="accent" className="max-w-full whitespace-nowrap leading-snug">
-              <SparklesIcon size={12} className="shrink-0" />
-              <span className="nb-font-mono tabular-nums">
-                {locale === "vi"
-                  ? "125 REGISTRY · 5 KỶ NGUYÊN · MCP"
-                  : "125 REGISTRY · 5 PIXEL ERAS · MCP"}
-              </span>
-            </Badge>
-            <Link
-              to="/releases"
-              className="nb-surface nb-interactive inline-flex min-h-6 items-center gap-1 px-2.5 py-0.5 nb-font-mono text-[11px] font-bold tabular-nums text-[var(--nb-accent)] no-underline"
-            >
-              <span>{locale === "vi" ? "v0.15.0 · Có gì mới →" : "v0.15.0 · What's New →"}</span>
-            </Link>
-          </div>
+      <section className="grid items-center gap-5 lg:grid-cols-12 lg:gap-10">
+        <div className="min-w-0 space-y-3 lg:col-span-6 lg:space-y-6">
 
-          <h1 className="nb-font-display text-4xl font-bold leading-[1.16] tracking-tight sm:text-5xl lg:text-[3.4rem]">
+          <h1 className="nb-font-display text-[clamp(1.45rem,7vw,2.25rem)] font-bold leading-[1.16] tracking-tight sm:text-5xl lg:text-[3.4rem]">
             <span className="block">{t.home.heroTitleLine1}</span>
             <span className="block" style={{ color: "var(--nb-accent)" }}>
               {t.home.heroTitleLine2}
@@ -266,58 +261,41 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
             {t.home.heroSubtitle}
           </p>
 
-          <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center">
-            <Link to="/docs/components" className="col-span-2 no-underline sm:col-auto">
-              <Button size="md" className="w-full sm:w-auto">
-                <SwordIcon size={15} />
-                {t.home.ctaComponents}
-              </Button>
+          <div className="nb-font-display flex flex-wrap items-center gap-4 text-sm font-bold">
+            <Link to="/docs/components" className="nb-surface nb-interactive inline-flex items-center gap-2 px-3 py-2.5 no-underline" style={{ background: 'var(--nb-accent)', color: 'var(--nb-accent-fg)' }}>
+              <SwordIcon size={15} /> {t.home.ctaComponents}
             </Link>
-            <Link to="/templates" className="no-underline">
-              <Button variant="secondary" size="md" className="w-full sm:w-auto">
-                <SparklesIcon size={15} />
-                {locale === "vi" ? "4 Mẫu App" : "4 App Templates"}
-              </Button>
-            </Link>
-            <Link to="/themes" className="no-underline">
-              <Button variant="ghost" size="md" className="w-full sm:w-auto">
-                {t.home.ctaStudio}
-              </Button>
-            </Link>
+            <Link to="/docs">{isVi ? 'Cài đặt' : 'Install'} →</Link>
           </div>
-
-          <div className="max-w-lg pt-1">
-            <InstallTabs defaultTab="shadcn" />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--nb-muted)]">
-            <span>{t.home.hudPressHint}</span>
-            <button
-              type="button"
-              onClick={onOpenSearch}
-              className="inline-flex min-h-6 cursor-pointer items-center gap-1 bg-transparent px-1 text-[var(--nb-fg)] hover:underline"
-            >
-              <Kbd size="sm">⌘</Kbd>
-              <Kbd size="sm">K</Kbd>
-            </button>
+          <div role="group" aria-label={t.nav.theme} className="flex flex-wrap gap-1.5">
+            {THEME_ERAS.map(era => (
+              <button key={era.id} aria-pressed={era.id === theme} onClick={() => setTheme(era.id)}
+                className="nb-font-display cursor-pointer border-b-2 border-transparent px-1 py-1 text-xs font-bold aria-pressed:border-current aria-pressed:text-[var(--nb-accent)] sm:px-2 sm:text-sm">
+                {era.shortLabel}
+              </button>
+            ))}
           </div>
         </div>
 
         {/* Hero Interactive Mini Pixel Desktop / Game HUD */}
         <div className="min-w-0 lg:col-span-6">
+          {hudClosed ? (
+            <Button ref={primaryAction} variant="secondary" onClick={() => {
+              playSound('window-open');
+              toggleHud();
+            }}>
+              {isVi ? 'Mở lại' : 'Reopen'} {t.home.hudTitle}
+            </Button>
+          ) : (
           <PixelWindow
+            lang="en"
             title={t.home.hudTitle}
+            onClose={toggleHud}
             icon={<ShieldIcon size={14} />}
-            statusBar={
-              <>
-                <span className="font-mono text-[11px]">{t.home.hudStatusLeft}</span>
-                <span className="font-mono text-[11px]">{t.home.hudStatusRight}</span>
-              </>
-            }
           >
-            <div className="space-y-4 p-1">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[var(--nb-border)]/30 pb-3">
-                <div className="flex items-center gap-3">
+            <div lang={locale} className="space-y-4 p-1">
+              <div className="flex items-center justify-between gap-1 border-b-2 border-[var(--nb-border)]/30 pb-3">
+                <div className="flex items-center gap-2">
                   <div className="nb-inset flex h-14 w-14 shrink-0 items-center justify-center bg-[var(--nb-surface-alt)]">
                     <HeroPortraitSvg size={44} />
                   </div>
@@ -325,61 +303,51 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                     <div className="nb-font-display text-sm font-bold uppercase tracking-wide">
                       {t.home.hudSubtitle}
                     </div>
-                    <div className="mt-1 flex flex-wrap gap-1.5">
-                      <Badge variant="success">{theme.toUpperCase()}</Badge>
-                      <Badge variant="outline">{mode.toUpperCase()}</Badge>
+                    <div className="mt-1 flex items-center gap-1 text-xs font-bold tabular-nums">
+                      <CoinIcon size={16} style={{ color: 'var(--nb-warning)' }} />
+                      {new Intl.NumberFormat(isVi ? 'vi-VN' : 'en-US').format(enemy ? 1337 : 1437)}
                     </div>
                   </div>
                 </div>
-
-                <div className="flex items-center gap-1.5 text-xs font-bold">
-                  <CoinIcon size={16} style={{ color: "var(--nb-warning)" }} />
-                  <span className="nb-font-mono tabular-nums">
-                    {new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US").format(1337)}
-                  </span>
-                </div>
+                <DragonPortrait damage={damage} defeated={!enemy} />
               </div>
 
               <div className="space-y-2.5">
-                <StatBar label="HP" value={hudHp} max={100} kind="hp" />
-                <StatBar label="MP" value={hudMp} max={100} kind="mp" />
+                <StatBar label="HP" value={hp} max={100} kind="hp" />
+                <StatBar label="MP" value={mp} max={100} kind="mp" />
                 <Progress
-                  label={t.home.hudQuestLabel}
-                  value={hudXp}
+                  label={isVi ? 'Rồng đá' : 'Stone dragon'}
+                  value={enemy}
                   variant="warning"
                   showValue
                   segments={10}
                 />
               </div>
 
+              <div role="status" aria-live="polite" aria-atomic="true" className="text-sm">
+                {!enemy ? <LootDrop gold={100} /> : !hp ? (isVi ? 'Bạn đã thua.' : 'Defeat.') :
+                  damage ? (isVi ? `Rồng −${damage} HP · Bạn −22 HP` : `Dragon −${damage} HP · You −22 HP`) :
+                  hp < startBattle.hp ? (isVi ? 'Hồi năng lượng · Bạn −22 HP' : 'Mana restored · You −22 HP') :
+                  (isVi ? 'Hạ rồng trước khi hết HP!' : 'Beat the dragon before HP runs out!')}
+                <span className="sr-only">
+                  {isVi ? ` Bạn còn ${hp} HP, ${mp} MP. Rồng còn ${enemy} HP.` : ` You have ${hp} HP and ${mp} MP. Dragon has ${enemy} HP.`}
+                  {hp > 0 && enemy > 0 && mp < 40 && (isVi ? ' Không đủ MP để dùng phép.' : ' Not enough MP for a spell.')}
+                </span>
+              </div>
               <div className="flex flex-wrap gap-2">
-                <Button
-                  size="sm"
-                  variant="danger"
-                  className="nb-font-mono tabular-nums"
-                  onClick={() => setHudHp((v) => Math.max(0, v - 25))}
-                >
-                  {t.home.hudDamage}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  className="nb-font-mono tabular-nums"
-                  onClick={() => {
-                    setHudHp((v) => Math.min(100, v + 25));
-                    setHudMp((v) => Math.min(100, v + 15));
-                  }}
-                >
-                  {t.home.hudHeal}
-                </Button>
-                <Button
-                  size="sm"
-                  className="nb-font-mono tabular-nums"
-                  onClick={() => setHudXp((v) => (v >= 100 ? 15 : Math.min(100, v + 30)))}
-                >
-                  <TrophyIcon size={14} />
-                  {t.home.hudXp}
-                </Button>
+                {hp && enemy ? <>
+                  <Button ref={primaryAction} size="sm" onClick={() => move('strike')}>{isVi ? 'Chém' : 'Strike'}</Button>
+                  <Button size="sm" variant="secondary" disabled={mp < 40} onClick={() => {
+                    restoreFocus.current = true;
+                    move('spell');
+                  }}>{isVi ? 'Phép' : 'Spell'} −40 MP</Button>
+                  <Button size="sm" variant="outline" disabled={mp === 100}
+                    aria-label={isVi ? 'Hồi tối đa 40 MP, mất một lượt' : 'Restore up to 40 MP, costs one turn'}
+                    onClick={() => {
+                      restoreFocus.current = true;
+                      move('rest');
+                    }}>+40 MP</Button>
+                </> : <Button ref={primaryAction} size="sm" onClick={() => move('reset')}>{isVi ? 'Chơi lại' : 'Play again'}</Button>}
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-[var(--nb-border)]/30 pt-3">
@@ -401,6 +369,7 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
               </div>
             </div>
           </PixelWindow>
+          )}
         </div>
       </section>
 
@@ -997,28 +966,6 @@ export function HomePage({ onOpenSearch }: { onOpenSearch: () => void }) {
                 ? "Kéo-thả 36 mảnh ghép 32px/64px trên PixelSceneComposer xuất ảnh PNG HD & React JSX, 4 thế giới PixelLivingCard kéo 24h chuẩn 8/16/32/64-BIT, PixelVfxStudio, PixelScenicFooter cùng Skills Pack & MCP mã nguồn mở."
                 : "Drag and drop 36 animated 32px/64px stamps inside PixelSceneComposer with HD PNG & JSX export, four 24h 8/16/32/64-BIT PixelLivingCard worlds, PixelVfxStudio, PixelScenicFooter, plus open-source Skills & MCP server."}
             </p>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-              <div className="nb-surface space-y-0.5 p-2.5">
-                <div className="nb-font-mono text-lg font-bold tabular-nums text-[var(--nb-accent)]">63</div>
-                <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">UI Components</div>
-              </div>
-              <div className="nb-surface space-y-0.5 p-2.5">
-                <div className="nb-font-mono text-lg font-bold tabular-nums text-[var(--nb-accent)]">59</div>
-                <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">Blocks (4 Apps)</div>
-              </div>
-              <div className="nb-surface space-y-0.5 p-2.5">
-                <div className="nb-font-mono text-lg font-bold tabular-nums text-[var(--nb-accent)]">113</div>
-                <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">Pixel Icons</div>
-              </div>
-              <div className="nb-surface space-y-0.5 p-2.5">
-                <div className="nb-font-mono text-lg font-bold tabular-nums text-[var(--nb-accent)]">36</div>
-                <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">64px Stamps</div>
-              </div>
-              <div className="nb-surface space-y-0.5 p-2.5">
-                <div className="nb-font-mono text-lg font-bold tabular-nums text-[var(--nb-accent)]">125</div>
-                <div className="text-[10px] font-bold uppercase text-[var(--nb-muted)]">Registry Items</div>
-              </div>
-            </div>
             <div className="flex flex-wrap gap-2.5 pt-1">
               <Link to="/world" className="no-underline">
                 <Button size="sm">

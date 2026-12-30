@@ -1,5 +1,7 @@
 import * as React from "react";
 import { Spinner } from "nibble-ui";
+import { pageMetadata } from "./data/pages";
+import { useI18n } from "./i18n";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { SearchModal } from "./components/SearchModal";
@@ -42,6 +44,8 @@ const NotFoundPage = React.lazy(() =>
 );
 
 function PageLoader() {
+  const { locale } = useI18n();
+  const loading = locale === 'vi' ? 'Đang tải…' : 'Loading…';
   const [visible, setVisible] = React.useState(false);
 
   React.useEffect(() => {
@@ -53,9 +57,9 @@ function PageLoader() {
     <div className="flex min-h-[45dvh] items-center justify-center p-10">
       {visible && (
         <div className="nb-surface flex items-center gap-3 px-5 py-3">
-          <Spinner variant="blocks" size="md" label="Loading page..." delayMs={0} />
+          <Spinner variant="blocks" size="md" label={loading} delayMs={0} />
           <span className="nb-font-mono text-xs font-bold uppercase tracking-wider text-[var(--nb-muted)]">
-            Loading...
+            {loading}
           </span>
         </div>
       )}
@@ -64,7 +68,19 @@ function PageLoader() {
 }
 
 function AppShell() {
-  const { route } = useRouter();
+  const { route, pathname } = useRouter();
+  const { locale } = useI18n();
+  React.useEffect(() => {
+    const { title, description, canonical } = pageMetadata(pathname, locale);
+    document.title = title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', description);
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', title);
+    document.querySelector('meta[property="og:description"]')?.setAttribute('content', description);
+    document.querySelector('meta[property="og:url"]')?.setAttribute('content', canonical);
+    const link = document.querySelector('link[rel="canonical"]');
+    if (canonical) link?.setAttribute('href', canonical);
+    else link?.removeAttribute('href');
+  }, [pathname, locale]);
   const [searchOpen, setSearchOpen] = React.useState(false);
 
   React.useEffect(() => {
@@ -81,13 +97,13 @@ function AppShell() {
   const renderPage = () => {
     switch (route.page) {
       case "home":
-        return <HomePage onOpenSearch={() => setSearchOpen(true)} />;
+        return <HomePage />;
       case "docs":
-        return <DocsPage />;
+        return <DocsPage focusSection={route.section} />;
       case "components":
-        return <CatalogPage mode="components" />;
+        return <CatalogPage key="components" mode="components" />;
       case "blocks":
-        return <CatalogPage mode="blocks" />;
+        return <CatalogPage key="blocks" mode="blocks" />;
       case "icons":
         return <IconsPage />;
       case "skills":
@@ -111,7 +127,7 @@ function AppShell() {
   return (
     <div className="flex min-h-svh min-h-dvh flex-col">
       <Header onOpenSearch={() => setSearchOpen(true)} />
-      <div className="flex-1">
+      <div className="flex-1" data-page={route.page}>
         <React.Suspense fallback={<PageLoader />}>{renderPage()}</React.Suspense>
       </div>
       <Footer />

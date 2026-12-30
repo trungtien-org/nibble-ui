@@ -1,6 +1,35 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+import { pageMetadata, publicPaths } from "./src/data/pages";
+
+// Run after Vite has resolved all asset URLs, including the Pages base.
+function staticPages(): Plugin {
+  const escape = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
+  return {
+    name: 'nibble-static-pages', apply: 'build', enforce: 'post',
+    generateBundle(_, bundle) {
+      const entry = bundle['index.html'];
+      if (entry?.type !== 'asset') this.error('Missing index.html');
+      const shell = String(entry.source);
+      const urls = new Set<string>();
+      for (const route of publicPaths) {
+        const { title, description, canonical } = pageMetadata(route);
+        urls.add(canonical);
+        const source = shell.replace(/<title>.*?<\/title>/, () => `<title>${escape(title)}</title>
+    <link rel="canonical" href="${canonical}">
+    <meta property="og:url" content="${canonical}">
+    <meta property="og:title" content="${escape(title)}">
+    <meta property="og:description" content="${escape(description)}">`)
+          .replace(/<meta\s+name="description"[^>]*>/, () => `<meta name="description" content="${escape(description)}">`);
+        if (route === '/') entry.source = source;
+        else this.emitFile({ type: 'asset', fileName: `${route.slice(1)}/index.html`, source });
+      }
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source:
+        `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...urls].map(url => `<url><loc>${url}</loc></url>`).join('')}</urlset>` });
+    },
+  };
+}
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
@@ -9,7 +38,7 @@ const base = process.env.VITE_BASE_PATH || "/";
 
 export default defineConfig({
   base,
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), staticPages()],
   resolve: {
     alias: {
       "nibble-ui/icons": path.resolve(__dirname, "../../packages/ui/src/icons/index.ts"),

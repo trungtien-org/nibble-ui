@@ -36,9 +36,9 @@ export function ComponentDetailPage({ name }: { name: string }) {
 
   return (
     <DocsLayout>
-      <article className="space-y-9">
+      <article className="space-y-6">
         {/* Breadcrumb & Header */}
-        <header className="space-y-3 border-b-2 border-[var(--nb-border)]/40 pb-6">
+        <header className="space-y-2">
           <nav
             aria-label="Breadcrumb"
             className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--nb-muted)]"
@@ -53,31 +53,37 @@ export function ComponentDetailPage({ name }: { name: string }) {
             >
               {item.kind === "block" ? t.nav.blocks : t.nav.components}
             </Link>
-            <ChevronRightIcon size={12} />
-            <span className="font-bold text-[var(--nb-fg)]">{item.title}</span>
+
           </nav>
 
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="nb-font-display text-3xl font-bold tracking-tight sm:text-4xl">
               {item.title}
             </h1>
-            <Badge variant={item.kind === "block" ? "accent" : "default"}>
-              {item.kind === "block" ? t.catalog.blockTag : t.catalog.baseTag}
-            </Badge>
+
           </div>
 
           <p className="max-w-2xl text-sm leading-relaxed text-[var(--nb-muted)] sm:text-base">
             {pickText(item.summary, locale)}
           </p>
 
-          <div className="flex flex-wrap gap-2 pt-1 text-[11px]">
-            <span className="nb-surface inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 break-words px-2.5 py-1.5">
+        </header>
+
+        <section aria-label={t.detail.interactiveStage}>
+          <PreviewStage key={item.name} name={item.name} />
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="nb-font-display text-xl font-bold">{t.detail.installTitle}</h2>
+          <InstallTabs itemName={item.name} defaultTab="shadcn" />
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            <span className="inline-flex max-w-full flex-wrap gap-1.5">
               <strong className="shrink-0 text-[var(--nb-muted)]">{t.common.dependencies}:</strong>
               <span className="min-w-0 break-all font-mono">
                 {item.dependencies.length ? item.dependencies.join(", ") : t.common.none}
               </span>
             </span>
-            <span className="nb-surface inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 break-words px-2.5 py-1.5">
+            <span className="inline-flex max-w-full flex-wrap gap-1.5">
               <strong className="shrink-0 text-[var(--nb-muted)]">{t.common.registryDeps}:</strong>
               <span className="min-w-0 break-words font-mono">
                 {item.registryDependencies.length
@@ -86,23 +92,7 @@ export function ComponentDetailPage({ name }: { name: string }) {
               </span>
             </span>
           </div>
-        </header>
 
-        {/* Interactive Preview Stage */}
-        <section className="space-y-3">
-          <div>
-            <h2 className="nb-font-display text-xl font-bold">
-              {t.detail.interactiveStage}
-            </h2>
-            <p className="text-xs text-[var(--nb-muted)]">{t.detail.stageHint}</p>
-          </div>
-          <PreviewStage name={item.name} />
-        </section>
-
-        {/* Install Tabs */}
-        <section className="space-y-3">
-          <h2 className="nb-font-display text-xl font-bold">{t.detail.installTitle}</h2>
-          <InstallTabs itemName={item.name} defaultTab="shadcn" />
         </section>
 
         {/* Props Table */}

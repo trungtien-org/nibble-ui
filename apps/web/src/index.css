@@ -15,7 +15,42 @@ body,
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--nb-fg);
+  outline-offset: 3px;
+}
+
+.docs-layout, [data-page="home"] section:first-child > div:first-child > p {
+  font-family: system-ui, sans-serif;
+}
+
+.docs-layout :is(h1, h2, th, td, p) {
+  overflow-wrap: anywhere;
+}
+
+.docs-layout :is(header > p, td, section > p, article > div > div > p):not(.docs-layout [data-nibble-theme] *) {
+  line-height: 1.65;
+}
+
+.docs-layout td:not(.docs-layout [data-nibble-theme] *) {
+  font-size: .875rem;
+}
+
+/* CRT is a demo effect. Keep the surrounding documentation clean. */
+html[data-nibble-crt="true"]:has(.docs-layout)::after {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }
 
 body {

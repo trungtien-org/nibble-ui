@@ -1,6 +1,14 @@
 import * as React from "react";
 import type { Locale } from "../data/themes";
 
+import { BASE_COMPONENTS, SIGNATURE_BLOCKS } from '../data/catalog';
+import { PIXEL_ICON_NAMES } from 'nibble-ui';
+
+const foundation = ['nibble-styles', 'nibble-provider', 'pixel-icons'];
+const ui = BASE_COMPONENTS.length;
+const blocks = SIGNATURE_BLOCKS.length;
+const templates = SIGNATURE_BLOCKS.filter(item => item.name.startsWith('template-')).length;
+const total = foundation.length + ui + blocks;
 const STORAGE_KEY = "nibble-ui-lang";
 
 export interface Messages {
@@ -351,7 +359,7 @@ const EN: Messages = {
     heroTitleLine1: "One pixel API.",
     heroTitleLine2: "Five nostalgic eras.",
     heroSubtitle:
-      "Multi-era pixel component library built on Base UI & Tailwind v4. Switch seamlessly between 8-Bit, Game Boy, 16-Bit RPG, Win98, and Neo Pixel — in Light & Dark modes, with crisp Vietnamese typography.",
+      "Pixel UI for React 19 and Tailwind v4. Switch eras mid-battle without losing your turn.",
     ctaComponents: "Browse Components",
     ctaStudio: "Open Theme Studio",
     hudTitle: "HERO_HUD.EXE",
@@ -366,7 +374,7 @@ const EN: Messages = {
     hudQuestLabel: "Build Progress",
     hudPressHint: "Quick jump:",
     bentoBadge: "LIVE PLAYGROUND",
-    bentoTitle: "Play with All 59 Signature Blocks",
+    bentoTitle: "Try the interactive blocks",
     bentoSubtitle:
       "Not static screenshots — branch RPG dialogue, play real 8-bit chiptune audio, and submit real forms through an animated DataFlow pipeline that updates DataTable, PixelChart, NotificationCenter, and Kanban live.",
     bentoGroupClassic: "Classic HUD & OS",
@@ -429,7 +437,7 @@ const EN: Messages = {
       "Includes pre-compiled dist/styles.css with all 5 themes and primitives. Zero Tailwind setup required.",
     distRegistryTitle: "shadcn Registry JSON",
     distRegistryDesc:
-      "125 installable registry items (3 base + 63 ui + 59 blocks incl. 12 tactile micro-components, 4 full-app templates, Game-Dev Studio, RPG/Arcade & SaaS kits) generated from @registry JSDoc pragmas inside /r/registry.json.",
+      `${total} registry items: ${foundation.length} foundations, ${ui} UI controls and ${blocks} blocks (including ${templates} app templates).`,
     distAiTitle: "AI-Ready llms.txt",
     distAiDesc:
       "Structured documentation index exposing APIs, theme tokens, and registry URLs for AI assistants.",
@@ -457,7 +465,7 @@ const EN: Messages = {
       "Override any CSS custom property on :root or a scoped container to customize your palette and pixel scale.",
     aiTitle: "Registry JSON & AI Guide",
     aiDesc:
-      "All 125 registry items (3 base foundation, 63 base components, 59 signature blocks including 4 full-app templates) are served statically with an AI-ready index and built-in MCP server.",
+      `${total} registry items: ${foundation.length} foundations (styles, provider and one pack of ${PIXEL_ICON_NAMES.length} icons), ${ui} UI controls and ${blocks} blocks. The ${templates} app templates are included in blocks, not counted twice.`,
     diacriticsTitle: "Vietnamese Pixel Typography Check",
     diacriticsSample:
       "Tiếng Việt sắc nét trên cả 5 thời đại: Ă, Â, Đ, Ê, Ô, Ơ, Ư · “Chào mừng người chơi đến với Nibble UI!”",
@@ -465,10 +473,10 @@ const EN: Messages = {
   catalog: {
     componentsTitle: "Base Components",
     componentsSubtitle:
-      "63 accessible, keyboard-friendly React 19 primitives & micro-components built on Base UI & Nibble CSS tokens.",
+      "React controls and primitives built on Base UI and Nibble tokens.",
     blocksTitle: "Signature Blocks",
     blocksSubtitle:
-      "59 interactive retro blocks including Game-Dev Studio (Tilemap Editor, 8-Dir Sprite Turntable), RPG/Arcade Suite (Skill Tree, Quest Log, Leaderboard, Save Slots, Arcade 404), SaaS Kit (Pricing, Auth, Bento/Testimonials), 4 full-app templates, Creative Pixel Studio, AI Chat Suite, 64-BIT scene composer, 36 stamps, 9 paintings, and 16 VFX.",
+      "Composed interfaces, from RPG menus and scene editors to full app templates.",
     filterPlaceholder: "Filter by name or description...",
     baseTag: "BASE UI",
     blockTag: "BLOCK",
@@ -585,8 +593,8 @@ const EN: Messages = {
 const VI: Messages = {
   nav: {
     docs: "Tài liệu",
-    components: "Components",
-    blocks: "Blocks",
+    components: "Thành phần",
+    blocks: "Khối UI",
     icons: "Icons",
     world: "Thế giới Pixel",
     themeStudio: "Theme Studio",
@@ -598,7 +606,7 @@ const VI: Messages = {
     soundOff: "Bật âm thanh 8-bit",
     menu: "Mở menu",
     close: "Đóng menu",
-    theme: "Theme",
+    theme: "Chủ đề",
   },
   common: {
     copy: "Sao chép",
@@ -655,8 +663,8 @@ const VI: Messages = {
     heroTitleLine1: "Một API pixel.",
     heroTitleLine2: "Năm thời đại hoài cổ.",
     heroSubtitle:
-      "Thư viện component pixel đa thời đại xây trên Base UI & Tailwind v4. Biến hình tức thì qua 8-Bit, Game Boy, 16-Bit RPG, Win98 và Neo Pixel — đủ Sáng/Tối và tối ưu dấu tiếng Việt.",
-    ctaComponents: "Xem Components",
+      "Giao diện pixel cho React 19 và Tailwind v4. Đổi thời đại ngay giữa trận mà không mất lượt.",
+    ctaComponents: "Xem thành phần",
     ctaStudio: "Mở Theme Studio",
     hudTitle: "HERO_HUD.EXE",
     hudSubtitle: "HIỆP SĨ PIXEL CẤP 12",
@@ -670,7 +678,7 @@ const VI: Messages = {
     hudQuestLabel: "Tiến độ build",
     hudPressHint: "Tìm nhanh:",
     bentoBadge: "TRẢI NGHIỆM TRỰC TIẾP",
-    bentoTitle: "Chơi thử cả 59 Signature Blocks",
+    bentoTitle: "Chơi thử các khối giao diện",
     bentoSubtitle:
       "Không phải ảnh tĩnh — chọn hội thoại rẽ nhánh, phát nhạc chiptune thật, và gửi form qua pipeline DataFlow động để tự động cập nhật DataTable, PixelChart, NotificationCenter và Kanban.",
     bentoGroupClassic: "HUD & OS Cổ điển",
@@ -733,7 +741,7 @@ const VI: Messages = {
       "Kèm sẵn dist/styles.css đã biên dịch đủ 5 theme và primitive. Không cần cấu hình Tailwind.",
     distRegistryTitle: "shadcn Registry JSON",
     distRegistryDesc:
-      "125 mục registry (3 base + 63 ui + 59 blocks gồm 12 micro-components, 4 full-app templates, Game-Dev Studio, bộ RPG/Arcade & SaaS) sinh tự động từ JSDoc @registry, phục vụ trực tiếp tại /r/registry.json.",
+      `${total} mục registry: ${foundation.length} mục nền tảng, ${ui} thành phần UI và ${blocks} khối giao diện (gồm ${templates} mẫu ứng dụng).`,
     distAiTitle: "llms.txt sẵn sàng cho AI",
     distAiDesc:
       "Chỉ mục tài liệu có cấu trúc cung cấp API, CSS token và URL registry cho AI coding agent.",
@@ -761,18 +769,18 @@ const VI: Messages = {
       "Ghi đè bất kỳ biến CSS nào trên :root hoặc container riêng để tùy chỉnh bảng màu và tỉ lệ pixel.",
     aiTitle: "Registry JSON & Hướng dẫn AI",
     aiDesc:
-      "Toàn bộ 125 mục registry (3 nền tảng, 63 base component, 59 signature block gồm 4 full-app templates) được xuất tĩnh kèm chỉ mục cho AI và máy chủ MCP tích hợp.",
+      `${total} mục registry: ${foundation.length} mục nền tảng (kiểu dáng, provider và một bộ ${PIXEL_ICON_NAMES.length} biểu tượng), ${ui} thành phần UI và ${blocks} khối giao diện. Đã tính ${templates} mẫu ứng dụng trong nhóm khối, không cộng thêm.`,
     diacriticsTitle: "Kiểm tra dấu tiếng Việt",
     diacriticsSample:
       "Tiếng Việt sắc nét trên cả 5 thời đại: Ă, Â, Đ, Ê, Ô, Ơ, Ư · “Chào mừng người chơi đến với Nibble UI!”",
   },
   catalog: {
-    componentsTitle: "Base Components",
+    componentsTitle: "Thành phần UI",
     componentsSubtitle:
-      "63 component React 19 nền tảng & micro-component, hỗ trợ bàn phím và truy cập chuẩn, xây trên Base UI & token Nibble.",
-    blocksTitle: "Signature Blocks",
+      "Các điều khiển React xây trên Base UI và token Nibble.",
+    blocksTitle: "Khối giao diện",
     blocksSubtitle:
-      "59 block retro tương tác gồm Game-Dev Studio (Tilemap Editor, Bàn xoay Sprite 8 hướng), Bộ RPG/Arcade (Skill Tree, Quest Log, Leaderboard, Save Slots, Arcade 404), Gói SaaS (Pricing, Auth, Bento/Testimonials), 4 mẫu Full-App, Creative Pixel Studio, AI Chat đa phòng, xưởng ghép tranh 64-BIT, 36 stamps, 9 tranh 64-BIT và 16 VFX.",
+      "Giao diện ghép sẵn, từ menu nhập vai và trình dựng cảnh đến mẫu ứng dụng hoàn chỉnh.",
     filterPlaceholder: "Lọc theo tên hoặc mô tả...",
     baseTag: "BASE UI",
     blockTag: "BLOCK",

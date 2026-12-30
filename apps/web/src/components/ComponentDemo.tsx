@@ -456,6 +456,7 @@ function PreviewStageShell({
   t: ReturnType<typeof useI18n>["t"];
 }) {
   const [optionsOpen, setOptionsOpen] = React.useState(false);
+  const { locale } = useI18n();
 
   return (
     <div className="nb-frame overflow-hidden">
@@ -503,7 +504,7 @@ function PreviewStageShell({
               aria-expanded={optionsOpen}
               className="nb-surface nb-interactive px-2 py-0.5 text-[11px] font-bold uppercase sm:hidden"
             >
-              {optionsOpen ? "Close" : "Options"}
+              {locale === 'vi' ? (optionsOpen ? 'Đóng' : 'Tùy chọn') : (optionsOpen ? 'Close' : 'Options')}
             </button>
 
             <div className="hidden items-center gap-1.5 sm:flex">
@@ -681,6 +682,8 @@ function useComponentDemo(name: string): DemoRenderResult {
   const [btnSize, setBtnSize] = React.useState<"sm" | "md" | "lg" | "icon">("md");
   const [btnLoading, setBtnLoading] = React.useState(false);
   const [btnDisabled, setBtnDisabled] = React.useState(false);
+  const [playing, setPlaying] = React.useState(false);
+  const playLabel = playing ? (isVi ? 'Tạm dừng' : 'Pause') : (isVi ? 'Bắt đầu chơi' : 'Start Game');
 
   const [badgeVariant, setBadgeVariant] = React.useState<
     "default" | "accent" | "success" | "warning" | "danger" | "outline"
@@ -741,14 +744,10 @@ function useComponentDemo(name: string): DemoRenderResult {
               size={btnSize}
               loading={btnLoading}
               disabled={btnDisabled}
+              aria-label={playLabel}
+              onClick={() => setPlaying(value => !value)}
             >
-              {btnSize === "icon" ? (
-                <HeartIcon size={16} />
-              ) : isVi ? (
-                "Bắt đầu chơi"
-              ) : (
-                "Start Game"
-              )}
+              {btnSize === 'icon' ? <HeartIcon size={16} /> : playLabel}
             </Button>
           </div>
         ),
@@ -778,7 +777,19 @@ function useComponentDemo(name: string): DemoRenderResult {
             />
           </>
         ),
-        code: `import { Button } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <Button variant="${btnVariant}" size="${btnSize}"${btnLoading ? " loading" : ""}${btnDisabled ? " disabled" : ""}>\n      ${btnSize === "icon" ? "<HeartIcon size={16} />" : isVi ? "Bắt đầu chơi" : "Start Game"}\n    </Button>\n  );\n}`,
+        code: `import { useState } from "react";
+import { Button${btnSize === 'icon' ? ', HeartIcon' : ''} } from "nibble-ui";
+
+export function Demo() {
+  const [playing, setPlaying] = useState(false);
+  const label = playing ? "${isVi ? 'Tạm dừng' : 'Pause'}" : "${isVi ? 'Bắt đầu chơi' : 'Start Game'}";
+  return (
+    <Button variant="${btnVariant}" size="${btnSize}"${btnLoading ? ' loading' : ''}${btnDisabled ? ' disabled' : ''}
+      aria-label={label} onClick={() => setPlaying(value => !value)}>
+      ${btnSize === 'icon' ? '<HeartIcon size={16} />' : '{label}'}
+    </Button>
+  );
+}`,
       };
 
     case "badge":

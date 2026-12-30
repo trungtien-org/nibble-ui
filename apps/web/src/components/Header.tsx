@@ -17,7 +17,7 @@ import {
 import { SIGNATURE_BLOCKS } from "../data/catalog";
 import { THEME_ERAS, pickText } from "../data/themes";
 import { useI18n } from "../i18n";
-import { Link, useRouter } from "../lib/router";
+import { Link, canonicalRoutePath, useRouter } from "../lib/router";
 import { BrandMark } from "./BrandMark";
 
 export interface HeaderProps {
@@ -41,6 +41,17 @@ export function Header({ onOpenSearch }: HeaderProps) {
   const { locale, toggleLocale, t } = useI18n();
   const { pathname } = useRouter();
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const menuButton = React.useRef<HTMLButtonElement>(null);
+  React.useEffect(() => {
+    if (!mobileOpen) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setMobileOpen(false);
+      menuButton.current?.focus();
+    };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [mobileOpen]);
   const [themeMenuOpen, setThemeMenuOpen] = React.useState(false);
   const themeMenuRef = React.useRef<HTMLDivElement>(null);
   const themeTriggerRef = React.useRef<HTMLButtonElement>(null);
@@ -99,56 +110,57 @@ export function Header({ onOpenSearch }: HeaderProps) {
     }
   };
 
-  const isTemplateDetail = pathname.startsWith("/docs/components/template-");
+  const activePath = canonicalRoutePath(pathname);
+  const isTemplateDetail = activePath.startsWith("/docs/components/template-");
   const isBlockDetail =
     !isTemplateDetail &&
-    SIGNATURE_BLOCKS.some((b) => pathname === `/docs/components/${b.name}`);
+    SIGNATURE_BLOCKS.some((b) => activePath === `/docs/components/${b.name}`);
   const navItems = [
-    { to: "/docs", label: t.nav.docs, shortLabel: t.nav.docs, active: pathname === "/docs" },
+    { to: "/docs", label: t.nav.docs, shortLabel: t.nav.docs, active: activePath === "/docs" },
     {
       to: "/docs/components",
       label: t.nav.components,
       shortLabel: "UI",
       active:
-        pathname === "/docs/components" ||
-        (pathname.startsWith("/docs/components/") && !isBlockDetail && !isTemplateDetail),
+        activePath === "/docs/components" ||
+        (activePath.startsWith("/docs/components/") && !isBlockDetail && !isTemplateDetail),
     },
     {
       to: "/docs/blocks",
       label: t.nav.blocks,
       shortLabel: t.nav.blocks,
-      active: pathname === "/docs/blocks" || isBlockDetail,
+      active: activePath === "/docs/blocks" || isBlockDetail,
     },
     {
       to: "/templates",
       label: locale === "vi" ? "Mẫu App" : "Templates",
       shortLabel: locale === "vi" ? "Mẫu" : "Apps",
-      active: pathname === "/templates" || isTemplateDetail,
+      active: activePath === "/templates" || isTemplateDetail,
       highlight: true,
     },
     {
       to: "/world",
       label: locale === "vi" ? "Thế giới" : "World",
       shortLabel: "World",
-      active: pathname === "/world",
+      active: activePath === "/world",
     },
     {
       to: "/themes",
-      label: "Themes",
-      shortLabel: "Themes",
-      active: pathname === "/themes",
+      label: t.nav.theme,
+      shortLabel: t.nav.theme,
+      active: activePath === "/themes",
     },
     {
       to: "/skills",
       label: locale === "vi" ? "AI & MCP" : "Skills",
       shortLabel: "Skills",
-      active: pathname === "/skills" || pathname === "/docs/skills",
+      active: activePath === "/skills",
     },
     {
       to: "/releases",
       label: locale === "vi" ? "Phiên bản" : "Releases",
       shortLabel: "v0.15",
-      active: pathname === "/releases" || pathname === "/changelog",
+      active: activePath === "/releases",
     },
   ];
 
@@ -190,17 +202,17 @@ export function Header({ onOpenSearch }: HeaderProps) {
             className="flex shrink-0 items-center gap-2 text-[var(--nb-fg)] no-underline"
           >
             <BrandMark size={24} />
-            <span className="nb-font-display text-base font-bold tracking-wider whitespace-nowrap lg:text-lg">
+            <span className="nb-font-display text-sm font-bold whitespace-nowrap sm:text-lg">
               NIBBLE UI
             </span>
           </Link>
 
-          <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
-            {navItems.map((item) => (
+          <nav aria-label={locale === 'vi' ? 'Điều hướng chính' : 'Primary'} className="hidden items-center gap-1 lg:flex">
+            {navItems.slice(0, 5).map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
-                className={`nb-font-display inline-flex items-center gap-1.5 whitespace-nowrap border-2 px-2 py-1 text-[11px] font-bold uppercase tracking-wide no-underline transition-colors ${
+                className={`nb-font-display inline-flex items-center gap-1.5 whitespace-nowrap border-2 px-2 py-1 text-sm font-bold no-underline transition-colors ${
                   item.active
                     ? "border-[var(--nb-border)] bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
                     : "border-transparent text-[var(--nb-fg)] hover:border-[var(--nb-border)] hover:bg-[var(--nb-surface-alt)]"
@@ -376,7 +388,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
             className={`nb-surface nb-interactive nb-font-display hidden h-8 items-center gap-1 px-2 text-[10px] font-bold uppercase xl:inline-flex ${
               cursor === "pixel" ? "bg-[var(--nb-accent)]! text-[var(--nb-accent-fg)]!" : ""
             }`}
-            aria-label={cursor === "pixel" ? "Switch to native cursor" : "Enable pixel cursor"}
+            aria-label={locale === 'vi' ? 'Con trỏ pixel' : 'Pixel cursor'}
             aria-pressed={cursor === "pixel"}
             title={
               locale === "vi"
@@ -384,7 +396,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
                 : `Pixel Cursor: ${cursor === "pixel" ? "ON" : "OFF"}`
             }
           >
-            <span>PTR</span>
+            <span>{locale === 'vi' ? 'Con trỏ' : 'Cursor'}</span>
           </button>
 
           {/* 8-bit SFX toggle */}
@@ -419,6 +431,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
             onClick={() => setMobileOpen((prev) => !prev)}
             className="nb-surface nb-interactive inline-flex h-8 w-8 items-center justify-center p-0 lg:hidden"
             aria-label={mobileOpen ? t.nav.close : t.nav.menu}
+            ref={menuButton}
             aria-expanded={mobileOpen}
           >
             {mobileOpen ? <CloseIcon size={14} /> : <MenuIcon size={14} />}
@@ -428,7 +441,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
 
       {/* Mobile / Tablet Drawer */}
       {mobileOpen && (
-        <div className="border-t-2 border-[var(--nb-border)] bg-[var(--nb-surface)] px-4 py-4 lg:hidden">
+        <div className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t-2 border-[var(--nb-border)] bg-[var(--nb-surface)] px-4 py-4 lg:hidden">
           <nav aria-label="Mobile" className="flex flex-col">
             {navItems.map((item) => (
               <Link
@@ -452,7 +465,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
             <Link
               to="/docs/icons"
               className={`nb-font-display flex items-center justify-between px-3 py-2.5 text-sm font-bold uppercase no-underline ${
-                pathname === "/docs/icons"
+                activePath === "/docs/icons"
                   ? "border-2 border-[var(--nb-border)] bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
                   : "border-b border-[var(--nb-border)]/15 bg-transparent text-[var(--nb-fg)] hover:bg-[var(--nb-surface-alt)]"
               }`}
