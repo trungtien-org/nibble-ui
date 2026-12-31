@@ -497,34 +497,41 @@ function renderWeatherHeroCanvas(
     }
   }
 
-  // 5. Distant sculpted snow-capped alpine mountains
+  // 5. Layered alpine ridges — rounded shoulders, not flat triangles
   const rockLit = mixRgb([120, 134, 158], preset.sky[2], preset.isNight ? 0.3 : 0.16);
   const rockDark = mixRgb([44, 58, 86], preset.sky[0], 0.35);
+  const rockDeep = mixRgb([28, 40, 62], preset.sky[0], 0.2);
   const snowLit = mixRgb([248, 252, 255], preset.sunTint, 0.25);
   const snowDark = mixRgb([164, 188, 224], preset.sky[1], 0.3);
+  const ridge = (xn: number, center: number, width: number, height: number) => {
+    const d = Math.abs(xn - center) / width;
+    if (d >= 1) return 0;
+    const shoulder = (1 - d * d) * (1 - d * 0.35);
+    const grit = (hash2(Math.floor(xn * 90), Math.floor(center * 20), 9) - 0.5) * 0.06;
+    return Math.max(0, shoulder * height + grit);
+  };
 
   for (let x = 0; x < w; x++) {
     const xn = x / w;
-    const p1 = Math.max(0, 1 - Math.abs(xn - 0.28) * 3.1) * 0.9;
-    const p2 = Math.max(0, 1 - Math.abs(xn - 0.72) * 2.6) * 1.0;
-    const p3 = Math.max(0, 1 - Math.abs(xn - 0.94) * 3.4) * 0.75;
-    const hVal = Math.max(p1, p2, p3) + Math.sin(xn * 28) * 0.025;
-    if (hVal <= 0.02) continue;
-    const peakY = Math.round(horizonY - hVal * h * 0.36);
-    const lit = (p2 >= p1 && p2 >= p3 ? xn < 0.72 : p1 >= p3 ? xn < 0.28 : xn < 0.94);
+    const far = Math.max(ridge(xn, 0.18, 0.34, 0.55), ridge(xn, 0.46, 0.28, 0.42));
+    const near = Math.max(ridge(xn, 0.3, 0.22, 0.92), ridge(xn, 0.72, 0.26, 1), ridge(xn, 0.94, 0.16, 0.7));
+    if (far > 0.04) {
+      const peakY = Math.round(horizonY - far * h * 0.28);
+      for (let y = peakY; y < horizonY; y++) {
+        const depth = (y - peakY) / Math.max(1, horizonY - peakY);
+        set(x, y, ditherPick(mixRgb(rockDark, preset.mist, 0.45), preset.mist, depth * 0.35, x, y));
+      }
+    }
+    if (near <= 0.03) continue;
+    const peakY = Math.round(horizonY - near * h * 0.4);
+    const lit = xn < 0.62;
     for (let y = peakY; y < horizonY; y++) {
       const depth = (y - peakY) / Math.max(1, horizonY - peakY);
-      const isSnow = depth < (preset.snowy ? 0.62 : 0.3) && hVal > 0.35;
-      let col = isSnow
-        ? lit
-          ? snowLit
-          : snowDark
-        : lit
-          ? rockLit
-          : rockDark;
-      if (depth > 0.66) {
-        col = ditherPick(col, preset.mist, (depth - 0.66) * 2.1, x, y);
-      }
+      const snowLine = preset.snowy ? 0.58 : 0.26;
+      const isSnow = depth < snowLine && near > 0.42;
+      let col = isSnow ? (lit ? snowLit : snowDark) : lit ? rockLit : rockDark;
+      if (!isSnow && hash2(x, y, 4) > 0.72) col = ditherPick(col, rockDeep, 0.45, x, y);
+      if (depth > 0.7) col = ditherPick(col, preset.mist, (depth - 0.7) * 2.2, x, y);
       set(x, y, col);
     }
   }
@@ -536,34 +543,55 @@ function renderWeatherHeroCanvas(
     const rip = Math.round(Math.sin(y * 0.55 + timeSec * 2.6) * (0.9 + t * 1.8) * s);
     for (let x = 0; x < w; x++) {
       const src = get(clamp(x + rip, 0, w - 1), mirrorY);
-      set(x, y, ditherPick(mixRgb(src, preset.waterTint, 0.36 + t * 0.26), preset.waterTint, t * 0.14, x, y));
+      let col = ditherPick(mixRgb(src, preset.waterTint, 0.42 + t * 0.28), preset.waterTint, t * 0.16, x, y);
+      const spark = Math.sin(x * 0.08 + timeSec * 1.6) * Math.sin(y * 0.9);
+      if (spark > 0.82 && t < 0.55 && hash2(x, y, 6) > 0.55) {
+        col = ditherPick(col, [214, 236, 255], 0.55, x, y);
+      }
+      set(x, y, col);
+    }
+  }
+  for (let x = 0; x < w; x++) {
+    if (hash2(x, 2, 8) > 0.35) {
+      blend(x, horizonY, [232, 244, 255], 0.35);
+      if (hash2(x, 3, 8) > 0.7) blend(x, horizonY + 1, preset.waterTint, 0.4);
     }
   }
 
   // 7. Far shore pine silhouettes & tiny glowing lakeside cabin
   const pineCol = mixRgb(preset.snowy ? [48, 86, 86] : [26, 68, 48], preset.sky[0], preset.isNight ? 0.4 : 0.15);
+  const pineLit = mixRgb(pineCol, [86, 140, 72], preset.isNight ? 0.1 : 0.35);
   const shoreY = horizonY + Math.round(2 * s);
-  for (let i = 0; i < 16; i++) {
-    const px = Math.round((i * 17 + 8) * s);
-    if (px > w * 0.62 && px < w * 0.8) continue;
-    const ph = Math.round((10 + (i % 3) * 5) * s);
+  for (let i = 0; i < 11; i++) {
+    const px = Math.round((18 + i * 22 + (i % 2) * 6) * s);
+    if (px > w * 0.58 && px < w * 0.86) continue;
+    const ph = Math.round((14 + (i % 4) * 7) * s);
+    const lean = (i % 2 === 0 ? -1 : 1) * Math.round(s);
     for (let dy = 0; dy < ph; dy++) {
-      const hw = Math.max(1, Math.round((dy / ph) * 4.5 * s));
-      rect(px - hw, shoreY - ph + dy, hw * 2 + 1, 1, pineCol);
+      const hw = Math.max(1, Math.round((dy / ph) * (5.2 + (i % 3)) * s));
+      const col = dy < ph * 0.35 ? pineLit : pineCol;
+      rect(px - hw + Math.round((lean * dy) / ph), shoreY - ph + dy, hw * 2 + 1, 1, col);
     }
+    rect(px, shoreY - Math.round(3 * s), Math.max(1, Math.round(s)), Math.round(4 * s), [62, 46, 32]);
   }
-  // Tiny cozy lakeside cabin with glowing warm window reflection
-  const cabX = Math.round(w * 0.71);
-  const cabY = shoreY - Math.round(9 * s);
-  rect(cabX, cabY, Math.round(18 * s), Math.round(10 * s), mixRgb([124, 82, 54], preset.sky[0], preset.isNight ? 0.42 : 0.1));
-  for (let ry = 0; ry < Math.round(7 * s); ry++) {
-    const hw = Math.round(((12 * s) * ry) / Math.max(1, 7 * s));
-    rect(cabX + Math.round(9 * s) - hw, cabY - Math.round(7 * s) + ry, hw * 2, 1, preset.snowy ? [238, 246, 255] : [132, 52, 46]);
+  // Small timber cabin, not a flat brown box
+  const cabX = Math.round(w * 0.68);
+  const cabY = shoreY - Math.round(11 * s);
+  const wall = mixRgb([146, 104, 68], preset.sky[0], preset.isNight ? 0.38 : 0.08);
+  const wallShade = mixRgb([96, 64, 42], preset.sky[0], preset.isNight ? 0.4 : 0.12);
+  rect(cabX, cabY + Math.round(8 * s), Math.round(22 * s), Math.round(3 * s), [92, 96, 102]);
+  rect(cabX + Math.round(1 * s), cabY, Math.round(16 * s), Math.round(10 * s), wall);
+  rect(cabX + Math.round(15 * s), cabY + Math.round(1 * s), Math.round(4 * s), Math.round(9 * s), wallShade);
+  rect(cabX + Math.round(18 * s), cabY - Math.round(4 * s), Math.max(2, Math.round(2 * s)), Math.round(6 * s), [72, 74, 78]);
+  for (let ry = 0; ry < Math.round(8 * s); ry++) {
+    const hw = Math.round(((13 * s) * ry) / Math.max(1, 8 * s));
+    rect(cabX + Math.round(9 * s) - hw, cabY - Math.round(7 * s) + ry, hw * 2, 1, preset.snowy ? [238, 246, 255] : [122, 48, 42]);
   }
   const winC = mixRgb([70, 92, 118], [255, 214, 102], preset.lightsOn);
-  const wx = cabX + Math.round(7 * s);
+  const wx = cabX + Math.round(4 * s);
   const wy = cabY + Math.round(3 * s);
-  rect(wx, wy, Math.max(2, Math.round(4 * s)), Math.max(2, Math.round(4 * s)), winC);
+  rect(wx, wy, Math.max(2, Math.round(3 * s)), Math.max(2, Math.round(3 * s)), winC);
+  rect(cabX + Math.round(10 * s), wy, Math.max(2, Math.round(3 * s)), Math.max(2, Math.round(3 * s)), winC);
   if (preset.lightsOn > 0.2) {
     for (let ry = 0; ry < Math.round(28 * s * preset.lightsOn); ry++) {
       const f = (1 - ry / (28 * s * preset.lightsOn)) * preset.lightsOn * 0.55;
