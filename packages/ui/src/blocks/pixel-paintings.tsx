@@ -8563,75 +8563,161 @@ function bakeHilltopOakCottage(w: number, h: number, data: Uint8ClampedArray): v
     }
   }
 
-  // Stone retaining wall right beneath cottage terrace
-  const wallX0 = Math.round(w * 0.34);
-  const wallX1 = Math.round(w * 0.72);
-  const wallY0 = Math.round(h * 0.576);
-  const wallY1 = Math.round(h * 0.602);
-  for (let y = wallY0; y <= wallY1; y++) {
-    for (let x = wallX0; x <= wallX1; x++) {
-      const mortar = y % Math.max(2, Math.round(3.5 * scale)) === 0 || (x + Math.floor(y / 3) * 5) % Math.max(4, Math.round(7 * scale)) === 0;
-      const stN = fbm(x * 0.18, y * 0.18, 3323);
-      const col: RGB = mortar ? [38, 42, 46] : samplePaletteDither(OAK_STONE_RAMP, clamp01(0.18 + stN * 0.44), x, y);
+  // One terrace floor. The stone wall always reaches the hill, so the wings cannot float.
+  const floorY = h * 0.566;
+  const terraceL = w * 0.332;
+  const terraceR = w * 0.724;
+  for (let x = Math.round(terraceL); x <= Math.round(terraceR); x++) {
+    const hillY = Math.round(oakRidgeY(x / w) * h);
+    const y1 = Math.max(Math.round(floorY) + 3, hillY + 1);
+    for (let y = Math.round(floorY); y <= y1; y++) {
+      const mortar =
+        y % Math.max(2, Math.round(3.2 * scale)) === 0 ||
+        (x + Math.floor(y / 3) * 5) % Math.max(4, Math.round(7 * scale)) === 0;
+      const stN = fbm(x * 0.12, y * 0.12, 3323);
+      const col: RGB = mortar
+        ? [48, 46, 44]
+        : samplePaletteDither(OAK_STONE_RAMP, clamp01(0.28 + stN * 0.22), x, y);
       setPixel(data, w, h, x, y, col);
     }
   }
 
-  // 6. Fairytale white stone cottage cluster perched on the ridge
-  const baseLine = Math.round(h * 0.578);
+  // 6. Cottage cluster. Every wall shares floorY. Every roof covers its wall top.
   const plasterFn = (x: number, y: number, litSide: number): RGB => {
-    const tex = (fbm(x * 0.16, y * 0.16, 3331) - 0.5) * 0.22;
+    const tex = (fbm(x * 0.08, y * 0.08, 3331) - 0.5) * 0.08;
     return samplePaletteDither(OAK_STONE_RAMP, clamp01(litSide + tex), x, y);
   };
   const roofFn = (x: number, y: number, lit: number): RGB => {
-    const slate = ((x + y * 2) % Math.max(3, Math.round(4 * scale))) === 0 ? -0.09 : 0;
-    const n = (fbm(x * 0.2, y * 0.2, 3343) - 0.5) * 0.18;
-    return mixRgb([26, 22, 24], [86, 68, 56], clamp01(lit + slate + n));
+    const slate = Math.floor(y / Math.max(2, scale)) % 2 === 0 ? -0.06 : 0.04;
+    const n = (fbm(x * 0.08, y * 0.08, 3343) - 0.5) * 0.06;
+    return mixRgb([32, 26, 24], [92, 72, 58], clamp01(lit + slate + n));
+  };
+  const X = (nx: number) => w * nx;
+  const Y = (ny: number) => h * ny;
+  const wing = (l: number, r: number, top: number, peak: number, lit: number) => {
+    fillPolyRgb(
+      data,
+      w,
+      h,
+      [[X(l), floorY], [X(l), Y(top)], [X(r), Y(top)], [X(r), floorY]],
+      (x, y) => plasterFn(x, y, lit),
+    );
+    const overhang = 0.01;
+    const mid = (l + r) * 0.5;
+    fillPolyRgb(
+      data,
+      w,
+      h,
+      [[X(l - overhang), Y(top - 0.004)], [X(mid), Y(peak)], [X(r + overhang), Y(top - 0.004)]],
+      (x, y) => roofFn(x, y, 0.34 + (x - X(l)) / Math.max(1, X(r - l)) * 0.28),
+    );
   };
 
-  // Left cottage wing
-  fillPolyRgb(data, w, h, [[w * 0.345, baseLine], [w * 0.345, h * 0.515], [w * 0.425, h * 0.515], [w * 0.425, baseLine]], (x, y) => plasterFn(x, y, 0.52));
-  fillPolyRgb(data, w, h, [[w * 0.338, h * 0.518], [w * 0.382, h * 0.460], [w * 0.432, h * 0.518]], (x, y) => roofFn(x, y, 0.28 + (x - w * 0.34) / (w * 0.1) * 0.3));
-  drawCottageWindow(data, w, h, w * 0.372, h * 0.532, 6 * scale, 7 * scale, 2, 2, 11 * scale);
+  wing(0.346, 0.422, 0.5, 0.446, 0.56);
+  drawCottageWindow(data, w, h, X(0.368), Y(0.516), 7 * scale, 8 * scale, 2, 2, 10 * scale);
 
-  // Right cottage wing
-  fillPolyRgb(data, w, h, [[w * 0.60, baseLine], [w * 0.60, h * 0.468], [w * 0.695, h * 0.468], [w * 0.695, baseLine]], (x, y) => plasterFn(x, y, 0.46));
-  fillPolyRgb(data, w, h, [[w * 0.592, h * 0.470], [w * 0.648, h * 0.415], [w * 0.706, h * 0.470]], (x, y) => roofFn(x, y, 0.42));
-  // Chimney right wing
-  fillPolyRgb(data, w, h, [[w * 0.654, h * 0.435], [w * 0.654, h * 0.398], [w * 0.674, h * 0.398], [w * 0.674, h * 0.435]], (x, y) => plasterFn(x, y, 0.32));
-  drawCottageWindow(data, w, h, w * 0.630, h * 0.478, 5 * scale, 5 * scale, 2, 1, 9 * scale);
-  drawCottageWindow(data, w, h, w * 0.638, h * 0.526, 12 * scale, 13 * scale, 3, 2, 17 * scale);
+  wing(0.598, 0.694, 0.456, 0.402, 0.5);
+  const rwPeakX = 0.646;
+  const rwPeakY = 0.402;
+  const rwEaveX = 0.704;
+  const rwEaveY = 0.452;
+  const chimT = 0.42;
+  const chimX = rwPeakX + (rwEaveX - rwPeakX) * chimT;
+  const chimRoofY = rwPeakY + (rwEaveY - rwPeakY) * chimT;
+  fillPolyRgb(
+    data,
+    w,
+    h,
+    [
+      [X(chimX - 0.008), Y(chimRoofY + 0.006)],
+      [X(chimX - 0.008), Y(chimRoofY - 0.03)],
+      [X(chimX + 0.012), Y(chimRoofY - 0.03)],
+      [X(chimX + 0.012), Y(chimRoofY + 0.006)],
+    ],
+    (x, y) => plasterFn(x, y, 0.34),
+  );
+  drawLineRgb(data, w, h, X(chimX - 0.012), Y(chimRoofY - 0.032), X(chimX + 0.016), Y(chimRoofY - 0.032), [52, 42, 36], 1, Math.max(1, Math.round(1.3 * scale)));
+  drawCottageWindow(data, w, h, X(0.622), Y(0.468), 6 * scale, 5 * scale, 2, 1, 8 * scale);
+  drawCottageWindow(data, w, h, X(0.62), Y(0.498), 12 * scale, 9 * scale, 3, 2, 12 * scale);
 
-  // Main central gable cottage (hero centerpiece!)
-  // Left shadowed pitched face
-  fillPolyRgb(data, w, h, [[w * 0.415, baseLine], [w * 0.415, h * 0.465], [w * 0.515, h * 0.465], [w * 0.515, baseLine]], (x, y) => plasterFn(x, y, 0.58));
-  // Right warmly lit front gable wall
-  fillPolyRgb(data, w, h, [[w * 0.512, baseLine], [w * 0.512, h * 0.440], [w * 0.558, h * 0.358], [w * 0.608, h * 0.440], [w * 0.608, baseLine]], (x, y) => plasterFn(x, y, 0.78));
-  // Main steep slate roof + ridge chimney
-  fillPolyRgb(data, w, h, [[w * 0.402, h * 0.470], [w * 0.486, h * 0.362], [w * 0.558, h * 0.358], [w * 0.512, h * 0.470]], (x, y) => roofFn(x, y, 0.32 + (1 - (y - h * 0.35) / (h * 0.14)) * 0.25));
-  drawLineRgb(data, w, h, w * 0.510, h * 0.468, w * 0.558, h * 0.355, [48, 36, 30], 0.96, Math.max(1, Math.round(1.6 * scale)));
-  drawLineRgb(data, w, h, w * 0.558, h * 0.355, w * 0.614, h * 0.444, [48, 36, 30], 0.96, Math.max(1, Math.round(1.6 * scale)));
-  // Central stone chimney
-  fillPolyRgb(data, w, h, [[w * 0.506, h * 0.368], [w * 0.506, h * 0.326], [w * 0.530, h * 0.326], [w * 0.530, h * 0.368]], (x, y) => plasterFn(x, y, 0.38));
-  drawLineRgb(data, w, h, w * 0.502, h * 0.325, w * 0.534, h * 0.325, [52, 42, 36], 1, Math.max(1, Math.round(1.4 * scale)));
+  // Side wall, then the front face. The gable is wall; the roof is a plane that meets that gable.
+  fillPolyRgb(
+    data,
+    w,
+    h,
+    [[X(0.414), floorY], [X(0.414), Y(0.454)], [X(0.512), Y(0.454)], [X(0.512), floorY]],
+    (x, y) => plasterFn(x, y, 0.6),
+  );
+  const fL = 0.51;
+  const fR = 0.61;
+  const fEave = 0.436;
+  const fPeakX = 0.56;
+  const fPeakY = 0.346;
+  fillPolyRgb(
+    data,
+    w,
+    h,
+    [[X(fL), floorY], [X(fL), Y(fEave)], [X(fR), Y(fEave)], [X(fR), floorY]],
+    (x, y) => plasterFn(x, y, 0.8),
+  );
+  fillPolyRgb(
+    data,
+    w,
+    h,
+    [[X(fL), Y(fEave)], [X(fPeakX), Y(fPeakY)], [X(fR), Y(fEave)]],
+    (x, y) => plasterFn(x, y, 0.84),
+  );
+  fillPolyRgb(
+    data,
+    w,
+    h,
+    [
+      [X(0.398), Y(0.458)],
+      [X(0.498), Y(0.356)],
+      [X(fPeakX), Y(fPeakY)],
+      [X(fL), Y(fEave)],
+    ],
+    (x, y) => roofFn(x, y, 0.4),
+  );
+  drawLineRgb(data, w, h, X(fL), Y(fEave), X(fPeakX), Y(fPeakY), [42, 32, 28], 1, Math.max(1, Math.round(1.5 * scale)));
+  drawLineRgb(data, w, h, X(fPeakX), Y(fPeakY), X(fR), Y(fEave), [42, 32, 28], 1, Math.max(1, Math.round(1.5 * scale)));
+  fillPolyRgb(
+    data,
+    w,
+    h,
+    [
+      [X(0.532), Y(fPeakY + 0.008)],
+      [X(0.532), Y(fPeakY - 0.034)],
+      [X(0.552), Y(fPeakY - 0.034)],
+      [X(0.552), Y(fPeakY + 0.008)],
+    ],
+    (x, y) => plasterFn(x, y, 0.4),
+  );
+  drawLineRgb(data, w, h, X(0.528), Y(fPeakY - 0.036), X(0.556), Y(fPeakY - 0.036), [52, 42, 36], 1, Math.max(1, Math.round(1.4 * scale)));
 
-  // Hero glowing cottage windows & warm doorway porch lantern
-  drawCottageWindow(data, w, h, w * 0.542, h * 0.398, 10 * scale, 14 * scale, 3, 3, 22 * scale);
-  drawCottageWindow(data, w, h, w * 0.536, h * 0.505, 8 * scale, 9 * scale, 2, 2, 16 * scale);
-  drawCottageWindow(data, w, h, w * 0.576, h * 0.492, 4 * scale, 5 * scale, 2, 1, 9 * scale);
-  drawCottageWindow(data, w, h, w * 0.440, h * 0.500, 4 * scale, 6 * scale, 1, 2, 9 * scale);
-  drawCottageWindow(data, w, h, w * 0.484, h * 0.500, 5 * scale, 6 * scale, 1, 2, 10 * scale);
-  // Cozy front door + glowing lantern porch
-  fillPolyRgb(data, w, h, [[w * 0.444, baseLine], [w * 0.444, h * 0.538], [w * 0.464, h * 0.538], [w * 0.464, baseLine]], () => [28, 20, 18]);
-  addGlow(data, w, h, w * 0.454, h * 0.532, 18 * scale, [255, 204, 104], 0.52);
-  setPixel(data, w, h, Math.round(w * 0.454), Math.round(h * 0.532), [255, 248, 214]);
-  // Dark wrought iron fence along terrace top
-  const fenceY0 = Math.round(h * 0.558);
-  const fenceY1 = Math.round(h * 0.578);
-  drawLineRgb(data, w, h, w * 0.31, fenceY0 + 1, w * 0.72, fenceY0 + 1, [20, 22, 26], 0.85, 1);
-  for (let fx = Math.round(w * 0.31); fx <= Math.round(w * 0.72); fx += Math.max(2, Math.round(3.5 * scale))) {
-    if (fx > w * 0.44 && fx < w * 0.47) continue;
-    drawLineRgb(data, w, h, fx, fenceY0, fx, fenceY1, [16, 18, 22], 0.9, 1);
+  // Windows stay inside the wall, below the eave and above the floor.
+  drawCottageWindow(data, w, h, X(0.542), Y(0.388), 6 * scale, 7 * scale, 2, 2, 10 * scale);
+  drawCottageWindow(data, w, h, X(0.524), Y(0.458), 8 * scale, 9 * scale, 2, 2, 12 * scale);
+  drawCottageWindow(data, w, h, X(0.572), Y(0.456), 6 * scale, 8 * scale, 2, 2, 10 * scale);
+  drawCottageWindow(data, w, h, X(0.436), Y(0.49), 5 * scale, 7 * scale, 1, 2, 8 * scale);
+  const doorL = 0.534;
+  const doorR = 0.554;
+  fillPolyRgb(
+    data,
+    w,
+    h,
+    [[X(doorL), floorY], [X(doorL), Y(0.512)], [X(doorR), Y(0.512)], [X(doorR), floorY]],
+    () => [36, 24, 20],
+  );
+  addGlow(data, w, h, X(0.544), Y(0.508), 12 * scale, [255, 204, 104], 0.4);
+  setPixel(data, w, h, Math.round(X(0.544)), Math.round(Y(0.506)), [255, 248, 214]);
+
+  const fenceY0 = Math.round(floorY - 7 * scale);
+  const fenceY1 = Math.round(floorY + 1);
+  drawLineRgb(data, w, h, terraceL + 2, fenceY0 + 1, terraceR - 2, fenceY0 + 1, [24, 26, 30], 0.9, 1);
+  for (let fx = Math.round(terraceL + 2); fx <= Math.round(terraceR - 2); fx += Math.max(3, Math.round(4 * scale))) {
+    if (fx > X(doorL) - 2 && fx < X(doorR) + 2) continue;
+    drawLineRgb(data, w, h, fx, fenceY0, fx, fenceY1, [18, 20, 24], 0.92, 1);
   }
 
   // 7. Lush enchanted slope foliage, dandelion globes, wildflowers & moored rowboat
