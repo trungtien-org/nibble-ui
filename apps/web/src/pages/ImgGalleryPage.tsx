@@ -26,6 +26,7 @@ import {
   PixelPondTerrariumCanvas,
   PixelScene,
   PixelScenicCanvas,
+  PIXEL_STAMP_CATALOG,
   PixelSeaTown,
   PixelSeaTownCanvas,
   PixelTreeCard,
@@ -771,7 +772,7 @@ export function ImgGalleryPage() {
         {(
           [
             { id: "wall" as const, vi: `Tường ảnh (${IMG_GALLERY_ITEMS.length})`, en: `Gallery (${IMG_GALLERY_ITEMS.length})` },
-            { id: "assets" as const, vi: "Mảnh ghép (72)", en: "Assets (72)" },
+            { id: "assets" as const, vi: `Mảnh ghép (${PIXEL_STAMP_CATALOG.length})`, en: `Assets (${PIXEL_STAMP_CATALOG.length})` },
           ]
         ).map((mode) => {
           const active = viewMode === mode.id;

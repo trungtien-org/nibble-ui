@@ -622,7 +622,7 @@ export const BUNDLED_REGISTRY_ITEMS = [
     "name": "pixel-scene-composer",
     "type": "registry:block",
     "title": "Pixel Scene Composer",
-    "description": "Interactive drag-and-drop living pixel art painting studio with 72 animated 32px/64px stamps, 24-hour Bayer-dithered sky/terrain/lake backdrop, weather overlays, layer ordering, 6 presets, PNG export, and React JSX export."
+    "description": "Interactive drag-and-drop living pixel art painting studio with 62 animated 32px/64px stamps, 24-hour Bayer-dithered sky/terrain/lake backdrop, weather overlays, layer ordering, 6 presets, PNG export, and React JSX export."
   },
   {
     "name": "pixel-scene",
@@ -676,7 +676,7 @@ export const BUNDLED_REGISTRY_ITEMS = [
     "name": "pixel-stamp-sprite",
     "type": "registry:block",
     "title": "Pixel Stamp Sprite",
-    "description": "Drop-in transparent canvas sprite for any of the 72 reusable 64px pixel stamps, with 24-hour lighting, viewport-paused animation, and transparent PNG export at 64/256/512."
+    "description": "Drop-in transparent canvas sprite for any of the 62 reusable 64px pixel stamps, with 24-hour lighting, viewport-paused animation, and transparent PNG export at 64/256/512."
   },
   {
     "name": "pixel-stamp",

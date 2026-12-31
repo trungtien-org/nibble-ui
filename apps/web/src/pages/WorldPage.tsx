@@ -171,7 +171,7 @@ export function WorldPage() {
   const folderCards = React.useMemo(
     () => [
       { id: "n1", title: isVi ? "Hệ 8/16/32/64-BIT" : "8/16/32/64-BIT Engine", subtitle: "HD Bayer 4x4 Dither" },
-      { id: "n2", title: isVi ? "72 Stamps + 25 Flora" : "72 Stamps + 25 Flora", subtitle: "Composer · PNG · JSX" },
+      { id: "n2", title: isVi ? "62 Stamps + 25 Flora" : "62 Stamps + 25 Flora", subtitle: "Composer · PNG · JSX" },
       { id: "n3", title: isVi ? "125 mục Registry" : "125 Registry Items", subtitle: "4 Templates · 12 Skills · MCP" },
     ],
     [isVi],
@@ -408,8 +408,8 @@ export function WorldPage() {
             </h2>
             <p className="max-w-2xl text-xs text-[var(--nb-muted)] sm:text-sm">
               {isVi
-                ? "Kéo-thả 72 mảnh ghép 32px/64px lên 4 nền tranh dither Bayer 24h, đổi 5 thời tiết, sắp xếp lớp trước/sau, nạp 6 preset mẫu và xuất ảnh PNG HD hoặc mã React JSX tức thì."
-                : "Drag and drop 72 animated 32px/64px stamps onto 4 Bayer-dithered 24h backdrops, layer depths, toggle 5 weather overlays, load 6 presets, and export HD PNG or React JSX in one click."}
+                ? "Kéo-thả 62 mảnh ghép 32px/64px lên 4 nền tranh dither Bayer 24h, đổi 5 thời tiết, sắp xếp lớp trước/sau, nạp 6 preset mẫu và xuất ảnh PNG HD hoặc mã React JSX tức thì."
+                : "Drag and drop 62 animated 32px/64px stamps onto 4 Bayer-dithered 24h backdrops, layer depths, toggle 5 weather overlays, load 6 presets, and export HD PNG or React JSX in one click."}
             </p>
           </div>
           <Link to="/docs/components/pixel-scene-composer" className="no-underline">
@@ -725,10 +725,10 @@ export function WorldPage() {
       <section id="stamps" className="scroll-mt-20 space-y-5 [content-visibility:auto] [contain-intrinsic-size:auto_700px]">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1">
-            <Badge variant="accent">NEW · 72 STAMPS · 32PX / 64PX</Badge>
+            <Badge variant="accent">NEW · 62 STAMPS · 32PX / 64PX</Badge>
             <h2 className="nb-font-display text-2xl font-bold leading-snug">
               {isVi
-                ? "5. Kho 72 Mảnh Pixel 32px/64px (PixelStampGallery)"
+                ? "5. Kho 62 Mảnh Pixel 32px/64px (PixelStampGallery)"
                 : "5. 72 Pixel Stamp Library 32px/64px (PixelStampGallery)"}
             </h2>
             <p className="max-w-2xl text-xs text-[var(--nb-muted)] sm:text-sm">

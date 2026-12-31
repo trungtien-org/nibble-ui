@@ -66,12 +66,12 @@ describe("PIXEL_STAMP_CATALOG & procedural engine", () => {
     expect(source).not.toMatch(/:\s*any\b/);
   });
 
-  it("contains exactly 72 unique stamps across all 10 categories", () => {
-    expect(PIXEL_STAMP_CATALOG).toHaveLength(72);
+  it("contains exactly 62 unique stamps across all 10 categories", () => {
+    expect(PIXEL_STAMP_CATALOG).toHaveLength(62);
     expect(PIXEL_STAMP_CATEGORIES).toHaveLength(10);
 
     const ids = new Set(PIXEL_STAMP_CATALOG.map((item) => item.id));
-    expect(ids.size).toBe(72);
+    expect(ids.size).toBe(62);
 
     const counts: Record<string, number> = {};
     for (const item of PIXEL_STAMP_CATALOG) {
@@ -83,13 +83,13 @@ describe("PIXEL_STAMP_CATALOG & procedural engine", () => {
 
     expect(counts).toEqual({
       mountains: 7,
-      fish: 10,
-      paths: 9,
+      fish: 8,
+      paths: 6,
       celestial: 7,
       trees: 6,
-      flowers: 6,
-      buildings: 14,
-      terrain: 5,
+      flowers: 5,
+      buildings: 13,
+      terrain: 2,
       critters: 6,
       atmosphere: 2,
     });
@@ -229,11 +229,10 @@ describe("PixelStamp & PixelStampGallery React components", () => {
     );
 
     expect(screen.getByText("Kho Mảnh Pixel Nghệ Thuật")).toBeInTheDocument();
-    expect(container.querySelectorAll('[data-slot="pixel-stamp"]').length).toBe(73); // 72 grid + 1 inspector
+    expect(container.querySelectorAll('[data-slot="pixel-stamp"]').length).toBe(63); // 62 grid + 1 inspector
 
-    // Filter to buildings (6 legacy + 8 cut-out props)
     fireEvent.click(screen.getByRole("tab", { name: /Kiến trúc/ }));
-    expect(container.querySelectorAll('[data-slot="pixel-stamp"]').length).toBe(15); // 14 grid + 1 inspector
+    expect(container.querySelectorAll('[data-slot="pixel-stamp"]').length).toBe(14); // 13 grid + 1 inspector
 
     // Select Lighthouse
     fireEvent.click(screen.getByRole("button", { name: "Ngọn hải đăng" }));

@@ -16,8 +16,8 @@ export const PHASE7_BLOCKS: readonly CatalogItem[] = [
       "buildComposedSceneJsx",
     ],
     summary: {
-      en: "Interactive drag-and-drop living pixel art studio uniting 72 animated 32px/64px stamps, 24h Bayer-dithered lighting, 4 backdrops, 5 weather overlays, 6 presets, and 1-click HD PNG / React JSX export.",
-      vi: "Xưởng kéo-thả ghép tranh pixel sống 60fps gồm 72 mảnh ghép 32px/64px, ánh sáng dither Bayer 24h, 4 nền cảnh, 5 thời tiết, 6 preset có sẵn và xuất ảnh PNG HD / mã React JSX 1-click.",
+      en: "Interactive drag-and-drop living pixel art studio uniting 62 animated 32px/64px stamps, 24h Bayer-dithered lighting, 4 backdrops, 5 weather overlays, 6 presets, and 1-click HD PNG / React JSX export.",
+      vi: "Xưởng kéo-thả ghép tranh pixel sống 60fps gồm 62 mảnh ghép 32px/64px, ánh sáng dither Bayer 24h, 4 nền cảnh, 5 thời tiết, 6 preset có sẵn và xuất ảnh PNG HD / mã React JSX 1-click.",
     },
     dependencies: ["clsx", "tailwind-merge"],
     registryDependencies: ["nibble-styles", "nibble-provider"],
@@ -94,7 +94,7 @@ export const PHASE7_BLOCKS: readonly CatalogItem[] = [
     ],
     summary: {
       en: "Library of 72 standalone animated 32px/64px Bayer-dithered pixel art stamps across 10 categories with 24-hour diurnal lighting, automatic night glow, and transparent PNG export.",
-      vi: "Kho 72 mảnh ghép pixel art 32px/64px Bayer-dither động chia làm 10 danh mục, tự đổi ánh sáng ngày/đêm, phát sáng ban đêm và xuất PNG nền trong suốt.",
+      vi: "Kho 62 mảnh ghép pixel art 32px/64px Bayer-dither động chia làm 10 danh mục, tự đổi ánh sáng ngày/đêm, phát sáng ban đêm và xuất PNG nền trong suốt.",
     },
     dependencies: ["clsx", "tailwind-merge"],
     registryDependencies: ["nibble-styles", "nibble-provider"],
@@ -164,7 +164,7 @@ export const PHASE7_BLOCKS: readonly CatalogItem[] = [
     exportsList: ["PixelStampSprite", "exportStampTransparentPng", "downloadStampTransparentPng"],
     summary: {
       en: "Drop any of the 72 transparent animated stamps into a page with <PixelStampSprite />, including 64/256/512 PNG export.",
-      vi: "Nhúng bất kỳ mảnh nào trong 72 mảnh ghép nền trong suốt bằng <PixelStampSprite />, kèm tải PNG 64/256/512.",
+      vi: "Nhúng bất kỳ mảnh nào trong 62 mảnh ghép nền trong suốt bằng <PixelStampSprite />, kèm tải PNG 64/256/512.",
     },
     dependencies: ["clsx", "tailwind-merge"],
     registryDependencies: ["nibble-styles", "nibble-provider"],

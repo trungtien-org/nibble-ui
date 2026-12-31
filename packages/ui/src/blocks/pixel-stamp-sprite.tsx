@@ -3,7 +3,7 @@
  * name="pixel-stamp-sprite"
  * type="block"
  * title="Pixel Stamp Sprite"
- * description="Drop-in transparent canvas sprite for any of the 72 reusable 64px pixel stamps, with 24-hour lighting, viewport-paused animation, and transparent PNG export at 64/256/512."
+ * description="Drop-in transparent canvas sprite for any of the 62 reusable 64px pixel stamps, with 24-hour lighting, viewport-paused animation, and transparent PNG export at 64/256/512."
  * dependencies="clsx,tailwind-merge"
  * registryDependencies="nibble-styles,nibble-provider"
  */

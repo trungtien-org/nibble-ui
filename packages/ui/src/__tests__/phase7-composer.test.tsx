@@ -365,10 +365,10 @@ describe("PixelSceneComposer interactive studio", () => {
       <PixelSceneComposer locale="en" defaultPreset="alpine-cabin" animated={false} />,
     );
     const initialCount = COMPOSER_PRESETS[0].items.length;
-    expect(container.querySelectorAll("[data-stamp-item]").length).toBe(72);
+    expect(container.querySelectorAll("[data-stamp-item]").length).toBe(62);
 
     fireEvent.click(screen.getByRole("tab", { name: "Buildings" }));
-    expect(container.querySelectorAll("[data-stamp-item]").length).toBe(14);
+    expect(container.querySelectorAll("[data-stamp-item]").length).toBe(13);
 
     const root = container.querySelector('[data-slot="pixel-scene-composer"]')!;
     fireEvent.keyDown(root, { key: "Delete" });

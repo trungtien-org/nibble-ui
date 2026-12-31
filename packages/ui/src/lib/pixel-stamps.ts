@@ -58,7 +58,6 @@ export type PixelStampId =
   | "sunflower-patch"
   | "rose-bush"
   | "tulip-row"
-  | "lotus-bloom"
   | "glow-mushrooms"
   | "wild-grass"
   // Buildings & Cozy Props (6)
@@ -69,11 +68,8 @@ export type PixelStampId =
   | "stone-lantern"
   | "dock-rowboat"
   // Terrain & Landmarks (5)
-  | "snow-mountain"
-  | "misty-peak"
   | "mossy-arch"
   | "waterfall-rock"
-  | "stone-path"
   // Critters (5)
   | "bird-flock"
   | "butterfly-duo"
@@ -259,13 +255,6 @@ const LEGACY_STAMP_CATALOG: readonly PixelStampMeta[] = [
     defaultLayer: "foreground",
   },
   {
-    id: "lotus-bloom",
-    category: "flowers",
-    name: { en: "Lotus Bloom", vi: "Đóa sen hồng" },
-    defaultScale: 0.75,
-    defaultLayer: "foreground",
-  },
-  {
     id: "glow-mushrooms",
     category: "flowers",
     name: { en: "Glow Mushrooms", vi: "Nấm phát sáng" },
@@ -330,20 +319,6 @@ const LEGACY_STAMP_CATALOG: readonly PixelStampMeta[] = [
   },
   // Terrain & Landmarks (5)
   {
-    id: "snow-mountain",
-    category: "terrain",
-    name: { en: "Snow Mountain", vi: "Núi tuyết" },
-    defaultScale: 1.85,
-    defaultLayer: "sky",
-  },
-  {
-    id: "misty-peak",
-    category: "terrain",
-    name: { en: "Misty Peak", vi: "Đỉnh núi mây mù" },
-    defaultScale: 1.8,
-    defaultLayer: "sky",
-  },
-  {
     id: "mossy-arch",
     category: "terrain",
     name: { en: "Mossy Arch", vi: "Cổng đá rêu phong" },
@@ -356,13 +331,6 @@ const LEGACY_STAMP_CATALOG: readonly PixelStampMeta[] = [
     name: { en: "Waterfall Rock", vi: "Thác nước vách đá" },
     defaultScale: 1.4,
     defaultLayer: "midground",
-  },
-  {
-    id: "stone-path",
-    category: "terrain",
-    name: { en: "Stone Path", vi: "Lối đá cuội" },
-    defaultScale: 1.0,
-    defaultLayer: "foreground",
   },
   // Critters (5)
   {
@@ -1690,53 +1658,6 @@ function drawTulipRow(buf: StampBuf, l: StampLight, t: number): void {
   }
 }
 
-function drawLotusBloom(buf: StampBuf, l: StampLight, t: number): void {
-  const bob = Math.sin(t * 1.5) * 0.8;
-  // Soft water ripple rings underneath lily pads
-  const ripW = 26 + Math.sin(t * 2.2) * 2.0;
-  buf.ellipse(32, 48, ripW, 6.2, l.shade([88, 178, 224], 0.7), 0.35);
-  buf.ellipse(32, 48, ripW - 5, 4.4, l.shade([174, 226, 250], 0.6), 0.42);
-
-  // Notched emerald lily pads
-  const padDark = l.shade([24, 98, 56]);
-  const padMid = l.shade([48, 148, 72]);
-  const padLit = l.shade([92, 194, 94], 0.85);
-  buf.ellipse(22, 47 + bob * 0.5, 13, 5.5, padDark);
-  buf.ellipse(22, 46 + bob * 0.5, 11.5, 4.6, padMid);
-  buf.ellipse(43, 47 + bob * 0.5, 12, 5.0, padDark);
-  buf.ellipse(43, 46 + bob * 0.5, 10.5, 4.1, padLit);
-  // Crisp V-notches showing water
-  buf.line(12, 47 + bob * 0.5, 18, 46 + bob * 0.5, [76, 158, 212], 1.6);
-  buf.line(52, 46 + bob * 0.5, 47, 46 + bob * 0.5, [76, 158, 212], 1.6);
-
-  // Layered sacred lotus petals
-  const cy = 37 + bob;
-  const cx = 32;
-  const pDeep = l.shade([188, 62, 122], 0.75);
-  const pMid = l.shade([246, 126, 178], 0.68);
-  const pLit = l.rim([255, 206, 228]);
-  const pCore: RGB = [255, 244, 248];
-
-  // Outer wide petals
-  buf.ellipse(cx - 11, cy + 3, 7, 4.2, pDeep);
-  buf.ellipse(cx + 11, cy + 3, 7, 4.2, pDeep);
-  buf.ellipse(cx - 8, cy + 1, 6.2, 5.2, pMid);
-  buf.ellipse(cx + 8, cy + 1, 6.2, 5.2, pMid);
-  // Middle upright petals
-  buf.ellipse(cx - 5, cy - 3.5, 4.8, 7.6, pLit);
-  buf.ellipse(cx + 5, cy - 3.5, 4.8, 7.6, pLit);
-  buf.ellipse(cx, cy - 6.5, 5.0, 9.2, pCore);
-  buf.ellipse(cx, cy - 3.5, 4.2, 7.0, pLit);
-  // Golden stamen heart
-  buf.ellipse(cx, cy + 2, 4.2, 2.8, [255, 214, 58]);
-  buf.p(cx - 2, cy + 1, [255, 248, 168]);
-  buf.p(cx + 2, cy + 1, [255, 248, 168]);
-  buf.p(cx, cy, [255, 255, 210]);
-
-  // Small closed side bud
-  buf.ellipse(49, 39 + bob * 0.6, 3.0, 5.2, pMid);
-  buf.ellipse(49, 37.5 + bob * 0.6, 2.0, 3.5, pLit);
-}
 
 function drawGlowMushrooms(buf: StampBuf, l: StampLight, t: number): void {
   const pulse = 0.72 + 0.28 * Math.sin(t * 2.4);
@@ -2196,80 +2117,7 @@ function drawDockRowboat(buf: StampBuf, l: StampLight, t: number): void {
   buf.line(27.5, 39.5, 31, by - 0.5, l.shade([208, 188, 152]), 0.9);
 }
 
-function drawSnowMountain(buf: StampBuf, l: StampLight, _t: number): void {
-  const snowLit = l.rim(l.shade([250, 253, 255], 0.45));
-  const snowMid = l.shade([196, 216, 244], 0.58);
-  const rockLit = l.shade([128, 138, 166]);
-  const rockDark = l.shade([52, 66, 98]);
 
-  const peaks = [
-    { cx: 18, top: 24, base: 58, halfW: 16, snow: 0.3 },
-    { cx: 36, top: 9, base: 58, halfW: 26, snow: 0.38 },
-  ];
-
-  for (const pk of peaks) {
-    for (let py = Math.floor(pk.top * buf.s); py <= Math.ceil(pk.base * buf.s); py++) {
-      const vy = (py + 0.5) / buf.s;
-      const f = clamp((vy - pk.top) / (pk.base - pk.top), 0, 1);
-      const spread = Math.pow(f, 0.92) * pk.halfW;
-      const leftEdge = pk.cx - spread - Math.sin(f * 11) * 1.1;
-      const rightEdge = pk.cx + spread + Math.cos(f * 9) * 1.1;
-      const ridgeX = pk.cx + Math.sin(f * 5.2) * 2.6;
-      const x0 = Math.max(0, Math.floor(leftEdge * buf.s));
-      const x1 = Math.min(buf.size - 1, Math.ceil(rightEdge * buf.s));
-
-      for (let px = x0; px <= x1; px++) {
-        const vx = (px + 0.5) / buf.s;
-        const isLeft = vx < ridgeX;
-        const lit = l.sunDir >= 0 ? !isLeft : isLeft;
-        const snowLine = pk.snow + Math.sin(vx * 0.42) * 0.09;
-        let col: RGB;
-        if (f < snowLine) {
-          col = lit ? snowLit : snowMid;
-          if (f > snowLine - 0.1) {
-            col = ditherPick(col, lit ? rockLit : rockDark, (f - (snowLine - 0.1)) / 0.1, px, py);
-          }
-        } else {
-          col = lit ? ditherPick(rockLit, rockDark, f * 0.38, px, py) : rockDark;
-        }
-        buf.set(px, py, col, f > 0.88 ? Math.round(clamp(1 - (f - 0.88) / 0.25, 0.45, 1) * 255) : 255);
-      }
-    }
-  }
-}
-
-function drawMistyPeak(buf: StampBuf, l: StampLight, t: number): void {
-  const peaks = [
-    { cx: 19, top: 20, w: 16, lit: l.shade([118, 154, 184], 0.7), dark: l.shade([68, 98, 132], 0.76) },
-    { cx: 42, top: 10, w: 19, lit: l.shade([72, 138, 108], 0.72), dark: l.shade([34, 78, 72], 0.8) },
-  ];
-
-  for (const pk of peaks) {
-    for (let vy = pk.top; vy <= 58; vy++) {
-      const f = (vy - pk.top) / (58 - pk.top);
-      const hw = pk.w * Math.pow(f, 0.65) + Math.sin(f * 10) * 1.2;
-      const x0 = Math.max(0, Math.floor((pk.cx - hw) * buf.s));
-      const x1 = Math.min(buf.size - 1, Math.ceil((pk.cx + hw) * buf.s));
-      const py = Math.round(vy * buf.s);
-      for (let px = x0; px <= x1; px++) {
-        const vx = (px + 0.5) / buf.s;
-        const onLit = vx < pk.cx + Math.sin(f * 4.5) * 1.6;
-        let col = onLit ? pk.lit : pk.dark;
-        // Organic horizontal moss/limestone strata bands
-        if (Math.sin(vy * 0.45 + vx * 0.15) > 0.55) {
-          col = ditherPick(col, onLit ? l.rim(pk.lit) : pk.lit, 0.35, px, py);
-        }
-        buf.set(px, py, col, 255);
-      }
-    }
-  }
-
-  // Animated drifting Bayer-dithered mist ribbons wrapping the mountain waist
-  const drift = Math.sin(t * 0.9) * 3.0;
-  buf.glowHalo(23 + drift, 42, 22, 5.8, l.rim([240, 248, 255]), 0.9, 0.4);
-  buf.glowHalo(40 - drift * 0.8, 35, 20, 5.0, l.rim([230, 242, 255]), 0.84, 0.36);
-  buf.glowHalo(32 + drift * 0.6, 53, 28, 5.4, l.rim([248, 252, 255]), 0.9, 0.38);
-}
 
 function drawMossyArch(buf: StampBuf, l: StampLight, _t: number): void {
   const sLit = l.shade([174, 178, 176]);
@@ -2373,35 +2221,6 @@ function drawWaterfallRock(buf: StampBuf, l: StampLight, t: number): void {
   buf.sparkle(44, 48 - Math.abs(Math.cos(t * 5.2)) * 4, 2.2, wFoam, 0.9);
 }
 
-function drawStonePath(buf: StampBuf, l: StampLight, _t: number): void {
-  // Continuous lush curving meadow bed framing stepping stones
-  buf.ellipse(32, 41, 25, 18, l.shade([52, 118, 54]), 0.88);
-  buf.ellipse(32, 41, 20, 14.5, l.shade([82, 162, 68]), 0.9);
-  buf.ellipse(32, 27, 13, 8, l.shade([96, 178, 78]), 0.85);
-
-  const stones = [
-    { x: 31, y: 21, rx: 6.2, ry: 3.0 },
-    { x: 37, y: 29, rx: 7.6, ry: 3.4 },
-    { x: 26, y: 38, rx: 9.0, ry: 3.9 },
-    { x: 38, y: 46, rx: 10.2, ry: 4.3 },
-    { x: 25, y: 54, rx: 11.8, ry: 4.6 },
-  ];
-  const sDark = l.shade([98, 100, 108]);
-  const sMid = l.shade([156, 156, 160]);
-  const sLit = l.rim(l.shade([206, 204, 198]));
-
-  for (const st of stones) {
-    buf.ellipse(st.x, st.y + 1.4, st.rx, st.ry, sDark);
-    buf.ellipse(st.x, st.y, st.rx - 0.6, st.ry - 0.4, sMid);
-    buf.ellipse(st.x - st.rx * 0.18, st.y - st.ry * 0.22, st.rx * 0.56, st.ry * 0.46, sLit);
-  }
-  // Tiny daisy accents beside stepping stones
-  buf.circle(16, 35, 1.5, [255, 250, 232]);
-  buf.p(16, 35, [255, 206, 52]);
-  buf.circle(48, 39, 1.4, [255, 226, 98]);
-  buf.circle(49, 51, 1.4, [255, 192, 214]);
-  buf.circle(14, 48, 1.4, [255, 255, 240]);
-}
 
 function drawBirdFlock(buf: StampBuf, l: StampLight, t: number): void {
   const isNight = l.dayFactor < 0.35;
@@ -2673,7 +2492,6 @@ const LEGACY_STAMP_RENDERERS: Readonly<Record<string, StampDrawFn>> = {
   "sunflower-patch": drawSunflowerPatch,
   "rose-bush": drawRoseBush,
   "tulip-row": drawTulipRow,
-  "lotus-bloom": drawLotusBloom,
   "glow-mushrooms": drawGlowMushrooms,
   "wild-grass": drawWildGrass,
   "alpine-cabin": drawAlpineCabin,
@@ -2682,11 +2500,8 @@ const LEGACY_STAMP_RENDERERS: Readonly<Record<string, StampDrawFn>> = {
   "coastal-lighthouse": drawCoastalLighthouse,
   "stone-lantern": drawStoneLantern,
   "dock-rowboat": drawDockRowboat,
-  "snow-mountain": drawSnowMountain,
-  "misty-peak": drawMistyPeak,
   "mossy-arch": drawMossyArch,
   "waterfall-rock": drawWaterfallRock,
-  "stone-path": drawStonePath,
   "bird-flock": drawBirdFlock,
   "butterfly-duo": drawButterflyDuo,
   "honey-bee": drawHoneyBee,

@@ -954,17 +954,17 @@ export function HomePage() {
           <div className="space-y-5 lg:col-span-7">
             <Badge variant="accent">
               <SparklesIcon size={12} />
-              <span>{locale === "vi" ? "64-BIT, COMPOSER & 72 STAMPS" : "64-BIT, COMPOSER & 72 STAMPS"}</span>
+              <span>{locale === "vi" ? "64-BIT, COMPOSER & 62 STAMPS" : "64-BIT, COMPOSER & 62 STAMPS"}</span>
             </Badge>
             <h2 className="nb-font-display text-2xl font-bold tracking-tight sm:text-3xl">
               {locale === "vi"
-                ? "Xưởng Ghép Tranh 64-BIT, 72 Stamps & MCP"
-                : "64-BIT Scene Composer, 72 Stamps & MCP"}
+                ? "Xưởng Ghép Tranh 64-BIT, 62 Stamps & MCP"
+                : "64-BIT Scene Composer, 62 Stamps & MCP"}
             </h2>
             <p className="max-w-xl text-sm leading-relaxed text-[var(--nb-muted)]">
               {locale === "vi"
-                ? "Kéo-thả 72 mảnh ghép 32px/64px trên PixelSceneComposer xuất ảnh PNG HD & React JSX, 4 thế giới PixelLivingCard kéo 24h chuẩn 8/16/32/64-BIT, PixelVfxStudio, PixelScenicFooter cùng Skills Pack & MCP mã nguồn mở."
-                : "Drag and drop 72 animated 32px/64px stamps inside PixelSceneComposer with HD PNG & JSX export, four 24h 8/16/32/64-BIT PixelLivingCard worlds, PixelVfxStudio, PixelScenicFooter, plus open-source Skills & MCP server."}
+                ? "Kéo-thả 62 mảnh ghép 32px/64px trên PixelSceneComposer xuất ảnh PNG HD & React JSX, 4 thế giới PixelLivingCard kéo 24h chuẩn 8/16/32/64-BIT, PixelVfxStudio, PixelScenicFooter cùng Skills Pack & MCP mã nguồn mở."
+                : "Drag and drop 62 animated 32px/64px stamps inside PixelSceneComposer with HD PNG & JSX export, four 24h 8/16/32/64-BIT PixelLivingCard worlds, PixelVfxStudio, PixelScenicFooter, plus open-source Skills & MCP server."}
             </p>
             <div className="flex flex-wrap gap-2.5 pt-1">
               <Link to="/world" className="no-underline">

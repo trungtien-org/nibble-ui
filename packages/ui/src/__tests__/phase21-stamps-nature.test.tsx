@@ -22,11 +22,8 @@ const EXPECTED_IDS: readonly NatureStampId[] = [
   "winding-dirt-road",
   "cobblestone-lane",
   "stepping-stones",
-  "wooden-boardwalk",
   "shrine-torii-steps",
-  "winding-stream",
   "canal-lantern-bank",
-  "stone-stairway",
   "sakura-petal-path",
 ];
 
@@ -52,11 +49,11 @@ function buffersDiffer(a: Uint8ClampedArray, b: Uint8ClampedArray): boolean {
 }
 
 describe("NATURE_STAMP_CATALOG & standalone renderer", () => {
-  it("contains all 16 unique stamps across mountains (7) and paths (9)", () => {
-    expect(NATURE_STAMP_CATALOG).toHaveLength(16);
+  it("contains all 13 unique stamps across mountains (7) and paths (6)", () => {
+    expect(NATURE_STAMP_CATALOG).toHaveLength(13);
 
     const ids = NATURE_STAMP_CATALOG.map((item) => item.id);
-    expect(new Set(ids).size).toBe(16);
+    expect(new Set(ids).size).toBe(13);
     expect(ids).toEqual(EXPECTED_IDS);
 
     const categoryCounts: Record<NatureStampCategory, number> = {
@@ -75,7 +72,7 @@ describe("NATURE_STAMP_CATALOG & standalone renderer", () => {
 
     expect(categoryCounts).toEqual({
       mountains: 7,
-      paths: 9,
+      paths: 6,
     });
   });
 
@@ -133,9 +130,7 @@ describe("NATURE_STAMP_CATALOG & standalone renderer", () => {
       "volcanic-crater",
       "winding-dirt-road",
       "stepping-stones",
-      "wooden-boardwalk",
       "shrine-torii-steps",
-      "winding-stream",
       "canal-lantern-bank",
       "sakura-petal-path",
     ];

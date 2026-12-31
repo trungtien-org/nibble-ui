@@ -27,8 +27,6 @@ export type AquaticStampCategory =
 export type AquaticStampId =
   // Fish & Aquatic Flora (10)
   | "koi-kohaku"
-  | "koi-gold"
-  | "koi-calico"
   | "betta-crimson"
   | "goldfish-ryukin"
   | "neon-tetra-school"
@@ -39,7 +37,6 @@ export type AquaticStampId =
   // Buildings & Architectural Props (8)
   | "riviera-villa"
   | "cyclades-dome"
-  | "oak-hill-cottage"
   | "ramen-stall"
   | "sailboat-white"
   | "lunar-streetlamp"
@@ -150,20 +147,6 @@ export const AQUATIC_STAMP_CATALOG: readonly AquaticStampMeta[] = [
     defaultLayer: "foreground",
   },
   {
-    id: "koi-gold",
-    category: "fish",
-    name: { en: "Yamabuki Gold Koi", vi: "Cá Koi Vàng Kim" },
-    defaultScale: 1.0,
-    defaultLayer: "foreground",
-  },
-  {
-    id: "koi-calico",
-    category: "fish",
-    name: { en: "Sanke Calico Koi", vi: "Cá Koi Tam Thể" },
-    defaultScale: 1.0,
-    defaultLayer: "foreground",
-  },
-  {
     id: "betta-crimson",
     category: "fish",
     name: { en: "Crimson Betta", vi: "Cá Betta Vây Lụa" },
@@ -227,14 +210,6 @@ export const AQUATIC_STAMP_CATALOG: readonly AquaticStampMeta[] = [
     id: "cyclades-dome",
     category: "buildings",
     name: { en: "Santorini Blue Dome", vi: "Tháp Vòm Xanh Santorini" },
-    defaultScale: 1.35,
-    defaultLayer: "midground",
-    emitsLightAtNight: true,
-  },
-  {
-    id: "oak-hill-cottage",
-    category: "buildings",
-    name: { en: "Moonlit Oak Cottage", vi: "Nhà Đá Dưới Cây Sồi" },
     defaultScale: 1.35,
     defaultLayer: "midground",
     emitsLightAtNight: true,
@@ -1074,47 +1049,6 @@ function drawKoiKohaku(buf: AquaticStampBufLike, l: AquaticStampLightLike, t: nu
   });
 }
 
-function drawKoiGold(buf: AquaticStampBufLike, l: AquaticStampLightLike, t: number): void {
-  drawKoiTopDown(buf, l, t, {
-    base: [250, 198, 46],
-    shadow: [186, 116, 18],
-    highlight: [255, 240, 136],
-    outline: [112, 70, 14],
-    fin: [255, 224, 120],
-    finTip: [255, 246, 206],
-    dorsal: [255, 232, 112],
-    spots: [
-      { u: 0.18, v: 0.0, ru: 0.14, rv: 0.56, col: [255, 216, 68], hi: [255, 248, 178] },
-      { u: 0.48, v: -0.04, ru: 0.22, rv: 0.52, col: [244, 166, 28], hi: [255, 224, 96] },
-      { u: 0.78, v: 0.06, ru: 0.11, rv: 0.45, col: [255, 212, 72], hi: [255, 246, 170] },
-    ],
-    scaleHint: [198, 122, 22],
-    phaseOffset: 1.7,
-  });
-}
-
-function drawKoiCalico(buf: AquaticStampBufLike, l: AquaticStampLightLike, t: number): void {
-  drawKoiTopDown(buf, l, t, {
-    base: [245, 242, 234],
-    shadow: [180, 186, 198],
-    highlight: [255, 255, 250],
-    outline: [62, 62, 76],
-    fin: [238, 236, 234],
-    finTip: [255, 238, 224],
-    dorsal: [250, 246, 240],
-    spots: [
-      { u: 0.15, v: 0.12, ru: 0.1, rv: 0.58, col: [226, 64, 34], hi: [255, 118, 66] },
-      { u: 0.36, v: -0.18, ru: 0.12, rv: 0.6, col: [232, 72, 34], hi: [255, 126, 70] },
-      { u: 0.58, v: 0.24, ru: 0.11, rv: 0.56, col: [224, 58, 30], hi: [252, 114, 62] },
-      { u: 0.32, v: 0.38, ru: 0.065, rv: 0.34, col: [28, 30, 38], hi: [68, 72, 88] },
-      { u: 0.52, v: -0.34, ru: 0.08, rv: 0.4, col: [24, 26, 34], hi: [64, 68, 86] },
-      { u: 0.74, v: 0.05, ru: 0.085, rv: 0.44, col: [26, 28, 38], hi: [66, 70, 88] },
-    ],
-    scaleHint: [204, 200, 198],
-    phaseOffset: 3.1,
-  });
-}
-
 function drawBettaCrimson(buf: AquaticStampBufLike, l: AquaticStampLightLike, t: number): void {
   const bob = Math.sin(t * 2.2) * 1.4;
   const cx = 36;
@@ -1942,66 +1876,6 @@ function drawCycladesDome(buf: AquaticStampBufLike, l: AquaticStampLightLike, t:
   buf.puff(16.8, 46.2, 2.6, 2.0, [154, 34, 86], [228, 62, 134], [255, 148, 196], [255, 218, 232], l.sunDir, true, 23);
 }
 
-function drawOakHillCottage(buf: AquaticStampBufLike, l: AquaticStampLightLike, t: number): void {
-  // Mossy grassy hilltop mound base
-  buf.ellipse(32, 53.5, 26, 7.2, l.shade([44, 78, 42], 0.9), 1);
-  buf.ellipse(32, 51.8, 23, 5.5, l.shade([72, 122, 54], 0.84), 1);
-
-  // Golden-amber fairytale oak canopy wrapping behind upper-left shoulder
-  buf.rect(12, 26, 4.2, 24, l.shade([74, 52, 38], 0.92));
-  buf.puff(14, 19, 11.5, 9.8, [126, 68, 22], [198, 124, 38], [244, 186, 64], [255, 230, 132], l.sunDir, true, 29);
-  buf.puff(24, 14, 8.8, 7.4, [118, 62, 22], [186, 112, 34], [238, 178, 62], [255, 224, 126], l.sunDir, true, 31);
-
-  // Cozy cream-stone fairytale cottage walls
-  buf.rect(20, 32, 26, 20, l.shade([232, 226, 208], 0.82));
-  buf.rect(36, 32, 10, 20, l.shade([182, 178, 168], 0.88));
-  // Subtle stone masonry speckles
-  for (let i = 0; i < 12; i++) {
-    buf.p(21 + (i * 7) % 23, 35 + (i * 5) % 15, l.shade([168, 160, 144], 0.86), 0.7);
-  }
-
-  // Curling chimney smoke rising smoothly upward!
-  buf.rect(39.5, 16, 4.6, 10, l.shade([124, 114, 108], 0.9));
-  buf.rect(38.8, 15.2, 6.0, 1.8, l.shade([154, 142, 132], 0.88));
-  for (let s = 0; s < 5; s++) {
-    const cyc = (t * 0.42 + s * 0.2) % 1;
-    const sx = 41.8 + Math.sin(t * 2.2 + s * 1.3) * (1.2 + cyc * 3.8) + cyc * 3.2;
-    const sy = lerp(14.5, 2.5, cyc);
-    buf.circle(sx, sy, lerp(1.6, 3.8, cyc), l.rim([224, 228, 238]), (1 - cyc) * 0.62);
-  }
-
-  // Steep pitched slate-blue mossy roof
-  fillPolygon(buf, [[16, 33], [33, 18], [50, 33]], (vx, vy, px, py) => {
-    const isRight = vx > 33;
-    const sh = ((Math.floor(vy * 0.8) + (Math.floor(vx * 0.5) & 1)) & 1) === 0;
-    const c: AquaticRGB = isRight
-      ? sh ? [56, 66, 94] : [42, 50, 74]
-      : sh ? [82, 96, 128] : [64, 76, 104];
-    return l.shade(c, (px + py) % 5 === 0 ? 0.96 : 0.84);
-  });
-  buf.line(16, 33, 33, 18, l.rim([156, 178, 212]), 1.4, 1);
-
-  // Warm timber arched doorway + glowing multi-pane golden windows!
-  const glow = lerp(0.45, 1.0, l.glow);
-  buf.rect(29.8, 41.5, 6.4, 10.5, l.shade([108, 66, 38], 0.9));
-  buf.ellipse(33, 41.5, 3.2, 2.6, l.shade([108, 66, 38], 0.9), 1);
-
-  const windows: readonly [number, number][] = [[22.4, 39], [39.2, 39], [30.6, 26.5]];
-  for (const [wx, wy] of windows) {
-    buf.glowHalo(wx + 2.4, wy + 2.4, 8.2, 7.6, [255, 188, 66], glow * 0.58, 0.22);
-    buf.rect(wx, wy, 4.8, 5.2, [255, 206, 86]);
-    buf.rect(wx + 0.8, wy + 0.8, 3.2, 3.6, [255, 242, 172]);
-    // Window cross mullions
-    buf.line(wx + 2.4, wy, wx + 2.4, wy + 5.2, [92, 58, 34], 0.9, 1);
-    buf.line(wx, wy + 2.6, wx + 4.8, wy + 2.6, [92, 58, 34], 0.9, 1);
-  }
-
-  // Tiny scattered meadow wildflowers on hill
-  buf.p(16, 54, [255, 224, 96], 0.9);
-  buf.p(23, 55.5, [255, 152, 184], 0.9);
-  buf.p(44, 54.5, [255, 248, 212], 0.9);
-}
-
 function drawRamenStall(buf: AquaticStampBufLike, l: AquaticStampLightLike, t: number): void {
   // Grounded stone pavement strip
   buf.rect(6, 55, 52, 3.5, l.shade([68, 64, 72], 0.9));
@@ -2508,8 +2382,6 @@ function drawEmeraldBlackCat(buf: AquaticStampBufLike, l: AquaticStampLightLike,
 export const AQUATIC_STAMP_RENDERERS: Record<AquaticStampId, AquaticStampRenderer> = {
   // Fish & Aquatic Flora (10)
   "koi-kohaku": drawKoiKohaku,
-  "koi-gold": drawKoiGold,
-  "koi-calico": drawKoiCalico,
   "betta-crimson": drawBettaCrimson,
   "goldfish-ryukin": drawGoldfishRyukin,
   "neon-tetra-school": drawNeonTetraSchool,
@@ -2520,7 +2392,6 @@ export const AQUATIC_STAMP_RENDERERS: Record<AquaticStampId, AquaticStampRendere
   // Iconic Architectural Props & Landmarks (10)
   "riviera-villa": drawRivieraVilla,
   "cyclades-dome": drawCycladesDome,
-  "oak-hill-cottage": drawOakHillCottage,
   "ramen-stall": drawRamenStall,
   "sailboat-white": drawSailboatWhite,
   "lunar-streetlamp": drawLunarStreetlamp,

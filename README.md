@@ -346,7 +346,7 @@ Try the home battle: a strike deals 25 damage, a spell costs 40 MP and deals 45,
 | [`pixel-speech-bubble`](https://trungtien-org.github.io/nibble-ui/docs/components/pixel-speech-bubble) | `SpeechBubble`, `MessageAttachment`, `MessageScroller` | Stepped speech bubbles, attachment cards & smart scroller |
 | [`pixel-sprite-editor`](https://trungtien-org.github.io/nibble-ui/docs/components/pixel-sprite-editor) | `PixelSpriteEditor` | Browser sprite editor (8/16/32px, 4 frames, PNG/SVG/Aseprite/JSX) |
 | [`pixel-sprite-turntable`](https://trungtien-org.github.io/nibble-ui/docs/components/pixel-sprite-turntable) | `PixelSpriteTurntable` | 8-direction character turntable with outfit palettes & Aseprite JSON |
-| [`pixel-stamp`](https://trungtien-org.github.io/nibble-ui/docs/components/pixel-stamp) | `PixelStamp`, `PixelStampGallery`, `exportStampPng` | 72 animated 32px/64px Bayer-dithered stamps with PNG export |
+| [`pixel-stamp`](https://trungtien-org.github.io/nibble-ui/docs/components/pixel-stamp) | `PixelStamp`, `PixelStampGallery`, `exportStampPng` | 62 animated 32px/64px Bayer-dithered stamps with PNG export |
 | [`pixel-tilemap-editor`](https://trungtien-org.github.io/nibble-ui/docs/components/pixel-tilemap-editor) | `PixelTilemapEditor` | 2D tilemap painter with Wang 16-bitmask auto-tiling & PNG/JSON export |
 | [`pixel-vfx-studio`](https://trungtien-org.github.io/nibble-ui/docs/components/pixel-vfx-studio) | `PixelVfxStudio`, `PixelVfxCanvas`, `renderPixelVfxFrame` | Seeded procedural VFX studio (16 effects) + Aseprite JSON atlas |
 | [`pixel-weather`](https://trungtien-org.github.io/nibble-ui/docs/components/pixel-weather) | `PixelWeather` | Animated 6-state weather card (`8/16/32/64-bit`) in EN/VI |

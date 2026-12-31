@@ -3,7 +3,7 @@
  * name="pixel-scene-composer"
  * type="block"
  * title="Pixel Scene Composer"
- * description="Interactive drag-and-drop living pixel art painting studio with 72 animated 32px/64px stamps, 24-hour Bayer-dithered sky/terrain/lake backdrop, weather overlays, layer ordering, 6 presets, PNG export, and React JSX export."
+ * description="Interactive drag-and-drop living pixel art painting studio with 62 animated 32px/64px stamps, 24-hour Bayer-dithered sky/terrain/lake backdrop, weather overlays, layer ordering, 6 presets, PNG export, and React JSX export."
  * dependencies="clsx,tailwind-merge"
  * registryDependencies="nibble-styles,nibble-provider"
  */
@@ -167,8 +167,8 @@ export const COMPOSER_PRESETS: readonly ComposerPreset[] = [
       { uid: "ac-cloud-1", stamp: "fluffy-cloud", x: 18, y: 22, scale: 1.05, zIndex: 2 },
       { uid: "ac-cloud-2", stamp: "fluffy-cloud", x: 84, y: 20, scale: 0.96, flipX: true, zIndex: 3 },
       { uid: "ac-birds", stamp: "bird-flock", x: 52, y: 26, scale: 0.9, zIndex: 4 },
-      { uid: "ac-mtn-1", stamp: "snow-mountain", x: 27, y: 60, scale: 1.95, zIndex: 5 },
-      { uid: "ac-mtn-2", stamp: "snow-mountain", x: 70, y: 60, scale: 2.05, flipX: true, zIndex: 6 },
+      { uid: "ac-mtn-1", stamp: "fuji-volcano", x: 27, y: 60, scale: 1.9, zIndex: 5 },
+      { uid: "ac-mtn-2", stamp: "alpine-ridge", x: 70, y: 60, scale: 1.9, flipX: true, zIndex: 6 },
       { uid: "ac-pine-1", stamp: "alpine-pine", x: 8, y: 78, scale: 1.15, zIndex: 10 },
       { uid: "ac-pine-2", stamp: "alpine-pine", x: 17, y: 82, scale: 1.35, zIndex: 11 },
       { uid: "ac-pine-3", stamp: "alpine-pine", x: 91, y: 79, scale: 1.3, flipX: true, zIndex: 12 },
@@ -189,14 +189,14 @@ export const COMPOSER_PRESETS: readonly ComposerPreset[] = [
     items: [
       { uid: "ss-sun", stamp: "radiant-sun", x: 39, y: 39, scale: 1.12, zIndex: 1 },
       { uid: "ss-cloud", stamp: "fluffy-cloud", x: 20, y: 24, scale: 1.08, zIndex: 2 },
-      { uid: "ss-peak", stamp: "misty-peak", x: 76, y: 66, scale: 1.95, zIndex: 4 },
+      { uid: "ss-peak", stamp: "misty-pine-range", x: 76, y: 66, scale: 1.75, zIndex: 4 },
       { uid: "ss-tree-l", stamp: "sakura-tree", x: 18, y: 80, scale: 1.5, zIndex: 10 },
       { uid: "ss-pagoda", stamp: "sakura-pagoda", x: 52, y: 79, scale: 1.55, zIndex: 12 },
       { uid: "ss-tree-r", stamp: "sakura-tree", x: 83, y: 82, scale: 1.48, flipX: true, zIndex: 13 },
       { uid: "ss-lantern-l", stamp: "stone-lantern", x: 32, y: 88, scale: 0.8, zIndex: 20 },
       { uid: "ss-lantern-r", stamp: "stone-lantern", x: 71, y: 89, scale: 0.8, flipX: true, zIndex: 21 },
       { uid: "ss-bridge", stamp: "arched-bridge", x: 52, y: 97, scale: 1.38, zIndex: 22 },
-      { uid: "ss-lotus", stamp: "lotus-bloom", x: 21, y: 97, scale: 0.78, zIndex: 26 },
+      { uid: "ss-lotus", stamp: "lily-pad-cluster", x: 21, y: 97, scale: 0.9, zIndex: 26 },
       { uid: "ss-butterfly", stamp: "butterfly-duo", x: 36, y: 66, scale: 0.78, zIndex: 30 },
     ],
   },
@@ -246,14 +246,12 @@ export const COMPOSER_PRESETS: readonly ComposerPreset[] = [
     items: [
       { uid: "kk-cliff", stamp: "floating-sky-cliff", x: 18, y: 42, scale: 1.45, zIndex: 2 },
       { uid: "kk-karst", stamp: "karst-spire", x: 72, y: 62, scale: 1.85, zIndex: 5 },
-      { uid: "kk-stream", stamp: "winding-stream", x: 48, y: 78, scale: 1.7, zIndex: 8 },
+      { uid: "kk-stream", stamp: "stepping-stones", x: 48, y: 78, scale: 1.35, zIndex: 8 },
       { uid: "kk-steps", stamp: "stepping-stones", x: 36, y: 86, scale: 1.15, zIndex: 12 },
       { uid: "kk-torii", stamp: "shrine-torii-steps", x: 78, y: 84, scale: 1.2, zIndex: 14 },
       { uid: "kk-lily", stamp: "lily-pad-cluster", x: 52, y: 90, scale: 1.15, zIndex: 16 },
       { uid: "kk-kohaku", stamp: "koi-kohaku", x: 42, y: 93, scale: 0.85, zIndex: 20 },
-      { uid: "kk-gold", stamp: "koi-gold", x: 58, y: 96, scale: 0.8, flipX: true, zIndex: 21 },
-      { uid: "kk-calico", stamp: "koi-calico", x: 28, y: 95, scale: 0.78, zIndex: 22 },
-      { uid: "kk-betta", stamp: "betta-crimson", x: 66, y: 94, scale: 0.72, zIndex: 23 },
+      { uid: "kk-betta", stamp: "betta-crimson", x: 62, y: 94, scale: 0.72, zIndex: 23 },
     ],
   },
   {
@@ -278,7 +276,7 @@ export const COMPOSER_PRESETS: readonly ComposerPreset[] = [
 const COPY = {
   en: {
     title: "Pixel Scene Composer",
-    subtitle: "Drag & drop 72 living pixel stamps · 24h Bayer sky · Export PNG & JSX",
+    subtitle: "Drag & drop 62 living pixel stamps · 24h Bayer sky · Export PNG & JSX",
     presets: "Presets",
     backdrop: "Backdrop",
     weather: "Weather",
@@ -310,7 +308,7 @@ const COPY = {
   },
   vi: {
     title: "Xưởng Ghép Tranh Pixel Sống",
-    subtitle: "Kéo thả 72 mảnh pixel động · Ánh sáng Bayer 24h · Xuất PNG & JSX",
+    subtitle: "Kéo thả 62 mảnh pixel động · Ánh sáng Bayer 24h · Xuất PNG & JSX",
     presets: "Mẫu tranh",
     backdrop: "Cảnh nền",
     weather: "Thời tiết",

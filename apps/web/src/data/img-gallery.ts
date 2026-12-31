@@ -1356,9 +1356,35 @@ function buildCuratedGalleryItems(
  * Add new artwork entries in their group array above — tabs, counts,
  * search, pagination, PNG export, and JSX snippets wire up automatically.
  */
+/** Same subject shown again as another hour, weather, or cut of a painting already on the wall. */
+const GALLERY_MERGED_AWAY = new Set<string>([
+  "pond-golden",
+  "pond-dusk",
+  "pond-firefly-night",
+  "sea-town-sakura",
+  "iso-rain",
+  "iso-snow",
+  "iso-night",
+  "weather-sakura",
+  "weather-rain",
+  "weather-snow",
+  "scenic-koi-terrarium",
+  "scenic-autumn-bridge",
+  "scenic-alpine-aurora",
+  "scenic-meadow-sky",
+  "scenic-sakura-pagoda",
+  "scenic-night-cottage",
+  "painting-sunlit-ruins",
+  "painting-saturn-rings",
+  "living-alpine-weather",
+  "living-sacred-tree",
+  "living-celestial-sky",
+  "living-bloom-garden",
+]);
+
 export const IMG_GALLERY_ITEMS: readonly ImgGalleryItem[] = buildCuratedGalleryItems(
-  ALL_RAW_GALLERY_ITEMS,
-  CURATED_GALLERY_ORDER,
+  ALL_RAW_GALLERY_ITEMS.filter((item) => !GALLERY_MERGED_AWAY.has(item.id)),
+  CURATED_GALLERY_ORDER.filter((id) => !GALLERY_MERGED_AWAY.has(id)),
 );
 
 export function countImgGalleryByFilter(filter: ImgGalleryFilter): number {

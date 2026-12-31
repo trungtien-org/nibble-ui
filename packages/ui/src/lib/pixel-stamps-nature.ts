@@ -30,11 +30,8 @@ export type NatureStampId =
   | "winding-dirt-road"
   | "cobblestone-lane"
   | "stepping-stones"
-  | "wooden-boardwalk"
   | "shrine-torii-steps"
-  | "winding-stream"
   | "canal-lantern-bank"
-  | "stone-stairway"
   | "sakura-petal-path";
 
 type RGB = readonly [number, number, number];
@@ -185,13 +182,6 @@ export const NATURE_STAMP_CATALOG: readonly NatureStampMeta[] = [
     defaultLayer: "foreground",
   },
   {
-    id: "wooden-boardwalk",
-    category: "paths",
-    name: { en: "Lakeside Boardwalk", vi: "Sàn Gỗ Ven Hồ" },
-    defaultScale: 1.3,
-    defaultLayer: "foreground",
-  },
-  {
     id: "shrine-torii-steps",
     category: "paths",
     name: { en: "Torii Stone Steps", vi: "Bậc Thang Cổng Torii" },
@@ -200,26 +190,12 @@ export const NATURE_STAMP_CATALOG: readonly NatureStampMeta[] = [
     emitsLightAtNight: true,
   },
   {
-    id: "winding-stream",
-    category: "paths",
-    name: { en: "Serpentine Brook", vi: "Khúc Suối Uốn Lượn" },
-    defaultScale: 1.25,
-    defaultLayer: "foreground",
-  },
-  {
     id: "canal-lantern-bank",
     category: "paths",
     name: { en: "Lantern Canal Bank", vi: "Bờ Kênh Đèn Lồng" },
     defaultScale: 1.3,
     defaultLayer: "midground",
     emitsLightAtNight: true,
-  },
-  {
-    id: "stone-stairway",
-    category: "paths",
-    name: { en: "Mossy Stone Stairs", vi: "Cầu Thang Đá Rêu" },
-    defaultScale: 1.2,
-    defaultLayer: "foreground",
   },
   {
     id: "sakura-petal-path",
@@ -1727,93 +1703,6 @@ function drawSteppingStones(
   }
 }
 
-function drawWoodenBoardwalk(
-  buf: NatureStampBufLike,
-  l: NatureStampLightLike,
-  t: number,
-): void {
-  const wDeep = l.shade([30, 88, 138], 0.8);
-  const wMid = l.shade([58, 138, 186], 0.7);
-  const wRim = l.rim(l.shade([148, 212, 240], 0.58));
-
-  // Calm shimmering lake water beneath the boardwalk pilings
-  buf.ellipse(32, 47, 29, 12.2, wDeep, 0.94);
-  buf.ellipse(32, 45, 25, 9.2, wMid, 0.6);
-
-  // Animated water ripple arcs underneath
-  const rShift = Math.sin(t * 2.2) * 2.6;
-  drawLine(buf, 10 + rShift, 52, 25 + rShift, 52, wRim, 1.0, 0.68);
-  drawLine(buf, 35 - rShift, 54, 52 - rShift, 54, wRim, 1.0, 0.72);
-  drawLine(buf, 16 - rShift * 0.7, 46, 28 - rShift * 0.7, 46, wRim, 0.85, 0.55);
-
-  // Timber colors
-  const woodLit = l.rim(l.shade([196, 144, 92], 0.72));
-  const woodMid = l.shade([154, 104, 62]);
-  const woodDark = l.shade([92, 58, 34]);
-  const postTop = l.rim(l.shade([168, 118, 72], 0.75));
-  const postDark = l.shade([68, 42, 26]);
-  const rope = l.shade([196, 162, 108]);
-  const ropeDark = l.shade([118, 86, 48]);
-
-  // 4 vertical timber pilings standing in water with wavy reflections
-  const pilings = [
-    { x: 10, top: 24, bot: 51, w: 3.2 },
-    { x: 24, top: 26, bot: 52, w: 3.2 },
-    { x: 39, top: 27, bot: 53, w: 3.2 },
-    { x: 52, top: 25, bot: 51, w: 3.2 },
-  ];
-  for (const p of pilings) {
-    // Under-deck piling leg + wavy water reflection
-    buf.rect(p.x - p.w * 0.5, 38, p.w, p.bot - 38, postDark);
-    const refWave = Math.sin(t * 3.8 + p.x) * 1.1;
-    drawLine(buf, p.x + refWave, p.bot, p.x - refWave * 0.6, p.bot + 4.5, postDark, 1.6, 0.5);
-    // White water foam ring at piling base
-    drawLine(buf, p.x - 2.6, p.bot - 0.5, p.x + 2.6, p.bot - 0.5, wRim, 0.9, 0.8);
-  }
-
-  // Heavy horizontal deck rim beam
-  buf.rect(4, 38.2, 56, 3.6, woodDark);
-  buf.rect(4, 37.0, 56, 1.8, woodMid);
-
-  // Slatted 3/4-perspective boardwalk planks
-  const numPlanks = 14;
-  for (let i = 0; i < numPlanks; i++) {
-    const px = 4.5 + i * 3.95;
-    const shade = (i % 3 === 0 ? woodLit : i % 3 === 1 ? woodMid : mixRgb(woodMid, woodDark, 0.25));
-    buf.rect(px, 31.2, 3.2, 6.2, shade);
-    drawLine(buf, px, 31.4, px + 3.0, 31.4, woodLit, 0.8, 0.72);
-    // Tiny iron nail heads
-    buf.p(px + 1.0, 32.5, postDark);
-    buf.p(px + 2.2, 36.2, postDark);
-  }
-
-  // Upper rope-railing posts protruding above planks
-  for (const p of pilings) {
-    buf.rect(p.x - p.w * 0.5, p.top, p.w, 33.5 - p.top, woodMid);
-    buf.rect(p.x + p.w * 0.05, p.top, p.w * 0.45, 33.5 - p.top, postDark);
-    buf.rect(p.x - p.w * 0.5 - 0.3, p.top - 1.0, p.w + 0.6, 1.8, postTop);
-  }
-
-  // Draped catenary hemp ropes connecting the railing posts
-  for (let i = 0; i < pilings.length - 1; i++) {
-    const a = pilings[i];
-    const b = pilings[i + 1];
-    const steps = 16;
-    for (let s = 0; s < steps; s++) {
-      const f0 = s / steps;
-      const f1 = (s + 1) / steps;
-      const sag0 = Math.sin(f0 * Math.PI) * 3.2;
-      const sag1 = Math.sin(f1 * Math.PI) * 3.2;
-      const x0 = lerp(a.x, b.x, f0);
-      const y0 = lerp(a.top + 3.2, b.top + 3.2, f0) + sag0;
-      const x1 = lerp(a.x, b.x, f1);
-      const y1 = lerp(a.top + 3.2, b.top + 3.2, f1) + sag1;
-      drawLine(buf, x0, y0 + 0.8, x1, y1 + 0.8, ropeDark, 0.9);
-      drawLine(buf, x0, y0, x1, y1, rope, 1.15);
-    }
-  }
-}
-
 function drawShrineToriiSteps(
   buf: NatureStampBufLike,
   l: NatureStampLightLike,
@@ -1911,75 +1800,6 @@ function drawShrineToriiSteps(
     const px = 14 + i * 11 + Math.sin(t * 2.2 + i * 2.0) * 3.5;
     const py = 12 + cyc * 45;
     buf.p(px, py, i % 2 === 0 ? sLit : sMid, clamp(1 - cyc * 0.4, 0.3, 1));
-  }
-}
-
-function drawWindingStream(
-  buf: NatureStampBufLike,
-  l: NatureStampLightLike,
-  t: number,
-): void {
-  const topY = 15;
-  const botY = 59;
-
-  const grassDeep = l.shade([42, 108, 52]);
-  const grassMid = l.shade([76, 162, 72]);
-  const grassLit = l.rim(l.shade([124, 202, 92], 0.8));
-  const bankLit = l.shade([168, 134, 92]);
-  const bankDark = l.shade([114, 86, 58]);
-
-  const wDeep = l.shade([24, 106, 164], 0.72);
-  const wMid = l.shade([58, 168, 224], 0.64);
-  const wLit = l.rim(l.shade([148, 224, 250], 0.56));
-  const wFoam: RGB = [242, 252, 255];
-
-  for (let py = Math.floor(topY * buf.s); py <= Math.ceil(botY * buf.s); py++) {
-    const vy = (py + 0.5) / buf.s;
-    const f = clamp((vy - topY) / (botY - topY), 0, 1);
-    const cx = perspectiveCurveX(f, 9.2, 1.45, -0.3);
-    const streamHW = lerp(2.2, 13.0, Math.pow(f, 1.1));
-    const bankHW = streamHW + lerp(1.2, 3.2, f);
-    const grassHW = bankHW + lerp(2.8, 9.4, f);
-
-    const x0 = Math.max(0, Math.floor((cx - grassHW) * buf.s));
-    const x1 = Math.min(buf.size - 1, Math.ceil((cx + grassHW) * buf.s));
-
-    for (let px = x0; px <= x1; px++) {
-      const vx = (px + 0.5) / buf.s;
-      const dist = Math.abs(vx - cx);
-      const topFade = f < 0.1 ? clamp(f / 0.1, 0.25, 1) : 1;
-      if (dist <= streamHW) {
-        const nx = dist / Math.max(1, streamHW);
-        const ripple = Math.sin(vy * 0.62 - t * 4.6 + nx * 3.8);
-        let col: RGB;
-        if (ripple > 0.8 && nx < 0.82) col = wLit;
-        else if (nx > 0.72) col = ditherPick(wMid, wLit, 0.35 + ripple * 0.25, px, py);
-        else col = ditherPick(wDeep, wMid, clamp(0.45 + ripple * 0.35 + nx * 0.25, 0, 1), px, py);
-        buf.set(px, py, col, Math.round(topFade * 255));
-      } else if (dist <= bankHW) {
-        const peb = hash2(px, py, 33);
-        const col = peb > 0.65 ? l.shade([148, 144, 140]) : ditherPick(bankDark, bankLit, peb, px, py);
-        buf.set(px, py, col, Math.round(topFade * 255));
-      } else {
-        const gf = clamp((dist - bankHW) / Math.max(1, grassHW - bankHW), 0, 1);
-        const tuft = Math.sin(vx * 0.8 + vy * 0.4);
-        const col = ditherPick(grassMid, gf < 0.28 ? grassDeep : grassLit, clamp(0.4 + tuft * 0.3, 0, 1), px, py);
-        const a = (gf > 0.82 ? clamp(1 - (gf - 0.82) / 0.2, 0.35, 1) : 1) * topFade;
-        buf.set(px, py, col, Math.round(a * 255));
-      }
-    }
-  }
-
-  // Animated flowing sunlit foam ribbons & drifting blossom petals along the S-curve!
-  for (let i = 0; i < 4; i++) {
-    const f = (t * 0.24 + i * 0.25) % 1;
-    const vy = lerp(topY + 2, botY - 2, f);
-    const cx = perspectiveCurveX(f, 9.2, 1.45, -0.3);
-    const hw = lerp(2.2, 13.0, Math.pow(f, 1.1));
-    const off = Math.sin(f * 10 + i * 2.1) * (hw * 0.45);
-    drawLine(buf, cx + off - 1.5, vy, cx + off + 1.5, vy, wFoam, 0.85, 0.85);
-    // Tiny pink petal floating downstream
-    buf.p(cx - off * 0.6, vy + 1.2, i % 2 === 0 ? [255, 206, 224] : [255, 248, 250], 0.95);
   }
 }
 
@@ -2081,65 +1901,6 @@ function drawCanalLanternBank(
       const rw = lerp(3.6, 1.6, r / 5) + Math.sin(t * 4.5 + r + ln.x) * 1.1;
       const rx = lx + Math.sin(t * 3.2 + r * 1.4) * 1.4;
       drawLine(buf, rx - rw, ry, rx + rw, ry, r < 2 ? coreCol : haloCol, 0.95, glow * (0.76 - r * 0.12));
-    }
-  }
-}
-
-function drawStoneStairway(
-  buf: NatureStampBufLike,
-  l: NatureStampLightLike,
-  _t: number,
-): void {
-  const numSteps = 10;
-  const stDark = l.shade([78, 84, 96]);
-  const stMid = l.shade([134, 138, 146]);
-  const stLit = l.rim(l.shade([196, 194, 188], 0.78));
-  const wallDark = l.shade([68, 72, 82]);
-  const wallMid = l.shade([112, 118, 126]);
-  const moss = l.shade([68, 152, 66]);
-  const mossLit = l.rim(l.shade([118, 196, 86], 0.8));
-
-  for (let i = 0; i < numSteps; i++) {
-    const f = i / (numSteps - 1);
-    const sy = lerp(15.5, 56.5, f);
-    // Gentle scenic curve climbing from bottom-left up toward top-right
-    const cx = lerp(42, 23, Math.pow(f, 0.9)) + Math.sin(f * Math.PI) * 3.5;
-    const hw = lerp(6.8, 16.5, f);
-    const stepH = lerp(2.8, 4.4, f);
-
-    // Stepped low mossy parapet walls flanking both edges
-    const wallW = lerp(2.8, 4.2, f);
-    // Left parapet
-    buf.rect(cx - hw - wallW, sy - 2.2, wallW, stepH + 3.2, wallMid);
-    buf.rect(cx - hw - wallW, sy - 2.5, wallW, 1.4, stLit);
-    buf.rect(cx - hw - wallW, sy - 2.8, wallW * 0.85, 1.2, i % 2 === 0 ? mossLit : moss);
-    // Right parapet
-    buf.rect(cx + hw, sy - 2.2, wallW, stepH + 3.2, wallDark);
-    buf.rect(cx + hw, sy - 2.5, wallW, 1.4, stMid);
-    if (i % 3 !== 0) {
-      buf.rect(cx + hw + 0.4, sy - 2.8, wallW * 0.8, 1.2, moss);
-    }
-
-    // Main curved stone step tread + shaded riser
-    buf.rect(cx - hw, sy, hw * 2, stepH * 0.56, stLit);
-    buf.rect(cx - hw, sy + stepH * 0.56, hw * 2, stepH * 0.44, stMid);
-    drawLine(buf, cx - hw, sy + stepH, cx + hw, sy + stepH, stDark, 0.85);
-    // Block joints breaking wide steps into individual cut stones
-    const segs = i > 4 ? 3 : 2;
-    for (let s = 1; s < segs; s++) {
-      const jx = cx - hw + (hw * 2 * s) / segs;
-      drawLine(buf, jx, sy, jx, sy + stepH, stDark, 0.75, 0.65);
-    }
-    // Lush moss tufts & tiny flowers spilling over edges
-    if (i % 2 === 1) {
-      buf.ellipse(cx - hw + 1.5, sy + 0.8, 2.2, 1.1, moss);
-    }
-    if (i === 4 || i === 7) {
-      buf.p(cx + hw + 1.6, sy - 2.8, [255, 224, 102]);
-      buf.p(cx - hw - 1.5, sy - 2.9, [255, 248, 232]);
-    }
-    if (i === 6) {
-      buf.p(cx - hw - 2.2, sy - 1.5, [202, 178, 255]);
     }
   }
 }
@@ -2252,11 +2013,8 @@ export const NATURE_STAMP_RENDERERS: Record<
   "winding-dirt-road": drawWindingDirtRoad,
   "cobblestone-lane": drawCobblestoneLane,
   "stepping-stones": drawSteppingStones,
-  "wooden-boardwalk": drawWoodenBoardwalk,
   "shrine-torii-steps": drawShrineToriiSteps,
-  "winding-stream": drawWindingStream,
   "canal-lantern-bank": drawCanalLanternBank,
-  "stone-stairway": drawStoneStairway,
   "sakura-petal-path": drawSakuraPetalPath,
 };
 

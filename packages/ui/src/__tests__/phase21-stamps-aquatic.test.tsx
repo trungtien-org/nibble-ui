@@ -14,8 +14,6 @@ const LIB_PATH = path.resolve(__dirname, "../lib/pixel-stamps-aquatic.ts");
 
 const EXPECTED_IDS: readonly AquaticStampId[] = [
   "koi-kohaku",
-  "koi-gold",
-  "koi-calico",
   "betta-crimson",
   "goldfish-ryukin",
   "neon-tetra-school",
@@ -25,7 +23,6 @@ const EXPECTED_IDS: readonly AquaticStampId[] = [
   "lily-pad-cluster",
   "riviera-villa",
   "cyclades-dome",
-  "oak-hill-cottage",
   "ramen-stall",
   "sailboat-white",
   "lunar-streetlamp",
@@ -65,10 +62,10 @@ describe("pixel-stamps-aquatic library (v0.21)", () => {
     expect(source).not.toMatch(/\bwindow\./);
   });
 
-  it("exports exactly 20 unique stamps with bilingual EN/VI metadata and expected categories", () => {
-    expect(AQUATIC_STAMP_CATALOG).toHaveLength(20);
+  it("exports exactly 17 unique stamps with bilingual EN/VI metadata and expected categories", () => {
+    expect(AQUATIC_STAMP_CATALOG).toHaveLength(17);
     const ids = AQUATIC_STAMP_CATALOG.map((m) => m.id);
-    expect(new Set(ids).size).toBe(20);
+    expect(new Set(ids).size).toBe(17);
     expect(ids).toEqual(EXPECTED_IDS);
 
     const categoryCounts: Record<string, number> = {};
@@ -82,8 +79,8 @@ describe("pixel-stamps-aquatic library (v0.21)", () => {
     }
 
     expect(categoryCounts).toEqual({
-      fish: 10,
-      buildings: 8,
+      fish: 8,
+      buildings: 7,
       celestial: 1,
       critters: 1,
     });
@@ -98,7 +95,6 @@ describe("pixel-stamps-aquatic library (v0.21)", () => {
       "moon-jellyfish",
       "riviera-villa",
       "cyclades-dome",
-      "oak-hill-cottage",
       "ramen-stall",
       "lunar-streetlamp",
       "stained-glass-arch",
