@@ -3,7 +3,7 @@
  * name="pixel-painting"
  * type="block"
  * title="Pixel Painting"
- * description="Museum-framed animated pixel art paintings (solar cosmos, lunar phase, saturn & rings, world tree, sky island, eclipse citadel, sunlit ruins, hex wave orb, sun & moon sea, long way home, sunlit forest glade, spring sky well, golden blade sanctum, moebius lighthouse isle, wisteria courtyard, crimson maple eaves, sunlit sky ruins, crescent starlit sky, moebius canyon orrery, midnight ramen alley) rendered with Bayer 4x4 dithering, 2-layer static cache, and 3D lighting."
+ * description="Museum-framed animated pixel art paintings (solar cosmos, lunar phase, saturn & rings, world tree, sky island, eclipse citadel, sunlit ruins, hex wave orb, sun & moon sea, long way home, sunlit forest glade, spring sky well, golden blade sanctum, moebius lighthouse isle, wisteria courtyard, crimson maple eaves, sunlit sky ruins, crescent starlit sky, moebius canyon orrery, midnight ramen alley, moonlit oak cottage, moonlit bench, saturn over cumulus, emerald pond cat, celestial tarot, prism rose cathedral) rendered with Bayer 4x4 dithering, 2-layer static cache, and 3D lighting."
  * dependencies="clsx,tailwind-merge"
  * registryDependencies="nibble-styles,nibble-provider"
  */
@@ -39,7 +39,13 @@ export type PixelPaintingScene =
   | "ancient-sky-ruins"
   | "crescent-cloud-sea"
   | "moebius-canyon-orrery"
-  | "rainy-neon-ramen";
+  | "rainy-neon-ramen"
+  | "hilltop-oak-cottage"
+  | "lunar-bench-astronaut"
+  | "saturn-over-cumulus"
+  | "emerald-pond-cat"
+  | "tarot-sun-moon"
+  | "cathedral-stained-glass";
 
 export interface PixelPaintingProps
   extends Omit<React.HTMLAttributes<HTMLElement>, "onChange"> {
@@ -82,6 +88,12 @@ const SCENE_ORDER: readonly PixelPaintingScene[] = [
   "crescent-cloud-sea",
   "moebius-canyon-orrery",
   "rainy-neon-ramen",
+  "hilltop-oak-cottage",
+  "lunar-bench-astronaut",
+  "saturn-over-cumulus",
+  "emerald-pond-cat",
+  "tarot-sun-moon",
+  "cathedral-stained-glass",
 ];
 
 const BIT_DEPTH_ORDER: readonly PixelBitDepth[] = ["8bit", "16bit", "32bit", "64bit"];
@@ -244,13 +256,55 @@ const SCENE_META: Record<PixelPaintingScene, SceneMeta> = {
     subtitleVi: "Hẻm Tokyo đêm mưa · Đèn lồng đỏ, khói mì & bóng neon gợn sóng",
     plateNo: "NO. 20",
   },
+  "hilltop-oak-cottage": {
+    titleEn: "Moonlit Oak Cottage",
+    titleVi: "Nhà Nhỏ Dưới Cây Sồi",
+    subtitleEn: "Fairytale hilltop · Golden oak canopy, warm cottage, boat & rippling pond",
+    subtitleVi: "Đồi cổ tích đêm trăng · Cây sồi ánh vàng, nhà đá ấm & hồ phản chiếu",
+    plateNo: "NO. 21",
+  },
+  "lunar-bench-astronaut": {
+    titleEn: "Moonlit Bench",
+    titleVi: "Ghế Đá Mặt Trăng",
+    subtitleEn: "Lunar solitude · Ice-blue limb glow, hazy streetlamp & drifting dust",
+    subtitleVi: "Đêm tĩnh trên mặt trăng · Cột đèn cô độc, phi hành gia & bụi sáng",
+    plateNo: "NO. 22",
+  },
+  "saturn-over-cumulus": {
+    titleEn: "Saturn Over Cumulus",
+    titleVi: "Sao Thổ Trên Biển Mây",
+    subtitleEn: "Deep cosmos · Ice-blue ringed Saturn above moon-rimmed thunderheads",
+    subtitleVi: "Trời đêm sâu thẳm · Sao Thổ xanh băng trên biển mây viền ánh trăng",
+    plateNo: "NO. 23",
+  },
+  "emerald-pond-cat": {
+    titleEn: "Emerald Pond Cat",
+    titleVi: "Mèo Đen Trên Mặt Nước Ngọc",
+    subtitleEn: "Painterly night pond · Glowing emerald eyes, arched tail & golden ripples",
+    subtitleVi: "Hồ đêm xanh ngọc · Mèo đen mắt lục bước chạm mặt nước gợn sóng",
+    plateNo: "NO. 24",
+  },
+  "tarot-sun-moon": {
+    titleEn: "Celestial Tarot",
+    titleVi: "Nhật Nguyệt Tarot",
+    subtitleEn: "Woodcut engraving · 16 wavy solar rays, crescent profile & swirling clouds",
+    subtitleVi: "Khắc gỗ Tarot cổ điển · Mặt trời 16 tia lửa, trăng khuyết & mây xoắn",
+    plateNo: "NO. 25",
+  },
+  "cathedral-stained-glass": {
+    titleEn: "Prism Rose Cathedral",
+    titleVi: "Kính Màu Thánh Đường",
+    subtitleEn: "Gothic stained glass · Golden rose window, glass lilies & prism light beams",
+    subtitleVi: "Vòm kính màu Gothic · Hoa hồng vàng kim, hoa thủy tinh & tia cầu vồng",
+    plateNo: "NO. 26",
+  },
 };
 
 /* -------------------------------------------------------------------------- */
 /* Bounded 2-Layer Static Base Cache (60fps smooth animated playback)         */
 /* -------------------------------------------------------------------------- */
 
-const MAX_BASE_CACHE = 24;
+const MAX_BASE_CACHE = 32;
 const STATIC_BASE_CACHE = new Map<string, Uint8ClampedArray>();
 
 function getStaticBase(
@@ -8177,6 +8231,2001 @@ function renderRainyNeonRamen(
 }
 
 /* -------------------------------------------------------------------------- */
+/* Shared Phase 20 Glow Helper                                                */
+/* -------------------------------------------------------------------------- */
+
+function addGlow(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  cx: number,
+  cy: number,
+  radius: number,
+  rgb: RGB,
+  peakAlpha: number,
+): void {
+  const x0 = Math.max(0, Math.floor(cx - radius));
+  const x1 = Math.min(w - 1, Math.ceil(cx + radius));
+  const y0 = Math.max(0, Math.floor(cy - radius));
+  const y1 = Math.min(h - 1, Math.ceil(cy + radius));
+  const invR = 1 / Math.max(1, radius);
+  for (let y = y0; y <= y1; y++) {
+    const dy = (y - cy) * invR;
+    const row = y * w;
+    for (let x = x0; x <= x1; x++) {
+      const dx = (x - cx) * invR;
+      const d2 = dx * dx + dy * dy;
+      if (d2 >= 1) continue;
+      const falloff = (1 - d2) * (1 - d2) * peakAlpha;
+      const p = (row + x) * 4;
+      const nr = data[p] + rgb[0] * falloff;
+      const ng = data[p + 1] + rgb[1] * falloff;
+      const nb = data[p + 2] + rgb[2] * falloff;
+      data[p] = nr > 255 ? 255 : nr | 0;
+      data[p + 1] = ng > 255 ? 255 : ng | 0;
+      data[p + 2] = nb > 255 ? 255 : nb | 0;
+    }
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Painting 21: Moonlit Oak Cottage ("hilltop-oak-cottage")                   */
+/* -------------------------------------------------------------------------- */
+
+const OAK_SKY_RAMP: readonly RGB[] = [
+  [18, 38, 64],
+  [28, 56, 86],
+  [44, 78, 112],
+  [68, 104, 136],
+  [98, 132, 160],
+  [136, 162, 182],
+];
+
+const OAK_HILL_RAMP: readonly RGB[] = [
+  [10, 22, 30],
+  [18, 38, 48],
+  [28, 56, 66],
+  [42, 78, 86],
+  [60, 100, 104],
+  [88, 122, 114],
+];
+
+const OAK_STONE_RAMP: readonly RGB[] = [
+  [98, 88, 76],
+  [138, 126, 110],
+  [182, 168, 146],
+  [218, 204, 178],
+  [244, 232, 202],
+];
+
+function oakRidgeY(nx: number): number {
+  const center = Math.exp(-Math.pow((nx - 0.51) / 0.25, 2));
+  const bump = Math.sin(nx * 14.0) * 0.008;
+  return 0.72 - center * 0.15 + bump;
+}
+
+function drawOakBranch(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  x: number,
+  y: number,
+  angle: number,
+  len: number,
+  thick: number,
+  depth: number,
+  seed: number,
+  scale: number,
+  goldTips: { x: number; y: number; s: number }[],
+): void {
+  const segs = depth <= 2 ? 4 : 3;
+  let cx = x;
+  let cy = y;
+  let a = angle;
+  for (let i = 0; i < segs; i++) {
+    const bend = (hash2(depth * 13 + i, seed, 3109) - 0.5) * 0.46;
+    a += bend;
+    const stepLen = (len / segs) * (0.9 + hash2(i, depth + seed, 3119) * 0.22);
+    const nx = cx + Math.cos(a) * stepLen;
+    const ny = cy + Math.sin(a) * stepLen;
+    const t = thick * (1 - (i * 0.16) / segs);
+    const col: RGB = depth >= 4 ? [36, 40, 48] : depth >= 2 ? [26, 28, 34] : [18, 18, 22];
+    drawLineRgb(data, w, h, cx, cy, nx, ny, col, depth >= 4 ? 0.85 : 0.96, Math.max(1, Math.round(t)));
+    // Subtle moonlight / gold rim on top side of main gnarled branches
+    if (thick >= 1.8 && i % 2 === 0) {
+      drawLineRgb(data, w, h, cx, cy - 0.8 * scale, nx, ny - 0.8 * scale, [94, 102, 108], 0.35, 1);
+    }
+    cx = nx;
+    cy = ny;
+  }
+
+  if (depth <= 0 || len < 5.5 * scale) {
+    goldTips.push({ x: cx, y: cy, s: hash2(Math.round(cx), Math.round(cy), 3121) });
+    return;
+  }
+
+  const children = depth >= 3 ? 2 + (hash2(depth, seed, 3137) > 0.42 ? 1 : 0) : 2;
+  for (let c = 0; c < children; c++) {
+    const spread = (c - (children - 1) * 0.5) * (0.62 + hash2(c, seed, 3163) * 0.36);
+    const jitter = (hash2(c + 11, depth + seed, 3167) - 0.5) * 0.28;
+    drawOakBranch(
+      data,
+      w,
+      h,
+      cx,
+      cy,
+      a + spread + jitter,
+      len * (0.68 + hash2(c, depth * 7 + seed, 3169) * 0.16),
+      thick * 0.68,
+      depth - 1,
+      seed + c * 17 + depth * 29,
+      scale,
+      goldTips,
+    );
+  }
+}
+
+function drawCottageWindow(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  x: number,
+  y: number,
+  ww: number,
+  wh: number,
+  cols: number,
+  rows: number,
+  glowRadius: number,
+): void {
+  const ix = Math.round(x);
+  const iy = Math.round(y);
+  const iw = Math.max(3, Math.round(ww));
+  const ih = Math.max(4, Math.round(wh));
+  // Soft warm ambient halo onto surrounding plaster wall
+  addGlow(data, w, h, ix + iw * 0.5, iy + ih * 0.5, glowRadius, [255, 192, 84], 0.26);
+  // Dark recessed frame
+  for (let py = iy - 1; py <= iy + ih; py++) {
+    for (let px = ix - 1; px <= ix + iw; px++) {
+      setPixel(data, w, h, px, py, [34, 24, 20]);
+    }
+  }
+  // Glowing amber glass pane gradient
+  for (let py = iy; py < iy + ih; py++) {
+    const vt = (py - iy) / Math.max(1, ih - 1);
+    for (let px = ix; px < ix + iw; px++) {
+      const ht = (px - ix) / Math.max(1, iw - 1);
+      const hot = 1 - Math.hypot(ht - 0.5, vt - 0.45) * 0.85;
+      const paneCol = mixRgb([214, 126, 44], [255, 244, 184], clamp01(hot));
+      setPixel(data, w, h, px, py, paneCol);
+    }
+  }
+  // Crisp mullions
+  for (let c = 1; c < cols; c++) {
+    const mx = Math.round(ix + (iw * c) / cols);
+    for (let py = iy; py < iy + ih; py++) setPixel(data, w, h, mx, py, [42, 28, 20]);
+  }
+  for (let r = 1; r < rows; r++) {
+    const my = Math.round(iy + (ih * r) / rows);
+    for (let px = ix; px < ix + iw; px++) setPixel(data, w, h, px, my, [42, 28, 20]);
+  }
+  // Tiny lit windowsill
+  for (let px = ix - 1; px <= ix + iw; px++) {
+    setPixel(data, w, h, px, iy + ih + 1, [202, 184, 152]);
+  }
+}
+
+function bakeHilltopOakCottage(w: number, h: number, data: Uint8ClampedArray): void {
+  const scale = w / 320;
+  const pondTopY = Math.floor(h * 0.845);
+  const moonX = w * 0.745;
+  const moonY = h * 0.125;
+  const moonR = Math.min(w, h) * 0.042;
+
+  // 1. Deep twilight cerulean sky with billowing moonlit clouds & right dawn blush
+  for (let y = 0; y < pondTopY; y++) {
+    const ny = y / h;
+    for (let x = 0; x < w; x++) {
+      const nx = x / w;
+      const cloudN = fbm(nx * 4.2 + 1.1, ny * 5.6 - 0.4, 3001);
+      const wispy = fbm(nx * 8.4 - 0.8, ny * 9.2 + cloudN * 0.7, 3011);
+      const grad = clamp01(ny * 0.92 + (nx - 0.35) * 0.14);
+      let col = samplePaletteDither(OAK_SKY_RAMP, grad, x, y);
+
+      // Soft nocturnal cloud veils brighter on right side
+      const cloudMask = smoothstep(0.42, 0.76, cloudN * 0.7 + wispy * 0.3) * smoothstep(0.10, 0.70, ny);
+      if (cloudMask > 0.02) {
+        const cloudCol = mixRgb([62, 92, 122], [174, 194, 208], clamp01(0.25 + nx * 0.65 + (1 - ny) * 0.15));
+        col = mixRgb(col, cloudCol, cloudMask * 0.56);
+      }
+
+      // Soft warm dawn blush peeking behind far right trees
+      const blush = Math.exp(-Math.pow((nx - 0.86) / 0.18, 2) - Math.pow((ny - 0.46) / 0.15, 2));
+      if (blush > 0.01) {
+        col = mixRgb(col, [238, 204, 178], clamp01(blush * 0.72));
+      }
+
+      // Pinpoint deep sky star dusting (dense near top)
+      const st = hash2(x, y, 3019);
+      if (st > 0.9965 && ny < 0.52) {
+        const br = 0.4 + hash2(x, y, 3023) * 0.6;
+        col = mixRgb(col, [236, 244, 255], br * (1 - ny * 1.4));
+      }
+      setPixel(data, w, h, x, y, col);
+    }
+  }
+
+  // 2. Soft luminous full moon halo & cratered pearl disk
+  addGlow(data, w, h, moonX, moonY, moonR * 5.2, [104, 152, 198], 0.32);
+  addGlow(data, w, h, moonX, moonY, moonR * 2.4, [188, 218, 242], 0.35);
+  for (let y = Math.floor(moonY - moonR - 1); y <= Math.ceil(moonY + moonR + 1); y++) {
+    for (let x = Math.floor(moonX - moonR - 1); x <= Math.ceil(moonX + moonR + 1); x++) {
+      const dx = (x - moonX) / moonR;
+      const dy = (y - moonY) / moonR;
+      const d2 = dx * dx + dy * dy;
+      if (d2 <= 1) {
+        const nz = Math.sqrt(Math.max(0, 1 - d2));
+        const maria = fbm(dx * 2.4 + 0.5, dy * 2.4 - 0.2, 3037);
+        const shade = clamp01(0.62 + nz * 0.34 - (maria > 0.56 ? 0.16 : 0));
+        setPixel(data, w, h, x, y, mixRgb([184, 198, 210], [248, 250, 244], shade));
+      }
+    }
+  }
+
+  // 3. Distant misty background trees anchored strictly into hillside contour & shrubs
+  const bgTipBuf: { x: number; y: number; s: number }[] = [];
+  const lTreeBase1 = oakRidgeY(0.05) * h + 8 * scale;
+  const lTreeBase2 = oakRidgeY(0.18) * h + 8 * scale;
+  drawOakBranch(data, w, h, w * 0.05, lTreeBase1, -Math.PI * 0.44, h * 0.34, 2.8 * scale, 3, 17, scale, bgTipBuf);
+  drawOakBranch(data, w, h, w * 0.18, lTreeBase2, -Math.PI * 0.48, h * 0.28, 2.2 * scale, 3, 29, scale, bgTipBuf);
+  // Warm hazy birch grove behind right wing of cottage — rooted deeply inside hillside
+  const rightTreeCols: RGB[] = [[164, 152, 134], [192, 176, 152], [126, 130, 132]];
+  for (let t = 0; t < 4; t++) {
+    const nxT = 0.72 + t * 0.072;
+    const bx = w * nxT;
+    const by = oakRidgeY(nxT) * h + 10 * scale;
+    const dummy: { x: number; y: number; s: number }[] = [];
+    drawOakBranch(data, w, h, bx, by, -Math.PI * 0.5 + (t - 1.5) * 0.07, h * (0.28 + (t % 2) * 0.06), 1.7 * scale, 3, 61 + t * 19, scale, dummy);
+    for (const tip of dummy) {
+      blendPixel(data, w, h, tip.x, tip.y, rightTreeCols[t % 3], 0.55);
+      blendPixel(data, w, h, tip.x + 1, tip.y - 1, [234, 212, 172], 0.48);
+    }
+  }
+  for (const tip of bgTipBuf) {
+    if (tip.s > 0.40) {
+      blendPixel(data, w, h, tip.x, tip.y, [72, 92, 108], 0.58);
+      blendPixel(data, w, h, tip.x + 1, tip.y - 1, [156, 168, 162], 0.44);
+    }
+  }
+
+  // 4. Majestic gnarled oak trunk arching right over the cottage roof!
+  const oakTips: { x: number; y: number; s: number }[] = [];
+  const oakBarkRamp: readonly RGB[] = [
+    [14, 16, 20],
+    [24, 28, 32],
+    [40, 46, 50],
+    [64, 68, 66],
+    [108, 102, 80],
+  ];
+  // Sweeping S-curved primary trunk terminating at (0.415w, 0.27h)
+  drawQuadraticTube(data, w, h, w * 0.282, h * 0.65, w * 0.295, h * 0.42, w * 0.415, h * 0.27, 11.2 * scale, 4.6 * scale, oakBarkRamp, 0.72, -0.68, [224, 194, 124], 0.16);
+  // Wide gnarled root flare anchoring trunk deeply into hillside
+  drawQuadraticTube(data, w, h, w * 0.278, h * 0.56, w * 0.23, h * 0.62, w * 0.18, h * 0.68, 5.6 * scale, 1.8 * scale, oakBarkRamp, 0.5, -0.7);
+  // Connected organic primary boughs ALL anchored directly inside trunk spine!
+  drawOakBranch(data, w, h, w * 0.412, h * 0.272, -Math.PI * 0.74, h * 0.195, 3.8 * scale, 4, 101, scale, oakTips);
+  drawOakBranch(data, w, h, w * 0.414, h * 0.270, -Math.PI * 0.52, h * 0.185, 3.4 * scale, 4, 137, scale, oakTips);
+  drawOakBranch(data, w, h, w * 0.416, h * 0.272, -Math.PI * 0.24, h * 0.215, 3.1 * scale, 4, 179, scale, oakTips);
+  drawOakBranch(data, w, h, w * 0.410, h * 0.280, -Math.PI * 0.06, h * 0.195, 2.5 * scale, 3, 251, scale, oakTips);
+  // Lower side boughs anchored directly along left trunk bend (t ≈ 0.62 & 0.42)
+  drawOakBranch(data, w, h, w * 0.352, h * 0.352, -Math.PI * 0.88, h * 0.165, 2.6 * scale, 4, 211, scale, oakTips);
+  drawOakBranch(data, w, h, w * 0.312, h * 0.440, -Math.PI * 0.96, h * 0.145, 2.2 * scale, 3, 281, scale, oakTips);
+
+  // Airy golden-lit oak canopy leaf flecks scattered richly around outer branch tips
+  for (const tip of oakTips) {
+    const isGold = tip.y < h * 0.36 && (tip.s > 0.18 || tip.x < w * 0.60);
+    const rad = (2.2 + tip.s * 3.4) * scale;
+    const count = isGold ? 11 : 5;
+    for (let k = 0; k < count; k++) {
+      const ox = (hash2(k, Math.round(tip.x), 3203) - 0.5) * rad * 4.2;
+      const oy = (hash2(k, Math.round(tip.y), 3209) - 0.5) * rad * 2.8;
+      if (isGold && hash2(k, Math.round(tip.x + tip.y), 3217) > 0.22) {
+        const gPick = hash2(k, 7, Math.round(tip.x));
+        const gCol: RGB = gPick > 0.64 ? [255, 240, 162] : gPick > 0.32 ? [238, 198, 102] : [176, 138, 64];
+        blendPixel(data, w, h, tip.x + ox, tip.y + oy, gCol, 0.88);
+        if (gPick > 0.52) blendPixel(data, w, h, tip.x + ox + 1, tip.y + oy, [255, 248, 212], 0.52);
+      } else {
+        blendPixel(data, w, h, tip.x + ox, tip.y + oy, [34, 48, 52], 0.66);
+      }
+    }
+  }
+  // Delicate warm ambient halo tucked inside upper golden oak crown
+  addGlow(data, w, h, w * 0.33, h * 0.13, h * 0.18, [242, 198, 96], 0.16);
+  addGlow(data, w, h, w * 0.19, h * 0.26, h * 0.12, [238, 196, 102], 0.18);
+
+  // 5. Steep enchanted wildflower hillside + subtle terrace stone retaining wall
+  for (let x = 0; x < w; x++) {
+    const nx = x / w;
+    const topY = Math.round(oakRidgeY(nx) * h);
+    for (let y = topY; y < pondTopY; y++) {
+      const ny = y / h;
+      const slopeT = (y - topY) / Math.max(1, pondTopY - topY);
+      const moss = fbm(nx * 10.5, ny * 11.2, 3301);
+      const tuft = fbm(nx * 24.0, ny * 22.0, 3313);
+      // Soft lighter stepping path descending center-left from cottage door
+      const pathCenter = 0.51 - Math.sin(slopeT * 2.2) * 0.04;
+      const pathMask = Math.exp(-Math.pow((nx - pathCenter) / (0.08 + slopeT * 0.04), 2)) * (1 - slopeT * 0.2);
+      let shade = clamp01(0.28 + moss * 0.38 + (tuft - 0.5) * 0.26 + pathMask * 0.24 + (1 - slopeT) * 0.10);
+      let col = samplePaletteDither(OAK_HILL_RAMP, shade, x, y);
+      // Warm amber grass patches below far left & right shrubs
+      if (moss > 0.64 && slopeT > 0.38 && nx < 0.24) {
+        col = mixRgb(col, [122, 102, 62], 0.42);
+      }
+      setPixel(data, w, h, x, y, col);
+    }
+  }
+
+  // Stone retaining wall right beneath cottage terrace
+  const wallX0 = Math.round(w * 0.34);
+  const wallX1 = Math.round(w * 0.72);
+  const wallY0 = Math.round(h * 0.576);
+  const wallY1 = Math.round(h * 0.602);
+  for (let y = wallY0; y <= wallY1; y++) {
+    for (let x = wallX0; x <= wallX1; x++) {
+      const mortar = y % Math.max(2, Math.round(3.5 * scale)) === 0 || (x + Math.floor(y / 3) * 5) % Math.max(4, Math.round(7 * scale)) === 0;
+      const stN = fbm(x * 0.18, y * 0.18, 3323);
+      const col: RGB = mortar ? [38, 42, 46] : samplePaletteDither(OAK_STONE_RAMP, clamp01(0.18 + stN * 0.44), x, y);
+      setPixel(data, w, h, x, y, col);
+    }
+  }
+
+  // 6. Fairytale white stone cottage cluster perched on the ridge
+  const baseLine = Math.round(h * 0.578);
+  const plasterFn = (x: number, y: number, litSide: number): RGB => {
+    const tex = (fbm(x * 0.16, y * 0.16, 3331) - 0.5) * 0.22;
+    return samplePaletteDither(OAK_STONE_RAMP, clamp01(litSide + tex), x, y);
+  };
+  const roofFn = (x: number, y: number, lit: number): RGB => {
+    const slate = ((x + y * 2) % Math.max(3, Math.round(4 * scale))) === 0 ? -0.09 : 0;
+    const n = (fbm(x * 0.2, y * 0.2, 3343) - 0.5) * 0.18;
+    return mixRgb([26, 22, 24], [86, 68, 56], clamp01(lit + slate + n));
+  };
+
+  // Left cottage wing
+  fillPolyRgb(data, w, h, [[w * 0.345, baseLine], [w * 0.345, h * 0.515], [w * 0.425, h * 0.515], [w * 0.425, baseLine]], (x, y) => plasterFn(x, y, 0.52));
+  fillPolyRgb(data, w, h, [[w * 0.338, h * 0.518], [w * 0.382, h * 0.460], [w * 0.432, h * 0.518]], (x, y) => roofFn(x, y, 0.28 + (x - w * 0.34) / (w * 0.1) * 0.3));
+  drawCottageWindow(data, w, h, w * 0.372, h * 0.532, 6 * scale, 7 * scale, 2, 2, 11 * scale);
+
+  // Right cottage wing
+  fillPolyRgb(data, w, h, [[w * 0.60, baseLine], [w * 0.60, h * 0.468], [w * 0.695, h * 0.468], [w * 0.695, baseLine]], (x, y) => plasterFn(x, y, 0.46));
+  fillPolyRgb(data, w, h, [[w * 0.592, h * 0.470], [w * 0.648, h * 0.415], [w * 0.706, h * 0.470]], (x, y) => roofFn(x, y, 0.42));
+  // Chimney right wing
+  fillPolyRgb(data, w, h, [[w * 0.654, h * 0.435], [w * 0.654, h * 0.398], [w * 0.674, h * 0.398], [w * 0.674, h * 0.435]], (x, y) => plasterFn(x, y, 0.32));
+  drawCottageWindow(data, w, h, w * 0.630, h * 0.478, 5 * scale, 5 * scale, 2, 1, 9 * scale);
+  drawCottageWindow(data, w, h, w * 0.638, h * 0.526, 12 * scale, 13 * scale, 3, 2, 17 * scale);
+
+  // Main central gable cottage (hero centerpiece!)
+  // Left shadowed pitched face
+  fillPolyRgb(data, w, h, [[w * 0.415, baseLine], [w * 0.415, h * 0.465], [w * 0.515, h * 0.465], [w * 0.515, baseLine]], (x, y) => plasterFn(x, y, 0.58));
+  // Right warmly lit front gable wall
+  fillPolyRgb(data, w, h, [[w * 0.512, baseLine], [w * 0.512, h * 0.440], [w * 0.558, h * 0.358], [w * 0.608, h * 0.440], [w * 0.608, baseLine]], (x, y) => plasterFn(x, y, 0.78));
+  // Main steep slate roof + ridge chimney
+  fillPolyRgb(data, w, h, [[w * 0.402, h * 0.470], [w * 0.486, h * 0.362], [w * 0.558, h * 0.358], [w * 0.512, h * 0.470]], (x, y) => roofFn(x, y, 0.32 + (1 - (y - h * 0.35) / (h * 0.14)) * 0.25));
+  drawLineRgb(data, w, h, w * 0.510, h * 0.468, w * 0.558, h * 0.355, [48, 36, 30], 0.96, Math.max(1, Math.round(1.6 * scale)));
+  drawLineRgb(data, w, h, w * 0.558, h * 0.355, w * 0.614, h * 0.444, [48, 36, 30], 0.96, Math.max(1, Math.round(1.6 * scale)));
+  // Central stone chimney
+  fillPolyRgb(data, w, h, [[w * 0.506, h * 0.368], [w * 0.506, h * 0.326], [w * 0.530, h * 0.326], [w * 0.530, h * 0.368]], (x, y) => plasterFn(x, y, 0.38));
+  drawLineRgb(data, w, h, w * 0.502, h * 0.325, w * 0.534, h * 0.325, [52, 42, 36], 1, Math.max(1, Math.round(1.4 * scale)));
+
+  // Hero glowing cottage windows & warm doorway porch lantern
+  drawCottageWindow(data, w, h, w * 0.542, h * 0.398, 10 * scale, 14 * scale, 3, 3, 22 * scale);
+  drawCottageWindow(data, w, h, w * 0.536, h * 0.505, 8 * scale, 9 * scale, 2, 2, 16 * scale);
+  drawCottageWindow(data, w, h, w * 0.576, h * 0.492, 4 * scale, 5 * scale, 2, 1, 9 * scale);
+  drawCottageWindow(data, w, h, w * 0.440, h * 0.500, 4 * scale, 6 * scale, 1, 2, 9 * scale);
+  drawCottageWindow(data, w, h, w * 0.484, h * 0.500, 5 * scale, 6 * scale, 1, 2, 10 * scale);
+  // Cozy front door + glowing lantern porch
+  fillPolyRgb(data, w, h, [[w * 0.444, baseLine], [w * 0.444, h * 0.538], [w * 0.464, h * 0.538], [w * 0.464, baseLine]], () => [28, 20, 18]);
+  addGlow(data, w, h, w * 0.454, h * 0.532, 18 * scale, [255, 204, 104], 0.52);
+  setPixel(data, w, h, Math.round(w * 0.454), Math.round(h * 0.532), [255, 248, 214]);
+  // Dark wrought iron fence along terrace top
+  const fenceY0 = Math.round(h * 0.558);
+  const fenceY1 = Math.round(h * 0.578);
+  drawLineRgb(data, w, h, w * 0.31, fenceY0 + 1, w * 0.72, fenceY0 + 1, [20, 22, 26], 0.85, 1);
+  for (let fx = Math.round(w * 0.31); fx <= Math.round(w * 0.72); fx += Math.max(2, Math.round(3.5 * scale))) {
+    if (fx > w * 0.44 && fx < w * 0.47) continue;
+    drawLineRgb(data, w, h, fx, fenceY0, fx, fenceY1, [16, 18, 22], 0.9, 1);
+  }
+
+  // 7. Lush enchanted slope foliage, dandelion globes, wildflowers & moored rowboat
+  const bushRamp: readonly RGB[] = [[10, 20, 26], [18, 38, 44], [34, 62, 64], [58, 92, 82], [96, 128, 104]];
+  const warmBushRamp: readonly RGB[] = [[24, 24, 20], [54, 48, 30], [98, 82, 42], [156, 124, 58], [218, 178, 92]];
+  drawPainterlyFoliage(data, w, h, w * 0.14, h * 0.68, 34 * scale, 22 * scale, bushRamp, 0.4, -0.7, 3401, 16);
+  drawPainterlyFoliage(data, w, h, w * 0.04, h * 0.72, 26 * scale, 18 * scale, bushRamp, 0.3, -0.7, 3403, 12);
+  drawPainterlyFoliage(data, w, h, w * 0.26, h * 0.74, 22 * scale, 14 * scale, bushRamp, 0.5, -0.7, 3405, 12);
+  drawPainterlyFoliage(data, w, h, w * 0.08, h * 0.80, 30 * scale, 15 * scale, warmBushRamp, 0.5, -0.7, 3407, 14, [242, 212, 134]);
+  drawPainterlyFoliage(data, w, h, w * 0.78, h * 0.74, 34 * scale, 18 * scale, bushRamp, -0.3, -0.7, 3413, 16);
+  drawPainterlyFoliage(data, w, h, w * 0.92, h * 0.78, 32 * scale, 18 * scale, bushRamp, -0.4, -0.7, 3433, 14);
+  drawPainterlyFoliage(data, w, h, w * 0.65, h * 0.69, 22 * scale, 12 * scale, warmBushRamp, -0.3, -0.7, 3449, 12);
+  drawPainterlyFoliage(data, w, h, w * 0.40, h * 0.78, 22 * scale, 12 * scale, bushRamp, 0.2, -0.8, 3451, 10);
+  drawPainterlyFoliage(data, w, h, w * 0.57, h * 0.80, 20 * scale, 10 * scale, bushRamp, -0.2, -0.8, 3453, 10);
+
+  // Delicate white dandelion puffball globes across hillside
+  for (let i = 0; i < 11; i++) {
+    const dx = w * (0.20 + hash2(i, 3, 3457) * 0.62);
+    const dy = h * (0.64 + hash2(i, 7, 3461) * 0.17);
+    const dr = (2.6 + hash2(i, 11, 3463) * 2.8) * scale;
+    drawLineRgb(data, w, h, dx, dy + dr * 0.4, dx + (i % 2 === 0 ? 1 : -1) * 1.5 * scale, dy + dr * 2.8, [68, 96, 86], 0.7, 1);
+    for (let k = 0; k < 10; k++) {
+      const a = (k / 10) * Math.PI * 2;
+      drawLineRgb(data, w, h, dx, dy, dx + Math.cos(a) * dr, dy + Math.sin(a) * dr, [196, 216, 218], 0.48, 1);
+      setPixel(data, w, h, dx + Math.cos(a) * dr, dy + Math.sin(a) * dr, [238, 246, 244]);
+    }
+    setPixel(data, w, h, dx, dy, [246, 250, 244]);
+  }
+
+  // Abundant fairytale blue, white, lavender & golden wildflowers
+  const wfCols: [RGB, RGB, RGB][] = [
+    [[142, 184, 224], [218, 238, 255], [250, 224, 148]],
+    [[218, 212, 198], [252, 250, 242], [238, 192, 108]],
+    [[158, 142, 204], [214, 204, 248], [250, 228, 162]],
+    [[224, 178, 86], [255, 226, 136], [136, 92, 34]],
+  ];
+  for (let i = 0; i < 210; i++) {
+    const nx = 0.02 + hash2(i, 1, 3467) * 0.96;
+    const minY = oakRidgeY(nx) + 0.025;
+    const ny = minY + hash2(i, 5, 3469) * (0.835 - minY);
+    if (ny > 0.84) continue;
+    const pal = wfCols[i % wfCols.length];
+    const sz = ny > 0.72 ? (0.9 + hash2(i, 9, 3491) * 1.1) * scale : (0.6 + hash2(i, 9, 3491) * 0.7) * scale;
+    drawWildflowerBlossom(data, w, h, nx * w, ny * h, sz, pal[0], pal[1], pal[2], [18, 34, 40], ny > 0.73);
+  }
+
+  // Small white moored wooden rowboat resting on bottom-left shoreline
+  const bx = w * 0.305;
+  const by = pondTopY + 1.5 * scale;
+  fillPolyRgb(data, w, h, [
+    [bx - 21 * scale, by - 4.5 * scale],
+    [bx - 16 * scale, by + 1.5 * scale],
+    [bx + 17 * scale, by + 1.5 * scale],
+    [bx + 22 * scale, by - 5.5 * scale],
+    [bx + 10 * scale, by - 3.6 * scale],
+    [bx - 10 * scale, by - 3.6 * scale],
+  ], (x, y) => {
+    const shade = clamp01(0.42 + (by - y) / (6 * scale) * 0.42 + (x - bx) / (40 * scale) * 0.16);
+    return mixRgb([86, 98, 102], [228, 224, 206], shade);
+  });
+  drawLineRgb(data, w, h, bx - 20 * scale, by - 4.4 * scale, bx + 21 * scale, by - 5.4 * scale, [242, 236, 218], 0.9, 1);
+
+  // 8. Base mirrored tranquil moonlit pond (animated ripples applied per frame!)
+  for (let y = pondTopY; y < h; y++) {
+    const depth = (y - pondTopY) / Math.max(1, h - pondTopY);
+    const srcY = Math.max(0, Math.min(pondTopY - 1, Math.round(pondTopY - (y - pondTopY) * 1.45)));
+    for (let x = 0; x < w; x++) {
+      const nx = x / w;
+      const srcP = (srcY * w + x) * 4;
+      const refl: RGB = [data[srcP], data[srcP + 1], data[srcP + 2]];
+      const pondTint: RGB = mixRgb([34, 72, 86], [16, 40, 52], clamp01(depth * 0.85));
+      let col = mixRgb(pondTint, refl, 0.48 - depth * 0.12);
+      // Reflected golden window columns dropping cleanly down into water
+      const g1 = Math.exp(-Math.pow((nx - 0.545) / 0.022, 2));
+      const g2 = Math.exp(-Math.pow((nx - 0.648) / 0.020, 2));
+      const g3 = Math.exp(-Math.pow((nx - 0.454) / 0.016, 2));
+      const goldRef = clamp01((g1 * 0.68 + g2 * 0.54 + g3 * 0.46) * (0.65 + (1 - depth) * 0.35));
+      if (goldRef > 0.02) col = mixRgb(col, [242, 186, 86], goldRef * 0.62);
+      // Moonlight silver-teal path across right-center pond
+      const moonRef = Math.exp(-Math.pow((nx - 0.74) / 0.09, 2)) * (0.36 + (1 - depth) * 0.2);
+      col = mixRgb(col, [164, 206, 218], clamp01(moonRef));
+      setPixel(data, w, h, x, y, col);
+    }
+  }
+}
+
+function renderHilltopOakCottage(w: number, h: number, timeSec: number, data: Uint8ClampedArray): void {
+  const base = getStaticBase("hilltop-oak-cottage", w, h, (buf) => bakeHilltopOakCottage(w, h, buf));
+  data.set(base);
+  const scale = w / 320;
+  const pondTopY = Math.floor(h * 0.845);
+
+  // Dynamic 1: Smooth animated pond water ripple shimmer (scanline horizontal wobble!)
+  for (let y = pondTopY + 1; y < h; y++) {
+    const depth = (y - pondTopY) / Math.max(1, h - pondTopY);
+    const wave = Math.sin(y * 0.55 - timeSec * 2.4) * (1.2 + depth * 2.6) * scale;
+    const shift = Math.round(wave);
+    const rowOff = y * w * 4;
+    for (let x = 0; x < w; x++) {
+      const sx = x + shift;
+      if (sx < 0 || sx >= w) continue;
+      const sp = rowOff + sx * 4;
+      const dp = rowOff + x * 4;
+      data[dp] = base[sp];
+      data[dp + 1] = base[sp + 1];
+      data[dp + 2] = base[sp + 2];
+    }
+    // Crisp specular moonlight / golden ripple glints on wave crests
+    const shimmerBand = Math.sin(y * 0.72 + timeSec * 1.9);
+    if (shimmerBand > 0.78) {
+      const alpha = (shimmerBand - 0.78) * 1.6 * (1 - depth * 0.45);
+      for (let gx = Math.round(w * 0.42); gx <= Math.round(w * 0.68); gx += Math.max(2, Math.round(4 * scale))) {
+        const jx = gx + Math.sin(y * 0.4 + timeSec * 2.1) * 4 * scale;
+        const lit = Math.exp(-Math.pow((gx / w - 0.55) / 0.09, 2));
+        if (lit > 0.25) blendPixel(data, w, h, jx, y, [255, 224, 134], alpha * lit);
+      }
+      for (let gx = Math.round(w * 0.66); gx <= Math.round(w * 0.84); gx += Math.max(2, Math.round(5 * scale))) {
+        const jx = gx + Math.cos(y * 0.35 - timeSec * 1.7) * 5 * scale;
+        blendPixel(data, w, h, jx, y, [202, 232, 240], alpha * 0.55);
+      }
+    }
+  }
+
+  // Dynamic 2: Subtle breathing cottage amber glow & lantern pulse
+  const lampPulse = 0.86 + Math.sin(timeSec * 3.1) * 0.14;
+  addGlow(data, w, h, w * 0.454, h * 0.532, 20 * scale, [255, 198, 86], 0.18 * lampPulse);
+  addGlow(data, w, h, w * 0.548, h * 0.415, 24 * scale, [255, 208, 102], 0.10 * (0.9 + Math.sin(timeSec * 1.7 + 1.2) * 0.1));
+
+  // Dynamic 3: Twinkling night sky stars
+  for (let i = 0; i < 28; i++) {
+    const sx = w * (0.04 + hash2(i, 2, 3511) * 0.92);
+    const sy = h * (0.03 + hash2(i, 8, 3517) * 0.38);
+    const tw = Math.pow(0.5 + 0.5 * Math.sin(timeSec * (1.8 + (i % 4) * 0.65) + i * 2.1), 3);
+    if (tw > 0.2) {
+      drawSparkleStar(data, w, h, sx, sy, tw > 0.72 ? Math.round(2 * scale) : 1, [250, 252, 255], [164, 204, 244]);
+    }
+  }
+
+  // Dynamic 4: Enchanted golden fireflies & oak canopy pollen drifting softly
+  for (let i = 0; i < 20; i++) {
+    const inCrown = i < 7;
+    const fx = inCrown
+      ? w * (0.14 + hash2(i, 13, 3527) * 0.42) + Math.sin(timeSec * 0.8 + i * 1.7) * 6 * scale
+      : w * (0.08 + hash2(i, 17, 3529) * 0.84) + Math.sin(timeSec * 0.9 + i * 2.3) * 9 * scale;
+    const fy = inCrown
+      ? h * (0.09 + hash2(i, 19, 3533) * 0.22) + Math.cos(timeSec * 0.7 + i) * 4 * scale
+      : h * (0.60 + hash2(i, 23, 3539) * 0.24) + Math.cos(timeSec * 1.1 + i * 1.9) * 5 * scale;
+    const pulse = Math.pow(0.5 + 0.5 * Math.sin(timeSec * (2.2 + (i % 5) * 0.45) + i * 3.1), 2);
+    if (pulse > 0.14) {
+      addGlow(data, w, h, fx, fy, (inCrown ? 4.5 : 5.5) * scale, [255, 224, 112], 0.34 * pulse);
+      setPixel(data, w, h, fx, fy, [255, 250, 206]);
+    }
+  }
+
+  // Dynamic 5: Tiny expanding mooring ripples near wooden boat
+  const rProg = (timeSec * 0.45) % 1;
+  const brx = w * 0.305;
+  const bry = pondTopY + 3.5 * scale;
+  const rRad = (14 + rProg * 20) * scale;
+  const rAlpha = (1 - rProg) * 0.36;
+  for (let k = 0; k < 16; k++) {
+    const a = (k / 16) * Math.PI * 2;
+    blendPixel(data, w, h, brx + Math.cos(a) * rRad, bry + Math.sin(a) * rRad * 0.2, [196, 228, 232], rAlpha);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Painting 22: Moonlit Bench ("lunar-bench-astronaut")                       */
+/* -------------------------------------------------------------------------- */
+
+const LUNAR_REGOLITH_RAMP: readonly RGB[] = [
+  [12, 16, 22],
+  [28, 34, 42],
+  [58, 66, 76],
+  [98, 108, 118],
+  [146, 154, 164],
+  [192, 198, 204],
+  [228, 232, 236],
+];
+
+function lunarHorizonY(nx: number): number {
+  const dx = nx - 0.5;
+  return 0.455 + dx * dx * 0.28;
+}
+
+function bakeLunarBenchAstronaut(w: number, h: number, data: Uint8ClampedArray): void {
+  const scale = w / 320;
+
+  // 1. Deep obsidian space cosmos + electric ice-blue lunar horizon rim glow
+  for (let y = 0; y < h; y++) {
+    const ny = y / h;
+    for (let x = 0; x < w; x++) {
+      const nx = x / w;
+      const horY = lunarHorizonY(nx);
+      if (ny < horY) {
+        let col: RGB = [2, 3, 7];
+        const distPx = (horY - ny) * h;
+        // Razor-thin electric ice-blue atmospheric limb glow!
+        if (distPx < 22 * scale) {
+          const glow1 = Math.exp(-distPx / (2.3 * scale));
+          const glow2 = Math.exp(-distPx / (7.5 * scale));
+          col = mixRgb(col, [42, 128, 212], clamp01(glow2 * 0.72));
+          col = mixRgb(col, [164, 226, 255], clamp01(glow1 * 0.92));
+        }
+        // Subtle crisp star dusting
+        const st = hash2(x, y, 3607);
+        if (st > 0.9984 && distPx > 12 * scale) {
+          const br = 0.42 + hash2(x, y, 3613) * 0.58;
+          col = [Math.round(br * 224), Math.round(br * 234), Math.round(br * 255)];
+        }
+        setPixel(data, w, h, x, y, col);
+      } else {
+        // Foreshortened lunar regolith surface with stark shadowed maria bands
+        const t = (ny - horY) / Math.max(0.01, 1 - horY);
+        const perspY = Math.pow(t, 0.52);
+        const regN = fbm(nx * 9.0, perspY * 18.0, 3617);
+        const fineN = fbm(nx * 28.0, perspY * 44.0, 3623);
+        const band = fbm(nx * 3.8 + 0.4, perspY * 9.5 - 0.8, 3631);
+        // Dramatic mid-horizon dark crater shadow ridge (like reference!)
+        const darkRidge = smoothstep(0.20, 0.30, t) * (1 - smoothstep(0.46, 0.58, t)) * smoothstep(0.42, 0.62, band);
+        let shade = clamp01(0.76 - t * 0.34 + (regN - 0.5) * 0.24 + (fineN - 0.5) * 0.14 - darkRidge * 0.62);
+        // Bright ground spotlight pool directly around streetlamp & park bench!
+        const poolDist = Math.hypot((nx - 0.51) / 0.21, (ny - 0.785) / 0.095);
+        const lampPool = Math.exp(-poolDist * poolDist * 1.35);
+        shade = clamp01(shade + lampPool * 0.44 - (t > 0.78 && poolDist > 1.25 ? 0.26 : 0));
+        // Sharp atmospheric cyan glaze right along curved horizon crest
+        let col = samplePaletteDither(LUNAR_REGOLITH_RAMP, shade, x, y);
+        if (t < 0.028) {
+          col = mixRgb(col, [186, 224, 248], (1 - t / 0.028) * 0.52);
+        }
+        // Subtle blue-white cast inside spotlight pool
+        if (lampPool > 0.08) {
+          col = mixRgb(col, [224, 236, 246], clamp01(lampPool * 0.34));
+        }
+        setPixel(data, w, h, x, y, col);
+      }
+    }
+  }
+
+  // 2. Scattered stark foreshortened moon rocks & sharp foreground shadows
+  for (let i = 0; i < 68; i++) {
+    const rx = w * (0.02 + hash2(i, 3, 3637) * 0.96);
+    const ry = h * (0.58 + Math.pow(hash2(i, 7, 3643), 0.7) * 0.40);
+    const isNear = ry > h * 0.80;
+    const radX = (isNear ? 2.4 + hash2(i, 11, 3659) * 5.6 : 1.2 + hash2(i, 11, 3659) * 2.4) * scale;
+    const radY = radX * (0.38 + hash2(i, 13, 3671) * 0.22);
+    // Harsh diagonal cast shadow away from lamp
+    const shDir = rx < w * 0.48 ? -1 : 1;
+    fillEllipseRgb(data, w, h, rx + shDir * radX * 1.15, ry + radY * 0.45, radX * 1.4, radY * 0.55, [8, 11, 16], 0.76);
+    // Lit top edge rock face + black underside
+    fillEllipseRgb(data, w, h, rx, ry, radX, radY, [18, 22, 28], 0.96);
+    fillEllipseRgb(data, w, h, rx - shDir * radX * 0.22, ry - radY * 0.25, radX * 0.68, radY * 0.52, isNear ? [146, 154, 164] : [116, 124, 134], 0.9);
+  }
+
+  // 3. Long cast shadows behind streetlamp pole & astronaut bench
+  fillPolyRgb(data, w, h, [
+    [w * 0.295, h * 0.79],
+    [w * 0.14, h * 0.835],
+    [w * 0.16, h * 0.848],
+    [w * 0.31, h * 0.796],
+  ], () => [10, 14, 20], 0.68);
+  fillPolyRgb(data, w, h, [
+    [w * 0.46, h * 0.80],
+    [w * 0.69, h * 0.835],
+    [w * 0.72, h * 0.818],
+    [w * 0.59, h * 0.785],
+  ], () => [12, 16, 22], 0.66);
+
+  // 4. Tall lonely metal utility streetlamp on left
+  const poleX = w * 0.295;
+  const poleTop = h * 0.14;
+  const poleBot = h * 0.795;
+  // Support guy wires & sagging service line
+  drawLineRgb(data, w, h, poleX, h * 0.56, poleX - 24 * scale, poleBot + 1 * scale, [38, 44, 52], 0.85, 1);
+  drawLineRgb(data, w, h, poleX, h * 0.58, poleX + 18 * scale, poleBot - 1 * scale, [38, 44, 52], 0.78, 1);
+  drawQuadraticTube(data, w, h, poleX - 2.5 * scale, h * 0.38, poleX - 6 * scale, h * 0.59, poleX + 1.5 * scale, h * 0.78, 0.5 * scale, 0.5 * scale, [[34, 40, 48], [62, 68, 76]], 1, 0);
+  // Top truss cross-arm
+  drawLineRgb(data, w, h, poleX - 20 * scale, poleTop + 4 * scale, poleX + 20 * scale, poleTop + 4 * scale, [58, 64, 74], 0.96, Math.max(1, Math.round(1.8 * scale)));
+  drawLineRgb(data, w, h, poleX - 13 * scale, poleTop + 14 * scale, poleX, poleTop + 4 * scale, [46, 52, 62], 0.9, 1);
+  drawLineRgb(data, w, h, poleX + 13 * scale, poleTop + 14 * scale, poleX, poleTop + 4 * scale, [46, 52, 62], 0.9, 1);
+  // Main weathered steel column
+  drawQuadraticTube(data, w, h, poleX, poleTop, poleX, (poleTop + poleBot) * 0.5, poleX, poleBot, 2.2 * scale, 3.6 * scale, [[24, 28, 36], [56, 62, 72], [94, 102, 112], [134, 144, 154]], 0.92, -0.35);
+  // Lamp arm reaching gracefully toward astronaut bench
+  const lampX = w * 0.495;
+  const lampY = h * 0.285;
+  drawLineRgb(data, w, h, poleX + 2 * scale, h * 0.36, lampX - 10 * scale, lampY + 1 * scale, [64, 72, 84], 0.96, Math.max(1, Math.round(1.8 * scale)));
+  // Lamp hood & brilliant emitter lens
+  fillPolyRgb(data, w, h, [
+    [lampX - 14 * scale, lampY + 3 * scale],
+    [lampX - 7 * scale, lampY - 4 * scale],
+    [lampX + 9 * scale, lampY - 1 * scale],
+    [lampX + 11 * scale, lampY + 5 * scale],
+  ], (_x, y) => mixRgb([36, 42, 50], [118, 128, 140], clamp01((lampY + 3 - y) / (7 * scale))));
+  fillEllipseRgb(data, w, h, lampX + 1 * scale, lampY + 5 * scale, 9.5 * scale, 2.4 * scale, [242, 250, 255], 0.98);
+
+  // 5. Wooden slatted park bench anchored on lunar regolith
+  const bx0 = w * 0.435;
+  const bx1 = w * 0.655;
+  const bSeatY = h * 0.745;
+  const woodRamp: readonly RGB[] = [[44, 28, 22], [86, 56, 38], [134, 92, 62], [176, 128, 88]];
+  // Rear dark iron leg frame
+  drawLineRgb(data, w, h, bx0 + 8 * scale, h * 0.675, bx0 + 6 * scale, h * 0.805, [22, 24, 30], 0.98, Math.max(1, Math.round(1.8 * scale)));
+  drawLineRgb(data, w, h, bx1 - 8 * scale, h * 0.675, bx1 - 6 * scale, h * 0.805, [22, 24, 30], 0.98, Math.max(1, Math.round(1.8 * scale)));
+  // Backrest slats
+  for (let s = 0; s < 3; s++) {
+    const sy = Math.round(h * (0.684 + s * 0.020));
+    const lit = 0.42 + (2 - s) * 0.22;
+    fillPolyRgb(data, w, h, [[bx0, sy], [bx1, sy], [bx1, sy + 4.2 * scale], [bx0, sy + 4.2 * scale]], (x) => {
+      const dSpot = 1 - Math.abs(x / w - 0.52) * 2.2;
+      return samplePaletteDither(woodRamp, clamp01(lit + dSpot * 0.26), x, sy);
+    });
+  }
+  // Bench seat slats
+  fillPolyRgb(data, w, h, [[bx0 - 3 * scale, bSeatY], [bx1 + 3 * scale, bSeatY], [bx1 + 1 * scale, bSeatY + 5 * scale], [bx0 - 1 * scale, bSeatY + 5 * scale]], (x) => samplePaletteDither(woodRamp, clamp01(0.68 - Math.abs(x / w - 0.52) * 1.4), x, bSeatY));
+  // Front iron legs
+  drawLineRgb(data, w, h, bx0 + 4 * scale, bSeatY + 4 * scale, bx0 + 2 * scale, h * 0.818, [18, 22, 28], 1, Math.max(1, Math.round(2 * scale)));
+  drawLineRgb(data, w, h, bx1 - 4 * scale, bSeatY + 4 * scale, bx1 - 2 * scale, h * 0.818, [18, 22, 28], 1, Math.max(1, Math.round(2 * scale)));
+
+  // 6. Detailed lone white-suited astronaut sitting contemplatively on the bench
+  const ax = w * 0.545;
+  const ay = h * 0.725;
+  const suitRamp: readonly RGB[] = [[64, 72, 84], [122, 130, 142], [186, 194, 204], [228, 234, 240], [250, 252, 255]];
+  // PLSS backpack behind torso
+  fillPolyRgb(data, w, h, [
+    [ax + 5 * scale, ay - 24 * scale],
+    [ax + 20 * scale, ay - 23 * scale],
+    [ax + 21 * scale, ay + 2 * scale],
+    [ax + 6 * scale, ay + 4 * scale],
+  ], (x, y) => samplePaletteDither(suitRamp, clamp01(0.55 - (y - (ay - 24 * scale)) / (28 * scale) * 0.28 + (x - ax) / (40 * scale) * 0.14), x, y));
+  // Seated thighs extending slightly left-forward
+  drawQuadraticTube(data, w, h, ax - 3 * scale, ay + 4 * scale, ax - 11 * scale, ay + 6 * scale, ax - 15 * scale, ay + 10 * scale, 5.2 * scale, 4.4 * scale, suitRamp, -0.3, -0.9);
+  drawQuadraticTube(data, w, h, ax + 5 * scale, ay + 5 * scale, ax - 1 * scale, ay + 7 * scale, ax - 4 * scale, ay + 12 * scale, 5.0 * scale, 4.2 * scale, suitRamp, -0.3, -0.9);
+  // Calves descending to boots on ground
+  drawQuadraticTube(data, w, h, ax - 14 * scale, ay + 10 * scale, ax - 16 * scale, ay + 19 * scale, ax - 18 * scale, ay + 27 * scale, 4.4 * scale, 3.8 * scale, suitRamp, -0.4, -0.8);
+  drawQuadraticTube(data, w, h, ax - 4 * scale, ay + 12 * scale, ax - 6 * scale, ay + 20 * scale, ax - 7 * scale, ay + 28 * scale, 4.2 * scale, 3.6 * scale, suitRamp, -0.4, -0.8);
+  // Sturdy lunar boots
+  fillEllipseRgb(data, w, h, ax - 20 * scale, ay + 28.5 * scale, 5.6 * scale, 2.5 * scale, [38, 44, 52]);
+  fillEllipseRgb(data, w, h, ax - 9 * scale, ay + 29.5 * scale, 5.6 * scale, 2.5 * scale, [38, 44, 52]);
+  // Torso slightly leaning forward in quiet contemplation
+  drawQuadraticTube(data, w, h, ax + 1 * scale, ay + 3 * scale, ax + 1 * scale, ay - 8 * scale, ax - 1 * scale, ay - 19 * scale, 8.8 * scale, 9.6 * scale, suitRamp, -0.4, -0.82);
+  // Chest control module + tiny red/orange stripes
+  fillPolyRgb(data, w, h, [
+    [ax - 7 * scale, ay - 14 * scale],
+    [ax + 1 * scale, ay - 14 * scale],
+    [ax + 0 * scale, ay - 4 * scale],
+    [ax - 8 * scale, ay - 4 * scale],
+  ], () => [146, 152, 160]);
+  drawLineRgb(data, w, h, ax - 6 * scale, ay - 11 * scale, ax - 2 * scale, ay - 11 * scale, [212, 74, 58], 0.9, 1);
+  // Arms resting on knees
+  drawQuadraticTube(data, w, h, ax - 7 * scale, ay - 17 * scale, ax - 13 * scale, ay - 7 * scale, ax - 11 * scale, ay + 5 * scale, 3.9 * scale, 3.1 * scale, suitRamp, -0.5, -0.75);
+  drawQuadraticTube(data, w, h, ax + 6 * scale, ay - 16 * scale, ax + 5 * scale, ay - 6 * scale, ax - 3 * scale, ay + 6 * scale, 3.8 * scale, 3.0 * scale, suitRamp, -0.4, -0.8);
+  // Subtle red/orange shoulder patch
+  fillEllipseRgb(data, w, h, ax + 6 * scale, ay - 14 * scale, 2.0 * scale, 1.5 * scale, [196, 78, 52]);
+  // Ribbed dark gloves
+  fillEllipseRgb(data, w, h, ax - 11 * scale, ay + 6.5 * scale, 2.6 * scale, 2.0 * scale, [58, 66, 76]);
+  fillEllipseRgb(data, w, h, ax - 3 * scale, ay + 7.5 * scale, 2.6 * scale, 2.0 * scale, [58, 66, 76]);
+  // Sculpted white spacesuit helmet + dark reflective visor
+  const hx = ax - 1.5 * scale;
+  const hy = ay - 26.5 * scale;
+  const hr = 9.2 * scale;
+  fillEllipseRgb(data, w, h, hx, hy, hr, hr * 0.96, [238, 242, 246]);
+  // Top bright highlight from streetlamp directly above
+  addGlow(data, w, h, hx - 2 * scale, hy - 5 * scale, hr * 0.95, [255, 255, 255], 0.32);
+  // Glossy dark curved visor
+  fillEllipseRgb(data, w, h, hx - 2.6 * scale, hy + 0.5 * scale, hr * 0.66, hr * 0.56, [12, 18, 26]);
+  // Subtle pale cyan arc reflection on upper visor
+  drawLineRgb(data, w, h, hx - 6.5 * scale, hy - 2.2 * scale, hx - 1.5 * scale, hy - 3.6 * scale, [164, 218, 252], 0.72, 1);
+  // Subtle helmet neck ring
+  drawLineRgb(data, w, h, hx - 6.5 * scale, hy + 8 * scale, hx + 5 * scale, hy + 8 * scale, [76, 84, 96], 0.95, Math.max(1, Math.round(1.5 * scale)));
+}
+
+function renderLunarBenchAstronaut(w: number, h: number, timeSec: number, data: Uint8ClampedArray): void {
+  const base = getStaticBase("lunar-bench-astronaut", w, h, (buf) => bakeLunarBenchAstronaut(w, h, buf));
+  data.set(base);
+  const scale = w / 320;
+  const lampX = w * 0.495;
+  const lampY = h * 0.285;
+  const beamPulse = 0.92 + Math.sin(timeSec * 2.3) * 0.08;
+
+  // Dynamic 1: Volumetric hazy streetlamp light cone (additive smooth falloff!)
+  const coneTopY = Math.round(lampY + 4 * scale);
+  const coneBotY = Math.round(h * 0.80);
+  const coneH = Math.max(1, coneBotY - coneTopY);
+  for (let y = coneTopY; y <= coneBotY; y++) {
+    const t = (y - coneTopY) / coneH;
+    const cx = lampX + t * 14 * scale;
+    const halfSpan = (8.5 + t * 68) * scale;
+    const vFade = Math.pow(1 - t * 0.72, 1.35) * 0.24 * beamPulse;
+    const x0 = Math.max(0, Math.floor(cx - halfSpan));
+    const x1 = Math.min(w - 1, Math.ceil(cx + halfSpan));
+    const row = y * w;
+    for (let x = x0; x <= x1; x++) {
+      const fx = Math.abs(x - cx) / Math.max(1, halfSpan);
+      if (fx >= 1) continue;
+      const edge = (1 - fx * fx) * (1 - fx * fx);
+      const a = edge * vFade;
+      const p = (row + x) * 4;
+      const r = data[p] + 196 * a;
+      const g = data[p + 1] + 220 * a;
+      const b = data[p + 2] + 245 * a;
+      data[p] = r > 255 ? 255 : r | 0;
+      data[p + 1] = g > 255 ? 255 : g | 0;
+      data[p + 2] = b > 255 ? 255 : b | 0;
+    }
+  }
+  addGlow(data, w, h, lampX + 1 * scale, lampY + 5 * scale, 26 * scale, [196, 228, 255], 0.34 * beamPulse);
+
+  // Dynamic 2: Drifting illuminated lunar dust motes floating inside light cone
+  for (let i = 0; i < 24; i++) {
+    const prog = (hash2(i, 3, 3701) + timeSec * (0.045 + (i % 4) * 0.014)) % 1;
+    const t = 0.08 + prog * 0.88;
+    const cy = coneTopY + t * coneH;
+    const cxCenter = lampX + t * 14 * scale;
+    const halfSpan = (7 + t * 58) * scale;
+    const sway = (hash2(i, 9, 3709) - 0.5) * 1.65 + Math.sin(timeSec * 1.1 + i * 2.3) * 0.14;
+    const px = cxCenter + sway * halfSpan;
+    const vis = Math.sin(prog * Math.PI) * (1 - Math.min(1, Math.abs(sway)));
+    if (vis > 0.12) {
+      blendPixel(data, w, h, px, cy, [238, 246, 255], vis * 0.82);
+    }
+  }
+
+  // Dynamic 3: Subtle telemetry LED blink on astronaut chest & backpack + twinkling stars
+  const redBlink = Math.sin(timeSec * 3.2) > 0.55;
+  const cyanBlink = Math.sin(timeSec * 1.9 + 1.4) > 0.25;
+  if (redBlink) {
+    addGlow(data, w, h, w * 0.545 - 6 * scale, h * 0.725 - 8 * scale, 4 * scale, [255, 86, 68], 0.45);
+    setPixel(data, w, h, w * 0.545 - 6 * scale, h * 0.725 - 8 * scale, [255, 198, 178]);
+  }
+  if (cyanBlink) {
+    setPixel(data, w, h, w * 0.545 + 18 * scale, h * 0.725 - 19 * scale, [118, 232, 255]);
+  }
+  for (let i = 0; i < 16; i++) {
+    const sx = w * (0.04 + hash2(i, 5, 3719) * 0.92);
+    const sy = h * (0.03 + hash2(i, 11, 3727) * 0.32);
+    const tw = Math.pow(0.5 + 0.5 * Math.sin(timeSec * (1.7 + (i % 3) * 0.5) + i * 2.7), 3);
+    if (tw > 0.35) blendPixel(data, w, h, sx, sy, [230, 242, 255], tw * 0.9);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Painting 23: Saturn Over Cumulus ("saturn-over-cumulus")                   */
+/* -------------------------------------------------------------------------- */
+
+const CUMULUS_SKY_RAMP: readonly RGB[] = [
+  [2, 6, 18],
+  [7, 15, 36],
+  [14, 28, 58],
+  [26, 46, 84],
+  [44, 68, 112],
+];
+
+const CUMULUS_CLOUD_RAMP: readonly RGB[] = [
+  [10, 14, 24],
+  [24, 32, 46],
+  [48, 58, 76],
+  [84, 94, 110],
+  [136, 142, 154],
+  [212, 206, 190],
+  [254, 246, 224],
+];
+
+function bakeSaturnOverCumulus(w: number, h: number, data: Uint8ClampedArray): void {
+  const scale = w / 320;
+
+  // 1. Deep sapphire cosmos with diagonal painterly cirrus streaks & stars
+  for (let y = 0; y < h; y++) {
+    const ny = y / h;
+    for (let x = 0; x < w; x++) {
+      const nx = x / w;
+      let col = samplePaletteDither(CUMULUS_SKY_RAMP, clamp01(ny * 0.92 + 0.08), x, y);
+      // Stretched diagonal cirrus cloud ribbons sweeping bottom-left to top-right
+      const u = nx * 0.80 - ny * 0.60;
+      const v = nx * 0.60 + ny * 0.80;
+      const cirrus = fbm(u * 13.0 + 0.8, v * 2.8 - 1.1, 3803);
+      const streak = smoothstep(0.46, 0.72, cirrus) * (0.25 + 0.75 * smoothstep(0.08, 0.62, ny));
+      if (streak > 0.01) {
+        const cTint = mixRgb([34, 58, 96], [108, 134, 166], clamp01(fbm(nx * 6, ny * 6, 3821)));
+        col = mixRgb(col, cTint, streak * 0.44);
+      }
+      // Subtle distant blue nebula haze around Saturn band
+      const neb = Math.exp(-Math.pow((nx - 0.48) / 0.34, 2) - Math.pow((ny - 0.34) / 0.20, 2));
+      col = mixRgb(col, [48, 86, 146], clamp01(neb * 0.22));
+      // Multi-tier starfield
+      const st = hash2(x, y, 3823);
+      if (st > 0.9968 && ny < 0.72) {
+        const br = 0.42 + hash2(x, y, 3833) * 0.58;
+        col = mixRgb(col, [216, 234, 255], br);
+      }
+      setPixel(data, w, h, x, y, col);
+    }
+  }
+
+  // 2. Radiant ice-blue Saturn with mathematically sorted 3D tilted rings!
+  const scx = w * 0.50;
+  const scy = h * 0.335;
+  const satR = Math.min(w, h) * 0.122;
+  const tilt = -0.30;
+  const cosT = Math.cos(tilt);
+  const sinT = Math.sin(tilt);
+  const squash = 0.27;
+  // Light from lower-right matching crescent highlight in reference
+  const lx = 0.58;
+  const ly = 0.48;
+  const lz = Math.sqrt(1 - lx * lx - ly * ly);
+
+  // Soft icy blue planetary glow halo behind Saturn
+  addGlow(data, w, h, scx, scy, satR * 3.1, [82, 152, 232], 0.34);
+  addGlow(data, w, h, scx, scy, satR * 1.75, [156, 212, 255], 0.38);
+
+  const ringColor = (rNorm: number, shadowFactor: number): [RGB, number] | null => {
+    if (rNorm < 1.28 || rNorm > 2.52) return null;
+    if (rNorm > 2.00 && rNorm < 2.13) return null; // Crisp Cassini Division!
+    let alpha = 0.85;
+    let base: RGB = [176, 214, 244];
+    if (rNorm < 1.56) {
+      // Translucent C-ring
+      alpha = 0.42 + (rNorm - 1.28) * 1.1;
+      base = [122, 162, 206];
+    } else if (rNorm <= 2.00) {
+      // Dense bright B-ring with subtle fine bands
+      const band = Math.sin(rNorm * 82.0) * 0.12;
+      alpha = 0.90 + band * 0.5;
+      base = mixRgb([178, 214, 246], [244, 250, 255], clamp01(0.55 + band));
+    } else {
+      // Delicate outer A-ring with crisp rim
+      const band = Math.sin(rNorm * 95.0) * 0.10;
+      alpha = 0.68 + (rNorm > 2.42 ? 0.18 : 0);
+      base = mixRgb([138, 178, 224], [228, 242, 255], clamp01(0.5 + band + (rNorm > 2.44 ? 0.3 : 0)));
+    }
+    if (shadowFactor > 0.01) base = mixRgb(base, [18, 28, 48], clamp01(shadowFactor));
+    return [base, clamp01(alpha)];
+  };
+
+  const bx0 = Math.max(0, Math.floor(scx - satR * 2.65));
+  const bx1 = Math.min(w - 1, Math.ceil(scx + satR * 2.65));
+  const by0 = Math.max(0, Math.floor(scy - satR * 1.25));
+  const by1 = Math.min(h - 1, Math.ceil(scy + satR * 1.25));
+
+  for (let y = by0; y <= by1; y++) {
+    for (let x = bx0; x <= bx1; x++) {
+      const dx = x - scx;
+      const dy = y - scy;
+      // Rotate into ring frame
+      const rx = dx * cosT + dy * sinT;
+      const ry = -dx * sinT + dy * cosT;
+      const ryScaled = ry / squash;
+      const rNorm = Math.hypot(rx, ryScaled) / satR;
+      const pDist = Math.hypot(dx, dy) / satR;
+
+      const isFrontRing = ry > 0;
+      const isBackRing = ry <= 0;
+
+      // Back half of ring behind Saturn
+      if (isBackRing) {
+        const ringHit = ringColor(rNorm, rx < -satR * 0.25 ? Math.min(0.82, Math.abs(rx + satR * 0.25) / (satR * 1.1) * 0.9) : 0);
+        if (ringHit && pDist >= 0.98) {
+          blendPixel(data, w, h, x, y, ringHit[0], ringHit[1]);
+        }
+      }
+
+      // Saturn 3D icy gas sphere
+      if (pDist <= 1.0) {
+        const nx = dx / satR;
+        const ny = dy / satR;
+        const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+        const dot = nx * lx + ny * ly + nz * lz;
+        const lat = -nx * sinT + ny * cosT;
+        const band = fbm(nx * 2.2, lat * 11.5, 3847);
+        const surf: RGB = mixRgb([124, 174, 224], [238, 248, 255], clamp01(0.32 + Math.sin(lat * 18.0 + band * 1.8) * 0.16 + band * 0.42));
+        // Subtle crisp shadow of rings across northern hemisphere
+        const ringShadow = lat > -0.18 && lat < -0.02 ? 0.22 : 0;
+        const lit = clamp01(0.08 + Math.max(0, dot) * 1.05 - ringShadow);
+        const col = mixRgb([26, 40, 68], surf, Math.pow(lit, 0.78));
+        // Soft luminous rim glow on bright lower-right edge
+        const rim = Math.pow(1 - nz, 2.2) * clamp01(dot * 1.4);
+        setPixel(data, w, h, x, y, mixRgb(col, [242, 250, 255], clamp01(rim * 0.65)));
+      }
+
+      // Front half of ring sweeping smoothly across planet equator
+      if (isFrontRing) {
+        const ringHit = ringColor(rNorm, 0);
+        if (ringHit) {
+          blendPixel(data, w, h, x, y, ringHit[0], ringHit[1]);
+        }
+      }
+    }
+  }
+
+  // Tiny glowing moons hovering around Saturn ring plane
+  drawSparkleStar(data, w, h, scx + satR * 1.72, scy - satR * 0.62, Math.max(1, Math.round(2 * scale)), [250, 252, 255], [142, 198, 255]);
+  drawSparkleStar(data, w, h, scx - satR * 0.92, scy - satR * 1.06, 1, [242, 248, 255], [134, 188, 248]);
+
+  // 3. Towering cumulonimbus cloudbank with moon-rimmed silver-gold light marching!
+  const puffs: readonly [number, number, number][] = [
+    // Tall central thunderhead tower
+    [0.43, 0.64, 0.105], [0.51, 0.66, 0.095], [0.37, 0.70, 0.095],
+    [0.48, 0.74, 0.125], [0.59, 0.74, 0.115], [0.32, 0.77, 0.110],
+    [0.40, 0.80, 0.130], [0.54, 0.83, 0.135], [0.66, 0.80, 0.115],
+    [0.74, 0.85, 0.105], [0.24, 0.85, 0.115], [0.16, 0.92, 0.120],
+    // Broad billowing lower storm base
+    [0.06, 0.94, 0.115], [0.28, 0.94, 0.145], [0.46, 0.95, 0.160],
+    [0.64, 0.94, 0.150], [0.82, 0.94, 0.135], [0.94, 0.95, 0.125],
+    // Dramatic right moonlit shoulder puffs
+    [0.68, 0.86, 0.105], [0.78, 0.88, 0.095], [0.86, 0.91, 0.090],
+    // Upper crisp crown cauliflower bumps
+    [0.39, 0.62, 0.062], [0.47, 0.62, 0.068], [0.56, 0.68, 0.072],
+    [0.63, 0.73, 0.068], [0.70, 0.79, 0.062], [0.28, 0.73, 0.062],
+  ];
+
+  const cloudDensity = (nx: number, ny: number): number => {
+    let d = -1.0;
+    const wNoise = (fbm(nx * 14.0, ny * 14.0, 3863) - 0.5) * 0.055 + (fbm(nx * 28.0, ny * 28.0, 3877) - 0.5) * 0.025;
+    for (let i = 0; i < puffs.length; i++) {
+      const pf = puffs[i];
+      const dist = Math.hypot((nx - pf[0]) * 1.15, ny - pf[1]);
+      const val = pf[2] - dist + wNoise;
+      if (val > d) d = val;
+    }
+    return d;
+  };
+
+  const cStartY = Math.floor(h * 0.52);
+  for (let y = cStartY; y < h; y++) {
+    const ny = y / h;
+    for (let x = 0; x < w; x++) {
+      const nx = x / w;
+      const d = cloudDensity(nx, ny);
+      if (d <= 0) continue;
+      // Light-march toward moonlit top-right sky!
+      const dSun = cloudDensity(nx + 0.022, ny - 0.028);
+      const dSun2 = cloudDensity(nx + 0.052, ny - 0.060);
+      const edgeRim = clamp01(1 - d / 0.026);
+      const topRightBias = smoothstep(-0.01, 0.08, d - dSun) * 0.7 + smoothstep(-0.01, 0.11, d - dSun2) * 0.3;
+      const litHeight = clamp01((1 - (ny - 0.56) / 0.44) * 0.55 + (nx - 0.25) * 0.45);
+      // Warm cream-gold blazing silver lining along sunlit cloud crests!
+      const crest = clamp01(topRightBias * (0.48 + edgeRim * 0.65) * (0.45 + litHeight * 0.75));
+      const baseDeep = clamp01(0.12 + (1 - Math.min(1, d / 0.08)) * 0.24 + topRightBias * 0.32 + crest * 0.62);
+      // Crisp bright moonlit gold rim right where cloud breaks open to right sky
+      let col = samplePaletteDither(CUMULUS_CLOUD_RAMP, baseDeep, x, y);
+      if (edgeRim > 0.35 && dSun < 0.008 && nx > 0.36) {
+        col = mixRgb(col, [255, 248, 224], clamp01((edgeRim - 0.35) * 1.4));
+      }
+      setPixel(data, w, h, x, y, col);
+    }
+  }
+}
+
+function renderSaturnOverCumulus(w: number, h: number, timeSec: number, data: Uint8ClampedArray): void {
+  const base = getStaticBase("saturn-over-cumulus", w, h, (buf) => bakeSaturnOverCumulus(w, h, buf));
+  data.set(base);
+  const scale = w / 320;
+
+  // Dynamic 1: Soft breathing icy-blue corona glow behind Saturn
+  const pulse = 0.88 + Math.sin(timeSec * 1.5) * 0.12;
+  addGlow(data, w, h, w * 0.50, h * 0.335, Math.min(w, h) * 0.28, [104, 178, 255], 0.12 * pulse);
+
+  // Dynamic 2: Multi-tier twinkling starfield with occasional bright sapphire cross flares
+  for (let i = 0; i < 42; i++) {
+    const sx = w * (0.03 + hash2(i, 3, 3907) * 0.94);
+    const sy = h * (0.03 + hash2(i, 7, 3911) * 0.60);
+    if (Math.hypot(sx - w * 0.5, sy - h * 0.335) < Math.min(w, h) * 0.20) continue;
+    const tw = Math.pow(0.5 + 0.5 * Math.sin(timeSec * (1.8 + (i % 5) * 0.55) + i * 1.9), 3);
+    if (tw > 0.22) {
+      drawSparkleStar(data, w, h, sx, sy, tw > 0.78 && i % 4 === 0 ? Math.round(3 * scale) : 1, [246, 252, 255], [134, 198, 255]);
+    }
+  }
+
+  // Dynamic 3: Soft feathered high-altitude drifting cloud veils (NO rigid straight sticks!)
+  for (let i = 0; i < 5; i++) {
+    const wispX = ((hash2(i, 11, 3917) * w + timeSec * (4.0 + i * 1.4) * scale) % (w + 140 * scale)) - 70 * scale;
+    const wispY = h * (0.12 + i * 0.11);
+    const len = (28 + (i % 3) * 14) * scale;
+    for (let k = 0; k < 10; k++) {
+      const t = k / 9;
+      const env = Math.sin(t * Math.PI);
+      const px = wispX + t * len;
+      const py = wispY - t * len * 0.36;
+      addGlow(data, w, h, px, py, (5 + env * 5) * scale, [112, 148, 194], env * 0.045);
+    }
+  }
+
+  // Dynamic 4: Occasional delicate diagonal shooting star across upper sky
+  const cycle = timeSec % 6.2;
+  if (cycle < 0.75) {
+    const p = cycle / 0.75;
+    const hx = w * (0.12 + p * 0.34);
+    const hy = h * (0.05 + p * 0.18);
+    const tx = hx - 28 * scale;
+    const ty = hy - 14 * scale;
+    const alpha = Math.sin(p * Math.PI);
+    drawLineRgb(data, w, h, tx, ty, hx, hy, [196, 228, 255], alpha * 0.85, 1);
+    setPixel(data, w, h, hx, hy, [255, 255, 255]);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Painting 24: Emerald Pond Cat ("emerald-pond-cat")                         */
+/* -------------------------------------------------------------------------- */
+
+const EMERALD_WATER_RAMP: readonly RGB[] = [
+  [3, 12, 10],
+  [8, 28, 22],
+  [16, 62, 46],
+  [32, 116, 82],
+  [66, 178, 118],
+  [138, 224, 128],
+  [234, 246, 146],
+];
+
+function drawCatSilhouetteShape(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  scale: number,
+  col: RGB,
+  rimCol: RGB | null,
+  mirrorCenterY?: number,
+): void {
+  const mapY = (y: number) => (mirrorCenterY === undefined ? y : mirrorCenterY + (mirrorCenterY - y) * 0.86);
+  const cx = w * 0.455;
+  const solidRamp: readonly RGB[] = [col, col];
+
+  // Tail sweeping dramatically up-right in a graceful S-curve (pure sleek obsidian!)
+  drawQuadraticTube(data, w, h, cx - 6 * scale, mapY(h * 0.255), cx + 44 * scale, mapY(h * 0.305), cx + 70 * scale, mapY(h * 0.14), 6.2 * scale, 4.0 * scale, solidRamp, 0, 0);
+  // Rounded haunches & arched feline spine curving gracefully downward
+  drawQuadraticTube(data, w, h, cx - 10 * scale, mapY(h * 0.255), cx - 22 * scale, mapY(h * 0.385), cx - 2 * scale, mapY(h * 0.51), 17.5 * scale, 12.2 * scale, solidRamp, 0, 0);
+  // Smooth connecting back & shoulder fill
+  fillEllipseRgb(data, w, h, cx - 10 * scale, mapY(h * 0.30), 16.5 * scale, 15 * scale, col);
+  fillEllipseRgb(data, w, h, cx - 3 * scale, mapY(h * 0.455), 13.5 * scale, 11.5 * scale, col);
+  // Outstretched slender front paw touching water at (0.442w, 0.665h)
+  drawQuadraticTube(data, w, h, cx - 8 * scale, mapY(h * 0.50), cx - 9 * scale, mapY(h * 0.59), cx - 4 * scale, mapY(h * 0.665), 4.6 * scale, 2.8 * scale, solidRamp, 0, 0);
+  // Delicate paw toes touching water surface
+  fillEllipseRgb(data, w, h, cx - 3.5 * scale, mapY(h * 0.664), 3.6 * scale, 2.2 * scale, col);
+  // Slightly tucked opposite shoulder paw
+  drawQuadraticTube(data, w, h, cx - 14 * scale, mapY(h * 0.43), cx - 20 * scale, mapY(h * 0.47), cx - 18 * scale, mapY(h * 0.52), 3.6 * scale, 2.4 * scale, solidRamp, 0, 0);
+  // Sculpted cat head angled downward-right
+  const hx = cx + 6 * scale;
+  const hy = mapY(h * 0.548);
+  fillEllipseRgb(data, w, h, hx, hy, 13.8 * scale, 11.4 * scale, col);
+  fillEllipseRgb(data, w, h, hx + 4 * scale, mapY(h * 0.578), 8.2 * scale, 5.2 * scale, col);
+  // Sharp pointed ears!
+  fillPolyRgb(data, w, h, [[hx - 9 * scale, mapY(h * 0.52)], [hx - 14 * scale, mapY(h * 0.455)], [hx - 1.5 * scale, mapY(h * 0.495)]], () => col);
+  fillPolyRgb(data, w, h, [[hx + 5 * scale, mapY(h * 0.505)], [hx + 16.5 * scale, mapY(h * 0.468)], [hx + 13.5 * scale, mapY(h * 0.54)]], () => col);
+
+  if (rimCol) {
+    // Whisper-thin luminous emerald-gold rim light strictly along right contour & tail underside
+    const tailPts = 28;
+    for (let i = 0; i < tailPts; i++) {
+      const t = i / (tailPts - 1);
+      const mt = 1 - t;
+      const tx = mt * mt * (cx - 6 * scale) + 2 * mt * t * (cx + 44 * scale) + t * t * (cx + 70 * scale);
+      const ty = mt * mt * (h * 0.255) + 2 * mt * t * (h * 0.305) + t * t * (h * 0.14);
+      const rad = (6.2 + (4.0 - 6.2) * t) * scale;
+      blendPixel(data, w, h, tx, ty + rad + 0.5, [212, 246, 132], 0.52 * (1 - t * 0.45));
+    }
+    // Delicate connected spine rim & subtle velvet ear fur edge
+    for (let i = 0; i < 20; i++) {
+      const t = i / 19;
+      const mt = 1 - t;
+      const rx = mt * mt * (cx - 10 * scale) + 2 * mt * t * (cx - 22 * scale) + t * t * (cx - 2 * scale);
+      const ry = mt * mt * (h * 0.255) + 2 * mt * t * (h * 0.385) + t * t * (h * 0.51);
+      const rad = (17.5 + (12.2 - 17.5) * t) * scale;
+      blendPixel(data, w, h, rx + rad, ry, rimCol, 0.48);
+      blendPixel(data, w, h, rx + rad - 1, ry, [86, 164, 96], 0.28);
+      // Soft tiny connected fur tuft ticks right ON the left haunch outline
+      if (i > 1 && i < 16 && i % 2 === 0) {
+        drawLineRgb(data, w, h, rx - rad + 2 * scale, ry, rx - rad - 1.5 * scale, ry - 1 * scale, col, 0.96, 1);
+      }
+    }
+    // Fine curved delicate cat whiskers
+    for (let k = -1; k <= 1; k++) {
+      const wy = hy + (3.2 + k * 1.4) * scale;
+      drawLineRgb(data, w, h, hx + 9 * scale, wy, hx + 25 * scale, wy + (k * 2.5 + 1.5) * scale, [212, 236, 206], 0.62, 1);
+      drawLineRgb(data, w, h, hx - 5 * scale, wy + 2 * scale, hx - 18 * scale, wy + (k * 2 + 3) * scale, [154, 206, 174], 0.50, 1);
+    }
+    // Subtle inner ear tufts
+    drawLineRgb(data, w, h, hx - 10 * scale, h * 0.488, hx - 6.5 * scale, h * 0.51, [88, 152, 108], 0.65, 1);
+  }
+}
+
+function bakeEmeraldPondCat(w: number, h: number, data: Uint8ClampedArray): void {
+  const scale = w / 320;
+  const pawX = w * 0.442;
+  const pawY = h * 0.665;
+
+  // 1. Expressive painterly emerald-gold nocturnal pond canvas (smooth organic bursts — zero box edges!)
+  for (let y = 0; y < h; y++) {
+    const ny = y / h;
+    for (let x = 0; x < w; x++) {
+      const nx = x / w;
+      const warp = fbm(nx * 4.2 + 1.2, ny * 4.2 - 0.8, 4013);
+      const stroke = fbm(nx * 10.5 + warp * 1.8, ny * 6.5 - warp * 1.3, 4021);
+      // Blazing luminous chartreuse-gold corridor curving vertically behind cat spine!
+      const spineX = 0.505 - Math.sin((ny - 0.20) * 3.1) * 0.04;
+      const coreGlow = Math.exp(-Math.pow((nx - spineX) / 0.135, 2) - Math.pow((ny - 0.46) / 0.30, 2));
+      const poolGlow = Math.exp(-Math.pow((nx - 0.48) / 0.25, 2) - Math.pow((ny - 0.72) / 0.27, 2));
+      const val = clamp01(0.05 + coreGlow * 0.86 + poolGlow * 0.45 + (stroke - 0.5) * 0.38);
+      let col = samplePaletteDither(EMERALD_WATER_RAMP, val, x, y);
+
+      // Smooth painterly deep violet haze & warm amber oil-burst (NO hard if-box!)
+      const violetMask = Math.exp(-Math.pow((nx - 0.84) / 0.16, 2) - Math.pow((ny - 0.74) / 0.20, 2)) * smoothstep(0.35, 0.75, stroke);
+      if (violetMask > 0.01) col = mixRgb(col, [72, 54, 114], clamp01(violetMask * 0.78));
+      const amberBurst = Math.exp(-Math.pow((nx - 0.57) / 0.15, 2) - Math.pow((ny - 0.19) / 0.12, 2)) * (0.45 + 0.55 * smoothstep(0.28, 0.76, stroke));
+      if (amberBurst > 0.01) col = mixRgb(col, [248, 162, 62], clamp01(amberBurst * 0.88));
+      setPixel(data, w, h, x, y, col);
+    }
+  }
+
+  // Soft radiant chartreuse-gold bloom behind cat arch & paw contact point
+  addGlow(data, w, h, w * 0.515, h * 0.35, h * 0.24, [248, 224, 96], 0.42);
+  addGlow(data, w, h, pawX + 8 * scale, pawY - 12 * scale, h * 0.20, [106, 242, 164], 0.36);
+
+  // Expressive sweeping painterly curved brush strokes & delicate micro jewel flecks (NO confetti dots!)
+  const splashCols: RGB[] = [[248, 224, 112], [96, 244, 198], [248, 148, 92], [164, 242, 138]];
+  // Expressive sweeping painterly curved ripple arcs & delicate water jewel flecks
+  for (let i = 0; i < 42; i++) {
+    const sx = w * (0.04 + hash2(i, 3, 4049) * 0.92);
+    const sy = h * (0.04 + hash2(i, 7, 4051) * 0.92);
+    const r = (0.6 + hash2(i, 11, 4057) * 1.1) * scale;
+    fillEllipseRgb(data, w, h, sx, sy, r * 1.3, r * 0.65, splashCols[i % splashCols.length], 0.36 + hash2(i, 13, 4073) * 0.32);
+  }
+  for (let i = 0; i < 14; i++) {
+    const cx = w * (0.14 + hash2(i, 17, 4079) * 0.72);
+    const cy = h * (0.18 + hash2(i, 19, 4091) * 0.66);
+    const rx = (18 + hash2(i, 23, 4093) * 28) * scale;
+    const ry = rx * 0.28;
+    const a0 = hash2(i, 29, 4099) * Math.PI * 2;
+    const col: RGB = i % 2 === 0 ? [126, 238, 174] : [250, 232, 132];
+    for (let k = 0; k < 18; k++) {
+      const a = a0 + (k / 18) * 1.35;
+      blendPixel(data, w, h, cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, col, Math.sin((k / 17) * Math.PI) * 0.28);
+    }
+  }
+
+  // 2. Inverted dark emerald reflection silhouette of the cat beneath paw touch point!
+  const reflBuf = new Uint8ClampedArray(data.length);
+  drawCatSilhouetteShape(reflBuf, w, h, scale, [10, 32, 26], null, pawY);
+  for (let y = Math.floor(pawY); y < h; y++) {
+    const depth = (y - pawY) / Math.max(1, h - pawY);
+    const wobble = Math.round(Math.sin(y * 0.38) * (1.2 + depth * 2.8) * scale);
+    for (let x = 0; x < w; x++) {
+      const sx = x + wobble;
+      if (sx < 0 || sx >= w) continue;
+      const sp = (y * w + sx) * 4;
+      if (reflBuf[sp + 3] > 0) {
+        const dp = (y * w + x) * 4;
+        const a = 0.62 - depth * 0.16;
+        data[dp] = Math.round(data[dp] * (1 - a) + reflBuf[sp] * a);
+        data[dp + 1] = Math.round(data[dp + 1] * (1 - a) + reflBuf[sp + 1] * a);
+        data[dp + 2] = Math.round(data[dp + 2] * (1 - a) + reflBuf[sp + 2] * a);
+      }
+    }
+  }
+
+  // 3. Hero sleek black cat silhouette with luminous emerald-gold rim light!
+  drawCatSilhouetteShape(data, w, h, scale, [4, 7, 9], [164, 232, 128]);
+}
+
+function renderEmeraldPondCat(w: number, h: number, timeSec: number, data: Uint8ClampedArray): void {
+  const base = getStaticBase("emerald-pond-cat", w, h, (buf) => bakeEmeraldPondCat(w, h, buf));
+  data.set(base);
+  const scale = w / 320;
+  const pawX = w * 0.442;
+  const pawY = h * 0.665;
+
+  // Dynamic 1: Soft breathing luminous gold-jade bloom behind cat spine
+  const pulse = 0.85 + Math.sin(timeSec * 1.9) * 0.15;
+  addGlow(data, w, h, w * 0.515, h * 0.37, h * 0.19, [242, 246, 122], 0.12 * pulse);
+
+  // Dynamic 2: Expanding concentric golden-emerald water ripples from paw contact!
+  for (let i = 0; i < 4; i++) {
+    const prog = (timeSec * 0.42 + i * 0.25) % 1;
+    const radX = (4 + prog * 62) * scale;
+    const radY = radX * 0.34;
+    const alpha = Math.pow(1 - prog, 1.3) * 0.78;
+    const col: RGB = i % 2 === 0 ? [252, 246, 164] : [118, 250, 206];
+    const segs = 36;
+    for (let k = 0; k < segs; k++) {
+      const a = (k / segs) * Math.PI * 2;
+      // Leave tiny natural painterly breaks in outer ripples
+      if (prog > 0.35 && Math.sin(a * 5 + i * 1.7) < -0.55) continue;
+      const px = pawX + Math.cos(a) * radX;
+      const py = pawY + Math.sin(a) * radY;
+      blendPixel(data, w, h, px, py, col, alpha);
+      if (prog < 0.5) blendPixel(data, w, h, px, py + 1, [255, 255, 224], alpha * 0.45);
+    }
+  }
+  addGlow(data, w, h, pawX, pawY, 12 * scale, [198, 255, 206], 0.36 * pulse);
+
+  // Dynamic 3: Piercing glowing emerald cat eyes with occasional slow graceful blink!
+  const blinkCycle = timeSec % 5.4;
+  const eyeOpen = blinkCycle > 5.05 ? Math.abs(Math.sin((blinkCycle - 5.05) * 9.0)) : 1;
+  const hx = w * 0.455 + 6 * scale;
+  const hy = h * 0.548;
+  const ex1 = hx - 2.6 * scale;
+  const ex2 = hx + 6.4 * scale;
+  const ey = hy + 2.5 * scale;
+  if (eyeOpen > 0.25) {
+    addGlow(data, w, h, ex1, ey, 6.2 * scale, [64, 255, 134], 0.42 * eyeOpen);
+    addGlow(data, w, h, ex2, ey, 6.2 * scale, [64, 255, 134], 0.42 * eyeOpen);
+    fillEllipseRgb(data, w, h, ex1, ey, 2.3 * scale, 1.45 * scale * eyeOpen, [118, 255, 152]);
+    fillEllipseRgb(data, w, h, ex2, ey, 2.2 * scale, 1.35 * scale * eyeOpen, [118, 255, 152]);
+    setPixel(data, w, h, ex1, ey, [224, 255, 212]);
+    setPixel(data, w, h, ex2, ey, [224, 255, 212]);
+  }
+
+  // Dynamic 4: Floating sunlit pollen / water jewel sparkles drifting gently
+  for (let i = 0; i < 18; i++) {
+    const sx = w * (0.12 + hash2(i, 5, 4111) * 0.76) + Math.sin(timeSec * 0.8 + i * 2.1) * 5 * scale;
+    const sy = h * (0.12 + hash2(i, 9, 4127) * 0.78) + Math.cos(timeSec * 0.65 + i * 1.7) * 4 * scale;
+    const tw = Math.pow(0.5 + 0.5 * Math.sin(timeSec * (2.4 + (i % 4) * 0.5) + i * 2.9), 2);
+    if (tw > 0.28) {
+      blendPixel(data, w, h, sx, sy, i % 2 === 0 ? [255, 244, 156] : [132, 252, 208], tw * 0.88);
+    }
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Painting 25: Celestial Tarot ("tarot-sun-moon")                            */
+/* -------------------------------------------------------------------------- */
+
+function drawTarotFourPointStar(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  col: RGB,
+  coreCol: RGB,
+): void {
+  const pts: Pt2[] = [
+    [cx, cy - ry],
+    [cx + rx * 0.16, cy - ry * 0.16],
+    [cx + rx, cy],
+    [cx + rx * 0.16, cy + ry * 0.16],
+    [cx, cy + ry],
+    [cx - rx * 0.16, cy + ry * 0.16],
+    [cx - rx, cy],
+    [cx - rx * 0.16, cy - ry * 0.16],
+  ];
+  fillPolyRgb(data, w, h, pts, (x, y) => {
+    const d = Math.hypot((x - cx) / Math.max(1, rx), (y - cy) / Math.max(1, ry));
+    return d < 0.28 ? coreCol : col;
+  });
+  strokePolyRgb(data, w, h, pts, [10, 8, 8], 0.88, 1);
+}
+
+function drawTarotCloudBank(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  lobes: readonly [number, number, number][],
+  goldFromTop: boolean,
+  scale: number,
+): void {
+  const ink: RGB = [8, 9, 12];
+  const fillDark: RGB = [28, 52, 58];
+  const fillMid: RGB = [56, 90, 88];
+  const fillHi: RGB = [96, 128, 116];
+  const goldCol: RGB = [234, 182, 90];
+  let minX = w;
+  let maxX = 0;
+  let minY = h;
+  let maxY = 0;
+  for (const l of lobes) {
+    minX = Math.min(minX, Math.floor((l[0] - l[2] * 1.45) * w));
+    maxX = Math.max(maxX, Math.ceil((l[0] + l[2] * 1.45) * w));
+    minY = Math.min(minY, Math.floor((l[1] - l[2] * 1.2) * h));
+    maxY = Math.max(maxY, Math.ceil((l[1] + l[2] * 1.2) * h));
+  }
+  minX = Math.max(0, minX);
+  maxX = Math.min(w - 1, maxX);
+  minY = Math.max(0, minY);
+  maxY = Math.min(h - 1, maxY);
+
+  const field = (nx: number, ny: number): number => {
+    let best = -1;
+    for (let i = 0; i < lobes.length; i++) {
+      const l = lobes[i];
+      const v = l[2] - Math.hypot((nx - l[0]) * 0.82, ny - l[1]);
+      if (v > best) best = v;
+    }
+    return best;
+  };
+
+  for (let y = minY; y <= maxY; y++) {
+    const ny = y / h;
+    for (let x = minX; x <= maxX; x++) {
+      const nx = x / w;
+      const d = field(nx, ny);
+      if (d <= 0) continue;
+      if (d < 0.0085) {
+        setPixel(data, w, h, x, y, ink);
+        continue;
+      }
+      // Check direction facing Sun/Moon crest for luminous woodcut ochre rim!
+      const dyOff = goldFromTop ? -0.020 : 0.020;
+      const dEdge = field(nx + 0.012, ny + dyOff);
+      const isLitRim = d - dEdge > 0.005;
+      const swirl = fbm(nx * 24.0, ny * 24.0, 4261);
+      const foldLine = Math.abs(Math.sin(d * 135.0 + swirl * 3.8)) > 0.90 && d < 0.055;
+      if (foldLine) {
+        setPixel(data, w, h, x, y, ink);
+        continue;
+      }
+      let col = d > 0.042 ? fillMid : mixRgb(fillDark, fillMid, clamp01(d / 0.042));
+      if (isLitRim && d < 0.030) {
+        col = d < 0.018 ? goldCol : mixRgb(fillHi, goldCol, 0.52);
+      } else if (!isLitRim && ((x + y) % Math.max(3, Math.round(4 * scale)) === 0) && d < 0.038) {
+        col = mixRgb(col, ink, 0.32);
+      }
+      setPixel(data, w, h, x, y, col);
+    }
+  }
+}
+
+function bakeTarotSunMoon(w: number, h: number, data: Uint8ClampedArray): void {
+  const scale = w / 320;
+  const ink: RGB = [8, 9, 12];
+
+  // 1. Deep ink-black starfield with vintage woodcut stippled stars
+  for (let y = 0; y < h; y++) {
+    const ny = y / h;
+    for (let x = 0; x < w; x++) {
+      const nx = x / w;
+      const bgGlow = Math.exp(-Math.pow((nx - 0.5) / 0.36, 2) - Math.pow((ny - 0.48) / 0.44, 2));
+      let col: RGB = mixRgb([4, 6, 10], [12, 30, 38], clamp01(bgGlow * 0.94));
+      const st = hash2(x, y, 4201);
+      if (st > 0.9938) {
+        const br = hash2(x, y, 4211);
+        col = br > 0.72 ? [246, 224, 158] : br > 0.4 ? [228, 226, 212] : [206, 114, 72];
+      }
+      setPixel(data, w, h, x, y, col);
+    }
+  }
+
+  // Thin vintage celestial orbital arc linking Sun & Moon
+  const orbCx = w * 0.50;
+  const orbCy = h * 0.52;
+  const orbR = h * 0.25;
+  for (let k = 0; k < 180; k++) {
+    const a = (k / 180) * Math.PI * 2;
+    blendPixel(data, w, h, orbCx + Math.cos(a) * orbR * 0.9, orbCy + Math.sin(a) * orbR, [76, 134, 136], 0.55);
+  }
+
+  // 2. Radiant Engraved Sun (16 bold undulating wavy flame rays + marbled woodcut disc!)
+  const sunX = w * 0.50;
+  const sunY = h * 0.305;
+  const sunR = Math.min(w, h) * 0.130;
+  addGlow(data, w, h, sunX, sunY, sunR * 3.1, [238, 124, 42], 0.25);
+  addGlow(data, w, h, sunX, sunY, sunR * 1.9, [255, 198, 72], 0.32);
+
+  const rayCount = 16;
+  for (let r = 0; r < rayCount; r++) {
+    const baseAng = (r / rayCount) * Math.PI * 2;
+    const isGoldRay = r % 2 === 0;
+    const rayLen = sunR * (isGoldRay ? 1.24 : 1.06);
+    const waveDir = isGoldRay ? 1 : -1;
+    const steps = 28;
+    const leftPts: Pt2[] = [];
+    const rightPts: Pt2[] = [];
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      const dist = sunR * 0.86 + t * rayLen;
+      const wave = Math.sin(t * Math.PI * 2.1) * waveDir * (0.08 + t * 0.085);
+      const a = baseAng + wave;
+      const halfW = (1 - t) * sunR * 0.195 * Math.pow(1 - t * 0.35, 0.65);
+      const nx = -Math.sin(a);
+      const ny = Math.cos(a);
+      const px = sunX + Math.cos(a) * dist;
+      const py = sunY + Math.sin(a) * dist;
+      leftPts.push([px + nx * halfW, py + ny * halfW]);
+      rightPts.push([px - nx * halfW, py - ny * halfW]);
+    }
+    const poly: Pt2[] = [...leftPts, ...rightPts.reverse()];
+    fillPolyRgb(data, w, h, poly, (x, y) => {
+      const d = Math.hypot(x - sunX, y - sunY);
+      const t = clamp01((d - sunR * 0.86) / rayLen);
+      return isGoldRay
+        ? mixRgb([255, 228, 114], [222, 130, 44], t * 0.78)
+        : mixRgb([242, 122, 58], [176, 56, 36], t * 0.76);
+    });
+    strokePolyRgb(data, w, h, poly, ink, 0.94, 1);
+    for (let s = 2; s < steps - 4; s++) {
+      const t = s / steps;
+      const dist = sunR * 0.9 + t * rayLen;
+      const a = baseAng + Math.sin(t * Math.PI * 2.1) * waveDir * (0.08 + t * 0.085);
+      setPixel(data, w, h, sunX + Math.cos(a) * dist, sunY + Math.sin(a) * dist, [112, 46, 26]);
+    }
+  }
+
+  // Sun disk: vintage marbled burnt-terracotta left & radiant golden-ivory right
+  for (let y = Math.floor(sunY - sunR - 2); y <= Math.ceil(sunY + sunR + 2); y++) {
+    for (let x = Math.floor(sunX - sunR - 2); x <= Math.ceil(sunX + sunR + 2); x++) {
+      const dx = (x - sunX) / sunR;
+      const dy = (y - sunY) / sunR;
+      const d = Math.hypot(dx, dy);
+      if (d > 1.04) continue;
+      if (d > 0.93) {
+        setPixel(data, w, h, x, y, ink);
+        continue;
+      }
+      const marble = fbm(dx * 3.8 + 0.5, dy * 3.8 - 0.3, 4219);
+      const crater = fbm(dx * 6.8 - 1.1, dy * 6.8 + 0.9, 4229);
+      const split = dx + (marble - 0.5) * 0.48;
+      let col: RGB;
+      if (split < -0.02) {
+        col = crater > 0.58 ? [126, 48, 28] : marble > 0.48 ? [204, 92, 40] : [238, 146, 66];
+        if (Math.abs(Math.sin(dx * 16 - dy * 14)) > 0.92 && crater < 0.48) col = [76, 30, 18];
+      } else {
+        col = crater > 0.68 ? [228, 156, 56] : [255, 228, 118];
+        if (Math.abs(split) < 0.032) col = ink;
+      }
+      if (Math.abs(d - 0.86) < 0.022) col = [108, 48, 26];
+      setPixel(data, w, h, x, y, col);
+    }
+  }
+
+  // 3. Serene Engraved Crescent Moon (curved ivory outer crescent + steel-blue sculpted profile!)
+  const moonX = w * 0.50;
+  const moonY = h * 0.725;
+  const moonR = Math.min(w, h) * 0.168;
+  addGlow(data, w, h, moonX + moonR * 0.25, moonY, moonR * 2.3, [104, 166, 206], 0.24);
+
+  const innerCx = moonX - moonR * 0.36;
+  const innerCy = moonY - moonR * 0.08;
+  const innerR = moonR * 0.82;
+  // Curved terminator arc separating shaded steel-blue face & glowing ivory crescent!
+  const termCx = moonX - moonR * 0.34;
+  const termCy = moonY - moonR * 0.05;
+  const termR = moonR * 1.04;
+  for (let y = Math.floor(moonY - moonR - 2); y <= Math.ceil(moonY + moonR + 2); y++) {
+    for (let x = Math.floor(moonX - moonR - 2); x <= Math.ceil(moonX + moonR + 2); x++) {
+      const dx = (x - moonX) / moonR;
+      const dy = (y - moonY) / moonR;
+      const dOuter = Math.hypot(dx, dy);
+      if (dOuter > 1.03) continue;
+      const prof = Math.sin(clamp01((dy + 0.65) / 1.3) * Math.PI);
+      const noseBump = Math.exp(-Math.pow((dy - 0.06) / 0.11, 2)) * 0.18;
+      const lipBump = Math.exp(-Math.pow((dy - 0.30) / 0.06, 2)) * 0.09;
+      const chinBump = Math.exp(-Math.pow((dy - 0.48) / 0.08, 2)) * 0.10;
+      const dInner = Math.hypot((x - innerCx) / innerR, (y - innerCy) / innerR);
+      if (dInner < 0.90 && dx < -0.18 + prof * 0.16 - noseBump - lipBump - chinBump) continue;
+
+      if (dOuter > 0.95 || (dInner < 0.94 && dx < -0.10 + prof * 0.16 - noseBump - lipBump - chinBump)) {
+        setPixel(data, w, h, x, y, ink);
+        continue;
+      }
+
+      const dTerm = Math.hypot(x - termCx, y - termCy) / termR;
+      const crater = fbm(dx * 5.8 + 1.2, dy * 5.8 - 0.5, 4241);
+      let col: RGB;
+      if (dTerm < 0.95) {
+        // Steel-blue serene profile cheek & subtle woodcut contour hatching
+        const hatch = (Math.abs(Math.sin(dx * 28 + dy * 10)) > 0.92 && dTerm < 0.66);
+        col = hatch ? [34, 48, 62] : mixRgb([66, 96, 122], [116, 148, 168], clamp01((dTerm - 0.3) * 1.15 + crater * 0.22));
+        // Closed sleeping eyelash curve & serene mouth
+        if (Math.abs(dy + 0.10 + (dx + 0.03) * (dx + 0.03) * 1.2) < 0.024 && dx > -0.14 && dx < 0.14) col = ink;
+        if (Math.abs(dy - 0.24) < 0.022 && dx > -0.12 && dx < 0.04) col = ink;
+      } else {
+        // Curved antique ivory-cream outer lit crescent!
+        col = crater > 0.68 ? [184, 178, 152] : mixRgb([224, 214, 182], [252, 246, 222], clamp01((dTerm - 0.95) * 4.5));
+      }
+      setPixel(data, w, h, x, y, col);
+    }
+  }
+
+  // 4. Merged scalloped baroque Tarot cloud banks (single crisp outer ink contour!)
+  drawTarotCloudBank(data, w, h, [
+    [0.03, 0.22, 0.095], [0.11, 0.20, 0.085], [0.19, 0.15, 0.080], [0.27, 0.12, 0.068], [0.06, 0.15, 0.072],
+  ], false, scale);
+  drawTarotCloudBank(data, w, h, [
+    [0.03, 0.50, 0.095], [0.12, 0.52, 0.082], [0.21, 0.55, 0.070], [0.29, 0.57, 0.052], [0.08, 0.44, 0.064],
+  ], true, scale);
+  drawTarotCloudBank(data, w, h, [
+    [0.04, 0.92, 0.105], [0.14, 0.91, 0.092], [0.24, 0.95, 0.082], [0.09, 0.85, 0.070],
+  ], true, scale);
+  drawTarotCloudBank(data, w, h, [
+    [0.78, 0.94, 0.085], [0.87, 0.90, 0.095], [0.96, 0.92, 0.105], [0.91, 0.84, 0.068],
+  ], true, scale);
+  drawTarotCloudBank(data, w, h, [
+    [0.86, 0.17, 0.065], [0.94, 0.14, 0.078],
+  ], false, scale);
+
+  // 5. Sharp 4-pointed vermilion compass stars flanking Sun & Moon
+  drawTarotFourPointStar(data, w, h, w * 0.25, h * 0.70, 14 * scale, 18 * scale, [218, 86, 54], [254, 214, 134]);
+  drawTarotFourPointStar(data, w, h, w * 0.78, h * 0.56, 16 * scale, 22 * scale, [226, 98, 56], [255, 224, 138]);
+  drawTarotFourPointStar(data, w, h, w * 0.86, h * 0.22, 12 * scale, 16 * scale, [212, 82, 52], [252, 206, 118]);
+  drawTarotFourPointStar(data, w, h, w * 0.18, h * 0.61, 7 * scale, 10 * scale, [206, 76, 48], [248, 198, 118]);
+
+  // 6. Delicate double-line antique gold Tarot frame border
+  const pad = Math.round(7 * scale);
+  const goldLine: RGB = [196, 152, 84];
+  strokePolyRgb(data, w, h, [[pad, pad], [w - 1 - pad, pad], [w - 1 - pad, h - 1 - pad], [pad, h - 1 - pad]], goldLine, 0.78, 1);
+  strokePolyRgb(data, w, h, [[pad + 3, pad + 3], [w - 4 - pad, pad + 3], [w - 4 - pad, h - 4 - pad], [pad + 3, h - 4 - pad]], [104, 84, 52], 0.65, 1);
+}
+
+function renderTarotSunMoon(w: number, h: number, timeSec: number, data: Uint8ClampedArray): void {
+  const base = getStaticBase("tarot-sun-moon", w, h, (buf) => bakeTarotSunMoon(w, h, buf));
+  data.set(base);
+  const scale = w / 320;
+
+  // Dynamic 1: Warm pulsing solar aura & cool moonshine halo
+  const sunPulse = 0.82 + Math.sin(timeSec * 1.8) * 0.18;
+  const moonPulse = 0.86 + Math.cos(timeSec * 1.3) * 0.14;
+  addGlow(data, w, h, w * 0.50, h * 0.305, Math.min(w, h) * 0.31, [252, 168, 52], 0.14 * sunPulse);
+  addGlow(data, w, h, w * 0.53, h * 0.725, Math.min(w, h) * 0.25, [118, 194, 224], 0.12 * moonPulse);
+
+  // Dynamic 2: Twinkling vermilion 4-point star gleams
+  const stars: readonly [number, number, number][] = [
+    [0.25, 0.70, 0], [0.78, 0.56, 1.4], [0.86, 0.22, 2.8], [0.18, 0.61, 4.1],
+  ];
+  for (const s of stars) {
+    const p = Math.pow(0.5 + 0.5 * Math.sin(timeSec * 2.4 + s[2]), 2);
+    if (p > 0.22) {
+      addGlow(data, w, h, s[0] * w, s[1] * h, 9 * scale, [255, 146, 78], 0.32 * p);
+      setPixel(data, w, h, s[0] * w, s[1] * h, [255, 248, 212]);
+    }
+  }
+
+  // Dynamic 3: Antique gold celestial motes drifting slowly along orbital ring
+  const orbCx = w * 0.50;
+  const orbCy = h * 0.52;
+  const orbR = h * 0.25;
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2 + timeSec * (0.20 + (i % 3) * 0.06);
+    const rad = orbR * (0.86 + (i % 3) * 0.12);
+    const mx = orbCx + Math.cos(a) * rad * 0.9;
+    const my = orbCy + Math.sin(a) * rad;
+    const tw = 0.45 + 0.55 * Math.sin(timeSec * 3.1 + i * 1.9);
+    blendPixel(data, w, h, mx, my, [255, 226, 134], tw * 0.85);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Painting 26: Prism Rose Cathedral ("cathedral-stained-glass")              */
+/* -------------------------------------------------------------------------- */
+
+function glassInsideArch(nx: number, ny: number): boolean {
+  if (nx < 0.145 || nx > 0.855 || ny > 0.96 || ny < 0.04) return false;
+  if (ny >= 0.44) return true;
+  // Smooth Gothic pointed lancet curve meeting at apex (0.50, 0.04)
+  const sideDist = Math.abs(nx - 0.5) / 0.355;
+  const archH = Math.pow(Math.max(0, 1 - Math.pow(sideDist, 1.38)), 0.68);
+  return ny >= 0.44 - archH * 0.40;
+}
+
+function drawGlassLily(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  cx: number,
+  cy: number,
+  size: number,
+  tilt: number,
+  petalBase: RGB,
+  petalEdge: RGB,
+): void {
+  const lead: RGB = [16, 18, 28];
+  // 5 translucent cupped glass petals radiating upward
+  for (let i = -2; i <= 2; i++) {
+    const a = tilt - Math.PI * 0.5 + i * 0.38;
+    const len = size * (i === 0 ? 1.15 : Math.abs(i) === 1 ? 1.0 : 0.78);
+    const wid = size * 0.36;
+    const nx = -Math.sin(a);
+    const ny = Math.cos(a);
+    const poly: Pt2[] = [
+      [cx, cy],
+      [cx + Math.cos(a) * len * 0.55 + nx * wid, cy + Math.sin(a) * len * 0.55 + ny * wid],
+      [cx + Math.cos(a) * len, cy + Math.sin(a) * len],
+      [cx + Math.cos(a) * len * 0.55 - nx * wid, cy + Math.sin(a) * len * 0.55 - ny * wid],
+    ];
+    fillPolyRgb(data, w, h, poly, (x, y) => {
+      const t = clamp01(Math.hypot(x - cx, y - cy) / Math.max(1, len));
+      return mixRgb(petalBase, petalEdge, t);
+    });
+    strokePolyRgb(data, w, h, poly, lead, 0.85, 1);
+  }
+  // Glowing golden stamen crown
+  addGlow(data, w, h, cx, cy - size * 0.35, size * 0.65, [255, 224, 118], 0.38);
+  setPixel(data, w, h, cx, cy - size * 0.3, [255, 246, 186]);
+  setPixel(data, w, h, cx - 1, cy - size * 0.25, [255, 224, 112]);
+  setPixel(data, w, h, cx + 1, cy - size * 0.25, [255, 224, 112]);
+}
+
+function bakeCathedralStainedGlass(w: number, h: number, data: Uint8ClampedArray): void {
+  const scale = w / 320;
+  const lead: RGB = [10, 12, 20];
+  const roseX = w * 0.50;
+  const roseY = h * 0.39;
+  const roseR = Math.min(w, h) * 0.195;
+
+  // Symmetric Voronoi seeds (computed in mirrored half-arch coordinates 0..0.36!)
+  const cellSeeds: readonly [number, number, RGB, RGB][] = [
+    [0.03, 0.09, [252, 212, 92], [176, 98, 22]],
+    [0.10, 0.14, [72, 178, 252], [22, 68, 164]],
+    [0.19, 0.20, [132, 86, 232], [58, 28, 128]],
+    [0.27, 0.26, [38, 188, 186], [12, 84, 102]],
+    [0.05, 0.19, [248, 172, 82], [164, 72, 26]],
+    [0.14, 0.25, [244, 134, 184], [148, 48, 108]],
+    [0.29, 0.38, [44, 148, 246], [18, 56, 148]],
+    [0.24, 0.44, [66, 214, 198], [18, 96, 104]],
+    [0.17, 0.52, [142, 88, 236], [56, 32, 136]],
+    [0.31, 0.54, [38, 138, 232], [16, 48, 134]],
+    [0.06, 0.58, [246, 188, 86], [162, 88, 24]],
+    [0.22, 0.61, [54, 196, 194], [16, 86, 104]],
+    [0.33, 0.66, [118, 72, 212], [44, 24, 112]],
+    [0.11, 0.69, [78, 168, 252], [22, 62, 154]],
+    [0.26, 0.74, [42, 176, 182], [14, 74, 96]],
+    [0.05, 0.76, [238, 126, 166], [134, 44, 94]],
+    [0.16, 0.80, [52, 128, 238], [18, 46, 134]],
+    [0.30, 0.84, [38, 156, 196], [12, 62, 102]],
+    [0.09, 0.89, [48, 194, 198], [16, 78, 96]],
+    [0.22, 0.91, [96, 62, 196], [34, 20, 96]],
+    [0.33, 0.93, [26, 98, 198], [12, 34, 96]],
+  ];
+
+  // 1. Stone Gothic masonry surround + bilaterally symmetric backlit Voronoi glass mosaic!
+  for (let y = 0; y < h; y++) {
+    const ny = y / h;
+    for (let x = 0; x < w; x++) {
+      const nx = x / w;
+      if (!glassInsideArch(nx, ny)) {
+        // Carved cool moonlit Gothic masonry stones framing the stained glass window
+        const blockH = Math.max(6, Math.round(11 * scale));
+        const row = Math.floor(y / blockH);
+        const mortar = y % blockH === 0 || (x + (row % 2) * 9) % Math.max(12, Math.round(18 * scale)) === 0;
+        const stN = fbm(nx * 14.0, ny * 14.0, 4409);
+        const archGlow = Math.exp(-Math.pow((Math.abs(nx - 0.5) - 0.36) / 0.12, 2));
+        const col: RGB = mortar
+          ? [8, 12, 20]
+          : mixRgb([18, 26, 44], [52, 72, 108], clamp01(0.18 + stN * 0.42 + archGlow * 0.25));
+        setPixel(data, w, h, x, y, col);
+        continue;
+      }
+
+      // Inside Gothic stained glass arch: Voronoi mosaic mirrored symmetrically!
+      const sx = Math.abs(nx - 0.5);
+      let d1 = 999;
+      let d2 = 999;
+      let best = cellSeeds[0];
+      for (let i = 0; i < cellSeeds.length; i++) {
+        const s = cellSeeds[i];
+        const dd = Math.hypot((sx - s[0]) * 1.15, ny - s[1]);
+        if (dd < d1) {
+          d2 = d1;
+          d1 = dd;
+          best = s;
+        } else if (dd < d2) {
+          d2 = dd;
+        }
+      }
+      const border = d2 - d1;
+      if (border < 0.0085) {
+        setPixel(data, w, h, x, y, lead);
+        continue;
+      }
+      // Translucent backlit glass shading: bright core + deep jewel edge + antique ripple
+      const ripple = (fbm(nx * 18.0, ny * 18.0, 4421) - 0.5) * 0.24;
+      const core = clamp01(1 - d1 / 0.105);
+      const col = mixRgb(best[3], best[2], clamp01(0.32 + core * 0.62 + ripple));
+      setPixel(data, w, h, x, y, col);
+    }
+  }
+
+  // Heavy outer Gothic pointed arch stone bevel + dark lead rim
+  for (let y = 0; y < h; y++) {
+    const ny = y / h;
+    for (let x = 0; x < w; x++) {
+      const nx = x / w;
+      if (glassInsideArch(nx, ny)) {
+        const edge =
+          !glassInsideArch(nx - 0.007, ny) ||
+          !glassInsideArch(nx + 0.007, ny) ||
+          !glassInsideArch(nx, ny - 0.011);
+        if (edge) setPixel(data, w, h, x, y, lead);
+      } else {
+        const near =
+          glassInsideArch(nx - 0.010, ny) ||
+          glassInsideArch(nx + 0.010, ny) ||
+          glassInsideArch(nx, ny - 0.015);
+        if (near) setPixel(data, w, h, x, y, [124, 152, 188]);
+      }
+    }
+  }
+
+  // Twin slender white-gold Gothic pillars with carved bases & capitals flanking the central rose!
+  for (const pxNorm of [0.225, 0.775]) {
+    const px = pxNorm * w;
+    fillPolyRgb(data, w, h, [
+      [px - 4.5 * scale, h * 0.44],
+      [px + 4.5 * scale, h * 0.44],
+      [px + 4.5 * scale, h * 0.92],
+      [px - 4.5 * scale, h * 0.92],
+    ], (x) => {
+      const f = (x - px) / (4.5 * scale);
+      return mixRgb([124, 102, 68], [248, 224, 152], clamp01(0.65 - Math.abs(f) * 0.65));
+    });
+    // Flared gilded capital & base plinth
+    fillPolyRgb(data, w, h, [[px - 7.5 * scale, h * 0.42], [px + 7.5 * scale, h * 0.42], [px + 5 * scale, h * 0.455], [px - 5 * scale, h * 0.455]], () => [246, 214, 128]);
+    fillPolyRgb(data, w, h, [[px - 7 * scale, h * 0.91], [px + 7 * scale, h * 0.91], [px + 7.5 * scale, h * 0.95], [px - 7.5 * scale, h * 0.95]], () => [216, 182, 106]);
+    drawLineRgb(data, w, h, px - 4.5 * scale, h * 0.45, px - 4.5 * scale, h * 0.91, lead, 0.95, 1);
+    drawLineRgb(data, w, h, px + 4.5 * scale, h * 0.45, px + 4.5 * scale, h * 0.91, lead, 0.95, 1);
+  }
+
+  // Twin delicate moonlit waterfalls cascading into a shimmering foaming glass basin!
+  for (const wfXNorm of [0.185, 0.815]) {
+    const wx = wfXNorm * w;
+    fillPolyRgb(data, w, h, [
+      [wx - 6.5 * scale, h * 0.43],
+      [wx + 6.5 * scale, h * 0.43],
+      [wx + 8.5 * scale, h * 0.89],
+      [wx - 8.5 * scale, h * 0.89],
+    ], (x, y) => {
+      const f = Math.abs(x - wx) / (8 * scale);
+      const streak = fbm(x * 0.6, y * 0.08, 4441);
+      return mixRgb([28, 128, 198], [218, 248, 255], clamp01(0.42 + (1 - f) * 0.46 + (streak - 0.5) * 0.28));
+    }, 0.80);
+    // Soft glowing foam splash cushion at waterfall base
+    addGlow(data, w, h, wx, h * 0.885, 14 * scale, [196, 248, 255], 0.48);
+    fillEllipseRgb(data, w, h, wx, h * 0.89, 12 * scale, 4.5 * scale, [218, 248, 255], 0.72);
+    drawLineRgb(data, w, h, wx - 6.5 * scale, h * 0.43, wx - 8.5 * scale, h * 0.88, lead, 0.85, 1);
+    drawLineRgb(data, w, h, wx + 6.5 * scale, h * 0.43, wx + 8.5 * scale, h * 0.88, lead, 0.85, 1);
+  }
+  // Shimmering translucent moonlit water basin across arch bottom
+  fillPolyRgb(data, w, h, [
+    [w * 0.145, h * 0.88],
+    [w * 0.855, h * 0.88],
+    [w * 0.855, h * 0.96],
+    [w * 0.145, h * 0.96],
+  ], (x, y) => {
+    const ripple = Math.sin(x * 0.14 + y * 0.55) * 0.12;
+    return mixRgb([22, 92, 168], [134, 232, 248], clamp01(0.38 + (h * 0.96 - y) / (h * 0.08) * 0.35 + ripple));
+  }, 0.52);
+
+  // 2. Monumental Golden Rose Window (12 symmetrical jewel-toned trefoil petals!)
+  addGlow(data, w, h, roseX, roseY, roseR * 1.9, [255, 206, 92], 0.34);
+  const petalPals: readonly [RGB, RGB][] = [
+    [[255, 224, 112], [186, 114, 24]],
+    [[64, 184, 255], [22, 68, 174]],
+    [[248, 128, 172], [148, 46, 102]],
+    [[58, 232, 204], [14, 96, 108]],
+    [[176, 112, 252], [68, 34, 148]],
+    [[255, 176, 78], [166, 72, 22]],
+  ];
+
+  const rx0 = Math.max(0, Math.floor(roseX - roseR - 4));
+  const rx1 = Math.min(w - 1, Math.ceil(roseX + roseR + 4));
+  const ry0 = Math.max(0, Math.floor(roseY - roseR - 4));
+  const ry1 = Math.min(h - 1, Math.ceil(roseY + roseR + 4));
+  for (let y = ry0; y <= ry1; y++) {
+    for (let x = rx0; x <= rx1; x++) {
+      const dx = x - roseX;
+      const dy = y - roseY;
+      const d = Math.hypot(dx, dy) / roseR;
+      if (d > 1.07) continue;
+      // Outer ornate golden stone tracery frame ring
+      if (d > 0.90) {
+        if (d > 1.03 || d < 0.93) setPixel(data, w, h, x, y, lead);
+        else setPixel(data, w, h, x, y, mixRgb([184, 134, 48], [255, 228, 128], Math.abs(Math.sin(Math.atan2(dy, dx) * 12))));
+        continue;
+      }
+      const ang = (Math.atan2(dy, dx) + Math.PI) / (Math.PI * 2);
+      const segF = ang * 12;
+      const segIdx = Math.floor(segF) % 12;
+      const localA = segF - Math.floor(segF);
+      // Sharp radial leadwork spokes + inner compass ring
+      if (localA < 0.065 || localA > 0.935 || Math.abs(d - 0.52) < 0.035 || Math.abs(d - 0.25) < 0.038) {
+        setPixel(data, w, h, x, y, lead);
+        continue;
+      }
+      if (d < 0.25) {
+        // Radiant blazing golden sunburst medallion core
+        const glow = clamp01(1 - d / 0.25);
+        setPixel(data, w, h, x, y, mixRgb([238, 148, 34], [255, 250, 206], glow));
+        continue;
+      }
+      const pal = petalPals[segIdx % petalPals.length];
+      const paneLit = clamp01(1 - Math.abs(localA - 0.5) * 1.65) * (d > 0.52 ? 0.95 : 0.82);
+      setPixel(data, w, h, x, y, mixRgb(pal[1], pal[0], paneLit));
+    }
+  }
+
+  // 3. Top corner rosette medallions framing spandrels
+  for (const cxN of [0.075, 0.925]) {
+    const cx = cxN * w;
+    const cy = h * 0.095;
+    const r = 10 * scale;
+    fillEllipseRgb(data, w, h, cx, cy, r + 1.5, r + 1.5, lead);
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2;
+      fillEllipseRgb(data, w, h, cx + Math.cos(a) * r * 0.52, cy + Math.sin(a) * r * 0.52, r * 0.28, r * 0.28, k % 2 === 0 ? [252, 222, 118] : [76, 198, 252]);
+    }
+    fillEllipseRgb(data, w, h, cx, cy, r * 0.26, r * 0.26, [255, 248, 204]);
+  }
+
+  // 4. Symmetrical translucent glass lilies/blossoms at foot of the arch (senemsad-2 inspired!)
+  // Slender dark emerald stems
+  drawLineRgb(data, w, h, w * 0.34, h * 0.95, w * 0.32, h * 0.72, [24, 98, 86], 0.95, Math.max(1, Math.round(1.5 * scale)));
+  drawLineRgb(data, w, h, w * 0.66, h * 0.95, w * 0.68, h * 0.72, [24, 98, 86], 0.95, Math.max(1, Math.round(1.5 * scale)));
+  drawLineRgb(data, w, h, w * 0.50, h * 0.96, w * 0.50, h * 0.67, [24, 112, 92], 0.95, Math.max(1, Math.round(1.6 * scale)));
+  drawGlassLily(data, w, h, w * 0.50, h * 0.68, 17 * scale, 0, [255, 246, 236], [244, 166, 186]);
+  drawGlassLily(data, w, h, w * 0.32, h * 0.74, 13 * scale, -0.25, [252, 226, 232], [238, 128, 158]);
+  drawGlassLily(data, w, h, w * 0.68, h * 0.74, 13 * scale, 0.25, [252, 226, 232], [238, 128, 158]);
+  drawGlassLily(data, w, h, w * 0.22, h * 0.87, 10 * scale, -0.35, [224, 244, 255], [116, 198, 252]);
+  drawGlassLily(data, w, h, w * 0.78, h * 0.87, 10 * scale, 0.35, [224, 244, 255], [116, 198, 252]);
+}
+
+function renderCathedralStainedGlass(w: number, h: number, timeSec: number, data: Uint8ClampedArray): void {
+  const base = getStaticBase("cathedral-stained-glass", w, h, (buf) => bakeCathedralStainedGlass(w, h, buf));
+  data.set(base);
+  const scale = w / 320;
+  const roseX = w * 0.50;
+  const roseY = h * 0.39;
+
+  // Dynamic 1: Sweeping smooth diagonal prism rainbow light shafts (optimized fast loop!)
+  const beamShift = Math.sin(timeSec * 0.65) * 0.14;
+  const invW = 1 / w;
+  const invH = 1 / h;
+  const yStart = Math.floor(h * 0.06);
+  const yEnd = Math.floor(h * 0.94);
+  const xMin = Math.floor(w * 0.15);
+  const xMax = Math.ceil(w * 0.85);
+  for (let y = yStart; y < yEnd; y++) {
+    const ny = y * invH;
+    // Compute exact Gothic arch span ONCE per scanline (zero per-pixel Math.pow!)
+    let archHalf = 0.355;
+    if (ny < 0.44) {
+      const f = clamp01((0.44 - ny) / 0.40);
+      archHalf = 0.355 * Math.pow(Math.max(0, 1 - Math.pow(f, 1.47)), 0.725);
+    }
+    const rowXMin = Math.max(xMin, Math.ceil((0.5 - archHalf) * w));
+    const rowXMax = Math.min(xMax, Math.floor((0.5 + archHalf) * w));
+    const uBase = ny * 0.52 + beamShift;
+    // Clamp horizontal scan strictly to the 2 narrow diagonal light bands inside the arch
+    const bands = [0.68 - uBase, 0.98 - uBase];
+    const row = y * w;
+    for (let bi = 0; bi < 2; bi++) {
+      const cxN = bands[bi];
+      const hwN = bi === 0 ? 0.13 : 0.10;
+      const bx0 = Math.max(rowXMin, Math.floor((cxN - hwN) * w));
+      const bx1 = Math.min(rowXMax, Math.ceil((cxN + hwN) * w));
+      const strength = bi === 0 ? 0.24 : 0.17;
+      for (let x = bx0; x < bx1; x++) {
+        const d = (x * invW - cxN) / hwN;
+        const env = (1 - d * d);
+        const ray = env * env * strength;
+        const p = (row + x) * 4;
+        // Smooth continuous rainbow prism phase (gold -> rose -> cyan -> violet!)
+        const t = (d + 1) * 0.5;
+        const r = t < 0.5 ? 255 : 255 - (t - 0.5) * 280;
+        const g = t < 0.33 ? 210 - t * 260 : t < 0.66 ? 124 + (t - 0.33) * 320 : 230 - (t - 0.66) * 320;
+        const b = t < 0.35 ? 105 + t * 220 : 255;
+        const nr = data[p] + r * ray;
+        const ng = data[p + 1] + g * ray;
+        const nb = data[p + 2] + b * ray;
+        data[p] = nr > 255 ? 255 : nr | 0;
+        data[p + 1] = ng > 255 ? 255 : ng | 0;
+        data[p + 2] = nb > 255 ? 255 : nb | 0;
+      }
+    }
+  }
+
+  // Dynamic 2: Warm pulsing backlit radiance in golden Rose Window core
+  const rosePulse = 0.84 + Math.sin(timeSec * 1.9) * 0.16;
+  addGlow(data, w, h, roseX, roseY, Math.min(w, h) * 0.24, [255, 218, 114], 0.16 * rosePulse);
+
+  // Dynamic 3: Animated shimmering streaks gliding down twin side glass waterfalls
+  for (const wfXNorm of [0.185, 0.815]) {
+    const wx = wfXNorm * w;
+    for (let i = 0; i < 8; i++) {
+      const prog = (hash2(i, 7, 4507) + timeSec * (0.45 + (i % 3) * 0.12)) % 1;
+      const sy = h * (0.44 + prog * 0.39);
+      const ox = (hash2(i, 13, 4513) - 0.5) * 11 * scale;
+      drawLineRgb(data, w, h, wx + ox, sy, wx + ox, sy + 7 * scale, [232, 252, 255], Math.sin(prog * Math.PI) * 0.72, 1);
+    }
+  }
+
+  // Dynamic 4: Drifting sunlit cathedral dust motes sparkling slowly upward
+  for (let i = 0; i < 24; i++) {
+    const prog = (hash2(i, 3, 4519) + timeSec * (0.04 + (i % 4) * 0.012)) % 1;
+    const mx = w * (0.18 + hash2(i, 11, 4523) * 0.64) + Math.sin(timeSec * 0.9 + i * 2.1) * 6 * scale;
+    const my = h * (0.90 - prog * 0.80);
+    const vis = Math.sin(prog * Math.PI);
+    if (vis > 0.16) {
+      drawSparkleStar(data, w, h, mx, my, vis > 0.82 ? 1 : 0, [255, 252, 224], [255, 218, 138]);
+    }
+  }
+}
+
+/* -------------------------------------------------------------------------- */
 /* Tiny Inline Icons                                                          */
 /* -------------------------------------------------------------------------- */
 
@@ -8312,6 +10361,24 @@ export function PixelPainting({
           break;
         case "rainy-neon-ramen":
           renderRainyNeonRamen(dims.w, dims.h, timeSec, img.data);
+          break;
+        case "hilltop-oak-cottage":
+          renderHilltopOakCottage(dims.w, dims.h, timeSec, img.data);
+          break;
+        case "lunar-bench-astronaut":
+          renderLunarBenchAstronaut(dims.w, dims.h, timeSec, img.data);
+          break;
+        case "saturn-over-cumulus":
+          renderSaturnOverCumulus(dims.w, dims.h, timeSec, img.data);
+          break;
+        case "emerald-pond-cat":
+          renderEmeraldPondCat(dims.w, dims.h, timeSec, img.data);
+          break;
+        case "tarot-sun-moon":
+          renderTarotSunMoon(dims.w, dims.h, timeSec, img.data);
+          break;
+        case "cathedral-stained-glass":
+          renderCathedralStainedGlass(dims.w, dims.h, timeSec, img.data);
           break;
       }
       ctx.putImageData(img, 0, 0);
