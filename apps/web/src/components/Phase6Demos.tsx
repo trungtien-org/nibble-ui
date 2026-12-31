@@ -6,6 +6,7 @@ import {
   PixelPainting,
   PixelPondTerrarium,
   PixelScenicFooter,
+  PixelSeaTown,
   PixelVfxStudio,
   type IsometricCondition,
   type PixelBitDepth,
@@ -16,6 +17,8 @@ import {
   type PixelPondTerrariumTime,
   type PixelPondTerrariumTool,
   type PixelScenicVariant,
+  type PixelSeaTownStyle,
+  type PixelSeaTownTime,
   type PixelVfxEffect,
 } from "nibble-ui";
 
@@ -70,6 +73,12 @@ const PAINTING_SCENE_OPTIONS: readonly PixelPaintingScene[] = [
   "crescent-cloud-sea",
   "moebius-canyon-orrery",
   "rainy-neon-ramen",
+  "hilltop-oak-cottage",
+  "lunar-bench-astronaut",
+  "saturn-over-cumulus",
+  "emerald-pond-cat",
+  "tarot-sun-moon",
+  "cathedral-stained-glass",
 ];
 import { useI18n } from "../i18n";
 import type { DemoRenderResult } from "./ComponentDemo";
@@ -124,6 +133,12 @@ export function usePhase6Demo(name: string): DemoRenderResult {
   const [pondTime, setPondTime] = React.useState<PixelPondTerrariumTime>("sunlit");
   const [pondTool, setPondTool] = React.useState<PixelPondTerrariumTool>("ripple");
   const [pondShowControls, setPondShowControls] = React.useState(true);
+
+  // pixel-sea-town
+  const [townStyle, setTownStyle] = React.useState<PixelSeaTownStyle>("riviera");
+  const [townTime, setTownTime] = React.useState<PixelSeaTownTime>("midday");
+  const [townBitDepth, setTownBitDepth] = React.useState<PixelBitDepth>("64bit");
+  const [townShowControls, setTownShowControls] = React.useState(true);
 
   // pixel-vfx-studio
   const [vfxEffect, setVfxEffect] = React.useState<PixelVfxEffect>("fusion-core");
@@ -278,6 +293,53 @@ export function usePhase6Demo(name: string): DemoRenderResult {
         code: `import { PixelPondTerrarium } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <PixelPondTerrarium\n      bitDepth="${pondBitDepth}"\n      timeOfDay="${pondTime}"\n      tool="${pondTool}"\n      showControls={${pondShowControls}}\n      interactive\n      locale="${isVi ? "vi" : "en"}"\n    />\n  );\n}`,
       };
 
+    case "pixel-sea-town":
+      return {
+        stage: (
+          <div className="w-full max-w-3xl">
+            <PixelSeaTown
+              styleTheme={townStyle}
+              onStyleThemeChange={setTownStyle}
+              timeOfDay={townTime}
+              onTimeOfDayChange={setTownTime}
+              bitDepth={townBitDepth}
+              onBitDepthChange={setTownBitDepth}
+              showControls={townShowControls}
+              interactive
+              locale={isVi ? "vi" : "en"}
+            />
+          </div>
+        ),
+        controls: (
+          <>
+            <DemoSelect
+              label="styleTheme"
+              value={townStyle}
+              options={["riviera", "cyclades", "sakura"]}
+              onChange={(v) => setTownStyle(v as PixelSeaTownStyle)}
+            />
+            <DemoSelect
+              label="timeOfDay"
+              value={townTime}
+              options={["morning", "midday", "golden", "lantern-night"]}
+              onChange={(v) => setTownTime(v as PixelSeaTownTime)}
+            />
+            <DemoSelect
+              label="bitDepth"
+              value={townBitDepth}
+              options={["8bit", "16bit", "32bit", "64bit"]}
+              onChange={(v) => setTownBitDepth(v as PixelBitDepth)}
+            />
+            <Checkbox
+              label="showControls"
+              checked={townShowControls}
+              onCheckedChange={setTownShowControls}
+            />
+          </>
+        ),
+        code: `import { PixelSeaTown } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <PixelSeaTown\n      styleTheme="${townStyle}"\n      timeOfDay="${townTime}"\n      bitDepth="${townBitDepth}"\n      showControls={${townShowControls}}\n      interactive\n      locale="${isVi ? "vi" : "en"}"\n    />\n  );\n}`,
+      };
+
     case "pixel-vfx-studio":
       return {
         stage: (
@@ -363,7 +425,7 @@ export function usePhase6Demo(name: string): DemoRenderResult {
         controls: (
           <>
             <DemoSelect
-              label="scene (20)"
+              label="scene (26)"
               value={paintingScene}
               options={PAINTING_SCENE_OPTIONS}
               onChange={(v) => setPaintingScene(v as PixelPaintingScene)}

@@ -2148,7 +2148,7 @@
       "name": "pixel-painting",
       "type": "registry:block",
       "title": "Pixel Painting",
-      "description": "Museum-framed animated pixel art paintings (solar cosmos, lunar phase, saturn & rings, world tree, sky island, eclipse citadel, sunlit ruins, hex wave orb, sun & moon sea, long way home, sunlit forest glade, spring sky well, golden blade sanctum, moebius lighthouse isle, wisteria courtyard, crimson maple eaves, sunlit sky ruins, crescent starlit sky, moebius canyon orrery, midnight ramen alley) rendered with Bayer 4x4 dithering, 2-layer static cache, and 3D lighting.",
+      "description": "Museum-framed animated pixel art paintings (solar cosmos, lunar phase, saturn & rings, world tree, sky island, eclipse citadel, sunlit ruins, hex wave orb, sun & moon sea, long way home, sunlit forest glade, spring sky well, golden blade sanctum, moebius lighthouse isle, wisteria courtyard, crimson maple eaves, sunlit sky ruins, crescent starlit sky, moebius canyon orrery, midnight ramen alley, moonlit oak cottage, moonlit bench, saturn over cumulus, emerald pond cat, celestial tarot, prism rose cathedral) rendered with Bayer 4x4 dithering, 2-layer static cache, and 3D lighting.",
       "dependencies": [
         "clsx",
         "tailwind-merge"
@@ -2409,6 +2409,29 @@
           "path": "nibble-ui/blocks/pixel-scenic-footer.tsx",
           "type": "registry:block",
           "target": "src/components/ui/nibble/pixel-scenic-footer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pixel-sea-town",
+      "type": "registry:block",
+      "title": "Pixel Sea Town",
+      "description": "Interactive floating coastal island city block in 3/4 isometric pixel art inspired by Risen Isles, featuring 640x360 64-bit rendering, Bayer 4x4 dithering, emerald shallow reefs with dynamic caustics, three instant architectural styles (Riviera, Cyclades, Sakura), four lighting presets, click-to-build terraced towers, gliding sailboats, circling seagulls, harbor reflections, bilingual EN/VI controls, and SSR/jsdom-safe fallback.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json",
+        "https://trungtien-org.github.io/nibble-ui/r/pixel-icons.json"
+      ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-sea-town\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-sea-town",
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-sea-town.tsx",
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-sea-town.tsx"
         }
       ]
     },

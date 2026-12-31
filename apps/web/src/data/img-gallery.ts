@@ -7,6 +7,8 @@ import type {
   PixelPondTerrariumTime,
   PixelSceneKind,
   PixelScenicVariant,
+  PixelSeaTownStyle,
+  PixelSeaTownTime,
   PixelTimeOfDay,
   PixelWeatherKind,
 } from "nibble-ui";
@@ -27,6 +29,11 @@ export interface LocalizedText {
 
 export type ImgGalleryDescriptor =
   | { kind: "terrarium"; timeOfDay: PixelPondTerrariumTime }
+  | {
+      kind: "seatown";
+      styleTheme: PixelSeaTownStyle;
+      timeOfDay: PixelSeaTownTime;
+    }
   | { kind: "scenic"; variant: PixelScenicVariant }
   | { kind: "painting"; scene: PixelPaintingScene; plateNo: string }
   | {
@@ -92,6 +99,7 @@ export function getImgGalleryAspect(item: ImgGalleryItem): ImgGalleryAspect {
     case "painting":
       return "16/10";
     case "terrarium":
+    case "seatown":
     case "scenic":
     case "scene":
       return "16/9";
@@ -121,17 +129,143 @@ export const IMG_GALLERY_CATEGORIES: readonly ImgGalleryCategoryMeta[] = [
   { id: "all", label: { en: "All", vi: "Tất cả" } },
   { id: "paintings", label: { en: "Paintings", vi: "Tranh" } },
   { id: "scenic", label: { en: "Scenic", vi: "Phong cảnh" } },
-  { id: "terrarium", label: { en: "Terrarium", vi: "Thủy sinh" } },
+  { id: "terrarium", label: { en: "Islands & Pond", vi: "Đảo & Thủy sinh" } },
   { id: "worlds", label: { en: "Worlds", vi: "Thế giới" } },
   { id: "weather", label: { en: "Weather", vi: "Thời tiết" } },
 ];
 
 /*
- * Newly commissioned museum paintings (NO. 15–20, followed by NO. 10–14) live
- * at the very front of IMG_GALLERY_ITEMS so visitors landing on /img see them
+ * Newly commissioned museum paintings (NO. 21–26, then NO. 15–20 and NO. 10–14)
+ * live at the front of IMG_GALLERY_ITEMS so visitors landing on /img see them
  * immediately above the fold, while sharing category "paintings" and isNew: true.
  */
 const NEW_PAINTING_ITEMS: readonly ImgGalleryItem[] = [
+  {
+    id: "painting-hilltop-oak-cottage",
+    category: "paintings",
+    aspect: "4/5",
+    isNew: true,
+    title: { en: "Moonlit Oak Cottage", vi: "Nhà Nhỏ Dưới Cây Sồi" },
+    subtitle: {
+      en: "Fairytale hilltop · Golden oak canopy, warm cottage, boat & rippling pond",
+      vi: "Đồi cổ tích đêm trăng · Cây sồi ánh vàng, nhà đá ấm & hồ phản chiếu",
+    },
+    componentName: "PixelPainting",
+    docsPath: "/docs/components/pixel-painting",
+    tags: ["oak", "cottage", "moonlight", "pond", "fairytale", "painting"],
+    jsxSnippet: (bitDepth) =>
+      `<PixelPainting scene="hilltop-oak-cottage" bitDepth="${bitDepth}" framed animated />`,
+    descriptor: {
+      kind: "painting",
+      scene: "hilltop-oak-cottage",
+      plateNo: "NO. 21",
+    },
+  },
+  {
+    id: "painting-lunar-bench-astronaut",
+    category: "paintings",
+    aspect: "4/5",
+    isNew: true,
+    title: { en: "Moonlit Bench", vi: "Ghế Đá Mặt Trăng" },
+    subtitle: {
+      en: "Lunar solitude · Ice-blue limb glow, hazy streetlamp & drifting dust",
+      vi: "Đêm tĩnh trên mặt trăng · Cột đèn cô độc, phi hành gia & bụi sáng",
+    },
+    componentName: "PixelPainting",
+    docsPath: "/docs/components/pixel-painting",
+    tags: ["astronaut", "moon", "bench", "streetlamp", "space", "painting"],
+    jsxSnippet: (bitDepth) =>
+      `<PixelPainting scene="lunar-bench-astronaut" bitDepth="${bitDepth}" framed animated />`,
+    descriptor: {
+      kind: "painting",
+      scene: "lunar-bench-astronaut",
+      plateNo: "NO. 22",
+    },
+  },
+  {
+    id: "painting-saturn-over-cumulus",
+    category: "paintings",
+    aspect: "16/10",
+    isNew: true,
+    title: { en: "Saturn Over Cumulus", vi: "Sao Thổ Trên Biển Mây" },
+    subtitle: {
+      en: "Deep cosmos · Ice-blue ringed Saturn above moon-rimmed thunderheads",
+      vi: "Trời đêm sâu thẳm · Sao Thổ xanh băng trên biển mây viền ánh trăng",
+    },
+    componentName: "PixelPainting",
+    docsPath: "/docs/components/pixel-painting",
+    tags: ["saturn", "cumulus", "clouds", "space", "night", "painting"],
+    jsxSnippet: (bitDepth) =>
+      `<PixelPainting scene="saturn-over-cumulus" bitDepth="${bitDepth}" framed animated />`,
+    descriptor: {
+      kind: "painting",
+      scene: "saturn-over-cumulus",
+      plateNo: "NO. 23",
+    },
+  },
+  {
+    id: "painting-emerald-pond-cat",
+    category: "paintings",
+    aspect: "4/5",
+    isNew: true,
+    title: { en: "Emerald Pond Cat", vi: "Mèo Đen Trên Mặt Nước Ngọc" },
+    subtitle: {
+      en: "Painterly night pond · Glowing emerald eyes, arched tail & golden ripples",
+      vi: "Hồ đêm xanh ngọc · Mèo đen mắt lục bước chạm mặt nước gợn sóng",
+    },
+    componentName: "PixelPainting",
+    docsPath: "/docs/components/pixel-painting",
+    tags: ["cat", "emerald", "pond", "ripples", "night", "painting"],
+    jsxSnippet: (bitDepth) =>
+      `<PixelPainting scene="emerald-pond-cat" bitDepth="${bitDepth}" framed animated />`,
+    descriptor: {
+      kind: "painting",
+      scene: "emerald-pond-cat",
+      plateNo: "NO. 24",
+    },
+  },
+  {
+    id: "painting-tarot-sun-moon",
+    category: "paintings",
+    aspect: "4/5",
+    isNew: true,
+    title: { en: "Celestial Tarot", vi: "Nhật Nguyệt Tarot" },
+    subtitle: {
+      en: "Woodcut engraving · 16 wavy solar rays, crescent profile & swirling clouds",
+      vi: "Khắc gỗ Tarot cổ điển · Mặt trời 16 tia lửa, trăng khuyết & mây xoắn",
+    },
+    componentName: "PixelPainting",
+    docsPath: "/docs/components/pixel-painting",
+    tags: ["tarot", "sun", "moon", "woodcut", "celestial", "painting"],
+    jsxSnippet: (bitDepth) =>
+      `<PixelPainting scene="tarot-sun-moon" bitDepth="${bitDepth}" framed animated />`,
+    descriptor: {
+      kind: "painting",
+      scene: "tarot-sun-moon",
+      plateNo: "NO. 25",
+    },
+  },
+  {
+    id: "painting-cathedral-stained-glass",
+    category: "paintings",
+    aspect: "4/5",
+    isNew: true,
+    title: { en: "Prism Rose Cathedral", vi: "Kính Màu Thánh Đường" },
+    subtitle: {
+      en: "Gothic stained glass · Golden rose window, glass lilies & prism light beams",
+      vi: "Vòm kính màu Gothic · Hoa hồng vàng kim, hoa thủy tinh & tia cầu vồng",
+    },
+    componentName: "PixelPainting",
+    docsPath: "/docs/components/pixel-painting",
+    tags: ["cathedral", "stained-glass", "rose", "prism", "gothic", "painting"],
+    jsxSnippet: (bitDepth) =>
+      `<PixelPainting scene="cathedral-stained-glass" bitDepth="${bitDepth}" framed animated />`,
+    descriptor: {
+      kind: "painting",
+      scene: "cathedral-stained-glass",
+      plateNo: "NO. 26",
+    },
+  },
   {
     id: "painting-wisteria-courtyard",
     category: "paintings",
@@ -362,6 +496,60 @@ const NEW_PAINTING_ITEMS: readonly ImgGalleryItem[] = [
       scene: "moebius-isometric-isle",
       plateNo: "NO. 14",
     },
+  },
+];
+
+const SEA_TOWN_ITEMS: readonly ImgGalleryItem[] = [
+  {
+    id: "sea-town-riviera",
+    category: "terrarium",
+    aspect: "16/9",
+    isNew: true,
+    title: { en: "Riviera Sea Town", vi: "Đảo Biển Riviera Trưa" },
+    subtitle: {
+      en: "Interactive floating coastal island · Click lots to build terraced towers",
+      vi: "Đảo biển nổi tương tác · Nhấn vào từng ô để xây tháp ven biển",
+    },
+    componentName: "PixelSeaTownCanvas",
+    docsPath: "/docs/components/pixel-sea-town",
+    tags: ["seatown", "island", "riviera", "coastal", "isometric", "interactive"],
+    jsxSnippet: (bitDepth) =>
+      `<PixelSeaTown styleTheme="riviera" timeOfDay="midday" bitDepth="${bitDepth}" interactive showControls />`,
+    descriptor: { kind: "seatown", styleTheme: "riviera", timeOfDay: "midday" },
+  },
+  {
+    id: "sea-town-sakura",
+    category: "terrarium",
+    aspect: "16/9",
+    isNew: true,
+    title: { en: "Sakura Coastal Sunset", vi: "Phố Biển Anh Đào Hoàng Hôn" },
+    subtitle: {
+      en: "Golden-hour cherry blossoms over emerald reef caustics & harbor boats",
+      vi: "Hoàng hôn anh đào trên rạn san hô xanh ngọc & bến thuyền buồm",
+    },
+    componentName: "PixelSeaTownCanvas",
+    docsPath: "/docs/components/pixel-sea-town",
+    tags: ["seatown", "island", "sakura", "golden", "sunset", "interactive"],
+    jsxSnippet: (bitDepth) =>
+      `<PixelSeaTown styleTheme="sakura" timeOfDay="golden" bitDepth="${bitDepth}" interactive showControls />`,
+    descriptor: { kind: "seatown", styleTheme: "sakura", timeOfDay: "golden" },
+  },
+  {
+    id: "sea-town-cyclades",
+    category: "terrarium",
+    aspect: "16/9",
+    isNew: true,
+    title: { en: "Cyclades Morning Isle", vi: "Đảo Santorini Sáng" },
+    subtitle: {
+      en: "Whitewashed Aegean domes, azure roofs & circling morning gulls",
+      vi: "Mái vòm trắng xanh Aegean, biển sáng & đàn hải âu lượn vòng",
+    },
+    componentName: "PixelSeaTownCanvas",
+    docsPath: "/docs/components/pixel-sea-town",
+    tags: ["seatown", "island", "cyclades", "santorini", "morning", "interactive"],
+    jsxSnippet: (bitDepth) =>
+      `<PixelSeaTown styleTheme="cyclades" timeOfDay="morning" bitDepth="${bitDepth}" interactive showControls />`,
+    descriptor: { kind: "seatown", styleTheme: "cyclades", timeOfDay: "morning" },
   },
 ];
 
@@ -1065,12 +1253,22 @@ const WEATHER_ITEMS: readonly ImgGalleryItem[] = [
  * appends at the end if not listed here, so nothing is ever dropped.
  */
 const CURATED_GALLERY_ORDER: readonly string[] = [
-  // Row 1 (above the fold): flagship crisp 64-BIT works
+  // Row 1 (above the fold): Wave v0.20 islands + Pond Terrarium + new paintings
+  "sea-town-riviera",
+  "painting-hilltop-oak-cottage",
   "pond-sunlit",
+  "painting-cathedral-stained-glass",
+  // Row 2: interlocking rhythm mixing sea towns, new NO. 21–26 & flagships
+  "painting-saturn-over-cumulus",
+  "sea-town-sakura",
+  "painting-lunar-bench-astronaut",
+  "painting-emerald-pond-cat",
+  // Row 3: Tarot + Cyclades + Sakura Canal + NO. 15–20
+  "painting-tarot-sun-moon",
+  "sea-town-cyclades",
   "scenic-sakura-canal",
   "painting-crimson-eaves-sunset",
   "painting-monochrome-rain-bridge",
-  // Row 2: interlocking rhythm mixing portrait, square & landscape
   "living-alpine-weather",
   "painting-crescent-cloud-sea",
   "painting-courtyard-sky-well",
@@ -1120,6 +1318,7 @@ const CURATED_GALLERY_ORDER: readonly string[] = [
 ];
 
 const ALL_RAW_GALLERY_ITEMS: readonly ImgGalleryItem[] = [
+  ...SEA_TOWN_ITEMS,
   ...NEW_PAINTING_ITEMS,
   ...TERRARIUM_ITEMS,
   ...SCENIC_ITEMS,

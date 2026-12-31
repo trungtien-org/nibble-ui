@@ -107,7 +107,7 @@ describe("Phase 18 — PixelPainting (20 scenes, 2-layer 60fps cache, targetFps 
     expect(pragmaText).toContain("crescent starlit sky");
     expect(pragmaText).toContain("moebius canyon orrery");
     expect(pragmaText).toContain("midnight ramen alley");
-    expect(source).toContain("MAX_BASE_CACHE = 24");
+    expect(source).toContain("MAX_BASE_CACHE = 32");
     expect(source).toContain("targetFps: 48");
     expect(source).not.toContain("lucide-react");
     expect(source).not.toMatch(/:\s*any\b/);
@@ -124,7 +124,7 @@ describe("Phase 18 — PixelPainting (20 scenes, 2-layer 60fps cache, targetFps 
 
     const root = container.querySelector('[data-slot="pixel-painting"]');
     expect(root).toHaveAttribute("data-scene", "solar-cosmos");
-    expect(screen.getByText("1/20 · Resolution")).toBeInTheDocument();
+    expect(screen.getByText("1/26 · Resolution")).toBeInTheDocument();
 
     for (const item of NEW_SCENES) {
       const btn = screen.getByRole("button", { name: item.titleEn });
@@ -135,10 +135,10 @@ describe("Phase 18 — PixelPainting (20 scenes, 2-layer 60fps cache, targetFps 
       expect(screen.getByText(item.plateNo)).toBeInTheDocument();
     }
 
-    expect(screen.getByText("20/20 · Resolution")).toBeInTheDocument();
+    expect(screen.getByText("20/26 · Resolution")).toBeInTheDocument();
   });
 
-  it("displays Vietnamese titles and 15/20 → 20/20 counter for all 6 new paintings", () => {
+  it("displays Vietnamese titles and 15/26 → 20/26 counter for all 6 new paintings", () => {
     render(
       <NibbleProvider>
         <PixelPainting
@@ -150,13 +150,13 @@ describe("Phase 18 — PixelPainting (20 scenes, 2-layer 60fps cache, targetFps 
       </NibbleProvider>,
     );
 
-    expect(screen.getByText("15/20 · Độ phân giải")).toBeInTheDocument();
+    expect(screen.getByText("15/26 · Độ phân giải")).toBeInTheDocument();
     for (const item of NEW_SCENES) {
       expect(screen.getByRole("button", { name: item.titleVi })).toBeInTheDocument();
     }
 
     fireEvent.click(screen.getByRole("button", { name: "Hẻm Mì Đêm Mưa" }));
-    expect(screen.getByText("20/20 · Độ phân giải")).toBeInTheDocument();
+    expect(screen.getByText("20/26 · Độ phân giải")).toBeInTheDocument();
     expect(screen.getByText("NO. 20")).toBeInTheDocument();
   });
 

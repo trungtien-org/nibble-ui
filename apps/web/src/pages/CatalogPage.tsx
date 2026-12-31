@@ -723,6 +723,13 @@ function renderThumbnail(name: string): React.ReactNode {
           <span className="border border-[#5edbb9]/50 bg-black/25 px-1.5 py-0.5 text-[9px]">KOI POND</span>
         </div>
       );
+    case "pixel-sea-town":
+      return (
+        <div className="nb-frame flex items-center gap-2 bg-gradient-to-b from-[#2563eb] via-[#0ea5e9] to-[#0d9488] px-3.5 py-2.5 text-[10px] font-bold text-white">
+          <span>64-BIT</span>
+          <span className="border border-white/50 bg-black/25 px-1.5 py-0.5 text-[9px]">SEA TOWN</span>
+        </div>
+      );
     case "pixel-vfx-studio":
       return (
         <div className="nb-frame flex items-center gap-2 bg-[var(--nb-screen-bg)] px-3.5 py-2.5 text-[10px] font-bold text-[var(--nb-screen-cyan)]">
@@ -741,7 +748,7 @@ function renderThumbnail(name: string): React.ReactNode {
       return (
         <div className="nb-frame flex items-center gap-2 bg-[var(--nb-screen-bg)] px-3.5 py-2.5 text-[10px] font-bold text-[var(--nb-screen-amber)]">
           <span>GALLERY</span>
-          <span className="border border-[var(--nb-screen-amber)]/40 bg-black/30 px-1.5 py-0.5 text-[9px]">9 STUDIES</span>
+          <span className="border border-[var(--nb-screen-amber)]/40 bg-black/30 px-1.5 py-0.5 text-[9px]">26 STUDIES</span>
         </div>
       );
     case "pixel-scene-composer":

@@ -26,6 +26,8 @@ import {
   PixelPondTerrariumCanvas,
   PixelScene,
   PixelScenicCanvas,
+  PixelSeaTown,
+  PixelSeaTownCanvas,
   PixelTreeCard,
   PixelWeather,
   PixelWeatherWorld,
@@ -46,6 +48,13 @@ import {
 import { useI18n } from "../i18n";
 import { copyToClipboard } from "../lib/copy";
 import { Link } from "../lib/router";
+import {
+  WALLPAPER_PRESETS,
+  downloadWallpaperPng,
+  resolveWallpaperSize,
+  type WallpaperFitMode,
+  type WallpaperPreset,
+} from "../lib/wallpaper-export";
 
 const BIT_DEPTHS: readonly PixelBitDepth[] = ["8bit", "16bit", "32bit", "64bit"];
 const WALL_BIT_DEPTHS: readonly PixelBitDepth[] = ["64bit", "32bit"];
@@ -206,6 +215,19 @@ function renderArtworkPreview(
           className="h-full w-full [&_canvas]:aspect-auto [&_canvas]:h-full [&_canvas]:w-full [&_canvas]:object-cover"
         />
       );
+    case "seatown":
+      return (
+        <PixelSeaTownCanvas
+          styleTheme={descriptor.styleTheme}
+          timeOfDay={descriptor.timeOfDay}
+          bitDepth={bitDepth}
+          animated={animated}
+          interactive={false}
+          locale={locale}
+          title={item.title[locale]}
+          className="h-full w-full [&_canvas]:aspect-auto [&_canvas]:h-full [&_canvas]:w-full [&_canvas]:object-cover"
+        />
+      );
     case "scenic":
       return (
         <PixelScenicCanvas
@@ -338,6 +360,21 @@ function renderLightboxArtwork(
           bitDepth={bitDepth}
           onBitDepthChange={onBitDepthChange}
           defaultTimeOfDay={descriptor.timeOfDay}
+          animated={animated}
+          interactive
+          showControls
+          locale={locale}
+          title={item.title[locale]}
+          className="w-full"
+        />
+      );
+    case "seatown":
+      return (
+        <PixelSeaTown
+          defaultStyleTheme={descriptor.styleTheme}
+          defaultTimeOfDay={descriptor.timeOfDay}
+          bitDepth={bitDepth}
+          onBitDepthChange={onBitDepthChange}
           animated={animated}
           interactive
           showControls
@@ -495,7 +532,15 @@ export function ImgGalleryPage() {
 
   const [copyStatus, setCopyStatus] = React.useState<Record<string, "ok" | "err">>({});
   const [modalExportState, setModalExportState] = React.useState<"idle" | "ok" | "err">("idle");
+  const [modalExportLabel, setModalExportLabel] = React.useState<string>("");
+  const [wallpaperMenuOpen, setWallpaperMenuOpen] = React.useState(false);
+  const [wallpaperFitMode, setWallpaperFitMode] = React.useState<WallpaperFitMode>("cover");
+  const [sourceCanvasSize, setSourceCanvasSize] = React.useState<{ w: number; h: number }>({
+    w: 640,
+    h: 360,
+  });
   const lightboxHostRef = React.useRef<HTMLDivElement>(null);
+  const wallpaperPopoverRef = React.useRef<HTMLDivElement>(null);
   const loadMoreSentinelRef = React.useRef<HTMLDivElement>(null);
   const copyTimers = React.useRef<Map<string, number>>(new Map());
   const exportTimer = React.useRef<number | null>(null);
@@ -580,6 +625,8 @@ export function ImgGalleryPage() {
       setModalBitDepth("64bit");
       setModalPaused(paused);
       setModalExportState("idle");
+      setModalExportLabel("");
+      setWallpaperMenuOpen(false);
       playSound("click");
     },
     [paused, playSound],
@@ -593,11 +640,37 @@ export function ImgGalleryPage() {
       if (next) {
         setSelectedId(next.id);
         setModalExportState("idle");
+        setModalExportLabel("");
+        setWallpaperMenuOpen(false);
         playSound("blip");
       }
     },
     [filteredItems, selectedIndex, playSound],
   );
+
+  React.useEffect(() => {
+    if (!wallpaperMenuOpen) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (
+        wallpaperPopoverRef.current &&
+        !wallpaperPopoverRef.current.contains(event.target as Node)
+      ) {
+        setWallpaperMenuOpen(false);
+      }
+    };
+    const onEsc = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        setWallpaperMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onEsc, true);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onEsc, true);
+    };
+  }, [wallpaperMenuOpen]);
 
   React.useEffect(() => {
     if (!selectedItem) return;
@@ -633,44 +706,50 @@ export function ImgGalleryPage() {
     );
   };
 
-  const handleDownloadPng = () => {
+  const findActiveLightboxCanvas = (): HTMLCanvasElement | null => {
+    const candidates = Array.from(
+      lightboxHostRef.current?.querySelectorAll("canvas") ?? [],
+    ).filter((el) => el.width > 0 && el.height > 0);
+    if (candidates.length === 0) return null;
+    return candidates.reduce((largest, current) =>
+      current.width * current.height > largest.width * largest.height ? current : largest,
+    );
+  };
+
+  const handleToggleWallpaperMenu = () => {
+    const canvas = findActiveLightboxCanvas();
+    if (canvas) {
+      setSourceCanvasSize({ w: canvas.width, h: canvas.height });
+    }
+    setWallpaperMenuOpen((prev) => !prev);
+    playSound("blip");
+  };
+
+  const handleDownloadWallpaper = async (preset: WallpaperPreset) => {
     if (!selectedItem) return;
     try {
-      const candidates = Array.from(
-        lightboxHostRef.current?.querySelectorAll("canvas") ?? [],
-      ).filter((el) => el.width > 0 && el.height > 0);
-      if (candidates.length === 0) throw new Error("Canvas element not found");
-      const canvas = candidates.reduce((largest, current) =>
-        current.width * current.height > largest.width * largest.height ? current : largest,
+      const canvas = findActiveLightboxCanvas();
+      if (!canvas) throw new Error("Canvas element not found");
+      const result = await downloadWallpaperPng(
+        canvas,
+        selectedItem.id,
+        modalBitDepth,
+        preset,
+        wallpaperFitMode,
       );
-
-      let dataUrl = "";
-      const snap = document.createElement("canvas");
-      snap.width = canvas.width;
-      snap.height = canvas.height;
-      const snapCtx = snap.getContext("2d");
-      if (snapCtx) {
-        snapCtx.imageSmoothingEnabled = false;
-        snapCtx.drawImage(canvas, 0, 0, snap.width, snap.height);
-        dataUrl = snap.toDataURL("image/png");
-      } else {
-        dataUrl = canvas.toDataURL("image/png");
-      }
-
-      if (!dataUrl || dataUrl === "data:,") throw new Error("Empty canvas snapshot");
-      const anchor = document.createElement("a");
-      anchor.href = dataUrl;
-      anchor.download = `${selectedItem.id}-${modalBitDepth}.png`;
-      document.body.appendChild(anchor);
-      anchor.click();
-      document.body.removeChild(anchor);
       setModalExportState("ok");
+      setModalExportLabel(`${preset.shortLabel[locale]} ${result.width}×${result.height}`);
+      setWallpaperMenuOpen(false);
       playSound("confirm");
     } catch {
       setModalExportState("err");
+      setModalExportLabel("");
     }
     if (exportTimer.current !== null) window.clearTimeout(exportTimer.current);
-    exportTimer.current = window.setTimeout(() => setModalExportState("idle"), 2400);
+    exportTimer.current = window.setTimeout(() => {
+      setModalExportState("idle");
+      setModalExportLabel("");
+    }, 2400);
   };
 
   const handleFilterChange = (next: ImgGalleryFilter) => {
@@ -918,6 +997,8 @@ export function ImgGalleryPage() {
           if (!open) {
             setSelectedId(null);
             setModalExportState("idle");
+            setModalExportLabel("");
+            setWallpaperMenuOpen(false);
           }
         }}
       >
@@ -983,7 +1064,14 @@ export function ImgGalleryPage() {
                   ref={lightboxHostRef}
                   className="bg-[var(--nb-bg)] p-3 sm:p-4 [&_canvas]:[image-rendering:crisp-edges] [&_canvas]:[image-rendering:pixelated]"
                 >
-                  <div className={selectedItem.descriptor.kind === "terrarium" ? "mx-auto max-w-[940px]" : ""}>
+                  <div
+                    className={
+                      selectedItem.descriptor.kind === "terrarium" ||
+                      selectedItem.descriptor.kind === "seatown"
+                        ? "mx-auto max-w-[940px]"
+                        : ""
+                    }
+                  >
                     {renderLightboxArtwork(
                       selectedItem,
                       modalBitDepth,
@@ -1049,35 +1137,135 @@ export function ImgGalleryPage() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleDownloadPng}
-                      title={
-                        isVi
-                          ? `Tải khung hình ${formatBitLabel(modalBitDepth)} sắc nét (PNG)`
-                          : `Download crisp ${formatBitLabel(modalBitDepth)} frame (PNG)`
-                      }
-                      className="nb-interactive inline-flex h-8 cursor-pointer items-center gap-1.5 border-2 border-[var(--nb-border)] bg-[var(--nb-accent)] px-3 font-mono text-[11px] font-bold uppercase text-[var(--nb-accent-fg)]"
-                    >
-                      {modalExportState === "ok" ? (
-                        <CheckIcon size={13} />
-                      ) : (
-                        <DownloadIcon size={13} />
+                    <div ref={wallpaperPopoverRef} className="relative">
+                      {wallpaperMenuOpen && (
+                        <div
+                          role="dialog"
+                          data-testid="wallpaper-menu"
+                          aria-label={
+                            isVi
+                              ? "Chọn kích thước ảnh nền"
+                              : "Choose wallpaper resolution"
+                          }
+                          className="absolute bottom-full right-0 z-50 mb-2 w-[min(92vw,24rem)] border-2 border-[var(--nb-border)] bg-[var(--nb-surface)] p-3 text-[var(--nb-fg)] shadow-[4px_4px_0_0_var(--nb-border)]"
+                        >
+                          <div className="mb-2 flex items-center justify-between gap-2 border-b border-[var(--nb-border)]/25 pb-2">
+                            <span className="nb-font-display text-xs font-bold uppercase tracking-wide">
+                              {isVi ? "Tải ảnh nền sắc nét" : "Crisp Wallpaper Export"}
+                            </span>
+                            <div
+                              role="group"
+                              aria-label={isVi ? "Chế độ ghép khung" : "Fit mode"}
+                              className="inline-flex border border-[var(--nb-border)] bg-[var(--nb-surface-alt)] p-0.5"
+                            >
+                              {(
+                                [
+                                  {
+                                    id: "cover" as const,
+                                    en: "Fill",
+                                    vi: "Lấp đầy",
+                                  },
+                                  {
+                                    id: "contain" as const,
+                                    en: "Full + BG",
+                                    vi: "Toàn cảnh",
+                                  },
+                                ] as const
+                              ).map((mode) => {
+                                const active = wallpaperFitMode === mode.id;
+                                return (
+                                  <button
+                                    key={mode.id}
+                                    type="button"
+                                    aria-pressed={active}
+                                    data-fit-mode={mode.id}
+                                    onClick={() => {
+                                      setWallpaperFitMode(mode.id);
+                                      playSound("toggle");
+                                    }}
+                                    className={`cursor-pointer px-2 py-0.5 text-[10px] font-bold whitespace-nowrap transition-colors ${
+                                      active
+                                        ? "bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
+                                        : "text-[var(--nb-fg)] hover:bg-[var(--nb-surface)]"
+                                    }`}
+                                  >
+                                    {mode[locale]}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                            {WALLPAPER_PRESETS.map((preset) => {
+                              const resolved = resolveWallpaperSize(
+                                sourceCanvasSize.w,
+                                sourceCanvasSize.h,
+                                preset,
+                              );
+                              return (
+                                <button
+                                  key={preset.id}
+                                  type="button"
+                                  data-preset-id={preset.id}
+                                  onClick={() => void handleDownloadWallpaper(preset)}
+                                  className="nb-interactive flex cursor-pointer flex-col items-start gap-0.5 border border-[var(--nb-border)] bg-[var(--nb-surface-alt)] px-2.5 py-2 text-left transition-colors hover:bg-[var(--nb-accent)] hover:text-[var(--nb-accent-fg)]"
+                                >
+                                  <span className="text-[11px] font-bold leading-tight">
+                                    {preset.label[locale]}
+                                  </span>
+                                  <span className="font-mono text-[10px] opacity-80">
+                                    {resolved.width}×{resolved.height} · {preset.aspectLabel}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          <p className="mt-2 text-[10px] leading-snug text-[var(--nb-muted)]">
+                            {wallpaperFitMode === "cover"
+                              ? isVi
+                                ? "Chế độ Lấp đầy: cắt cân giữa, giữ nét pixel tuyệt đối (nearest-neighbor)."
+                                : "Fill mode: center-cropped with razor-sharp nearest-neighbor pixels."
+                              : isVi
+                                ? "Chế độ Toàn cảnh: giữ nguyên bức tranh & pha màu nền mượt từ cạnh tranh."
+                                : "Full + BG mode: full uncropped artwork over edge-matched gradient."}
+                          </p>
+                        </div>
                       )}
-                      <span>
-                        {modalExportState === "ok"
-                          ? isVi
-                            ? `Đã tải PNG (${formatBitLabel(modalBitDepth)})`
-                            : `Saved ${formatBitLabel(modalBitDepth)} PNG`
-                          : modalExportState === "err"
+
+                      <button
+                        type="button"
+                        aria-expanded={wallpaperMenuOpen}
+                        aria-haspopup="dialog"
+                        onClick={handleToggleWallpaperMenu}
+                        title={
+                          isVi
+                            ? "Tải ảnh nền cho Điện thoại, Laptop, Màn hình lớn 4K & Siêu rộng"
+                            : "Download wallpaper for Phone, Laptop, 4K Desktop & Ultrawide"
+                        }
+                        className="nb-interactive inline-flex h-8 cursor-pointer items-center gap-1.5 border-2 border-[var(--nb-border)] bg-[var(--nb-accent)] px-3 font-mono text-[11px] font-bold uppercase text-[var(--nb-accent-fg)]"
+                      >
+                        {modalExportState === "ok" ? (
+                          <CheckIcon size={13} />
+                        ) : (
+                          <DownloadIcon size={13} />
+                        )}
+                        <span>
+                          {modalExportState === "ok"
                             ? isVi
-                              ? "Lỗi xuất PNG"
-                              : "Export Failed"
-                            : isVi
-                              ? `Tải PNG (${formatBitLabel(modalBitDepth)})`
-                              : `Download PNG (${formatBitLabel(modalBitDepth)})`}
-                      </span>
-                    </button>
+                              ? `Đã tải ảnh nền (${modalExportLabel})`
+                              : `Saved wallpaper (${modalExportLabel})`
+                            : modalExportState === "err"
+                              ? isVi
+                                ? "Lỗi xuất PNG"
+                                : "Export Failed"
+                              : isVi
+                                ? "Tải ảnh nền"
+                                : "Wallpaper"}
+                        </span>
+                      </button>
+                    </div>
 
                     <button
                       type="button"

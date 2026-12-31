@@ -568,7 +568,7 @@ export const BUNDLED_REGISTRY_ITEMS = [
     "name": "pixel-painting",
     "type": "registry:block",
     "title": "Pixel Painting",
-    "description": "Museum-framed animated pixel art paintings (solar cosmos, lunar phase, saturn & rings, world tree, sky island, eclipse citadel, sunlit ruins, hex wave orb, sun & moon sea, long way home, sunlit forest glade, spring sky well, golden blade sanctum, moebius lighthouse isle, wisteria courtyard, crimson maple eaves, sunlit sky ruins, crescent starlit sky, moebius canyon orrery, midnight ramen alley) rendered with Bayer 4x4 dithering, 2-layer static cache, and 3D lighting."
+    "description": "Museum-framed animated pixel art paintings (solar cosmos, lunar phase, saturn & rings, world tree, sky island, eclipse citadel, sunlit ruins, hex wave orb, sun & moon sea, long way home, sunlit forest glade, spring sky well, golden blade sanctum, moebius lighthouse isle, wisteria courtyard, crimson maple eaves, sunlit sky ruins, crescent starlit sky, moebius canyon orrery, midnight ramen alley, moonlit oak cottage, moonlit bench, saturn over cumulus, emerald pond cat, celestial tarot, prism rose cathedral) rendered with Bayer 4x4 dithering, 2-layer static cache, and 3D lighting."
   },
   {
     "name": "pixel-palette-picker",
@@ -635,6 +635,12 @@ export const BUNDLED_REGISTRY_ITEMS = [
     "type": "registry:block",
     "title": "Pixel Scenic Footer",
     "description": "Reusable animated 8-bit/16-bit/32-bit/64-bit pixel-art scenic footer and canvas block with Bayer 4x4 dithering and 60fps Canvas 2D motion across eight curated presets (meadow-sky, sakura-pagoda, night-cottage grand ancient Chinese temple, sakura-canal overarching cherry blossom village canal, koi-terrarium sunlit pond diorama, autumn-bridge Kyoto vermilion bridge in maple forest, alpine-aurora Nordic fjords under emerald aurora borealis, and lantern-harbor twilight pier with floating sky lanterns), working newsletter form, bilingual EN/VI labels, and SSR/jsdom-safe fallback."
+  },
+  {
+    "name": "pixel-sea-town",
+    "type": "registry:block",
+    "title": "Pixel Sea Town",
+    "description": "Interactive floating coastal island city block in 3/4 isometric pixel art inspired by Risen Isles, featuring 640x360 64-bit rendering, Bayer 4x4 dithering, emerald shallow reefs with dynamic caustics, three instant architectural styles (Riviera, Cyclades, Sakura), four lighting presets, click-to-build terraced towers, gliding sailboats, circling seagulls, harbor reflections, bilingual EN/VI controls, and SSR/jsdom-safe fallback."
   },
   {
     "name": "pixel-skill-tree",
