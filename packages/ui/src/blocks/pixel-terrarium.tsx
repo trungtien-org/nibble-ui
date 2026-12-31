@@ -2862,7 +2862,7 @@ export function PixelPondTerrariumCanvas({
     const stopLoop = startViewportRafLoop({
       element: canvas,
       enabled: shouldAnimate,
-      targetFps: 24,
+      targetFps: 40,
       initialTime: 0,
       onFrame: (_elapsed, _now, dtSec) => {
         const sim = simRef.current;

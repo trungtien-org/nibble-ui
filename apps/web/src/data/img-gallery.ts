@@ -66,7 +66,37 @@ export type ImgGalleryDescriptor =
       temperatureC: number;
     };
 
-export type ImgGalleryAspect = "16/10" | "16/9" | "4/3";
+export type ImgGalleryAspect = "16/9" | "16/10" | "4/3" | "1/1" | "4/5" | "3/4";
+
+export const IMG_GALLERY_ASPECT_FACTOR: Record<ImgGalleryAspect, number> = {
+  "16/9": 9 / 16,
+  "16/10": 10 / 16,
+  "4/3": 3 / 4,
+  "1/1": 1,
+  "4/5": 5 / 4,
+  "3/4": 4 / 3,
+};
+
+export function getImgGalleryAspect(item: ImgGalleryItem): ImgGalleryAspect {
+  if (item.aspect) return item.aspect;
+  switch (item.descriptor.kind) {
+    case "living-weather":
+    case "living-tree":
+    case "living-celestial":
+    case "living-garden":
+      return "3/4";
+    case "isometric":
+      return "1/1";
+    case "weather":
+      return "4/3";
+    case "painting":
+      return "16/10";
+    case "terrarium":
+    case "scenic":
+    case "scene":
+      return "16/9";
+  }
+}
 
 export interface ImgGalleryItem {
   id: string;
@@ -89,11 +119,10 @@ export interface ImgGalleryCategoryMeta {
 
 export const IMG_GALLERY_CATEGORIES: readonly ImgGalleryCategoryMeta[] = [
   { id: "all", label: { en: "All", vi: "Tất cả" } },
-  { id: "new", label: { en: "Latest", vi: "Mới nhất" } },
-  { id: "paintings", label: { en: "Paintings", vi: "Tranh bảo tàng" } },
+  { id: "paintings", label: { en: "Paintings", vi: "Tranh" } },
   { id: "scenic", label: { en: "Scenic", vi: "Phong cảnh" } },
   { id: "terrarium", label: { en: "Terrarium", vi: "Thủy sinh" } },
-  { id: "worlds", label: { en: "Worlds & Islands", vi: "Thế giới & Đảo" } },
+  { id: "worlds", label: { en: "Worlds", vi: "Thế giới" } },
   { id: "weather", label: { en: "Weather", vi: "Thời tiết" } },
 ];
 
@@ -106,7 +135,7 @@ const NEW_PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-wisteria-courtyard",
     category: "paintings",
-    aspect: "16/10",
+    aspect: "4/3",
     isNew: true,
     title: { en: "Wisteria Courtyard", vi: "Hành Lang Tử Đằng" },
     subtitle: {
@@ -148,7 +177,7 @@ const NEW_PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-ancient-sky-ruins",
     category: "paintings",
-    aspect: "16/10",
+    aspect: "4/5",
     isNew: true,
     title: { en: "Sunlit Sky Ruins", vi: "Cột Đá Cổ Đón Nắng" },
     subtitle: {
@@ -169,7 +198,7 @@ const NEW_PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-crescent-cloud-sea",
     category: "paintings",
-    aspect: "16/10",
+    aspect: "4/3",
     isNew: true,
     title: { en: "Crescent Starlit Sky", vi: "Trăng Khuyết Biển Mây" },
     subtitle: {
@@ -211,7 +240,7 @@ const NEW_PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-rainy-neon-ramen",
     category: "paintings",
-    aspect: "16/10",
+    aspect: "4/3",
     isNew: true,
     title: { en: "Midnight Ramen Alley", vi: "Hẻm Mì Đêm Mưa" },
     subtitle: {
@@ -253,7 +282,7 @@ const NEW_PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-sunlit-elf-glade",
     category: "paintings",
-    aspect: "16/10",
+    aspect: "4/5",
     isNew: true,
     title: { en: "Sunlit Forest Glade", vi: "Khu Rừng Nắng Xiên" },
     subtitle: {
@@ -274,7 +303,7 @@ const NEW_PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-courtyard-sky-well",
     category: "paintings",
-    aspect: "16/10",
+    aspect: "1/1",
     isNew: true,
     title: { en: "Spring Sky Well", vi: "Giếng Trời Hoa Đào" },
     subtitle: {
@@ -295,7 +324,7 @@ const NEW_PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-golden-blade-sanctum",
     category: "paintings",
-    aspect: "16/10",
+    aspect: "4/5",
     isNew: true,
     title: { en: "Golden Blade Sanctum", vi: "Thánh Kiếm Ánh Kim" },
     subtitle: {
@@ -316,7 +345,7 @@ const NEW_PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-moebius-isometric-isle",
     category: "paintings",
-    aspect: "16/10",
+    aspect: "4/3",
     isNew: true,
     title: { en: "Moebius Lighthouse Isle", vi: "Đảo Hải Đăng Moebius" },
     subtitle: {
@@ -540,7 +569,7 @@ const PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-solar-cosmos",
     category: "paintings",
-    aspect: "16/10",
+    aspect: "1/1",
     title: { en: "Solar Cosmos", vi: "Vũ Trụ Mặt Trời" },
     subtitle: {
       en: "Plasma corona · Bayer 4×4 procedural study",
@@ -556,7 +585,7 @@ const PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-lunar-orbit",
     category: "paintings",
-    aspect: "16/10",
+    aspect: "1/1",
     title: { en: "Lunar Phase", vi: "Mặt Trăng Chuyển Pha" },
     subtitle: {
       en: "Rotating 3D sphere · Phase shadow & earthshine",
@@ -588,7 +617,7 @@ const PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-world-tree-star",
     category: "paintings",
-    aspect: "16/10",
+    aspect: "4/5",
     title: { en: "World Tree", vi: "Cây Thế Giới" },
     subtitle: {
       en: "Mythic Yggdrasil · Roots cradling a living star",
@@ -620,7 +649,7 @@ const PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-eclipse-citadel",
     category: "paintings",
-    aspect: "16/10",
+    aspect: "4/3",
     title: { en: "Eclipse Citadel", vi: "Tháp Nhật Thực" },
     subtitle: {
       en: "Gothic spire silhouetted under a radiant eclipse",
@@ -636,7 +665,7 @@ const PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-sunlit-ruins",
     category: "paintings",
-    aspect: "16/10",
+    aspect: "4/3",
     title: { en: "Sunlit Ruins", vi: "Phế Tích Đón Nắng" },
     subtitle: {
       en: "Overgrown stone arches bathed in warm golden rays",
@@ -652,7 +681,7 @@ const PAINTING_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "painting-hex-wave-orb",
     category: "paintings",
-    aspect: "16/10",
+    aspect: "1/1",
     title: { en: "Hex Wave Orb", vi: "Cầu Sóng Lục Giác" },
     subtitle: {
       en: "Crystalline hexagonal sphere over rippled light",
@@ -687,6 +716,7 @@ const WORLD_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "living-alpine-weather",
     category: "worlds",
+    aspect: "3/4",
     title: { en: "Alpine Morning World", vi: "Thế Giới Núi Alpine" },
     subtitle: {
       en: "24-hour diurnal alpine sky & mountain cabin",
@@ -707,6 +737,7 @@ const WORLD_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "living-sacred-tree",
     category: "worlds",
+    aspect: "4/5",
     title: { en: "Sacred Tree Dusk", vi: "Cây Thần Hoàng Hôn" },
     subtitle: {
       en: "24-hour autumn sanctuary with swaying canopy",
@@ -727,6 +758,7 @@ const WORLD_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "living-celestial-sky",
     category: "worlds",
+    aspect: "3/4",
     title: { en: "Celestial Starlight", vi: "Đêm Sao Thiên Văn" },
     subtitle: {
       en: "24-hour sun & moon observatory across night sky",
@@ -746,6 +778,7 @@ const WORLD_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "living-bloom-garden",
     category: "worlds",
+    aspect: "4/5",
     title: { en: "Bloom Garden Noon", vi: "Vườn Hoa Nở Rộ" },
     subtitle: {
       en: "24-hour spring meadow blooming with sunlight",
@@ -766,6 +799,7 @@ const WORLD_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "scene-meadow-sakura",
     category: "worlds",
+    aspect: "16/10",
     title: { en: "Sakura Meadow Sunset", vi: "Đồng Cỏ Hoa Đào" },
     subtitle: {
       en: "Painterly meadow landscape at sunset with drifting petals",
@@ -786,6 +820,7 @@ const WORLD_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "scene-cottage-sunny",
     category: "worlds",
+    aspect: "16/9",
     title: { en: "Sunlit Valley Cottage", vi: "Nhà Gỗ Nắng Sớm" },
     subtitle: {
       en: "Cozy mountain cottage reflected in a clear daytime lake",
@@ -806,6 +841,7 @@ const WORLD_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "scene-castle-snow",
     category: "worlds",
+    aspect: "4/3",
     title: { en: "Winter Night Castle", vi: "Lâu Đài Tuyết Đêm" },
     subtitle: {
       en: "Towering highland citadel under drifting nocturnal snow",
@@ -826,6 +862,7 @@ const WORLD_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "scene-cybercity-rain",
     category: "worlds",
+    aspect: "16/10",
     title: { en: "Neon Cybercity Rain", vi: "Thành Phố Mưa Neon" },
     subtitle: {
       en: "Rain-soaked neon skyline shimmering in the night mist",
@@ -846,6 +883,7 @@ const WORLD_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "iso-sunny",
     category: "worlds",
+    aspect: "1/1",
     title: { en: "Floating Island · Sunny", vi: "Đảo Nổi · Nắng Đẹp" },
     subtitle: {
       en: "Ghibli-style isometric diorama with waterfall & cloud sea",
@@ -861,6 +899,7 @@ const WORLD_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "iso-rain",
     category: "worlds",
+    aspect: "4/3",
     title: { en: "Floating Island · Rain", vi: "Đảo Nổi · Mưa Rào" },
     subtitle: {
       en: "Soft rain curtains drifting past the glowing cottage",
@@ -876,6 +915,7 @@ const WORLD_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "iso-snow",
     category: "worlds",
+    aspect: "1/1",
     title: { en: "Floating Island · Snow", vi: "Đảo Nổi · Tuyết Rơi" },
     subtitle: {
       en: "Frosty floating sanctuary dusted with drifting snow",
@@ -891,6 +931,7 @@ const WORLD_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "iso-night",
     category: "worlds",
+    aspect: "4/3",
     title: { en: "Floating Island · Night", vi: "Đảo Nổi · Đêm Trăng" },
     subtitle: {
       en: "Lantern-lit Tōrō shrine floating across starry clouds",
@@ -909,6 +950,7 @@ const WEATHER_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "weather-sakura",
     category: "weather",
+    aspect: "4/3",
     title: { en: "Sakura Breeze", vi: "Mưa Hoa Anh Đào" },
     subtitle: {
       en: "Drifting blossom petals over an alpine lake sky",
@@ -929,6 +971,7 @@ const WEATHER_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "weather-rain",
     category: "weather",
+    aspect: "4/3",
     title: { en: "Alpine Rain", vi: "Mưa Rào Núi Hồ" },
     subtitle: {
       en: "Slanted pixel rain streaks across misty mountain peaks",
@@ -949,6 +992,7 @@ const WEATHER_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "weather-storm",
     category: "weather",
+    aspect: "4/3",
     title: { en: "Thunderstorm", vi: "Giông Sét" },
     subtitle: {
       en: "Electric sky flashes illuminating brooding storm clouds",
@@ -969,6 +1013,7 @@ const WEATHER_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "weather-snow",
     category: "weather",
+    aspect: "4/3",
     title: { en: "Snowfall", vi: "Tuyết Rơi" },
     subtitle: {
       en: "Gentle winter flakes drifting down frosted alpine slopes",
@@ -989,6 +1034,7 @@ const WEATHER_ITEMS: readonly ImgGalleryItem[] = [
   {
     id: "weather-night",
     category: "weather",
+    aspect: "4/3",
     title: { en: "Starry Night", vi: "Đêm Đầy Sao" },
     subtitle: {
       en: "Clear crescent sky twinkling above calm mirrored water",
@@ -1009,11 +1055,71 @@ const WEATHER_ITEMS: readonly ImgGalleryItem[] = [
 ];
 
 /**
- * Single source of truth for `/img` animated pixel art gallery.
- * Add new artwork entries in their group array above — tabs, counts,
- * search, pagination, PNG export, and JSX snippets wire up automatically.
+ * Curated display order for `/img` ("All" tab).
+ * Opens above the fold with the two sharpest 640×360 showcase canvases
+ * (`pond-sunlit` + `scenic-sakura-canal`), followed by the newly refined
+ * museum paintings (NO. 10–20), signature scenics & night pond, classic
+ * museum studies, 24h worlds/islands, and weather canvases.
+ *
+ * Any newly added entry placed in the group arrays above automatically
+ * appends at the end if not listed here, so nothing is ever dropped.
  */
-export const IMG_GALLERY_ITEMS: readonly ImgGalleryItem[] = [
+const CURATED_GALLERY_ORDER: readonly string[] = [
+  // Row 1 (above the fold): flagship crisp 64-BIT works
+  "pond-sunlit",
+  "scenic-sakura-canal",
+  "painting-crimson-eaves-sunset",
+  "painting-monochrome-rain-bridge",
+  // Row 2: interlocking rhythm mixing portrait, square & landscape
+  "living-alpine-weather",
+  "painting-crescent-cloud-sea",
+  "painting-courtyard-sky-well",
+  "painting-sunlit-elf-glade",
+  // Row 3–5: curated mix of paintings, living cards, dioramas & scenics
+  "painting-rainy-neon-ramen",
+  "living-sacred-tree",
+  "painting-wisteria-courtyard",
+  "iso-sunny",
+  "painting-ancient-sky-ruins",
+  "scenic-autumn-bridge",
+  "painting-world-tree-star",
+  "pond-firefly-night",
+  "living-celestial-sky",
+  "painting-moebius-isometric-isle",
+  "painting-golden-blade-sanctum",
+  "scenic-alpine-aurora",
+  "painting-moebius-canyon-orrery",
+  "living-bloom-garden",
+  "scenic-koi-terrarium",
+  "painting-twin-horizon-sea",
+  "iso-night",
+  "scenic-lantern-harbor",
+  "painting-sky-island",
+  "painting-saturn-rings",
+  "weather-sakura",
+  "painting-eclipse-citadel",
+  "pond-golden",
+  "painting-sunlit-ruins",
+  "iso-snow",
+  "scene-meadow-sakura",
+  "painting-solar-cosmos",
+  "pond-dusk",
+  "painting-lunar-orbit",
+  "weather-night",
+  "painting-hex-wave-orb",
+  "scene-cybercity-rain",
+  "scenic-sakura-pagoda",
+  "iso-rain",
+  "scene-castle-snow",
+  "scenic-night-cottage",
+  "weather-rain",
+  "scenic-meadow-sky",
+  "scene-cottage-sunny",
+  "weather-snow",
+  "weather-storm",
+];
+
+const ALL_RAW_GALLERY_ITEMS: readonly ImgGalleryItem[] = [
   ...NEW_PAINTING_ITEMS,
   ...TERRARIUM_ITEMS,
   ...SCENIC_ITEMS,
@@ -1021,6 +1127,40 @@ export const IMG_GALLERY_ITEMS: readonly ImgGalleryItem[] = [
   ...WORLD_ITEMS,
   ...WEATHER_ITEMS,
 ];
+
+function buildCuratedGalleryItems(
+  items: readonly ImgGalleryItem[],
+  order: readonly string[],
+): readonly ImgGalleryItem[] {
+  const byId = new Map(items.map((item) => [item.id, item]));
+  const curated: ImgGalleryItem[] = [];
+  const seen = new Set<string>();
+
+  for (const id of order) {
+    const found = byId.get(id);
+    if (found && !seen.has(id)) {
+      curated.push(found);
+      seen.add(id);
+    }
+  }
+  for (const item of items) {
+    if (!seen.has(item.id)) {
+      curated.push(item);
+      seen.add(item.id);
+    }
+  }
+  return curated;
+}
+
+/**
+ * Single source of truth for `/img` animated pixel art gallery.
+ * Add new artwork entries in their group array above — tabs, counts,
+ * search, pagination, PNG export, and JSX snippets wire up automatically.
+ */
+export const IMG_GALLERY_ITEMS: readonly ImgGalleryItem[] = buildCuratedGalleryItems(
+  ALL_RAW_GALLERY_ITEMS,
+  CURATED_GALLERY_ORDER,
+);
 
 export function countImgGalleryByFilter(filter: ImgGalleryFilter): number {
   if (filter === "all") return IMG_GALLERY_ITEMS.length;
