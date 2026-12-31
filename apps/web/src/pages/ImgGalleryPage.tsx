@@ -47,8 +47,8 @@ import { copyToClipboard } from "../lib/copy";
 import { Link } from "../lib/router";
 
 const BIT_DEPTHS: readonly PixelBitDepth[] = ["8bit", "16bit", "32bit", "64bit"];
-const PAGE_STEP = 12;
-const LAZY_VIEWPORT_ROOT_MARGIN = "220px";
+const PAGE_STEP = 8;
+const LAZY_VIEWPORT_ROOT_MARGIN = "120px";
 
 type GalleryColumns = 2 | 3;
 
@@ -101,7 +101,7 @@ function ViewportLazyArtCard({ aspectClass, children }: ViewportLazyArtCardProps
   return (
     <div
       ref={hostRef}
-      className={`relative w-full overflow-hidden border-b-2 border-[var(--nb-border)] bg-[var(--nb-screen-bg)] ${aspectClass} [&_canvas]:[image-rendering:crisp-edges] [&_canvas]:[image-rendering:pixelated]`}
+      className={`relative w-full overflow-hidden border-b-[length:var(--nb-border-width)] border-[var(--nb-border)] bg-[var(--nb-screen-bg)] ${aspectClass} [&_canvas]:[image-rendering:crisp-edges] [&_canvas]:[image-rendering:pixelated]`}
     >
       {hasEntered ? (
         children(isInView)
@@ -549,9 +549,27 @@ export function ImgGalleryPage() {
   const handleDownloadPng = () => {
     if (!selectedItem) return;
     try {
-      const canvas = lightboxHostRef.current?.querySelector("canvas");
-      if (!canvas) throw new Error("Canvas element not found");
-      const dataUrl = canvas.toDataURL("image/png");
+      const candidates = Array.from(
+        lightboxHostRef.current?.querySelectorAll("canvas") ?? [],
+      ).filter((el) => el.width > 0 && el.height > 0);
+      if (candidates.length === 0) throw new Error("Canvas element not found");
+      const canvas = candidates.reduce((largest, current) =>
+        current.width * current.height > largest.width * largest.height ? current : largest,
+      );
+
+      let dataUrl = "";
+      const snap = document.createElement("canvas");
+      snap.width = canvas.width;
+      snap.height = canvas.height;
+      const snapCtx = snap.getContext("2d");
+      if (snapCtx) {
+        snapCtx.imageSmoothingEnabled = false;
+        snapCtx.drawImage(canvas, 0, 0, snap.width, snap.height);
+        dataUrl = snap.toDataURL("image/png");
+      } else {
+        dataUrl = canvas.toDataURL("image/png");
+      }
+
       if (!dataUrl || dataUrl === "data:,") throw new Error("Empty canvas snapshot");
       const anchor = document.createElement("a");
       anchor.href = dataUrl;
@@ -850,7 +868,7 @@ export function ImgGalleryPage() {
             return (
               <article
                 key={item.id}
-                className="nb-surface group flex min-w-0 flex-col overflow-hidden bg-[var(--nb-surface)] transition-transform duration-150 hover:-translate-y-0.5"
+                className="nb-surface group flex min-w-0 flex-col overflow-hidden bg-[var(--nb-surface)] shadow-none transition-[border-color,transform] duration-150 hover:-translate-y-0.5 hover:border-[var(--nb-accent)]"
               >
                 {/* Live Canvas Viewport (Lazy-mounted + Auto-paused off-screen) */}
                 <ViewportLazyArtCard aspectClass={aspectClass}>
@@ -875,16 +893,16 @@ export function ImgGalleryPage() {
                         className="absolute inset-0 cursor-pointer bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--nb-accent)]"
                       />
 
-                      {/* Minimal Gallery Corner Marker (keeps artwork unobstructed) */}
+                      {/* Minimal Gallery Corner Marker (crisp, unobstructed) */}
                       {(item.isNew || plateNo) && (
-                        <div className="pointer-events-none absolute left-2 top-2 flex items-center gap-1 transition-opacity duration-150 opacity-75 group-hover:opacity-100">
+                        <div className="pointer-events-none absolute left-2 top-2 flex items-center gap-1">
                           {item.isNew && (
-                            <span className="border border-[var(--nb-border)] bg-[var(--nb-accent)]/95 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[var(--nb-accent-fg)]">
+                            <span className="border border-[var(--nb-border)] bg-[var(--nb-accent)] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[var(--nb-accent-fg)]">
                               NEW
                             </span>
                           )}
                           {plateNo && (
-                            <span className="bg-[var(--nb-screen-bg)]/60 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-white/90">
+                            <span className="border border-white/30 bg-[var(--nb-screen-bg)]/85 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-white">
                               {plateNo}
                             </span>
                           )}
@@ -1123,6 +1141,11 @@ export function ImgGalleryPage() {
                     <button
                       type="button"
                       onClick={handleDownloadPng}
+                      title={
+                        isVi
+                          ? `Tải khung hình ${formatBitLabel(modalBitDepth)} sắc nét (PNG)`
+                          : `Download crisp ${formatBitLabel(modalBitDepth)} frame (PNG)`
+                      }
                       className="nb-interactive inline-flex h-8 cursor-pointer items-center gap-1.5 border-2 border-[var(--nb-border)] bg-[var(--nb-accent)] px-3 font-mono text-[11px] font-bold uppercase text-[var(--nb-accent-fg)]"
                     >
                       {modalExportState === "ok" ? (
@@ -1133,15 +1156,15 @@ export function ImgGalleryPage() {
                       <span>
                         {modalExportState === "ok"
                           ? isVi
-                            ? "Đã tải PNG"
-                            : "PNG Saved"
+                            ? `Đã tải PNG (${formatBitLabel(modalBitDepth)})`
+                            : `Saved ${formatBitLabel(modalBitDepth)} PNG`
                           : modalExportState === "err"
                             ? isVi
                               ? "Lỗi xuất PNG"
                               : "Export Failed"
                             : isVi
-                              ? "Tải ảnh PNG"
-                              : "Download PNG"}
+                              ? `Tải PNG (${formatBitLabel(modalBitDepth)})`
+                              : `Download PNG (${formatBitLabel(modalBitDepth)})`}
                       </span>
                     </button>
 

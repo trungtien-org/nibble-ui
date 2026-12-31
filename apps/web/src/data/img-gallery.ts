@@ -1009,11 +1009,56 @@ const WEATHER_ITEMS: readonly ImgGalleryItem[] = [
 ];
 
 /**
- * Single source of truth for `/img` animated pixel art gallery.
- * Add new artwork entries in their group array above — tabs, counts,
- * search, pagination, PNG export, and JSX snippets wire up automatically.
+ * Curated display order for `/img` ("All" tab).
+ * Opens above the fold with the two sharpest 640×360 showcase canvases
+ * (`pond-sunlit` + `scenic-sakura-canal`), followed by the newly refined
+ * museum paintings (NO. 10–20), signature scenics & night pond, classic
+ * museum studies, 24h worlds/islands, and weather canvases.
+ *
+ * Any newly added entry placed in the group arrays above automatically
+ * appends at the end if not listed here, so nothing is ever dropped.
  */
-export const IMG_GALLERY_ITEMS: readonly ImgGalleryItem[] = [
+const CURATED_GALLERY_ORDER: readonly string[] = [
+  // Row 1 (above the fold): two sharpest 640x360 flagship canvases
+  "pond-sunlit",
+  "scenic-sakura-canal",
+  // Row 2–4: newly refined paintings (shown in initial 8-card page + next fold)
+  "painting-crimson-eaves-sunset",
+  "painting-monochrome-rain-bridge",
+  "painting-crescent-cloud-sea",
+  "painting-courtyard-sky-well",
+  "painting-sunlit-elf-glade",
+  "painting-rainy-neon-ramen",
+  "painting-wisteria-courtyard",
+  "painting-ancient-sky-ruins",
+  "painting-moebius-isometric-isle",
+  "painting-moebius-canyon-orrery",
+  "painting-golden-blade-sanctum",
+  // Signature scenics & firefly night pond
+  "scenic-autumn-bridge",
+  "scenic-alpine-aurora",
+  "scenic-koi-terrarium",
+  "scenic-lantern-harbor",
+  "pond-firefly-night",
+  // Classic museum paintings (highlights first)
+  "painting-twin-horizon-sea",
+  "painting-world-tree-star",
+  "painting-sky-island",
+  "painting-saturn-rings",
+  "painting-eclipse-citadel",
+  "painting-sunlit-ruins",
+  "painting-solar-cosmos",
+  "painting-lunar-orbit",
+  "painting-hex-wave-orb",
+  // Remaining terrarium moods & scenic backdrops
+  "pond-golden",
+  "pond-dusk",
+  "scenic-meadow-sky",
+  "scenic-sakura-pagoda",
+  "scenic-night-cottage",
+];
+
+const ALL_RAW_GALLERY_ITEMS: readonly ImgGalleryItem[] = [
   ...NEW_PAINTING_ITEMS,
   ...TERRARIUM_ITEMS,
   ...SCENIC_ITEMS,
@@ -1021,6 +1066,40 @@ export const IMG_GALLERY_ITEMS: readonly ImgGalleryItem[] = [
   ...WORLD_ITEMS,
   ...WEATHER_ITEMS,
 ];
+
+function buildCuratedGalleryItems(
+  items: readonly ImgGalleryItem[],
+  order: readonly string[],
+): readonly ImgGalleryItem[] {
+  const byId = new Map(items.map((item) => [item.id, item]));
+  const curated: ImgGalleryItem[] = [];
+  const seen = new Set<string>();
+
+  for (const id of order) {
+    const found = byId.get(id);
+    if (found && !seen.has(id)) {
+      curated.push(found);
+      seen.add(id);
+    }
+  }
+  for (const item of items) {
+    if (!seen.has(item.id)) {
+      curated.push(item);
+      seen.add(item.id);
+    }
+  }
+  return curated;
+}
+
+/**
+ * Single source of truth for `/img` animated pixel art gallery.
+ * Add new artwork entries in their group array above — tabs, counts,
+ * search, pagination, PNG export, and JSX snippets wire up automatically.
+ */
+export const IMG_GALLERY_ITEMS: readonly ImgGalleryItem[] = buildCuratedGalleryItems(
+  ALL_RAW_GALLERY_ITEMS,
+  CURATED_GALLERY_ORDER,
+);
 
 export function countImgGalleryByFilter(filter: ImgGalleryFilter): number {
   if (filter === "all") return IMG_GALLERY_ITEMS.length;
