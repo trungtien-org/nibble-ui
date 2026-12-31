@@ -218,6 +218,67 @@ export const PHASE6_BLOCKS: readonly CatalogItem[] = [
     ],
   },
   {
+    name: "pixel-sea-town",
+    title: "Pixel Sea Town",
+    kind: "block",
+    isNew: true,
+    exportsList: ["PixelSeaTown", "PixelSeaTownCanvas"],
+    summary: {
+      en: "Interactive floating coastal island city block in 3/4 isometric pixel art featuring 640×360 64-bit rendering, Bayer 4×4 dithering, emerald shallow reefs with dynamic caustics, three instant architectural styles (Riviera, Cyclades, Sakura), four lighting presets, click-to-build terraced towers, gliding sailboats, circling seagulls, harbor reflections, and bilingual EN/VI controls.",
+      vi: "Đảo biển nổi pixel tương tác góc nhìn 3/4 isometric với chuẩn 64-bit 640×360, phủ dither Bayer 4×4, rạn san hô xanh ngọc có ánh nước caustic, 3 phong cách kiến trúc (Riviera, Cyclades, Sakura), 4 thời điểm ánh sáng, bấm xây/hạ tầng tháp, thuyền buồm, hải âu và điều khiển song ngữ EN/VI.",
+    },
+    dependencies: ["clsx", "tailwind-merge"],
+    registryDependencies: ["nibble-styles", "nibble-provider", "pixel-icons"],
+    tokens: ["--nb-surface", "--nb-surface-alt", "--nb-fg", "--nb-muted", "--nb-border", "--nb-accent"],
+    props: [
+      {
+        name: "styleTheme / defaultStyleTheme",
+        type: '"riviera" | "cyclades" | "sakura"',
+        defaultValue: '"riviera"',
+        description: {
+          en: "Architectural style preset for island terraces, roofs, flora, and harbor.",
+          vi: "Phong cách kiến trúc của đảo, mái nhà, cây cối và bến cảng.",
+        },
+      },
+      {
+        name: "timeOfDay / defaultTimeOfDay",
+        type: '"morning" | "midday" | "golden" | "lantern-night"',
+        defaultValue: '"midday"',
+        description: {
+          en: "Atmospheric lighting mood across sky, water reflections, and harbor lanterns.",
+          vi: "Thời điểm ánh sáng trên bầu trời, mặt biển phản chiếu và đèn cảng.",
+        },
+      },
+      {
+        name: "bitDepth / defaultBitDepth",
+        type: '"8bit" | "16bit" | "32bit" | "64bit"',
+        defaultValue: '"64bit"',
+        description: {
+          en: "Pixel resolution preset from 160×90 (8-BIT) up to 640×360 (64-BIT).",
+          vi: "Độ phân giải pixel từ 160×90 (8-BIT) đến 640×360 (64-BIT).",
+        },
+      },
+      {
+        name: "interactive / showControls",
+        type: "boolean / boolean",
+        defaultValue: "true / true",
+        description: {
+          en: "Enables clicking island lots to build/lower terraced towers and shows the toolbar.",
+          vi: "Bật tương tác bấm lên các ô đảo để xây/hạ tầng nhà và ẩn/hiện thanh công cụ.",
+        },
+      },
+      {
+        name: "animated / locale",
+        type: 'boolean / "en" | "vi"',
+        defaultValue: 'true / "en"',
+        description: {
+          en: "Controls Canvas 2D motion (respects reduced motion) and EN/VI copy.",
+          vi: "Bật/tắt chuyển động Canvas 2D (tôn trọng reduced motion) và ngôn ngữ EN/VI.",
+        },
+      },
+    ],
+  },
+  {
     name: "pixel-vfx-studio",
     title: "Pixel VFX Studio",
     kind: "block",
@@ -355,8 +416,8 @@ export const PHASE6_BLOCKS: readonly CatalogItem[] = [
     isNew: true,
     exportsList: ["PixelPainting"],
     summary: {
-      en: "Museum-framed 64-bit animated pixel art gallery featuring 20 Bayer 4×4 procedural paintings: Solar Cosmos, Lunar Phase, Saturn & Rings, World Tree, Sky Island, Eclipse Citadel, Sunlit Ruins, Hex Wave Orb, Sun & Moon Sea, Long Way Home, Sunlit Forest Glade, Spring Sky Well, Golden Blade Sanctum, Moebius Lighthouse Isle, Wisteria Courtyard, Crimson Maple Eaves, Sunlit Sky Ruins, Crescent Starlit Sky, Moebius Canyon Orrery, and Midnight Ramen Alley.",
-      vi: "Bộ sưu tập 20 tranh pixel động 64-bit đóng khung bảo tàng vẽ bằng Bayer 4×4: Vũ Trụ Mặt Trời, Mặt Trăng Chuyển Pha, Sao Thổ & Vành Đai, Cây Thế Giới, Đảo Thiên Không, Tháp Nhật Thực, Phế Tích Đón Nắng, Cầu Sóng Lục Giác, Biển Nhật Nguyệt, Đường Dài Về Nhà, Khu Rừng Nắng Xiên, Giếng Trời Hoa Đào, Thánh Kiếm Ánh Kim, Đảo Hải Đăng Moebius, Hành Lang Tử Đằng, Mái Cổ Lá Đỏ Hoàng Hôn, Cột Đá Cổ Đón Nắng, Trăng Khuyết Biển Mây, Đài Thiên Văn Hẻm Núi và Hẻm Mì Đêm Mưa.",
+      en: "Museum-framed 64-bit animated pixel art gallery featuring 26 Bayer 4×4 procedural paintings including Solar Cosmos, Lunar Phase, Saturn & Rings, World Tree, Sky Island, Eclipse Citadel, Sunlit Ruins, Hex Wave Orb, Sun & Moon Sea, Long Way Home, Sunlit Forest Glade, Spring Sky Well, Golden Blade Sanctum, Moebius Lighthouse Isle, Wisteria Courtyard, Crimson Maple Eaves, Sunlit Sky Ruins, Crescent Starlit Sky, Moebius Canyon Orrery, Midnight Ramen Alley, Moonlit Oak Cottage, Moonlit Bench, Saturn Over Cumulus, Emerald Pond Cat, Celestial Tarot, and Prism Rose Cathedral.",
+      vi: "Bộ sưu tập 26 tranh pixel động 64-bit đóng khung bảo tàng vẽ bằng Bayer 4×4 gồm Vũ Trụ Mặt Trời, Mặt Trăng Chuyển Pha, Sao Thổ & Vành Đai, Cây Thế Giới, Đảo Thiên Không, Tháp Nhật Thực, Phế Tích Đón Nắng, Cầu Sóng Lục Giác, Biển Nhật Nguyệt, Đường Dài Về Nhà, Khu Rừng Nắng Xiên, Giếng Trời Hoa Đào, Thánh Kiếm Ánh Kim, Đảo Hải Đăng Moebius, Hành Lang Tử Đằng, Mái Cổ Lá Đỏ Hoàng Hôn, Cột Đá Cổ Đón Nắng, Trăng Khuyết Biển Mây, Đài Thiên Văn Hẻm Núi, Hẻm Mì Đêm Mưa, Nhà Nhỏ Dưới Cây Sồi, Ghế Đá Mặt Trăng, Sao Thổ Trên Biển Mây, Mèo Đen Trên Mặt Nước Ngọc, Nhật Nguyệt Tarot và Kính Màu Thánh Đường.",
     },
     dependencies: ["clsx", "tailwind-merge"],
     registryDependencies: ["nibble-styles", "nibble-provider"],
@@ -364,11 +425,11 @@ export const PHASE6_BLOCKS: readonly CatalogItem[] = [
     props: [
       {
         name: "scene / defaultScene",
-        type: '"solar-cosmos" | "lunar-orbit" | "saturn-rings" | "world-tree-star" | "sky-island" | "eclipse-citadel" | "sunlit-ruins" | "hex-wave-orb" | "twin-horizon-sea" | "monochrome-rain-bridge" | "sunlit-elf-glade" | "courtyard-sky-well" | "golden-blade-sanctum" | "moebius-isometric-isle" | "wisteria-courtyard" | "crimson-eaves-sunset" | "ancient-sky-ruins" | "crescent-cloud-sea" | "moebius-canyon-orrery" | "rainy-neon-ramen"',
+        type: '"solar-cosmos" | "lunar-orbit" | "saturn-rings" | "world-tree-star" | "sky-island" | "eclipse-citadel" | "sunlit-ruins" | "hex-wave-orb" | "twin-horizon-sea" | "monochrome-rain-bridge" | "sunlit-elf-glade" | "courtyard-sky-well" | "golden-blade-sanctum" | "moebius-isometric-isle" | "wisteria-courtyard" | "crimson-eaves-sunset" | "ancient-sky-ruins" | "crescent-cloud-sea" | "moebius-canyon-orrery" | "rainy-neon-ramen" | "hilltop-oak-cottage" | "lunar-bench-astronaut" | "saturn-over-cumulus" | "emerald-pond-cat" | "tarot-sun-moon" | "cathedral-stained-glass"',
         defaultValue: '"solar-cosmos"',
         description: {
-          en: "Selects which of the 20 museum study canvases is displayed.",
-          vi: "Chọn 1 trong 20 tác phẩm tranh pixel động được trưng bày.",
+          en: "Selects which of the 26 museum study canvases is displayed.",
+          vi: "Chọn 1 trong 26 tác phẩm tranh pixel động được trưng bày.",
         },
       },
       {

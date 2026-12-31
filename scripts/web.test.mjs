@@ -13,6 +13,12 @@ import {
   stripBaseFromPath,
   withBasePath,
 } from '../apps/web/src/lib/route-match.ts';
+import {
+  WALLPAPER_PRESETS,
+  buildWallpaperFilename,
+  computeWallpaperRect,
+  resolveWallpaperSize,
+} from '../apps/web/src/lib/wallpaper-export.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_ORIGIN = 'https://trungtien-org.github.io/nibble-ui';
@@ -92,7 +98,7 @@ test('every user-facing Nibble link from registry.json, README.md, and llms.txt 
   const registry = JSON.parse(
     fs.readFileSync(path.join(ROOT, 'apps/web/public/r/registry.json'), 'utf8'),
   );
-  assert.equal(registry.items.length, 126);
+  assert.equal(registry.items.length, 127);
 
   // Consumer/Hub URL contract: style -> /docs, all registry:ui & registry:block -> /docs/components/<name>
   for (const item of registry.items) {
@@ -131,4 +137,73 @@ test('every user-facing Nibble link from registry.json, README.md, and llms.txt 
       }
     }
   }
+});
+
+test('wallpaper presets and geometry cover Phone, QHD+, Laptop, 4K, Ultrawide, and Native 4x', () => {
+  const byId = new Map(WALLPAPER_PRESETS.map((p) => [p.id, p]));
+  assert.equal(WALLPAPER_PRESETS.length, 6);
+  assert.deepEqual(
+    { w: byId.get('phone').width, h: byId.get('phone').height },
+    { w: 1170, h: 2532 },
+  );
+  assert.deepEqual(
+    { w: byId.get('phone-qhd').width, h: byId.get('phone-qhd').height },
+    { w: 1440, h: 3200 },
+  );
+  assert.deepEqual(
+    { w: byId.get('laptop').width, h: byId.get('laptop').height },
+    { w: 1920, h: 1080 },
+  );
+  assert.deepEqual(
+    { w: byId.get('desktop-4k').width, h: byId.get('desktop-4k').height },
+    { w: 3840, h: 2160 },
+  );
+  assert.deepEqual(
+    { w: byId.get('ultrawide').width, h: byId.get('ultrawide').height },
+    { w: 3440, h: 1440 },
+  );
+  assert.deepEqual(resolveWallpaperSize(640, 360, byId.get('native-4x')), {
+    width: 2560,
+    height: 1440,
+  });
+
+  // 16:9 landscape -> vertical phone cover crops left/right symmetrically & fills canvas
+  const phoneCover = computeWallpaperRect(640, 360, 1170, 2532, 'cover');
+  assert.equal(phoneCover.dx, 0);
+  assert.equal(phoneCover.dy, 0);
+  assert.equal(phoneCover.dw, 1170);
+  assert.equal(phoneCover.dh, 2532);
+  assert.equal(phoneCover.sy, 0);
+  assert.equal(phoneCover.sh, 360);
+  assert.ok(phoneCover.sw < 640 && phoneCover.sw > 0);
+  assert.ok(Math.abs(phoneCover.sx * 2 + phoneCover.sw - 640) < 0.001);
+
+  // 16:9 landscape -> vertical phone contain preserves full artwork centered with vertical bars
+  const phoneContain = computeWallpaperRect(640, 360, 1170, 2532, 'contain');
+  assert.equal(phoneContain.sx, 0);
+  assert.equal(phoneContain.sy, 0);
+  assert.equal(phoneContain.sw, 640);
+  assert.equal(phoneContain.sh, 360);
+  assert.equal(phoneContain.dx, 0);
+  assert.equal(phoneContain.dw, 1170);
+  assert.ok(phoneContain.dh < 2532 && phoneContain.dy > 0);
+
+  // 4:5 portrait -> 4K desktop cover crops top/bottom symmetrically
+  const desktopCover = computeWallpaperRect(480, 600, 3840, 2160, 'cover');
+  assert.equal(desktopCover.sx, 0);
+  assert.equal(desktopCover.sw, 480);
+  assert.equal(desktopCover.dw, 3840);
+  assert.equal(desktopCover.dh, 2160);
+  assert.ok(desktopCover.sh < 600 && desktopCover.sy > 0);
+
+  // 16:9 landscape -> 21:9 ultrawide contain centers with left/right bars
+  const ultraContain = computeWallpaperRect(640, 360, 3440, 1440, 'contain');
+  assert.equal(ultraContain.dy, 0);
+  assert.equal(ultraContain.dh, 1440);
+  assert.ok(ultraContain.dw < 3440 && ultraContain.dx > 0);
+
+  assert.equal(
+    buildWallpaperFilename('sea-town-riviera', 'desktop-4k', 'cover', '64bit'),
+    'sea-town-riviera-desktop-4k-cover-64bit.png',
+  );
 });

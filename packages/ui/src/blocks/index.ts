@@ -194,6 +194,16 @@ export {
   type PixelPondTerrariumLocale,
 } from "./pixel-terrarium";
 export {
+  PixelSeaTown,
+  PixelSeaTownCanvas,
+  type PixelSeaTownProps,
+  type PixelSeaTownCanvasProps,
+  type PixelSeaTownStyle,
+  type PixelSeaTownTime,
+  type PixelSeaTownBitDepth,
+  type PixelSeaTownLocale,
+} from "./pixel-sea-town";
+export {
   PixelScenicFooter,
   PixelScenicCanvas,
   type PixelScenicFooterProps,

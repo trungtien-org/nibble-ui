@@ -102,6 +102,7 @@ const PHASE6_NAMES = new Set([
   "pixel-living-card",
   "pixel-scenic-footer",
   "pixel-terrarium",
+  "pixel-sea-town",
   "pixel-vfx-studio",
   "pixel-isometric-weather",
   "pixel-painting",

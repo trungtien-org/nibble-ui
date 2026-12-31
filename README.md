@@ -327,7 +327,7 @@ Try the home battle: a strike deals 25 damage, a spell costs 40 MP and deals 45,
 | [`pixel-liquid`](https://trungtien-org.github.io/nibble-ui/docs/components/pixel-liquid) | `PixelLiquidMeter` | Dithered pouring liquid meter with faucet animation & Undo |
 | [`pixel-living-card`](https://trungtien-org.github.io/nibble-ui/docs/components/pixel-living-card) | `PixelLivingCard`, `PixelWeatherWorld`, `PixelTreeCard`, `PixelCelestialCard`, `PixelGardenCard` | 4 interactive 24-hour living pixel worlds with lighting scrubber |
 | [`pixel-marketing-showcase`](https://trungtien-org.github.io/nibble-ui/docs/components/pixel-marketing-showcase) | `PixelFeatureBento`, `PixelTestimonialWall` | Asymmetric pixel feature bento grid & 8-bit star testimonial wall |
-| [`pixel-painting`](https://trungtien-org.github.io/nibble-ui/docs/components/pixel-painting) | `PixelPainting` | Museum-framed gallery of 9 animated 64-BIT Bayer-dithered paintings |
+| [`pixel-painting`](https://trungtien-org.github.io/nibble-ui/docs/components/pixel-painting) | `PixelPainting` | Museum-framed gallery of 26 animated 64-BIT Bayer-dithered paintings |
 | [`pixel-palette-picker`](https://trungtien-org.github.io/nibble-ui/docs/components/pixel-palette-picker) | `PixelPalettePicker` | 5-swatch palette workbench with `.gpl`/CSS/JSON export |
 | [`pixel-player`](https://trungtien-org.github.io/nibble-ui/docs/components/pixel-player) | `PixelPlayer` | Winamp-inspired 8-bit chiptune player with visualizer & Web Audio |
 | [`pixel-pricing-table`](https://trungtien-org.github.io/nibble-ui/docs/components/pixel-pricing-table) | `PixelPricingTable` | Multi-tier pricing grid with monthly/yearly toggle & savings badge |
@@ -339,6 +339,7 @@ Try the home battle: a strike deals 25 damage, a spell costs 40 MP and deals 45,
 | [`pixel-scene`](https://trungtien-org.github.io/nibble-ui/docs/components/pixel-scene) | `PixelScene` | Layered 8/16/32/64-BIT dioramas (meadow, cottage, castle, cybercity) |
 | [`pixel-scene-composer`](https://trungtien-org.github.io/nibble-ui/docs/components/pixel-scene-composer) | `PixelSceneComposer`, `PixelComposedScene`, `exportComposedScenePng`, `buildComposedSceneJsx` | Drag-and-drop 64-BIT scene studio with 36 stamps, PNG & JSX export |
 | [`pixel-scenic-footer`](https://trungtien-org.github.io/nibble-ui/docs/components/pixel-scenic-footer) | `PixelScenicFooter`, `PixelScenicCanvas` | Animated scenic footers (`meadow-sky`, `sakura-pagoda`, `night-cottage`) |
+| [`pixel-sea-town`](https://trungtien-org.github.io/nibble-ui/docs/components/pixel-sea-town) | `PixelSeaTown`, `PixelSeaTownCanvas` | Interactive 64-BIT floating coastal island city with 3 styles & click-to-build towers |
 | [`pixel-skill-tree`](https://trungtien-org.github.io/nibble-ui/docs/components/pixel-skill-tree) | `PixelSkillTree` | 3-branch RPG skill tree with stepped connectors & respec |
 | [`pixel-sound-studio`](https://trungtien-org.github.io/nibble-ui/docs/components/pixel-sound-studio) | `PixelSoundStudio` | Zero-asset 8-bit Web Audio synth with 60fps oscilloscope |
 | [`pixel-speech-bubble`](https://trungtien-org.github.io/nibble-ui/docs/components/pixel-speech-bubble) | `SpeechBubble`, `MessageAttachment`, `MessageScroller` | Stepped speech bubbles, attachment cards & smart scroller |
