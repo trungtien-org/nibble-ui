@@ -622,7 +622,7 @@ export const BUNDLED_REGISTRY_ITEMS = [
     "name": "pixel-scene-composer",
     "type": "registry:block",
     "title": "Pixel Scene Composer",
-    "description": "Interactive drag-and-drop living pixel art painting studio with 36 animated 32px/64px stamps, 24-hour Bayer-dithered sky/terrain/lake backdrop, weather overlays, layer ordering, 4 presets, PNG export, and React JSX export."
+    "description": "Interactive drag-and-drop living pixel art painting studio with 72 animated 32px/64px stamps, 24-hour Bayer-dithered sky/terrain/lake backdrop, weather overlays, layer ordering, 6 presets, PNG export, and React JSX export."
   },
   {
     "name": "pixel-scene",
@@ -673,10 +673,16 @@ export const BUNDLED_REGISTRY_ITEMS = [
     "description": "8-direction pixel character turntable with live animations, outfit & palette swap, and Aseprite JSON / sprite-sheet export."
   },
   {
+    "name": "pixel-stamp-sprite",
+    "type": "registry:block",
+    "title": "Pixel Stamp Sprite",
+    "description": "Drop-in transparent canvas sprite for any of the 72 reusable 64px pixel stamps, with 24-hour lighting, viewport-paused animation, and transparent PNG export at 64/256/512."
+  },
+  {
     "name": "pixel-stamp",
     "type": "registry:block",
     "title": "Pixel Stamp & Asset Library",
-    "description": "36 animated 32px/64px Bayer-dithered pixel art stamps (sun, moon, trees, flowers, buildings, terrain, critters) with 24-hour lighting and PNG export."
+    "description": "72 animated 32px/64px Bayer-dithered pixel art stamps across 10 categories with 24-hour lighting and PNG export."
   },
   {
     "name": "pixel-terrarium",

@@ -761,8 +761,15 @@ function renderThumbnail(name: string): React.ReactNode {
     case "pixel-stamp":
       return (
         <div className="nb-frame flex items-center gap-2 bg-gradient-to-b from-[#173668] to-[#5aa6ee] px-3.5 py-2.5 text-[10px] font-bold text-white">
-          <span>36 STAMPS</span>
+          <span>72 STAMPS</span>
           <span className="border border-white/50 bg-black/30 px-1.5 py-0.5 text-[9px]">32/64PX</span>
+        </div>
+      );
+    case "pixel-stamp-sprite":
+      return (
+        <div className="nb-frame flex items-center gap-2 bg-[repeating-conic-gradient(#d8d4cc_0%_25%,#f6f3ec_0%_50%)] bg-[length:12px_12px] px-3.5 py-2.5 text-[10px] font-bold text-[var(--nb-fg)]">
+          <span>SPRITE</span>
+          <span className="border border-[var(--nb-border)] bg-white/70 px-1.5 py-0.5 text-[9px]">72 ASSETS</span>
         </div>
       );
     case "template-os-desktop":

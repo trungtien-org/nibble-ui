@@ -3,7 +3,7 @@
  * name="pixel-stamp"
  * type="block"
  * title="Pixel Stamp & Asset Library"
- * description="36 animated 32px/64px Bayer-dithered pixel art stamps (sun, moon, trees, flowers, buildings, terrain, critters) with 24-hour lighting and PNG export."
+ * description="72 animated 32px/64px Bayer-dithered pixel art stamps across 10 categories with 24-hour lighting and PNG export."
  * dependencies="clsx,tailwind-merge"
  * registryDependencies="nibble-styles,nibble-provider"
  */
@@ -120,7 +120,7 @@ function formatHourLabel(hour: number): string {
 
 export interface PixelStampProps
   extends Omit<React.HTMLAttributes<HTMLSpanElement>, "children"> {
-  /** Which of the 36 stamps to render. */
+  /** Which of the 72 stamps to render. */
   stamp: PixelStampId;
   /** Internal pixel-art grid resolution (`32` retro crisp or `64` ultra-detailed). Defaults to `64`. */
   resolution?: 32 | 64;
@@ -252,7 +252,7 @@ const COPY = {
   en: {
     all: "All",
     title: "Pixel Stamp Library",
-    subtitle: "36 Bayer-dithered animated assets · 24h lighting · Transparent PNG",
+    subtitle: "72 Bayer-dithered animated assets · 24h lighting · Transparent PNG",
     lightLabel: "Lighting",
     resolution: "Grid",
     copyJsx: "Copy JSX",
@@ -266,7 +266,7 @@ const COPY = {
   vi: {
     all: "Tất cả",
     title: "Kho Mảnh Pixel Nghệ Thuật",
-    subtitle: "36 mảnh pixel Bayer-dither động · Ánh sáng 24h · Xuất PNG trong suốt",
+    subtitle: "72 mảnh pixel Bayer-dither động · Ánh sáng 24h · Xuất PNG trong suốt",
     lightLabel: "Ánh sáng",
     resolution: "Lưới",
     copyJsx: "Chép JSX",

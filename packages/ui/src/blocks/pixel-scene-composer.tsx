@@ -3,7 +3,7 @@
  * name="pixel-scene-composer"
  * type="block"
  * title="Pixel Scene Composer"
- * description="Interactive drag-and-drop living pixel art painting studio with 36 animated 32px/64px stamps, 24-hour Bayer-dithered sky/terrain/lake backdrop, weather overlays, layer ordering, 4 presets, PNG export, and React JSX export."
+ * description="Interactive drag-and-drop living pixel art painting studio with 72 animated 32px/64px stamps, 24-hour Bayer-dithered sky/terrain/lake backdrop, weather overlays, layer ordering, 6 presets, PNG export, and React JSX export."
  * dependencies="clsx,tailwind-merge"
  * registryDependencies="nibble-styles,nibble-provider"
  */
@@ -48,7 +48,9 @@ export type ComposerPresetId =
   | "alpine-cabin"
   | "sakura-shrine"
   | "starry-lighthouse"
-  | "sunlit-garden";
+  | "sunlit-garden"
+  | "koi-karst-garden"
+  | "coastal-lantern-lane";
 
 export type ComposerLocale = "en" | "vi";
 
@@ -235,12 +237,48 @@ export const COMPOSER_PRESETS: readonly ComposerPreset[] = [
       { uid: "sg-butterfly", stamp: "butterfly-duo", x: 71, y: 78, scale: 0.78, zIndex: 29 },
     ],
   },
+  {
+    id: "koi-karst-garden",
+    label: { en: "Koi Karst Garden", vi: "Vườn koi núi đá vôi" },
+    backdrop: "sakura-meadow",
+    hour: 11,
+    weather: "clear",
+    items: [
+      { uid: "kk-cliff", stamp: "floating-sky-cliff", x: 18, y: 42, scale: 1.45, zIndex: 2 },
+      { uid: "kk-karst", stamp: "karst-spire", x: 72, y: 62, scale: 1.85, zIndex: 5 },
+      { uid: "kk-stream", stamp: "winding-stream", x: 48, y: 78, scale: 1.7, zIndex: 8 },
+      { uid: "kk-steps", stamp: "stepping-stones", x: 36, y: 86, scale: 1.15, zIndex: 12 },
+      { uid: "kk-torii", stamp: "shrine-torii-steps", x: 78, y: 84, scale: 1.2, zIndex: 14 },
+      { uid: "kk-lily", stamp: "lily-pad-cluster", x: 52, y: 90, scale: 1.15, zIndex: 16 },
+      { uid: "kk-kohaku", stamp: "koi-kohaku", x: 42, y: 93, scale: 0.85, zIndex: 20 },
+      { uid: "kk-gold", stamp: "koi-gold", x: 58, y: 96, scale: 0.8, flipX: true, zIndex: 21 },
+      { uid: "kk-calico", stamp: "koi-calico", x: 28, y: 95, scale: 0.78, zIndex: 22 },
+      { uid: "kk-betta", stamp: "betta-crimson", x: 66, y: 94, scale: 0.72, zIndex: 23 },
+    ],
+  },
+  {
+    id: "coastal-lantern-lane",
+    label: { en: "Coastal Lantern Lane", vi: "Phố đèn ven biển" },
+    backdrop: "starry-sea",
+    hour: 21.5,
+    weather: "clear",
+    items: [
+      { uid: "cl-fuji", stamp: "fuji-volcano", x: 22, y: 58, scale: 1.9, zIndex: 3 },
+      { uid: "cl-villa", stamp: "riviera-villa", x: 58, y: 70, scale: 1.25, zIndex: 8 },
+      { uid: "cl-dome", stamp: "cyclades-dome", x: 78, y: 66, scale: 1.15, zIndex: 9 },
+      { uid: "cl-path", stamp: "sakura-petal-path", x: 48, y: 84, scale: 1.45, zIndex: 12 },
+      { uid: "cl-canal", stamp: "canal-lantern-bank", x: 30, y: 88, scale: 1.25, zIndex: 14 },
+      { uid: "cl-ramen", stamp: "ramen-stall", x: 68, y: 86, scale: 1.15, zIndex: 16 },
+      { uid: "cl-boat", stamp: "sailboat-white", x: 16, y: 78, scale: 1.05, zIndex: 18 },
+      { uid: "cl-cat", stamp: "emerald-black-cat", x: 86, y: 94, scale: 0.85, zIndex: 24 },
+    ],
+  },
 ];
 
 const COPY = {
   en: {
     title: "Pixel Scene Composer",
-    subtitle: "Drag & drop 36 living pixel stamps · 24h Bayer sky · Export PNG & JSX",
+    subtitle: "Drag & drop 72 living pixel stamps · 24h Bayer sky · Export PNG & JSX",
     presets: "Presets",
     backdrop: "Backdrop",
     weather: "Weather",
@@ -272,7 +310,7 @@ const COPY = {
   },
   vi: {
     title: "Xưởng Ghép Tranh Pixel Sống",
-    subtitle: "Kéo thả 36 mảnh pixel động · Ánh sáng Bayer 24h · Xuất PNG & JSX",
+    subtitle: "Kéo thả 72 mảnh pixel động · Ánh sáng Bayer 24h · Xuất PNG & JSX",
     presets: "Mẫu tranh",
     backdrop: "Cảnh nền",
     weather: "Thời tiết",
@@ -2141,7 +2179,7 @@ export function PixelSceneComposer({
             </div>
 
             {/* Category filter tabs */}
-            <div className="flex flex-wrap gap-1" role="tablist" aria-label={t.palette}>
+            <div className="flex max-h-24 flex-wrap gap-1 overflow-y-auto" role="tablist" aria-label={t.palette}>
               <button
                 type="button"
                 role="tab"

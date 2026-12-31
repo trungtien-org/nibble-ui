@@ -66,12 +66,12 @@ describe("PIXEL_STAMP_CATALOG & procedural engine", () => {
     expect(source).not.toMatch(/:\s*any\b/);
   });
 
-  it("contains exactly 36 unique stamps across all 7 categories", () => {
-    expect(PIXEL_STAMP_CATALOG).toHaveLength(36);
-    expect(PIXEL_STAMP_CATEGORIES).toHaveLength(7);
+  it("contains exactly 72 unique stamps across all 10 categories", () => {
+    expect(PIXEL_STAMP_CATALOG).toHaveLength(72);
+    expect(PIXEL_STAMP_CATEGORIES).toHaveLength(10);
 
     const ids = new Set(PIXEL_STAMP_CATALOG.map((item) => item.id));
-    expect(ids.size).toBe(36);
+    expect(ids.size).toBe(72);
 
     const counts: Record<string, number> = {};
     for (const item of PIXEL_STAMP_CATALOG) {
@@ -82,18 +82,21 @@ describe("PIXEL_STAMP_CATALOG & procedural engine", () => {
     }
 
     expect(counts).toEqual({
-      celestial: 6,
+      mountains: 7,
+      fish: 10,
+      paths: 9,
+      celestial: 7,
       trees: 6,
       flowers: 6,
-      buildings: 6,
+      buildings: 14,
       terrain: 5,
-      critters: 5,
+      critters: 6,
       atmosphere: 2,
     });
   });
 
   it.each([32, 64] as const)(
-    "renders all 36 stamps cleanly onto transparent %dx%d RGBA buffers",
+    "renders all 72 stamps cleanly onto transparent %dx%d RGBA buffers",
     (resolution) => {
       const total = resolution * resolution;
       for (const meta of PIXEL_STAMP_CATALOG) {
@@ -226,11 +229,11 @@ describe("PixelStamp & PixelStampGallery React components", () => {
     );
 
     expect(screen.getByText("Kho Mảnh Pixel Nghệ Thuật")).toBeInTheDocument();
-    expect(container.querySelectorAll('[data-slot="pixel-stamp"]').length).toBe(37); // 36 grid + 1 inspector
+    expect(container.querySelectorAll('[data-slot="pixel-stamp"]').length).toBe(73); // 72 grid + 1 inspector
 
-    // Filter to buildings (6)
+    // Filter to buildings (6 legacy + 8 cut-out props)
     fireEvent.click(screen.getByRole("tab", { name: /Kiến trúc/ }));
-    expect(container.querySelectorAll('[data-slot="pixel-stamp"]').length).toBe(7); // 6 grid + 1 inspector
+    expect(container.querySelectorAll('[data-slot="pixel-stamp"]').length).toBe(15); // 14 grid + 1 inspector
 
     // Select Lighthouse
     fireEvent.click(screen.getByRole("button", { name: "Ngọn hải đăng" }));

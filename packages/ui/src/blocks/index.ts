@@ -271,6 +271,13 @@ export {
   type ExportStampPngOptions,
 } from "./pixel-stamp";
 export {
+  PixelStampSprite,
+  exportStampTransparentPng,
+  downloadStampTransparentPng,
+  type PixelStampSpriteProps,
+  type ExportStampTransparentPngOptions,
+} from "./pixel-stamp-sprite";
+export {
   PixelComposedScene,
   PixelSceneComposer,
   COMPOSER_PRESETS,

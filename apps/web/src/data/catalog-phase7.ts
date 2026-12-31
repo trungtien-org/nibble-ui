@@ -16,8 +16,8 @@ export const PHASE7_BLOCKS: readonly CatalogItem[] = [
       "buildComposedSceneJsx",
     ],
     summary: {
-      en: "Interactive drag-and-drop living pixel art studio uniting 36 animated 32px/64px stamps, 24h Bayer-dithered lighting, 4 backdrops, 5 weather overlays, 4 presets, and 1-click HD PNG / React JSX export.",
-      vi: "Xưởng kéo-thả ghép tranh pixel sống 60fps gồm 36 mảnh ghép 32px/64px, ánh sáng dither Bayer 24h, 4 nền cảnh, 5 thời tiết, 4 preset có sẵn và xuất ảnh PNG HD / mã React JSX 1-click.",
+      en: "Interactive drag-and-drop living pixel art studio uniting 72 animated 32px/64px stamps, 24h Bayer-dithered lighting, 4 backdrops, 5 weather overlays, 6 presets, and 1-click HD PNG / React JSX export.",
+      vi: "Xưởng kéo-thả ghép tranh pixel sống 60fps gồm 72 mảnh ghép 32px/64px, ánh sáng dither Bayer 24h, 4 nền cảnh, 5 thời tiết, 6 preset có sẵn và xuất ảnh PNG HD / mã React JSX 1-click.",
     },
     dependencies: ["clsx", "tailwind-merge"],
     registryDependencies: ["nibble-styles", "nibble-provider"],
@@ -25,11 +25,11 @@ export const PHASE7_BLOCKS: readonly CatalogItem[] = [
     props: [
       {
         name: "defaultPreset",
-        type: '"alpine-cabin" | "sakura-shrine" | "starry-lighthouse" | "sunlit-garden"',
+        type: '"alpine-cabin" | "sakura-shrine" | "starry-lighthouse" | "sunlit-garden" | "koi-karst-garden" | "coastal-lantern-lane"',
         defaultValue: '"alpine-cabin"',
         description: {
-          en: "Loads one of 4 curated multi-layer living pixel scene presets on mount.",
-          vi: "Nạp một trong 4 bức tranh mẫu nhiều lớp khi khởi tạo.",
+          en: "Loads one of 6 curated multi-layer living pixel scene presets on mount.",
+          vi: "Nạp một trong 6 bức tranh mẫu nhiều lớp khi khởi tạo.",
         },
       },
       {
@@ -93,8 +93,8 @@ export const PHASE7_BLOCKS: readonly CatalogItem[] = [
       "getPixelStampMeta",
     ],
     summary: {
-      en: "Library of 36 standalone animated 32px/64px Bayer-dithered pixel art stamps across 7 categories with 24-hour diurnal lighting, automatic night glow, and transparent PNG export.",
-      vi: "Kho 36 mảnh ghép pixel art 32px/64px Bayer-dither động chia làm 7 danh mục, tự đổi ánh sáng ngày/đêm, phát sáng ban đêm và xuất PNG nền trong suốt.",
+      en: "Library of 72 standalone animated 32px/64px Bayer-dithered pixel art stamps across 10 categories with 24-hour diurnal lighting, automatic night glow, and transparent PNG export.",
+      vi: "Kho 72 mảnh ghép pixel art 32px/64px Bayer-dither động chia làm 10 danh mục, tự đổi ánh sáng ngày/đêm, phát sáng ban đêm và xuất PNG nền trong suốt.",
     },
     dependencies: ["clsx", "tailwind-merge"],
     registryDependencies: ["nibble-styles", "nibble-provider"],
@@ -102,11 +102,11 @@ export const PHASE7_BLOCKS: readonly CatalogItem[] = [
     props: [
       {
         name: "stamp",
-        type: "PixelStampId (36 assets)",
+        type: "PixelStampId (72 assets)",
         defaultValue: "required",
         description: {
-          en: "Selects which of the 36 stamps (celestial, trees, flowers, buildings, terrain, critters, atmosphere) to render.",
-          vi: "Chọn một trong 36 mảnh pixel (bầu trời, cây, hoa, nhà cửa, địa hình, sinh vật, khí quyển).",
+          en: "Selects which of the 72 stamps (mountains, fish, paths, celestial, trees, flowers, buildings, terrain, critters, atmosphere) to render.",
+          vi: "Chọn một trong 72 mảnh pixel (núi, cá, đường, bầu trời, cây, hoa, nhà cửa, địa hình, sinh vật, khí quyển).",
         },
       },
       {
@@ -152,6 +152,40 @@ export const PHASE7_BLOCKS: readonly CatalogItem[] = [
         description: {
           en: "Language for accessible aria-labels, tooltips, and PixelStampGallery UI.",
           vi: "Ngôn ngữ cho aria-label, chú thích và toàn bộ giao diện PixelStampGallery.",
+        },
+      },
+    ],
+  },
+  {
+    name: "pixel-stamp-sprite",
+    title: "Pixel Stamp Sprite",
+    kind: "block",
+    isNew: true,
+    exportsList: ["PixelStampSprite", "exportStampTransparentPng", "downloadStampTransparentPng"],
+    summary: {
+      en: "Drop any of the 72 transparent animated stamps into a page with <PixelStampSprite />, including 64/256/512 PNG export.",
+      vi: "Nhúng bất kỳ mảnh nào trong 72 mảnh ghép nền trong suốt bằng <PixelStampSprite />, kèm tải PNG 64/256/512.",
+    },
+    dependencies: ["clsx", "tailwind-merge"],
+    registryDependencies: ["nibble-styles", "nibble-provider"],
+    tokens: ["--nb-surface", "--nb-fg", "--nb-border"],
+    props: [
+      {
+        name: "id",
+        type: "PixelStampId (72 assets)",
+        defaultValue: "required",
+        description: {
+          en: "Which reusable stamp to draw on a transparent canvas.",
+          vi: "Mảnh ghép cần vẽ trên canvas nền trong suốt.",
+        },
+      },
+      {
+        name: "size / hour / animated / flipX",
+        type: "number / number / boolean / boolean",
+        defaultValue: "96 / 11 / true / false",
+        description: {
+          en: "Display size, 24-hour lighting, viewport-paused motion, and horizontal mirror.",
+          vi: "Kích thước hiển thị, ánh sáng 24 giờ, chuyển động tự dừng khi khuất màn hình, và lật ngang.",
         },
       },
     ],

@@ -45,6 +45,7 @@ import {
   type ImgGalleryFilter,
   type ImgGalleryItem,
 } from "../data/img-gallery";
+import { StampAssetBoard } from "../components/StampAssetBoard";
 import { useI18n } from "../i18n";
 import { copyToClipboard } from "../lib/copy";
 import { Link } from "../lib/router";
@@ -520,6 +521,7 @@ export function ImgGalleryPage() {
   const { reducedMotion, playSound } = useNibble();
   const columnCount = useMasonryColumns();
 
+  const [viewMode, setViewMode] = React.useState<"wall" | "assets">("wall");
   const [activeFilter, setActiveFilter] = React.useState<ImgGalleryFilter>("all");
   const [query, setQuery] = React.useState("");
   const [bitDepth, setBitDepth] = React.useState<PixelBitDepth>("64bit");
@@ -760,7 +762,43 @@ export function ImgGalleryPage() {
 
   return (
     <main className="mx-auto max-w-[100rem] px-2.5 pb-10 pt-2 sm:px-3.5 sm:pt-2.5">
+      <div
+        role="tablist"
+        aria-label={isVi ? "Chế độ thư viện" : "Gallery mode"}
+        data-gallery-mode={viewMode}
+        className="mb-2 inline-flex h-8 border border-[var(--nb-border)]/35 bg-[var(--nb-surface)] p-0.5"
+      >
+        {(
+          [
+            { id: "wall" as const, vi: `Tường ảnh (${IMG_GALLERY_ITEMS.length})`, en: `Gallery (${IMG_GALLERY_ITEMS.length})` },
+            { id: "assets" as const, vi: "Mảnh ghép (72)", en: "Assets (72)" },
+          ]
+        ).map((mode) => {
+          const active = viewMode === mode.id;
+          return (
+            <button
+              key={mode.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => {
+                setViewMode(mode.id);
+                playSound("click");
+              }}
+              className={`cursor-pointer px-2.5 text-[11px] font-bold whitespace-nowrap ${
+                active
+                  ? "bg-[var(--nb-accent)] text-[var(--nb-accent-fg)]"
+                  : "text-[var(--nb-fg)]"
+              }`}
+            >
+              {mode[locale]}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Ultra-Compact Single-Row Control Bar */}
+      {viewMode === "wall" && (
       <section
         aria-label={isVi ? "Bộ lọc thư viện ảnh động" : "Gallery filters and controls"}
         className="mb-2.5 flex flex-col gap-2 border-b border-[var(--nb-border)]/20 pb-2 lg:h-11 lg:flex-row lg:items-center lg:justify-between lg:border-b-0 lg:pb-0"
@@ -893,7 +931,12 @@ export function ImgGalleryPage() {
           </button>
         </div>
       </section>
+      )}
 
+      {viewMode === "assets" ? (
+        <StampAssetBoard locale={locale} animated={effectivelyAnimated} />
+      ) : (
+      <>
       {/* Pure Masonry Photo Wall */}
       {visibleItems.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-3 border border-[var(--nb-border)]/25 bg-[var(--nb-surface)] px-6 py-20 text-center">
@@ -1308,6 +1351,8 @@ export function ImgGalleryPage() {
           </DialogPopup>
         </DialogPortal>
       </Dialog>
+      </>
+      )}
     </main>
   );
 }

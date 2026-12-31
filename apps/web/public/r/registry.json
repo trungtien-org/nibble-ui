@@ -89,6 +89,16 @@
           "target": "src/lib/nibble/pixel-stamps.ts"
         },
         {
+          "path": "nibble-ui/lib/pixel-stamps-nature.ts",
+          "type": "registry:lib",
+          "target": "src/lib/nibble/pixel-stamps-nature.ts"
+        },
+        {
+          "path": "nibble-ui/lib/pixel-stamps-aquatic.ts",
+          "type": "registry:lib",
+          "target": "src/lib/nibble/pixel-stamps-aquatic.ts"
+        },
+        {
           "path": "nibble-ui/lib/use-viewport-animation.ts",
           "type": "registry:lib",
           "target": "src/lib/nibble/use-viewport-animation.ts"
@@ -2348,7 +2358,7 @@
       "name": "pixel-scene-composer",
       "type": "registry:block",
       "title": "Pixel Scene Composer",
-      "description": "Interactive drag-and-drop living pixel art painting studio with 36 animated 32px/64px stamps, 24-hour Bayer-dithered sky/terrain/lake backdrop, weather overlays, layer ordering, 4 presets, PNG export, and React JSX export.",
+      "description": "Interactive drag-and-drop living pixel art painting studio with 72 animated 32px/64px stamps, 24-hour Bayer-dithered sky/terrain/lake backdrop, weather overlays, layer ordering, 6 presets, PNG export, and React JSX export.",
       "dependencies": [
         "clsx",
         "tailwind-merge"
@@ -2547,10 +2557,32 @@
       ]
     },
     {
+      "name": "pixel-stamp-sprite",
+      "type": "registry:block",
+      "title": "Pixel Stamp Sprite",
+      "description": "Drop-in transparent canvas sprite for any of the 72 reusable 64px pixel stamps, with 24-hour lighting, viewport-paused animation, and transparent PNG export at 64/256/512.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-provider.json",
+        "https://trungtien-org.github.io/nibble-ui/r/nibble-styles.json"
+      ],
+      "docs": "Import from \"@/components/ui/nibble/pixel-stamp-sprite\" — live docs: https://trungtien-org.github.io/nibble-ui/docs/components/pixel-stamp-sprite",
+      "files": [
+        {
+          "path": "nibble-ui/blocks/pixel-stamp-sprite.tsx",
+          "type": "registry:block",
+          "target": "src/components/ui/nibble/pixel-stamp-sprite.tsx"
+        }
+      ]
+    },
+    {
       "name": "pixel-stamp",
       "type": "registry:block",
       "title": "Pixel Stamp & Asset Library",
-      "description": "36 animated 32px/64px Bayer-dithered pixel art stamps (sun, moon, trees, flowers, buildings, terrain, critters) with 24-hour lighting and PNG export.",
+      "description": "72 animated 32px/64px Bayer-dithered pixel art stamps across 10 categories with 24-hour lighting and PNG export.",
       "dependencies": [
         "clsx",
         "tailwind-merge"

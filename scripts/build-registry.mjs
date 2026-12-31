@@ -278,6 +278,16 @@ function collectBaseItems() {
       target: "src/lib/nibble/pixel-stamps.ts",
     },
     {
+      relPath: "lib/pixel-stamps-nature.ts",
+      type: "registry:lib",
+      target: "src/lib/nibble/pixel-stamps-nature.ts",
+    },
+    {
+      relPath: "lib/pixel-stamps-aquatic.ts",
+      type: "registry:lib",
+      target: "src/lib/nibble/pixel-stamps-aquatic.ts",
+    },
+    {
       relPath: "lib/use-viewport-animation.ts",
       type: "registry:lib",
       target: "src/lib/nibble/use-viewport-animation.ts",

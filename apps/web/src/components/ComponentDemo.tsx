@@ -111,6 +111,7 @@ const PHASE6_NAMES = new Set([
 const PHASE7_NAMES = new Set([
   "pixel-scene-composer",
   "pixel-stamp",
+  "pixel-stamp-sprite",
 ]);
 
 const PHASE8_NAMES = new Set([

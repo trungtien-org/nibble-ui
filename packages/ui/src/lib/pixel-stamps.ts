@@ -1,7 +1,7 @@
 /**
  * Nibble UI — Procedural 32px / 64px Animated Pixel Art Stamp Library
  *
- * 36 self-contained, Bayer 4x4 dithered pixel art stamps crafted on a virtual
+ * 72 self-contained, Bayer 4x4 dithered pixel art stamps crafted on a virtual
  * 64x64 grid (rendered natively at 64x64 or 32x32 onto a transparent RGBA buffer)
  * with continuous 24-hour diurnal lighting, automatic night glow emissions, and
  * 60fps ambient animation.
@@ -10,12 +10,25 @@
  */
 
 import { BAYER_4X4 } from "./pixel-engine";
+import {
+  AQUATIC_STAMP_CATALOG,
+  AQUATIC_STAMP_RENDERERS,
+  type AquaticStampId,
+} from "./pixel-stamps-aquatic";
+import {
+  NATURE_STAMP_CATALOG,
+  NATURE_STAMP_RENDERERS,
+  type NatureStampId,
+} from "./pixel-stamps-nature";
 
 /* -------------------------------------------------------------------------- */
 /* Public Types                                                               */
 /* -------------------------------------------------------------------------- */
 
 export type PixelStampCategory =
+  | "mountains"
+  | "fish"
+  | "paths"
   | "celestial"
   | "trees"
   | "flowers"
@@ -25,6 +38,8 @@ export type PixelStampCategory =
   | "atmosphere";
 
 export type PixelStampId =
+  | NatureStampId
+  | AquaticStampId
   // Celestial (6)
   | "radiant-sun"
   | "crescent-moon"
@@ -113,10 +128,13 @@ export interface PixelStampCategoryMeta {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Catalog & Category Metadata (36 Stamps)                                    */
+/* Catalog & Category Metadata (72 Stamps)                                    */
 /* -------------------------------------------------------------------------- */
 
 export const PIXEL_STAMP_CATEGORIES: readonly PixelStampCategoryMeta[] = [
+  { id: "mountains", label: { en: "Mountains", vi: "Núi non" } },
+  { id: "fish", label: { en: "Fish & Pond", vi: "Cá & Thủy sinh" } },
+  { id: "paths", label: { en: "Roads & Paths", vi: "Đường & Dòng chảy" } },
   { id: "celestial", label: { en: "Celestial", vi: "Bầu trời" } },
   { id: "trees", label: { en: "Trees", vi: "Cây cối" } },
   { id: "flowers", label: { en: "Flowers", vi: "Hoa lá" } },
@@ -126,7 +144,7 @@ export const PIXEL_STAMP_CATEGORIES: readonly PixelStampCategoryMeta[] = [
   { id: "atmosphere", label: { en: "Atmosphere", vi: "Hiệu ứng" } },
 ];
 
-export const PIXEL_STAMP_CATALOG: readonly PixelStampMeta[] = [
+const LEGACY_STAMP_CATALOG: readonly PixelStampMeta[] = [
   // Celestial (6)
   {
     id: "radiant-sun",
@@ -399,6 +417,12 @@ export const PIXEL_STAMP_CATALOG: readonly PixelStampMeta[] = [
     defaultScale: 1.7,
     defaultLayer: "sky",
   },
+];
+
+export const PIXEL_STAMP_CATALOG: readonly PixelStampMeta[] = [
+  ...NATURE_STAMP_CATALOG,
+  ...AQUATIC_STAMP_CATALOG,
+  ...LEGACY_STAMP_CATALOG,
 ];
 
 const CATALOG_MAP: ReadonlyMap<PixelStampId, PixelStampMeta> = new Map(
@@ -2633,7 +2657,7 @@ function drawRainbowArc(buf: StampBuf, l: StampLight, t: number): void {
 
 type StampDrawFn = (buf: StampBuf, light: StampLight, time: number) => void;
 
-const STAMP_RENDERERS: Readonly<Record<PixelStampId, StampDrawFn>> = {
+const LEGACY_STAMP_RENDERERS: Readonly<Record<string, StampDrawFn>> = {
   "radiant-sun": drawRadiantSun,
   "crescent-moon": drawCrescentMoon,
   "full-moon": drawFullMoon,
@@ -2671,6 +2695,12 @@ const STAMP_RENDERERS: Readonly<Record<PixelStampId, StampDrawFn>> = {
   campfire: drawCampfire,
   "rainbow-arc": drawRainbowArc,
 };
+
+const STAMP_RENDERERS = {
+  ...LEGACY_STAMP_RENDERERS,
+  ...NATURE_STAMP_RENDERERS,
+  ...AQUATIC_STAMP_RENDERERS,
+} as unknown as Readonly<Record<PixelStampId, StampDrawFn>>;
 
 interface CachedScratch {
   canvas: HTMLCanvasElement;

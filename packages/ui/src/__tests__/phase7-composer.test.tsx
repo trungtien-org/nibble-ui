@@ -67,12 +67,14 @@ describe("PixelSceneComposer pragma, presets & helpers", () => {
     expect(source).not.toMatch(/:\s*any\b/);
   });
 
-  it("defines 4 curated presets, 4 backdrops, and 5 weather modes with valid bounds", () => {
+  it("defines 6 curated presets, 4 backdrops, and 5 weather modes with valid bounds", () => {
     expect(COMPOSER_PRESETS.map((p) => p.id)).toEqual([
       "alpine-cabin",
       "sakura-shrine",
       "starry-lighthouse",
       "sunlit-garden",
+      "koi-karst-garden",
+      "coastal-lantern-lane",
     ]);
     expect(COMPOSER_BACKDROPS.map((b) => b.id)).toEqual([
       "alpine-lake",
@@ -363,10 +365,10 @@ describe("PixelSceneComposer interactive studio", () => {
       <PixelSceneComposer locale="en" defaultPreset="alpine-cabin" animated={false} />,
     );
     const initialCount = COMPOSER_PRESETS[0].items.length;
-    expect(container.querySelectorAll("[data-stamp-item]").length).toBe(36);
+    expect(container.querySelectorAll("[data-stamp-item]").length).toBe(72);
 
     fireEvent.click(screen.getByRole("tab", { name: "Buildings" }));
-    expect(container.querySelectorAll("[data-stamp-item]").length).toBe(6);
+    expect(container.querySelectorAll("[data-stamp-item]").length).toBe(14);
 
     const root = container.querySelector('[data-slot="pixel-scene-composer"]')!;
     fireEvent.keyDown(root, { key: "Delete" });

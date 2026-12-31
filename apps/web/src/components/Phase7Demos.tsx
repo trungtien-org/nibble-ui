@@ -6,7 +6,9 @@ import {
   PixelSceneComposer,
   PixelStamp,
   PixelStampGallery,
+  PixelStampSprite,
   type ComposerPresetId,
+  type PixelStampId,
 } from "nibble-ui";
 import { useI18n } from "../i18n";
 import type { DemoRenderResult } from "./ComponentDemo";
@@ -51,6 +53,8 @@ export function usePhase7Demo(name: string): DemoRenderResult {
 
   // pixel-stamp
   const [stampRes, setStampRes] = React.useState<"32" | "64">("64");
+  const [spriteId, setSpriteId] = React.useState<PixelStampId>("koi-kohaku");
+  const [spriteHour, setSpriteHour] = React.useState(11);
   const [stampHour, setStampHour] = React.useState<number>(17.5);
   const [stampAnimated, setStampAnimated] = React.useState<boolean>(true);
 
@@ -118,6 +122,44 @@ export function usePhase7Demo(name: string): DemoRenderResult {
             : `import { PixelComposedScene, COMPOSER_PRESETS } from "nibble-ui";\n\nexport function Demo() {\n  const preset = COMPOSER_PRESETS.find((p) => p.id === "${composerPreset}")!;\n  return (\n    <PixelComposedScene\n      items={preset.items}\n      backdrop={preset.backdrop}\n      hour={preset.hour}\n      weather={preset.weather}\n      resolution={${resNum}}\n      animated\n    />\n  );\n}`,
       };
     }
+
+    case "pixel-stamp-sprite":
+      return {
+        stage: (
+          <div className="flex flex-wrap items-end justify-center gap-4 p-4">
+            {(["koi-kohaku", "karst-spire", "fuji-volcano", "emerald-black-cat"] as const).map((id) => (
+              <div key={id} className="flex flex-col items-center gap-1.5">
+                <PixelStampSprite id={id} size={96} hour={spriteHour} animated checkerboard />
+                <span className="font-mono text-[10px] text-[var(--nb-muted)]">{id}</span>
+              </div>
+            ))}
+          </div>
+        ),
+        controls: (
+          <>
+            <DemoSelect
+              label="id"
+              value={spriteId}
+              options={["koi-kohaku", "karst-spire", "sakura-petal-path", "ramen-stall"]}
+              onChange={(value) => setSpriteId(value as PixelStampId)}
+            />
+            <label className="inline-flex items-center gap-2 font-medium text-[var(--nb-fg)]">
+              <span className="text-[var(--nb-muted)]">hour: {spriteHour}h</span>
+              <input
+                type="range"
+                min={0}
+                max={24}
+                step={1}
+                value={spriteHour}
+                onChange={(event) => setSpriteHour(Number(event.target.value))}
+                className="w-28 cursor-pointer accent-[var(--nb-accent)]"
+              />
+            </label>
+            <PixelStampSprite id={spriteId} size={72} hour={spriteHour} animated checkerboard />
+          </>
+        ),
+        code: `import { PixelStampSprite } from "nibble-ui";\n\nexport function Demo() {\n  return (\n    <PixelStampSprite id="${spriteId}" size={96} hour={${spriteHour}} animated />\n  );\n}`,
+      };
 
     case "pixel-stamp":
     default: {
