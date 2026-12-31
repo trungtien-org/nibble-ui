@@ -1425,6 +1425,9 @@ function renderMeadowScene(
   const snowCap = shade([238, 246, 255], d, 0.38);
   const sunRight = d.isDay ? d.sunXNorm > 0 : true;
 
+  const valleyXNorm = 0.54;
+  const valleyX = Math.round(buf.w * valleyXNorm);
+
   // Soft forest foothill ground strip anchoring pine trunks cleanly (no floating trees!)
   const footholdCol = shade(d.snowy ? [178, 198, 222] : [48, 86, 56], d, 0.76);
   const footholdRim = shade(d.snowy ? [214, 228, 244] : [76, 118, 72], d, 0.7);
@@ -1436,7 +1439,11 @@ function renderMeadowScene(
   }
 
   for (let i = 0; i < 32; i++) {
-    const px = Math.round((i * 15.6 + (hash2(i, 5, 19) - 0.5) * 6) * s);
+    let px = Math.round((i * 15.6 + (hash2(i, 5, 19) - 0.5) * 6) * s);
+    // Keep a natural misty valley opening for the headwaters between the distant pines
+    if (Math.abs(px - valleyX) < Math.round(9 * s)) {
+      px = valleyX + (px < valleyX ? -Math.round(10 * s) : Math.round(10 * s));
+    }
     const ph = (20 + (i % 4) * 8) * s;
     const baseY = horizonY + Math.round((6 + Math.sin(i * 0.85) * 2.5) * s);
     drawPineTree(buf, px, baseY, ph, pineLit, pineMid, pineDark, d.snowy, snowCap, sunRight);
@@ -1447,7 +1454,7 @@ function renderMeadowScene(
     buf.blendRect(0, y, buf.w, 1, d.mistCol, clamp(t, 0, 1) * 0.28);
   }
 
-  // Rolling painterly sage/olive hills (never neon green!)
+  // Rolling painterly sage/olive hills (never neon green!) with a subtle valley saddle for the stream
   const grassBright = shade(d.snowy ? [232, 240, 250] : [132, 166, 98], d, 0.62);
   const grassMid = shade(d.snowy ? [188, 206, 226] : [88, 128, 76], d, 0.68);
   const grassDeep = shade(d.snowy ? [138, 162, 194] : [48, 86, 56], d, 0.76);
@@ -1457,7 +1464,11 @@ function renderMeadowScene(
 
   const hillTop = (x: number): number => {
     const xn = x / buf.w;
-    return horizonY + (Math.sin(xn * Math.PI * 2.1 + 0.6) * 11 + Math.cos(xn * Math.PI * 4.4) * 4 + 12) * s;
+    const base =
+      horizonY + (Math.sin(xn * Math.PI * 2.1 + 0.6) * 11 + Math.cos(xn * Math.PI * 4.4) * 4 + 12) * s;
+    const dx = (xn - valleyXNorm) / 0.11;
+    const valleyDip = Math.exp(-dx * dx) * 4.2 * s;
+    return base + valleyDip;
   };
 
   for (let x = 0; x < buf.w; x++) {
@@ -1478,66 +1489,310 @@ function renderMeadowScene(
     }
   }
 
-  // Serpentine reflective alpine stream winding toward foreground
-  const streamTop = horizonY + Math.round(14 * s);
+  // Serpentine reflective alpine stream emerging smoothly from the valley saddle to the foreground
+  const streamTop = Math.round(hillTop(valleyX)) - Math.round(1 * s);
+  const streamCenter = (y: number): number => {
+    const t = clamp((y - streamTop) / Math.max(1, buf.h - streamTop), 0, 1);
+    return buf.w * (valleyXNorm + Math.sin(t * 4.8) * 0.11 * Math.pow(t, 0.65) - t * 0.08);
+  };
+  const streamHalfW = (y: number): number => {
+    const t = clamp((y - streamTop) / Math.max(1, buf.h - streamTop), 0, 1);
+    return (1.8 + Math.pow(t, 1.55) * 66) * s;
+  };
+
+  // Distant headwater ribbon fading softly into the valley mist between the flanking pines
+  const upperTop = Math.max(0, horizonY + Math.round(1 * s));
+  const waterTint = shade([34, 96, 146], d, 0.72);
+  const waterDeep = shade([22, 62, 106], d, 0.76);
+  const bankFoam = shade([228, 240, 248], d, 0.45);
+  const bankSoilLit = shade(d.snowy ? [168, 186, 208] : [132, 102, 76], d, 0.68);
+  const bankSoilDark = shade(d.snowy ? [116, 134, 158] : [76, 56, 40], d, 0.76);
+  const pebbleLit = shade(d.snowy ? [206, 218, 232] : [148, 136, 122], d, 0.62);
+  const pebbleDark = shade(d.snowy ? [112, 128, 152] : [86, 76, 66], d, 0.72);
+  const bankGrassLit = shade(d.snowy ? [220, 232, 246] : [104, 148, 78], d, 0.64);
+  const bankGrassDark = shade(d.snowy ? [136, 160, 188] : [42, 78, 48], d, 0.76);
+
+  for (let y = upperTop; y <= streamTop + Math.round(1 * s); y++) {
+    const ut = (y - upperTop) / Math.max(1, streamTop - upperTop);
+    const ucx = valleyX + Math.sin((1 - ut) * 2.1) * 1.6 * s;
+    const uhw = (0.7 + ut * 1.2) * s;
+    const mirrorY = clamp(horizonY - Math.round(ut * 3 * s), 0, horizonY - 1);
+    const ux0 = Math.max(0, Math.floor(ucx - uhw));
+    const ux1 = Math.min(buf.w - 1, Math.ceil(ucx + uhw));
+    for (let x = ux0; x <= ux1; x++) {
+      const src = buf.get(x, mirrorY);
+      const col = mixRgb(mixRgb(src, waterTint, 0.34), d.mistCol, (1 - ut) * 0.68);
+      buf.blend(x, y, col, 0.35 + ut * 0.58);
+    }
+  }
+
   for (let y = streamTop; y < buf.h; y++) {
     const t = (y - streamTop) / Math.max(1, buf.h - streamTop);
-    const center = buf.w * (0.5 + Math.sin(t * 4.6 + 0.6) * 0.14 - t * 0.04);
-    const halfW = (10 + t * t * 62) * s;
+    const center = streamCenter(y);
+    const halfW = streamHalfW(y);
     const mirrorY = clamp(horizonY - Math.round((y - streamTop) * 0.72), 0, horizonY - 1);
     const ripple = Math.round(Math.sin(y * 0.45 + timeSec * 2.8) * (1 + t * 2) * s);
-    const x0 = Math.max(0, Math.floor(center - halfW));
-    const x1 = Math.min(buf.w - 1, Math.ceil(center + halfW));
-    const bankFoam = shade([228, 240, 248], d, 0.45);
-    const waterTint = shade([34, 96, 146], d, 0.72);
+    const bankW = (1.6 + t * 4.4) * s;
+    const jitterL = (Math.sin(y * 0.31 + 0.7) * 1.4 + Math.cos(y * 0.73) * 0.6) * t * s;
+    const jitterR = (Math.sin(y * 0.29 + 2.4) * 1.4 + Math.cos(y * 0.67 + 1.1) * 0.6) * t * s;
+    const x0 = Math.max(0, Math.floor(center - halfW + jitterL));
+    const x1 = Math.min(buf.w - 1, Math.ceil(center + halfW + jitterR));
+    const outerL = Math.max(0, Math.floor(x0 - bankW));
+    const outerR = Math.min(buf.w - 1, Math.ceil(x1 + bankW));
+
+    // Organic earth/pebble embankment with cast shadow into the water edge
+    for (let x = outerL; x < x0; x++) {
+      const bt = (x - outerL) / Math.max(1, x0 - outerL);
+      const pebble = hash2(x >> 1, y >> 1, 709);
+      const col =
+        pebble > 0.86 && t > 0.14
+          ? bt > 0.55
+            ? pebbleDark
+            : pebbleLit
+          : ditherPick(bankSoilLit, bankSoilDark, bt, x, y);
+      buf.blend(x, y, col, clamp(0.45 + t * 0.5, 0, 0.94));
+    }
+    for (let x = x1 + 1; x <= outerR; x++) {
+      const bt = (outerR - x) / Math.max(1, outerR - x1);
+      const pebble = hash2(x >> 1, y >> 1, 719);
+      const col =
+        pebble > 0.86 && t > 0.14
+          ? bt > 0.55
+            ? pebbleDark
+            : pebbleLit
+          : ditherPick(bankSoilLit, bankSoilDark, bt, x, y);
+      buf.blend(x, y, col, clamp(0.45 + t * 0.5, 0, 0.94));
+    }
+
+    const foamPx = Math.max(1, Math.round((0.8 + t * 1.1) * s));
     for (let x = x0; x <= x1; x++) {
       const edge = Math.min(x - x0, x1 - x);
-      if (edge <= Math.max(1, Math.round(1.5 * s))) {
-        buf.blend(x, y, bankFoam, 0.62);
-        continue;
-      }
       const src = buf.get(clamp(x + ripple, 0, buf.w - 1), mirrorY);
-      const col = ditherPick(mixRgb(src, waterTint, 0.36 + t * 0.2), waterTint, t * 0.12, x, y);
-      buf.set(x, y, col);
-      // Shimmering sun/moon sparkle ripples
+      const edgeDepth = clamp(edge / Math.max(1, (2.2 + t * 5.2) * s), 0, 1);
+      let col = ditherPick(
+        mixRgb(src, waterTint, 0.34 + t * 0.2),
+        waterDeep,
+        (1 - edgeDepth) * 0.38 + t * 0.12,
+        x,
+        y,
+      );
+      if (edge <= foamPx - 1) {
+        const foamMask = 0.42 + 0.34 * Math.sin(y * 0.55 - timeSec * 2.2 + x * 0.22);
+        col = mixRgb(mixRgb(col, bankSoilDark, 0.32), bankFoam, clamp(foamMask, 0.18, 0.72));
+      } else if (edge <= foamPx + Math.round(1.5 * s)) {
+        // Subtle bank shadow meeting water surface
+        col = mixRgb(col, waterDeep, 0.28);
+      }
+      // Subtle horizontal flowing current glints (thin 1px dashes, no chunky blocks or stripes)
+      const normX = (x - center) / Math.max(1, halfW);
+      const rowStep = Math.max(2, Math.round((2.6 + t * 2.2) * s));
+      const rowIdx = Math.floor((y - timeSec * (8 + t * 11) * s) / rowStep);
+      const rowLocal = (((y - Math.round(timeSec * (8 + t * 11) * s)) % rowStep) + rowStep) % rowStep;
+      const segLen = Math.max(4, Math.round((5 + t * 11) * s));
+      const segId = Math.floor((x - center) / segLen);
+      const glintSeed = hash2(segId, rowIdx, 521);
       if (
-        !d.isHeavyCloud &&
-        Math.abs(x - cel.cx) < (14 + t * 26) * s &&
-        Math.sin(y * 0.8 + timeSec * 3.4 + x * 0.1) > 0.78
+        edge > foamPx &&
+        rowLocal === 0 &&
+        Math.abs(normX) < 0.82 &&
+        glintSeed > 0.89 &&
+        (((x - Math.round(center)) % segLen) + segLen) % segLen <
+          Math.max(2, Math.round(segLen * (0.4 + 0.35 * (glintSeed - 0.89) * 9)))
       ) {
-        buf.blend(x, y, cel.isSun ? d.sunTint : [220, 236, 255], 0.58);
+        col = mixRgb(col, bankFoam, 0.28 + t * 0.14);
+      }
+      buf.set(x, y, col);
+      // Soft atmospheric blend right at the distant valley emergence
+      if (t < 0.08) {
+        buf.blend(x, y, d.mistCol, (1 - t / 0.08) * 0.36);
+      }
+      // Shimmering horizontal sun/moon sparkle ripples (organic dashes, never diagonal bars)
+      if (!d.isHeavyCloud && Math.abs(x - cel.cx) < (14 + t * 26) * s) {
+        const spDist = Math.abs(x - cel.cx) / Math.max(1, (14 + t * 26) * s);
+        const spRow = Math.floor(y / Math.max(1, Math.round(1.4 * s)));
+        const spWave =
+          Math.sin(y * 0.92 + timeSec * 3.4) * 0.5 +
+          Math.sin(y * 0.37 - timeSec * 2.1) * 0.5;
+        const spDash = hash2(Math.floor((x + Math.sin(y * 0.4 + timeSec) * 4) / Math.max(2, 4 * s)), spRow, 613);
+        if (spWave > 0.42 && spDash > 0.48 + spDist * 0.42) {
+          buf.blend(x, y, cel.isSun ? d.sunTint : [220, 236, 255], 0.56 * (1 - spDist * 0.45));
+        }
       }
     }
   }
 
-  // Arched wooden footbridge spanning the stream + glowing lantern posts
+  // Arched wooden footbridge vertical anchor (shared so bank tufts clear the stone abutments)
   const brY = Math.round(buf.h * 0.74);
-  const brLeft = Math.round(buf.w * 0.38);
-  const brRight = Math.round(buf.w * 0.64);
-  const brSpan = brRight - brLeft;
-  const woodLit = shade([168, 120, 76], d, 0.62);
-  const woodDark = shade([92, 58, 36], d, 0.72);
-  for (let x = brLeft; x <= brRight; x++) {
-    const u = (x - brLeft) / brSpan;
-    const arch = Math.sin(u * Math.PI) * 14 * s;
-    const deckY = Math.round(brY - arch);
-    buf.rect(x, deckY, 1, Math.round(5 * s), woodDark);
-    buf.rect(x, deckY, 1, Math.round(2 * s), woodLit);
-    // Rail posts & top curved handrail
-    if (x === brLeft + 2 || x === brRight - 2 || (x - brLeft) % Math.max(8, Math.round(18 * s)) === 0) {
-      buf.rect(x, deckY - Math.round(9 * s), Math.max(1, Math.round(2 * s)), Math.round(9 * s), woodDark);
+
+  // Organic multi-blade grass tufts, pebbles, and tiny wildflowers overhanging the riverbanks
+  for (let i = 0; i < 42; i++) {
+    const t = 0.08 + Math.pow(hash2(i, 1, 809), 0.78) * 0.9;
+    const gy = Math.round(streamTop + t * (buf.h - 1 - streamTop));
+    if (Math.abs(gy - brY) < Math.round(9 * s)) continue;
+    const side = i % 2 === 0 ? -1 : 1;
+    const halfW = streamHalfW(gy);
+    const gx = Math.round(
+      streamCenter(gy) + side * (halfW + (1.4 + hash2(i, 2, 809) * 3.6) * (0.45 + t * 0.65) * s),
+    );
+    const baseH = Math.max(2, Math.round((1.8 + t * 3.4) * s));
+    // Soft contact shadow at cluster base
+    buf.blendRect(gx - Math.max(1, Math.round(1.5 * s)), gy, Math.max(3, Math.round(3.6 * s)), 1, bankGrassDark, 0.55);
+    // 3 fanning tapered blades instead of blocky vertical bars
+    buf.blendLine(gx, gy, gx - Math.round((1 + t * 1.6) * s), gy - Math.round(baseH * 0.85), bankGrassDark, 0.92);
+    buf.blendLine(gx, gy, gx + Math.round((0.6 + t * 1.1) * s), gy - baseH, bankGrassLit, 0.95);
+    buf.blendLine(gx + Math.round(0.8 * s), gy, gx + Math.round((1.6 + t * 1.8) * s), gy - Math.round(baseH * 0.7), bankGrassDark, 0.86);
+    if (!d.snowy && hash2(i, 3, 809) > 0.6) {
+      const fCol = shade(flowerCols[i % flowerCols.length], d, 0.45);
+      buf.rect(gx + Math.round(0.4 * s), gy - baseH - 1, Math.max(1, Math.round(1.3 * s)), Math.max(1, Math.round(1.3 * s)), fCol);
+    } else if (hash2(i, 4, 809) > 0.66 && t > 0.2) {
+      const px = gx - side * Math.max(1, Math.round((1.8 + t * 2.4) * s));
+      buf.ellipse(px, gy, Math.max(1, (1.2 + t * 2.0) * s), Math.max(0.8, (0.7 + t * 1.0) * s), pebbleDark);
+      buf.ellipse(px - 0.4 * s, gy - 0.3 * s, Math.max(0.8, (0.7 + t * 1.2) * s), Math.max(0.5, (0.4 + t * 0.5) * s), pebbleLit);
     }
+  }
+
+  // Drifting cherry blossom petals riding downstream on the water surface
+  if (weather === "sakura") {
+    const waterPetals: readonly RGB[] = [
+      [255, 206, 228],
+      [255, 236, 246],
+      [246, 162, 198],
+    ];
+    for (let i = 0; i < 30; i++) {
+      const raw = (hash2(i, 1, 907) + timeSec * (0.045 + hash2(i, 2, 907) * 0.032)) % 1;
+      const pt = 0.06 + Math.pow(raw, 1.35) * 0.92;
+      const py = streamTop + pt * (buf.h - 2 - streamTop);
+      const halfW = streamHalfW(py);
+      const lane = (hash2(i, 3, 907) * 2 - 1) * 0.72;
+      const drift = Math.sin(timeSec * 1.8 + i * 1.9) * 0.09;
+      const px = streamCenter(py) + clamp(lane + drift, -0.78, 0.78) * Math.max(1, halfW - 2 * s);
+      const pw = Math.max(1, Math.round((1 + pt * 1.6) * s));
+      const ph = Math.max(1, Math.round((0.8 + pt * 0.9) * s));
+      buf.blendRect(px - 1, py + 1, pw + 1, 1, [238, 246, 255], 0.34);
+      buf.rect(px, py, pw, ph, waterPetals[i % waterPetals.length]);
+    }
+  }
+
+  // Arched wooden footbridge centered squarely over the stream with bank abutments & lanterns
+  const brCenter = streamCenter(brY);
+  const brWaterHalf = streamHalfW(brY);
+  const brLeft = Math.round(brCenter - brWaterHalf - 22 * s);
+  const brRight = Math.round(brCenter + brWaterHalf + 22 * s);
+  const brSpan = Math.max(1, brRight - brLeft);
+  const deckYAt = (x: number): number => {
+    const u = clamp((x - brLeft) / brSpan, 0, 1);
+    return Math.round(brY - Math.sin(u * Math.PI) * 14 * s);
+  };
+  const glow = clamp(d.lightGlow, 0, 1);
+  const lanternLeftX = brLeft + Math.round(14 * s);
+  const lanternRightX = brRight - Math.round(14 * s);
+
+  // Soft cast shadow of the bridge arch onto the river below (feathered in top & bottom)
+  const shadowH = Math.round(13 * s);
+  for (let y = brY - Math.round(4 * s); y <= brY + shadowH; y++) {
+    if (y < streamTop || y >= buf.h) continue;
+    const rawSt = (y - (brY - 4 * s)) / Math.max(1, shadowH + 4 * s);
+    const fadeIn = smoothstep(0, 0.25, rawSt);
+    const fadeOut = 1 - smoothstep(0.25, 1, rawSt);
+    const sx0 = Math.max(brLeft + Math.round(8 * s), Math.floor(streamCenter(y) - streamHalfW(y)));
+    const sx1 = Math.min(brRight - Math.round(8 * s), Math.ceil(streamCenter(y) + streamHalfW(y)));
+    for (let x = sx0; x <= sx1; x++) {
+      const u = clamp((x - brLeft) / brSpan, 0, 1);
+      const archFrac = Math.sin(u * Math.PI);
+      const alpha = fadeIn * fadeOut * (0.28 + 0.22 * archFrac);
+      if (alpha > 0.04) buf.blend(x, y, waterDeep, alpha);
+    }
+  }
+
+  // Warm shimmering lantern reflections on the water surface at dusk/night/rain
+  if (glow > 0.14) {
+    const refTop = brY + Math.round(2 * s);
+    const refH = Math.round(30 * s);
+    const refTargets = [
+      Math.max(Math.round(streamCenter(refTop) - streamHalfW(refTop) + 5 * s), lanternLeftX + Math.round(6 * s)),
+      Math.min(Math.round(streamCenter(refTop) + streamHalfW(refTop) - 5 * s), lanternRightX - Math.round(6 * s)),
+    ];
+    for (let idx = 0; idx < refTargets.length; idx++) {
+      const rcx = refTargets[idx];
+      for (let ry = refTop; ry < Math.min(buf.h, refTop + refH); ry++) {
+        const rt = (ry - refTop) / Math.max(1, refH);
+        const wLeft = streamCenter(ry) - streamHalfW(ry) + 2 * s;
+        const wRight = streamCenter(ry) + streamHalfW(ry) - 2 * s;
+        const wobble = Math.sin(ry * 0.65 + timeSec * 3.1 + idx * 1.9) * (1.5 + rt * 3.2) * s;
+        const bandW = (2.5 + rt * 5.2) * s * (0.62 + 0.38 * Math.abs(Math.sin(ry * 0.45 - timeSec * 2.4 + idx)));
+        for (let dx = -Math.ceil(bandW); dx <= Math.ceil(bandW); dx++) {
+          const rx = Math.round(rcx + wobble + dx);
+          if (rx < wLeft || rx > wRight) continue;
+          const falloff = (1 - Math.abs(dx) / Math.max(1, bandW)) * (1 - rt * 0.85);
+          if (falloff * glow > bayerAt(rx, ry) * 0.9) {
+            buf.blend(rx, ry, [255, 206, 102], clamp(falloff * glow * 0.68, 0, 0.72));
+          }
+        }
+      }
+    }
+  }
+
+  // Stone/earth bridge abutments anchored firmly into both grassy banks
+  const stoneLit = shade(d.snowy ? [196, 208, 224] : [142, 134, 126], d, 0.66);
+  const stoneDark = shade(d.snowy ? [112, 126, 148] : [74, 68, 64], d, 0.74);
+  for (const [ax0, ax1] of [
+    [brLeft - Math.round(2 * s), brLeft + Math.round(18 * s)],
+    [brRight - Math.round(18 * s), brRight + Math.round(2 * s)],
+  ]) {
+    const aw = Math.max(2, ax1 - ax0);
+    const ayTop = brY - Math.round(1 * s);
+    const ah = Math.round(11 * s);
+    buf.rect(ax0, ayTop, aw, ah, stoneDark);
+    buf.rect(ax0, ayTop, aw, Math.max(1, Math.round(3 * s)), stoneLit);
+    // Subtle stone masonry joints
+    for (let sx = ax0 + Math.round(5 * s); sx < ax1 - 1; sx += Math.max(4, Math.round(6 * s))) {
+      buf.rect(sx, ayTop + Math.round(2 * s), 1, Math.round(4 * s), bankSoilDark);
+    }
+    buf.blendRect(ax0, ayTop + ah - Math.max(1, Math.round(2 * s)), aw, Math.max(1, Math.round(2 * s)), bankGrassDark, 0.55);
+  }
+
+  // Bridge deck, lower arch beam, balusters, and continuous curved handrail
+  const woodLit = shade([168, 120, 76], d, 0.62);
+  const woodMid = shade([128, 86, 52], d, 0.68);
+  const woodDark = shade([84, 52, 32], d, 0.74);
+  for (let x = brLeft; x <= brRight; x++) {
+    const deckY = deckYAt(x);
+    const plankEdge = (x - brLeft) % Math.max(3, Math.round(4 * s)) === 0;
+    // Deck surface + shaded lower arch beam
+    buf.rect(x, deckY, 1, Math.round(5.5 * s), woodDark);
+    buf.rect(x, deckY, 1, Math.round(3 * s), plankEdge ? woodDark : woodMid);
+    buf.rect(x, deckY, 1, Math.max(1, Math.round(1.6 * s)), woodLit);
+    // Vertical rail posts
+    if (
+      x === brLeft + Math.round(2 * s) ||
+      x === brRight - Math.round(2 * s) ||
+      (x - brLeft) % Math.max(8, Math.round(16 * s)) === 0
+    ) {
+      buf.rect(x, deckY - Math.round(9 * s), Math.max(1, Math.round(2 * s)), Math.round(9 * s), woodDark);
+      buf.rect(x, deckY - Math.round(9 * s), 1, Math.round(8 * s), woodMid);
+    }
+    // Mid-rail & curved top handrail
+    buf.rect(x, deckY - Math.round(5 * s), 1, Math.max(1, Math.round(1 * s)), woodMid);
     buf.rect(x, deckY - Math.round(9 * s), 1, Math.max(1, Math.round(2 * s)), woodLit);
   }
-  // Tiny bridge lanterns at ends glowing softly at dusk/night/rain
-  const glow = clamp(d.lightGlow, 0, 1);
-  for (const lx of [brLeft + Math.round(6 * s), brRight - Math.round(6 * s)]) {
-    const ly = brY - Math.round(12 * s);
-    buf.rect(lx, ly, Math.max(1, Math.round(2 * s)), Math.round(12 * s), [48, 36, 30]);
+
+  // Bridge lanterns mounted cleanly on the deck at both abutment ends
+  for (const lx of [lanternLeftX, lanternRightX]) {
+    const postBaseY = deckYAt(lx);
+    const ly = postBaseY - Math.round(14 * s);
+    buf.rect(lx, ly, Math.max(1, Math.round(2 * s)), Math.round(14 * s), [48, 36, 30]);
     if (glow > 0.14) {
-      buf.ditherHalo(lx + s, ly, Math.round(12 * s), Math.round(12 * s), [255, 206, 98], glow * 0.72);
+      buf.ditherHalo(lx + s, ly, Math.round(15 * s), Math.round(14 * s), [255, 206, 98], glow * 0.78);
     }
-    buf.rect(lx - 1, ly - 1, Math.max(2, Math.round(4 * s)), Math.max(2, Math.round(3 * s)), glow > 0.2 ? [255, 240, 168] : [156, 164, 178]);
+    // Lantern roof cap + warm glowing glass housing
+    buf.rect(lx - Math.max(1, Math.round(2 * s)), ly - Math.max(1, Math.round(2 * s)), Math.max(4, Math.round(6 * s)), Math.max(1, Math.round(1.6 * s)), [48, 36, 30]);
+    buf.rect(
+      lx - 1,
+      ly - 1,
+      Math.max(2, Math.round(4 * s)),
+      Math.max(2, Math.round(3.5 * s)),
+      glow > 0.2 ? [255, 240, 168] : [156, 164, 178],
+    );
   }
 
   // Hero framing layered trees (left oak/sakura, right lush cluster) with gentle wind sway
